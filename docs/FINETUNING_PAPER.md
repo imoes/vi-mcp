@@ -476,7 +476,7 @@ p5ablate 0/8 copy errors, fan3 40/40, minimal pairs 27/30 (run 32: 23/30); main 
 two blocks broke: P6 0/46 ("If author holds for I and I, …" — the subject is unbound and the rule is lost) and P7 15/46 (the
 definition of `unverified` is missing); seed blocks 490/644.
 
-### 5.27 Names are retrieval keys (H12)
+### 5.27 Recall is triggered by names (P5) or by the block's shape (P6/P7) — hypothesis H12
 
 `p67ablate` (16 minimal pairs of the real P6/P7 block prompts): run 32 P6 6/8, P7 5/8; run 33c P6 4/8, P7 3/8. In **both** runs a
 renamed seed predicate comes back under the seed's name (author → writer still yields "author holds for …"; run 33c writes
@@ -484,7 +484,7 @@ renamed seed predicate comes back under the seed's name (author → writer still
 alone, the reversed order and a subset are translated correctly. A follow-up (`p67prefix`, renaming only the first or only the last
 rule) refuted the guess that the first sentence is the key (cf. the prefix effect in [65]): run 33c fails both, run 32 passes all
 four; the trigger is the block pattern as a whole, and new names are copied (`quote`) while the stored, corrupted block comes back.
-This matches identifiers acting as retrieval keys for memorised code [63] and the need for varied surface forms before knowledge is
+This is related to the finding that code benchmarks reward memorised naming patterns (identifier leakage, "memorisation shortcuts") [63] and the need for varied surface forms before knowledge is
 extractable rather than recited [2]. Symbol tuning — arbitrary symbols instead of meaningful labels — makes models learn a mapping from
 the examples [64]. Run 34 (kit34 = kit33c + 600 seed blocks with all or some predicates renamed and 300 rows of P6/P7 vocabulary in
 other couplings; prose by a renderer that reproduces 33 of the 34 seed sentences; 0 evaluation rules among the new rows) is being
@@ -506,7 +506,7 @@ carry nothing); correctness = the written rule reproduces the answers on 8 fresh
 with the names of another. Pilot (one seed, 5,000 of 20,000 steps, before the cooldown): N 100 % on seen structures, **0 % on new
 ones, and in the trap it writes the foreign structure's rule in 95.7 %**; A follows the data (2.5 %) and is renaming-invariant in
 12.5 % (N 0 %), but solves only 3–7 % — the pre-registered gate failed, the grammar was reduced (one rule, ≤ 2 body literals, six
-worlds) as planned. The design follows what is known about early word learning: infants learn word–referent mappings from statistics
+worlds) as planned. The design was set before this literature was read; it relates to what is known about early word learning (the analogy is loose — arm N, not arm A, has the constant word–referent pairing that cross-situational learning exploits): infants learn word–referent mappings from statistics
 across individually ambiguous situations [70], a generic network learns them from one child's head-camera recordings [71]; the
 evidence underdetermines reference [73] (four worlds often did not identify a rule); symbols must be grounded in non-symbolic
 representations [72] — here in worlds, checked by the solver. Added before the reduced pilot is scored: an exclusion test (fast
@@ -644,13 +644,13 @@ verbatim and are not quoted.*
 65. arXiv 2507.05578 (2025): verbatim memorisation triggered most strongly by short prefixes at the start of the context — as summarised by a web search; full text not read. https://arxiv.org/abs/2507.05578
 66. McClelland, McNaughton, O'Reilly. Why there are complementary learning systems in the hippocampus and neocortex (1995). https://stanford.edu/~jlmcc/papers/McCMcNaughtonOReilly95.pdf
 67. Kumaran, Hassabis, McClelland. What learning systems do intelligent agents need? Complementary learning systems theory updated (2016). https://web.stanford.edu/~jlmcc/papers/KumaranHassabisMcClelland16FinalMS.pdf
-68. Kaminski, Call, Fischer. Word learning in a domestic dog: evidence for "fast mapping" (Science 2004). https://research-portal.st-andrews.ac.uk/en/publications/word-learning-in-a-domestic-dog-evidence-for-fast-mapping/ ; critique: Pilley, Reid (2011). https://pmc.ncbi.nlm.nih.gov/articles/PMC3281824
+68. Kaminski, Call, Fischer. Word learning in a domestic dog: evidence for "fast mapping" (Science 2004). https://research-portal.st-andrews.ac.uk/en/publications/word-learning-in-a-domestic-dog-evidence-for-fast-mapping/ ; counterpoint ("slow mapping"): Griebel, Oller. Vocabulary learning in a Yorkshire terrier: slow mapping of spoken words (PLoS One 2012). https://pmc.ncbi.nlm.nih.gov/articles/PMC3281824 (corrected 20.11.2026: this link was wrongly attributed to Pilley & Reid; their 2011 paper is Border collie comprehends object names as verbal referents, Behavioural Processes, doi:10.1016/j.beproc.2010.11.007)
 69. Harlow. The formation of learning sets (Psychological Review 1949). https://psyc.franklin.uga.edu/sites/default/files/inline-files/Harlow.pdf
 70. Smith, Yu. Infants rapidly learn word-referent mappings via cross-situational statistics (Cognition 2008). https://cogdev.sitehost.iu.edu/labwork/Cognition_Smith_Yu2008.pdf
 71. Vong, Wang, Orhan, Lake. Grounded language acquisition through the eyes and ears of a single child (Science 383, 2024). https://doi.org/10.1126/science.adi1374
 72. Harnad. The symbol grounding problem (Physica D 42, 1990). https://www.southampton.ac.uk/~harnad/Papers/Harnad/harnad90.sgproblem.html
 73. Quine. Word and Object (1960) — indeterminacy of translation, "gavagai". https://en.wikipedia.org/wiki/Indeterminacy_of_translation
-74. Sun et al. ChineseBERT: Chinese Pretraining Enhanced by Glyph and Pinyin Information (ACL 2021). https://arxiv.org/abs/2106.16038 ; character polysemy and context: https://arxiv.org/abs/2305.19928
+74. Sun et al. ChineseBERT: Chinese Pretraining Enhanced by Glyph and Pinyin Information (ACL 2021). https://arxiv.org/abs/2106.16038 (corrected 20.11.2026: an earlier link to arXiv 2305.19928 for character polysemy was wrong — that paper is about sequence labelling — and is removed)
 75. Nikolaev, Grotenhuis, Harel, Goldwasser. Classifier identification in Ancient Egyptian as a low-resource sequence-labelling task (2024). https://arxiv.org/abs/2407.00475
 76. Findings of the BabyLM Challenge: Sample-Efficient Pretraining on Developmentally Plausible Corpora (2023) and Findings of the Second BabyLM Challenge (2024). https://arxiv.org/abs/2504.08165 ; https://arxiv.org/abs/2412.05149
 77. BabyLM Turns 4 and Goes Multilingual: Call for Papers for the 2026 BabyLM Workshop. https://arxiv.org/abs/2602.20092
