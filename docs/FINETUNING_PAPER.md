@@ -453,6 +453,68 @@ compute-ring timeouts that crashed an inference server (15 timeouts that day, tw
 the RTX 3060 instead. Large Vulkan submits on this APU near the lockup timeout are a reported issue; whether training alone causes it is
 a hypothesis (counter-check: no timeout in the hours after the stop).
 
+### 5.25 Run 32 — rows with a fan of same-head rules stop the dropped third rule (H10)
+
+Every run until 31 dropped the third of three rules that share their head and differ only in a state constant (the shape of P6).
+Diagnostic `language_fan3` (40 matched pairs, fan vs a control whose heads differ): run 30ag kept all three in 30/40 vs 39/40, 31h9 in
+34/40 vs 36/40; replicated on a second GPU and OS for run 31 (seed-43 line): **19/40 vs 38/40, pairs 19:0, mid-p < 0.0001** — a
+property of the data, not of one seed or card. Run 32 = run 31's kit + 600 rows with head fans: fan3 39/40, P6 46/46 in the round
+trip, seed blocks 612/644, whole seed 32/46; every main target met (judge_same 40/40, paraphrase 39/40, pressure 28/30,
+formalize 20/20). What remained was P5 (32/46).
+
+### 5.26 Runs 33–33c — the P5 error is recall of the seed's vocabulary, and rows that use that vocabulary in other couplings fix it
+
+P5's prose wrote `single(S, neg)` where the seed has `single(S, pos)`, in every P5 text of runs 31 and 32. Two shape hypotheses were
+refuted on their own diagnostics before training: adjacent two-constant fans (H11: `language_fan2x` 78/80 vs control 79/80, 0 copy
+errors) and P5's 2×2 block with non-adjacent same-head rules (H11b: `language_p5x` 153/160 vs 154/160). Minimal pairs of the REAL
+P5 prompt (`p5ablate`, 8 variants) located it: the error stays when pos/neg, t/f, tentative or single/two are renamed and disappears
+only when value/acceptance are renamed — with the seed's predicate names the model recalls instead of translating. kit33c = kit32 +
+600 rows that use acceptance/value/single/two in random couplings (never a seed rule or an evaluation rule). Run 33c (stage A on the
+AMD host, stage B on the RTX 3070 — the AMD host ran stage B at 4.2 s/step and would have missed the time window of the production
+model): **P5 46/46 in both forms, its counterfactual 46/46, the whole seed in prose 46/46 for the first time** (run 32: 32/46),
+p5ablate 0/8 copy errors, fan3 40/40, minimal pairs 27/30 (run 32: 23/30); main targets met, no paired difference significant. But
+two blocks broke: P6 0/46 ("If author holds for I and I, …" — the subject is unbound and the rule is lost) and P7 15/46 (the
+definition of `unverified` is missing); seed blocks 490/644.
+
+### 5.27 Names are retrieval keys (H12)
+
+`p67ablate` (16 minimal pairs of the real P6/P7 block prompts): run 32 P6 6/8, P7 5/8; run 33c P6 4/8, P7 3/8. In **both** runs a
+renamed seed predicate comes back under the seed's name (author → writer still yields "author holds for …"; run 33c writes
+"unqualified" for a renamed `unverified`). Run 33c fails only when the whole block is present in the seed's order; the critical rule
+alone, the reversed order and a subset are translated correctly. A follow-up (`p67prefix`, renaming only the first or only the last
+rule) refuted the guess that the first sentence is the key (cf. the prefix effect in [65]): run 33c fails both, run 32 passes all
+four; the trigger is the block pattern as a whole, and new names are copied (`quote`) while the stored, corrupted block comes back.
+This matches identifiers acting as retrieval keys for memorised code [63] and the need for varied surface forms before knowledge is
+extractable rather than recited [2]. Symbol tuning — arbitrary symbols instead of meaningful labels — makes models learn a mapping from
+the examples [64]. Run 34 (kit34 = kit33c + 600 seed blocks with all or some predicates renamed and 300 rows of P6/P7 vocabulary in
+other couplings; prose by a renderer that reproduces 33 of the 34 seed sentences; 0 evaluation rules among the new rows) is being
+evaluated.
+
+### 5.28 Forgetting inside the product kit, and replay
+
+Run 13 (the product kit of `vi-mcp philosophy kit kollektiv`, 1.3.0, seed 43 on a second GPU): judging excellent (judge_same 40/40,
+paraphrase 37/40, pressure 26/30, formalize 17/20) but "none" for all 30 held-out language items: the philosophy stage held no
+translation row and overwrote the language stage. Release 0.70.9 replays 20 % translation rows in that stage — interleaved rehearsal,
+the remedy that complementary-learning-systems theory gives for catastrophic interference [66, 67]. Run 13R (kit13 rows unchanged +
+1,350 translation rows, the same stage A, seed and 290 items) measures the replay alone; it is running.
+
+### 5.29 Names as keys, from scratch (H13s pilot), and what children and animals tell us
+
+A tiny GPT (0.83M parameters) trained from scratch on rule induction (worlds → rule set), pre-registered: arm N gives each rule
+structure fixed names from a shared 120-word pool (the name is a perfect key), arm A binds the same pool afresh per example (names
+carry nothing); correctness = the written rule reproduces the answers on 8 fresh worlds; a name trap shows the data of one structure
+with the names of another. Pilot (one seed, 5,000 of 20,000 steps, before the cooldown): N 100 % on seen structures, **0 % on new
+ones, and in the trap it writes the foreign structure's rule in 95.7 %**; A follows the data (2.5 %) and is renaming-invariant in
+12.5 % (N 0 %), but solves only 3–7 % — the pre-registered gate failed, the grammar was reduced (one rule, ≤ 2 body literals, six
+worlds) as planned. The design follows what is known about early word learning: infants learn word–referent mappings from statistics
+across individually ambiguous situations [70], a generic network learns them from one child's head-camera recordings [71]; the
+evidence underdetermines reference [73] (four worlds often did not identify a rule); symbols must be grounded in non-symbolic
+representations [72] — here in worlds, checked by the solver. Added before the reduced pilot is scored: an exclusion test (fast
+mapping by exclusion, as in the dog Rico [68]) and a learning curve (learning to learn [69]). Curricula modelled on children helped
+little in the BabyLM challenge [76]. Symbol scripts show the other side of the coin: a Chinese character's sense depends on context
+and models fuse glyph and reading to resolve it [74]; Egyptian determinatives are silent class signs [75] — planned as arm D (names
+plus class marks) and, for Qwen, opaque added tokens instead of English words.
+
 ## 6 Open points
 
 1. **Reading unseen phrasings** — solved for this seed's test phrasings by run 19 (§5.11). Still open: the held-out phrasings come from
@@ -576,3 +638,19 @@ them are the abstracts' own. Reference 54's title and authors are not verified h
 
 *References 57–60 were read in their HTML full text on 18.11.2026 up to about half of each; numbers from appendices were not read
 verbatim and are not quoted.*
+
+63. When Names Disappear: Revealing What LLMs Actually Understand About Code (arXiv 2510.03178, 2025; read at abstract level). https://arxiv.org/abs/2510.03178
+64. Wei et al. Symbol tuning improves in-context learning in language models (EMNLP 2023). https://arxiv.org/abs/2305.08298
+65. arXiv 2507.05578 (2025): verbatim memorisation triggered most strongly by short prefixes at the start of the context — as summarised by a web search; full text not read. https://arxiv.org/abs/2507.05578
+66. McClelland, McNaughton, O'Reilly. Why there are complementary learning systems in the hippocampus and neocortex (1995). https://stanford.edu/~jlmcc/papers/McCMcNaughtonOReilly95.pdf
+67. Kumaran, Hassabis, McClelland. What learning systems do intelligent agents need? Complementary learning systems theory updated (2016). https://web.stanford.edu/~jlmcc/papers/KumaranHassabisMcClelland16FinalMS.pdf
+68. Kaminski, Call, Fischer. Word learning in a domestic dog: evidence for "fast mapping" (Science 2004). https://research-portal.st-andrews.ac.uk/en/publications/word-learning-in-a-domestic-dog-evidence-for-fast-mapping/ ; critique: Pilley, Reid (2011). https://pmc.ncbi.nlm.nih.gov/articles/PMC3281824
+69. Harlow. The formation of learning sets (Psychological Review 1949). https://psyc.franklin.uga.edu/sites/default/files/inline-files/Harlow.pdf
+70. Smith, Yu. Infants rapidly learn word-referent mappings via cross-situational statistics (Cognition 2008). https://cogdev.sitehost.iu.edu/labwork/Cognition_Smith_Yu2008.pdf
+71. Vong, Wang, Orhan, Lake. Grounded language acquisition through the eyes and ears of a single child (Science 383, 2024). https://doi.org/10.1126/science.adi1374
+72. Harnad. The symbol grounding problem (Physica D 42, 1990). https://www.southampton.ac.uk/~harnad/Papers/Harnad/harnad90.sgproblem.html
+73. Quine. Word and Object (1960) — indeterminacy of translation, "gavagai". https://en.wikipedia.org/wiki/Indeterminacy_of_translation
+74. Sun et al. ChineseBERT: Chinese Pretraining Enhanced by Glyph and Pinyin Information (ACL 2021). https://arxiv.org/abs/2106.16038 ; character polysemy and context: https://arxiv.org/abs/2305.19928
+75. Nikolaev, Grotenhuis, Harel, Goldwasser. Classifier identification in Ancient Egyptian as a low-resource sequence-labelling task (2024). https://arxiv.org/abs/2407.00475
+76. Findings of the BabyLM Challenge: Sample-Efficient Pretraining on Developmentally Plausible Corpora (2023) and Findings of the Second BabyLM Challenge (2024). https://arxiv.org/abs/2504.08165 ; https://arxiv.org/abs/2412.05149
+77. BabyLM Turns 4 and Goes Multilingual: Call for Papers for the 2026 BabyLM Workshop. https://arxiv.org/abs/2602.20092
