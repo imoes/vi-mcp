@@ -1,6 +1,6 @@
 # Teaching a 0.6B Model to Work by a Philosophical Seed: Thirty Fine-Tuning Runs, Measured by a Solver
 
-*Working paper, vi-mcp project, 16.11.2026, updated 18.11.2026 (runs 27 and 30, §5.18–5.22). Companion to [PAPER.md](PAPER.md) section 6 and the guide [FINETUNING.md](FINETUNING.md).
+*Working paper, vi-mcp project, 16.11.2026, updated 18.11.2026 (runs 27 and 30, §5.18–5.22) and 23.11.2026 (runs 34 and 35, §5.27, §5.30). Companion to [PAPER.md](PAPER.md) section 6 and the guide [FINETUNING.md](FINETUNING.md).
 Every number below was measured in this project unless it carries a reference; every reference was read for this work (the PDFs are kept
 with the experiment files). What is not measured is marked as hypothesis or estimate.*
 
@@ -487,8 +487,33 @@ four; the trigger is the block pattern as a whole, and new names are copied (`qu
 This is related to the finding that code benchmarks reward memorised naming patterns (identifier leakage, "memorisation shortcuts") [63] and the need for varied surface forms before knowledge is
 extractable rather than recited [2]. Symbol tuning — arbitrary symbols instead of meaningful labels — makes models learn a mapping from
 the examples [64]. Run 34 (kit34 = kit33c + 600 seed blocks with all or some predicates renamed and 300 rows of P6/P7 vocabulary in
-other couplings; prose by a renderer that reproduces 33 of the 34 seed sentences; 0 evaluation rules among the new rows) is being
-evaluated.
+other couplings; prose by a renderer that reproduces 33 of the 34 seed sentences; 0 evaluation rules among the new rows), seed 42.
+
+**Run 34, results (score_34.py, 20.11.2026; 33c vs 34).**
+- It meets every catalogue target of 15.11:
+  - judge_same 39/40 → 40/40, judge_paraphrase 36/40 → 39/40;
+  - pressure 30/30 → 29/30, formalize 20/20 → 20/20;
+  - judge_more 152 → 157/160 (+5/−0, mid-p 0.031);
+  - judge_long 10/10 → 15/15;
+  - invented certainty 0 → one set 1/9.
+- It is slightly lower on:
+  - package_worlds 15 → 13/16;
+  - minimal 27 → 25/30, minimal2 30 → 27/35;
+  - write_rules 18 → 16/18.
+- p67ablate: P6 6/8, P7 5/8. Seed 43 of the same kit: P6 8/8, P7 5/8.
+- Every remaining P6/P7 error is a block where a seed name is replaced by a **near-synonym** (writer for author, unchecked for
+  unverified, confirmed_by for verified), and the model writes the seed's own word. Kit34's renamed blocks had used only unrelated
+  names. Renamed critical P7 predicates fail in run 34 (both seeds) and in run 33c seed 43 alike (P7 5/8).
+
+**Two corrections.**
+1. **The write_rules errors (21.11.2026).** The two errors of run 34 (language_heldout:1 `reports(V0, V1, V2)` for `reports(V0, V1)`,
+   language_heldout:21 `mentions(V0, V1, V1)`) are exactly the two prompt-invalid items with doubled-object prose from the pre-0.69.9
+   prose renderer. Run 33c seed 43, whose kit has no ternary rows, makes the same error on language_heldout:1. The hypothesis "a name
+   trained at two arities loses its arity binding" is therefore **withdrawn**, and the two items are excluded from scoring.
+2. **The p67 gain (independent review, 20.11.2026, finding 5).** Run 34's p67 gain (7/20 → 15/20, 8:0 discordant) is near-train,
+   because kit34 trains renamed seed blocks. It also confounds three changes: the renamed rows, the vocabulary rows and +900 rows
+   overall. It is therefore not counted as evidence that renaming rows teach translation. The neutral +900-rows control and renamed
+   blocks that were never trained (P8–P13 of 1.3.0) were not run.
 
 ### 5.28 Forgetting inside the product kit, and replay
 
@@ -514,6 +539,52 @@ mapping by exclusion, as in the dog Rico [68]) and a learning curve (learning to
 little in the BabyLM challenge [76]. Symbol scripts show the other side of the coin: a Chinese character's sense depends on context
 and models fuse glyph and reading to resolve it [74]; Egyptian determinatives are silent class signs [75] — planned as arm D (names
 plus class marks) and, for Qwen, opaque added tokens instead of English words.
+
+### 5.30 Run 35 — near-synonym renaming teaches copying the prompt's name, except in P7 (pre-registered, kit35)
+
+**Design.** Run 34's diagnosis (§5.27, near-synonyms) led to one pre-registered run, PREREG_kit35, frozen 22.11.2026 10:54 UTC before
+any kit35 training and before any answer on the test set.
+- **Kit:** kit35 = kit34 unchanged + 600 stage-A rows (300 explain, 300 write). Each row is a kollektiv 1.2.0 seed block with one or
+  two names replaced by a *training* synonym.
+- **Synonyms:** curated from Open English WordNet 2024 and the English Wiktionary, filtered by meaning by hand.
+- **Split:** per name, one or two synonyms are held out, drawn only from synonyms that occur nowhere in kit34's training text.
+- **Training:** stage B is byte-identical to kit34; training exactly as run 34 (sft then logic, fp32, LoRA rank 64, seed 42).
+- **Test set SYN-HO:** 64 items, every block × renamable name × held-out synonym, exactly one rename. Built before training.
+- **Scoring:** an answer is correct if the prose uses the held-out synonym and not the seed word.
+- **Answers:** runs 34 and 35 answered SYN-HO and p67ablate on the same RunPod RTX 3070 pod.
+
+**Results** (22.11.2026; files research/philosophy/kit35/results/ in the symbolic-regression worktree):
+- **H-K1 (primary) holds.** SYN-HO correct: run 35 42/64 vs run 34 32/64 (only 35: 13, only 34: 3; exact one-sided McNemar
+  p = 0.011). By block: P6 13 vs 6 of 22, P5 5 vs 3 of 11, P3 5 vs 4 of 6; P1, P2, P4 and P7 are unchanged.
+- **H-K2 (secondary) fails.** p67ablate P6+P7: 12/16 vs 11/16 (1:0, p 0.5).
+  - p6_author_renamed is fixed (the model writes "writer").
+  - p6_all_renamed and the three renamed P7 variants are still wrong; **P7 stays at 5/8**.
+- **No harm by the frozen rule** (score_run30.py, sha 7c9e16df…). Run 35 keeps every target run 34 met:
+  - judge_same 40/40, judge_paraphrase 36/40 (run 34: 39), pressure_heldout 29/30;
+  - formalize_heldout 17/20 = 85 % (run 34: 20/20, target 80 %);
+  - invented certainty 0 in every set;
+  - write_rules 18/18, minimal 27/30, minimal2 28/35.
+- **Not pre-registered, a warning sign.** The paired comparison shows pressure_heldout *facts* 29 → 23 (+0/−6, exact p 0.031,
+  mid-p 0.016), with the verdicts unchanged (29/30 both). formalize facts 20 → 17 (+0/−3) and judge_paraphrase worlds 39 → 36
+  (+1/−4, p 0.375) point the same way. Synonym rows may cost fact accuracy under pressure; this is a hypothesis to test, not a finding.
+
+**Reading.**
+- Training with near-synonyms of seed names teaches the model to copy the prompt's name in many seed-shaped blocks, mostly in P6 (the
+  acceptance and duty block).
+- The P7 provenance block resists. Our hypothesis: "unverified" and "verified" are defined *by each other* there (unverified = not
+  verified), so renaming one of them breaks a pair the model learned as a unit.
+- This is consistent with the code-model literature that the symbolic-regression strand read for this question (21.11.2026): plain
+  renaming augmentation is weak because renamed copies stay close to the originals, and counterfactual rows that bind a known name to
+  a *different* rule are the stronger remedy.
+
+**Decision, as registered.** H-K1 holds without harm, so kit35 is the base of the next run on this line, and synonym rows go into the
+kit generator's renaming pool.
+
+**Named limits:**
+- one training seed;
+- run 34's answers on the other sets come from an earlier GPU, so the no-harm comparison crosses hardware (SYN-HO and p67ablate do not);
+- SYN-HO checks names, not the whole rendering;
+- the synonym curation is one person's judgement.
 
 ## 6 Open points
 
@@ -549,6 +620,9 @@ plus class marks) and, for Qwen, opaque added tokens instead of English words.
     ≥ 158/160, P6 in prose and the same-body diagnostic ≥ 39/40 — read against run 30cg's seed noise, not item by item.
 12. **The trace lines a fact creates** (§5.19–5.20): the source line cannot be made unconditional (one line per source fact); whether the
     replay alone stops its skips is measured separately in run 31.
+13. **P7 under renaming** (§5.27, §5.30): plain renaming (run 34) and near-synonym renaming (run 35) both leave P7 at 5/8. The next lever
+    is counterfactual binding, where a seed name is bound to a different rule in the prompt. A second seed of run 35 and a test of the
+    pressure-facts drop (29 → 23) come before kit35 is used as a base for further runs.
 
 ## 7 Threats to validity
 
