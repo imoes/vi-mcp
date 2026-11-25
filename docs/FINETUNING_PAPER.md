@@ -657,6 +657,18 @@ LoRA, never abstains and invents host names (30 vs 26 of 297 answers). The proje
 comes from retrieval; neither fine-tuning nor the store carries facts. This leaves the seed path of this paper with its own job:
 the model learns how to *judge* (the seed), and the facts it judges come from outside.
 
+**Follow-up (25.11.2026, branch z11-integration of the vi-mcp repository: docs/RESULTS_I1.md, RESULTS_I2.md, RESULTS_I4M.md, all
+pre-registered).**
+- **I1.** The same provenance question asked of a symbolic QA pipeline answers exactly: drop one retrieved paragraph and solve again.
+  239 of 246 correct answers rest only on supporting paragraphs. The 3 that rest on a non-supporting paragraph are namesakes, i.e.
+  right for the wrong reason.
+- **I2.** Handed to the seed as `source`/`verified` facts, a multi-hop chain counts as one line, and "accepted" means that no single
+  forget changes the answer. All 321 verdicts are well defined.
+- **I4M.** On the VI's free-text answers, the symbolic check did not beat string match or an LLM self-check: 28 of 65 correct answers
+  falsely flagged, against 2 for the self-check. In 21 of those 28 cases the read facts held the right value. The gap is matching
+  text to facts, not reading.
+- Provenance is exact where the answer is itself derived from facts, and not yet where an agent writes the answer.
+
 ### 5.34 Run 35's pressure-facts drop is one held-out phrasing, not pressure (exploratory, 25.11.2026)
 
 §5.30 named a warning sign: pressure_heldout *facts* 29 → 23. All six lost items have the same single wrong line, and it has nothing to
