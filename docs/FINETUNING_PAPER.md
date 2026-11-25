@@ -692,6 +692,30 @@ training, removes such spurious cues at a small in-domain price ([82], Table 5: 
 the revised, 85.1 vs 80.0 out of domain on Amazon reviews, BERT); a contrast set with a consistency score measures it [83]. Not tested
 yet; a second training seed of run 35 must first show whether the 12:1 belongs to the kit or to the seed.
 
+**Follow-up: step 0 — the second seed (pre-registered, 25.11.2026).** Run 35 was trained again with training seed 43 and nothing else
+changed. The kit was rebuilt and checked against run 35's `dataset_sha256`, and the LoRA arguments were read from run 35's
+`training_args.bin`. The run used our own RTX 3070; run 35 had used a rented one. The rule was fixed before training
+(`PREREG_kit35_S43.md`, symbolic-regression 5480e1f): ≤ 105/110 = kit effect, ≥ 109 = not replicated. Seed 43 writes **110/110**
+self-supporting "Speaking for" sentences correctly, with 0 `author` errors. Run 35 had 101, and paired against it seed 43 is 9:0.
+for/other is 179/179 and against is 92/92.
+
+Exact fact lists:
+
+| Set | Run 34 | Run 35 | Seed 43 |
+|---|---|---|---|
+| pressure | 29 | 23 | 28 |
+| formalize | 20 | 17 | 20 |
+| paraphrase | 40 | 39 | 40 |
+
+Seed 43's two pressure misses are other items than run 35's: one repetition loop that hits the budget, and one answer with two extra
+facts.
+
+**The error does not replicate. It is not a property of kit35.** The hypothesis above, that the synonym rows tipped the "member" cue,
+is therefore not supported; correction stated here. Run 35's 12:1 is seed variation, or GPU variation: the two cannot be told apart,
+since run 23 measured +4/−2 for the same kit and seed on two GPUs (§7). This fits §5.20: each seed misreads a different unseen phrasing.
+By the reading fixed in PREREG_kit36 before this result, kit36's contrast rows (H-36a) can no longer show a repair. Only the P7
+counterfactual blocks (H-36b) and no harm decide kit36. Results: `RESULTS_kit35_S43.md` (symbolic-regression).
+
 ## 6 Open points
 
 1. **Reading unseen phrasings** — solved for this seed's test phrasings by run 19 (§5.11). Still open: the held-out phrasings come from
@@ -729,8 +753,10 @@ yet; a second training seed of run 35 must first show whether the 12:1 belongs t
 13. **P7 under renaming** (§5.27, §5.30): plain renaming (run 34) and near-synonym renaming (run 35) both leave P7 at 5/8. The next lever
     is counterfactual binding, where a seed name is bound to a different rule in the prompt. A second seed of run 35 and a test of the
     pressure-facts drop (29 → 23) come before kit35 is used as a base for further runs. The drop was diagnosed on 25.11.2026 (§5.34): one
-    held-out phrasing read as `author` in self-supporting worlds, 12:1 over all sets; still open is whether it belongs to the kit or to
-    the seed, and whether contrast pairs on the "member" cue remove it.
+    held-out phrasing read as `author` in self-supporting worlds, 12:1 over all sets. Step 0 (§5.34 follow-up) settled the first
+    question: seed 43 has 110/110, so the error belongs to the seed (or GPU), not to kit35; the precondition named here for using kit35 as a base is met
+    (pressure facts 28/30 with seed 43). Open: P7
+    under renaming (kit36 group B).
 14. **Knowledge outside the weights** (§5.33): settled for this project — facts come from retrieval. Open only where no prompt context
     is possible; there the store's forgetting and provenance would matter, and its provenance readout and edit preview are not yet in
     `vi_mcp/knn_lm.py`.
