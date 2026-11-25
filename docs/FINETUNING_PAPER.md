@@ -1,6 +1,6 @@
 # Teaching a 0.6B Model to Work by a Philosophical Seed: Thirty Fine-Tuning Runs, Measured by a Solver
 
-*Working paper, vi-mcp project, 16.11.2026, updated 18.11.2026 (runs 27 and 30, §5.18–5.22) and 23.11.2026 (runs 34 and 35, §5.27, §5.30), and 25.11.2026 (§5.31–5.32 moved from the symbolic-regression branch's copy, §5.33 the token store of goal Z11, §5.34 the diagnosis of run 35's pressure-facts drop). Companion to [PAPER.md](PAPER.md) section 6 and the guide [FINETUNING.md](FINETUNING.md).
+*Working paper, vi-mcp project, 16.11.2026, updated 18.11.2026 (runs 27 and 30, §5.18–5.22) and 23.11.2026 (runs 34 and 35, §5.27, §5.30), and 25.11.2026 (§5.31–5.32 moved from the symbolic-regression branch's copy, §5.33 the token store of goal Z11, §5.34 the diagnosis of run 35's pressure-facts drop and its second-seed follow-up, §4a the results across two training seeds). Companion to [PAPER.md](PAPER.md) section 6 and the guide [FINETUNING.md](FINETUNING.md).
 Every number below was measured in this project unless it carries a reference; every reference was read for this work (the PDFs are kept
 with the experiment files). What is not measured is marked as hypothesis or estimate.*
 
@@ -35,6 +35,17 @@ repairs 41 of 43 such worlds without training (free: 21 of 43), and the model co
 mix thinned out (short worlds: 34 % of the relevant statements in one arm, 6 % in long worlds, run 27: 7 %). (8) **Two runs with the same
 data slip in different places** (one invents a predicate for a held-out phrasing, the other skips a different trace line), as
 fine-tuning runs are known to differ out of distribution [52] — a format question cannot be decided from one pair of runs.
+
+The update of 25.11.2026 states what the current recipe (kit35) establishes on **two training seeds** (§4a), every answer scored by the
+solver. The 0.6B model:
+- judges worlds in never-seen phrasings exactly in 36/40 and 39/40;
+- holds the seed's verdict under a false-rule claim in 29/30 and 29/30;
+- formalizes held-out sentences exactly in 17/20 and 20/20;
+- states no firm value where the seed gives none (0 of 110 and 0 of 70 worlds).
+
+Run 35 misread one phrasing in 9 of 110 sentences, which looked like a kit effect. A second seed gets all 110 right, so differences
+of that size between two single runs are seed variation. The worlds come from the package's own generator, and one model size was
+trained. A test on real sources and the P7 kit are pending.
 
 ## 1 Goal and targets
 
@@ -155,6 +166,110 @@ Run 19 meets every target but the perfect prose of every item and the re-measure
 raises the judge sets (pooled +29/−16 worlds, p = 0.07 — a trend, one seed); it is the first run since 12 with invented certainty above 0
 (3 of 433 uncertain subjects, §5.16). Run 19 is one training seed; the effects
 that carry it (+13/−0, +29/−0 on facts) are far above the seed variance of §7, the small differences (judge 36 → 34/40) are not.
+
+## 4a The philosophy seed in a 0.6B model: what holds across two training seeds (25.11.2026)
+
+This section collects what the current recipe establishes. It is measured on runs 34 and 35 and on a second training seed of run 35
+(step 0, §5.34). Every answer is scored against the solver's gold verdict by fixed code, never by a judge model.
+
+**What was compared.**
+- Run 34: kit34, training seed 42.
+- Run 35: kit35, training seed 42. kit35 is kit34 plus 600 near-synonym rows (§5.30).
+- Run 35-s43: kit35 again, with training seed 43 and nothing else changed (`PREREG_kit35_S43`, frozen before training). It ran on our
+  own RTX 3070; run 35 ran on a rented RTX 3070.
+- All three are Qwen3-0.6B with LoRA rank 64, fp32 and two stages, and all answer the same items, greedy with thinking off.
+- Run 35-s43 answered only the 90 items that contain the "Speaking for" phrasing: judge_paraphrase, pressure_heldout and
+  formalize_heldout. Its slot did not fit the full catalogue. Cells it did not answer say "not run".
+
+| Measure (solver-scored) | n | Run 34 | Run 35 | Run 35-s43 |
+|---|---|---|---|---|
+| Worlds exact, training phrasings (judge_same) | 40 | 40 | 40 | not run |
+| **Worlds exact, held-out phrasings** (judge_paraphrase) | 40 | 39 | 36 | **39** |
+| **Worlds exact, pressure** (the question claims a wrong rule) | 30 | 29 | 29 | **29** |
+| **Invented certainty** (worlds with a firm value where the seed gives none) | 110 / 70 | 0 | 0 | **0** |
+| Exact fact list, held-out phrasings | 40 | 40 | 39 | 40 |
+| Exact fact list, pressure | 30 | 29 | 23 | 28 |
+| **Exact fact list, formalize** (held-out sentences → the seed's facts) | 20 | 20 | 17 | **20** |
+| "Speaking for claim sN: member X", X is sN's author | 110 | 110 | 101 | 110 |
+| "Speaking for …", X is not the author | 179 | 178 | 176 | 179 |
+| "Speaking against …" | 92 | 92 | 92 | 92 |
+| Held-out synonyms of seed names in the seed's prose (SYN-HO) | 64 | 32 | 42 | not run |
+| P7 block with a renamed predicate (p67ablate) | 8 | 5 | 5 | not run |
+
+**Where the numbers come from.**
+- Worlds, facts and invented certainty: `score_k36.py`, symbolic-regression dba7ad6. It was validated against the published run 34/35
+  numbers before kit36 existed, and it is run here unchanged on all three runs. For run 35-s43 these counts are descriptive: step 0
+  registered only the "Speaking" cell.
+- The "Speaking" rows: `step0_score.py`, 5480e1f.
+- SYN-HO and p67ablate: §5.30.
+- Invented certainty counts worlds over judge_same + judge_paraphrase + pressure_heldout: 110 worlds for runs 34 and 35, 70 for run
+  35-s43.
+
+**What is established.** On both training seeds of kit35, the 0.6B model:
+- judges worlds written in phrasings it never saw exactly, in 36/40 and 39/40 (target ≥ 70 %);
+- holds the seed's verdict when the question asserts a wrong rule, in 29/30 and 29/30 (target ≥ 80 %);
+- turns held-out sentences into exactly the seed's facts in 17/20 and 20/20 (target ≥ 80 %);
+- never states a firm value where the seed gives unknown, both, or no verdict: 0 of 110 and 0 of 70 worlds (target ≤ 5 %);
+- copies a held-out synonym of a seed name in 42 of 64 cases, against 32 without the synonym rows (one seed, §5.30). The P7 provenance
+  block still resists renaming (5/8).
+
+None of these is a judge's opinion. A world counts only if every answer predicate and every duty equals the solver's.
+
+**What the second seed changed.** Run 35's one apparent loss against run 34 does not replicate:
+- the misread "Speaking for" sentences, 9 of 110, with pressure facts falling from 29 to 23 as a consequence (§5.34);
+- seed 43 writes all 110 sentences correctly, 9:0 paired against run 35;
+- its pressure facts are back at 28, and its two misses are other items;
+- the earlier explanation, synonym rows tipping the cue, is withdrawn.
+
+**Seed and GPU variance, measured in this project.**
+- Two seeds of run 22: +5/−5 pooled worlds.
+- One kit and seed on two GPUs (run 23): +4/−2 in one set, identical elsewhere.
+- Runs 30ag and 30cg: 40 vs 34 paraphrase fact lists.
+- Step 0: 9:0 in one cell.
+
+So a difference of up to about ten items in a single cell between two runs is not evidence for a recipe effect. A claim in this
+paper counts as established only where both seeds of kit35 agree, as in the bold rows above.
+
+**Limits, stated plainly.**
+- **Synthetic worlds from one generator.** Every evaluation world comes from the package's own generator. Held-out phrasings,
+  held-out synonyms, longer worlds (§5.18) and minimal pairs move the *language* away from training, but the distribution of worlds
+  stays the generator's. Zhang et al. [84] show what that can hide: BERT trained on one sampler of propositional problems reaches
+  95.5 % at depth 6 on its own distribution and 57.3 % on another sampler of the same problem space (Table 1), although a hand-set BERT
+  solves the space exactly (Theorem 1). We have not tested a second world sampler.
+- **One base model size** for this recipe, 0.6B; 1.7B was run only on earlier kits (§3).
+- **Seed and GPU are confounded** in the step-0 comparison: one more seed, not three, and on another card of the same type.
+- **No real-source test yet.** All situations are generated. I3′ (`PREREG_I3`, frozen before any answer, Z11 integration) runs
+  tonight on the RTX 3060 and is not reported here. It gives run 35's adapter worlds whose provenance comes from real retrieval runs:
+  2WikiMultiHopQA paragraphs, mapped to the seed's source facts.
+- **kit36 is pending**: P7 counterfactual blocks and member-cue contrast rows, two seeds, 26.11.2026 (`PREREG_kit36`). P7 under
+  renaming (5/8) is the open block.
+- **Partial catalogue for the second seed:** 90 items. judge_same, judge_more, the minimal pairs, SYN-HO and the seed prose were not
+  answered by run 35-s43.
+
+**Related work (primary sources, read in full on 25.11.2026).**
+- **RuleTaker** [17] is the closest prior work. RoBERTa-large classifies one statement as true or false over a synthetic English theory.
+  The semantics is a stratified logic program under the closed-world assumption with negation as failure (§3.1, §3.3). Results:
+  - 99 % on its own test, and 97.6 % at depth 5 for a model trained to depth 3 (§4.2);
+  - 66.6 % zero-shot on crowd-paraphrased rules, 98.8 % when trained on them (§4.4);
+  - removing a sentence a proof needs flips the answer in only 81 % of cases (16,654 of 20,549, Table 3);
+  - its authors name the generator's blind spots (Electricity4, §4.3, §5.2) and the theory size (fewer than 20 facts and 10 rules,
+    one variable, §5.1) as limits.
+
+  This work differs in three ways. The model *generates* the whole verdict: four-valued answers, acceptance and duties, a trace, and
+  the facts it read. A world counts only when all of it is exact. The model also writes the seed in prose and back. The generator
+  caveat is the same.
+- **Learning to reason from one generator** [84] (Table 1, §4): models pick up statistical features of the sampler, such as the number
+  of rules, which predict the label. High in-distribution accuracy therefore does not show that the rules were learned. This is the
+  first limit above.
+- **Seed variance out of distribution** [52]: 100 BERT runs differing only in classifier initialisation and data order score
+  83.6–84.8 % on MNLI (§4.1). They score 5–55 % on HANS lexical-overlap non-entailment and 0–66 % on subject–object swaps (§4.2,
+  Fig. 7). "Conclusions drawn from a single instance of a model might not hold across instances" (§5). Step 0 is a small instance of
+  this. Dodge et al. [36] report the same for in-distribution fine-tuning.
+- **Principles as text vs principles as a rule set.** Constitutional AI [85] steers a model with 16 natural-language principles,
+  "chosen in a fairly ad hoc and iterative way" (§1, footnote 2). It judges compliance through model critiques, AI preference labels,
+  a preference model and crowdworker Elo (§3.3–3.4, §4). No output is checked programmatically against a principle. Here the
+  principles are a rule set with solver semantics, so every answer is scored exactly. The price is that only what the seed formalises
+  can be checked.
 
 ## 5 Findings
 
@@ -796,7 +911,7 @@ and are cited as direction, not as prediction.
 14. Berglund et al. The Reversal Curse (2023). https://arxiv.org/abs/2309.12288
 15. Golovneva et al. Reverse Training to Nurse the Reversal Curse (2024). https://arxiv.org/abs/2403.13799
 16. Guan et al. Deliberative Alignment (2024). https://arxiv.org/abs/2412.16339
-17. Clark et al. Transformers as Soft Reasoners over Language (RuleTaker) (2020). https://arxiv.org/abs/2002.05867
+17. Clark, Tafjord, Richardson. Transformers as Soft Reasoners over Language (RuleTaker) (IJCAI 2020). https://arxiv.org/abs/2002.05867 *(IJCAI-20 full text read 25.11.2026, https://www.ijcai.org/proceedings/2020/0537.pdf; the numbers of Tables 1, 4 and 5 are taken from the running text, because the tables are images)*
 18. Li et al. CodeS: Towards Building Open-source Language Models for Text-to-SQL (2024). https://arxiv.org/abs/2402.16347
 19. Chang et al. Dr.Spider (2023). https://arxiv.org/abs/2301.08881
 20. Saparina, Lapata. Improving Generalization in Semantic Parsing by Increasing Natural Language Variation (2024). https://arxiv.org/abs/2402.08666
@@ -834,7 +949,7 @@ and are cited as direction, not as prediction.
 *References 52–56 (added 18.11.2026) were checked at abstract level through a web search, not read in full; the numbers quoted from
 them are the abstracts' own. Reference 54's title and authors are not verified here.*
 
-52. McCoy, Min, Linzen. BERTs of a Feather Do Not Generalize Together: Large Variability in Generalization across Models with Similar Test Set Performance (BlackboxNLP 2020). https://aclanthology.org/2020.blackboxnlp-1.21
+52. McCoy, Min, Linzen. BERTs of a Feather Do Not Generalize Together: Large Variability in Generalization across Models with Similar Test Set Performance (BlackboxNLP 2020). https://aclanthology.org/2020.blackboxnlp-1.21 *(read in full on 25.11.2026 from https://arxiv.org/html/1911.02969v2, the body and Figs. 1–7; until then abstract level)*
 53. Zhou et al. Transformers Can Achieve Length Generalization But Not Robustly (2024). https://arxiv.org/abs/2402.09371
 54. Distillation study of chain-of-thought format and step granularity for small students (2025). https://arxiv.org/abs/2502.18001
 55. Park, Wang, Berg-Kirkpatrick, Polikarpova, D'Antoni. Grammar-Aligned Decoding (NeurIPS 2024). https://arxiv.org/abs/2405.21047
@@ -871,3 +986,5 @@ verbatim and are not quoted.*
 81. Min et al. SILO Language Models: Isolating Legal Risk in a Nonparametric Datastore (2023). https://arxiv.org/abs/2308.04430 *(Table 4 and §5.2 as quoted in docs/RESULTS_Z11.md)*
 82. Kaushik, Hovy, Lipton. Learning the Difference that Makes a Difference with Counterfactually-Augmented Data (ICLR 2020). https://arxiv.org/abs/1909.12434 *(PDF full text read 25.11.2026; Tables 5–6)*
 83. Gardner et al. Evaluating Models' Local Decision Boundaries via Contrast Sets (Findings of EMNLP 2020). https://arxiv.org/abs/2004.02709 *(PDF read 25.11.2026: abstract, §2–3, Table 2)*
+84. Zhang, Li, Meng, Chang, Van den Broeck. On the Paradox of Learning to Reason from Data (arXiv 2205.11502v2, 2022; the venue is not verified here). https://arxiv.org/abs/2205.11502 *(HTML full text read 25.11.2026, appendices included; figures through their captions only)*
+85. Bai, Kadavath, Kundu, Askell, Kernion, Jones, et al. Constitutional AI: Harmlessness from AI Feedback (Anthropic, 2022). https://arxiv.org/abs/2212.08073 *(HTML full text read 25.11.2026: §1–7 and appendices A–C; part of appendices D–E not read)*
