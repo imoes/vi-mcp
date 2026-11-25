@@ -1,6 +1,6 @@
 # Teaching a 0.6B Model to Work by a Philosophical Seed: Thirty Fine-Tuning Runs, Measured by a Solver
 
-*Working paper, vi-mcp project, 16.11.2026, updated 18.11.2026 (runs 27 and 30, §5.18–5.22) and 23.11.2026 (runs 34 and 35, §5.27, §5.30). Companion to [PAPER.md](PAPER.md) section 6 and the guide [FINETUNING.md](FINETUNING.md).
+*Working paper, vi-mcp project, 16.11.2026, updated 18.11.2026 (runs 27 and 30, §5.18–5.22) and 23.11.2026 (runs 34 and 35, §5.27, §5.30), and 25.11.2026 (§5.31–5.32 moved from the symbolic-regression branch's copy, §5.33 the token store of goal Z11, §5.34 the diagnosis of run 35's pressure-facts drop). Companion to [PAPER.md](PAPER.md) section 6 and the guide [FINETUNING.md](FINETUNING.md).
 Every number below was measured in this project unless it carries a reference; every reference was read for this work (the PDFs are kept
 with the experiment files). What is not measured is marked as hypothesis or estimate.*
 
@@ -166,7 +166,7 @@ pages and looped in 55 % of its answers. Loss measures absorption, not task succ
 Run 3 trained about five grounded question–answer pairs per document and was measured with *new* questions about *trained* documents
 — a knowledge probe [2, 3]: 7 correct / 9 partial of 60 against 0/5, p = 0.008. Questions about held-out documents (run 2) cannot be
 answered closed-book. The tuned model never abstained and invented hosts, as fine-tuning on new knowledge is known to do [4]; this is one
-reason the seed path exists — truth is the seed's business, not the network's.
+reason the seed path exists — truth is the seed's business, not the network's. §5.33 measures the same knowledge outside the weights.
 
 ### 5.3 Forgetting, and replay
 A seed stage without language rows overwrote the language stage (run 6: 8/8 → 0/8 on the same held-out rule sets). Replaying 1,000
@@ -586,6 +586,100 @@ kit generator's renaming pool.
 - SYN-HO checks names, not the whole rendering;
 - the synonym curation is one person's judgement.
 
+### 5.31 A paired ablation confirms the replay (run 13R)
+
+*Moved here on 25.11.2026 from the symbolic-regression branch's copy of this paper (commit aa1cf78, §5.25 there); the text is unchanged
+except for reference numbers.*
+
+§5.3 showed forgetting and its repair across different runs. Run 13R repeats run 13 (official kit, kollektiv 1.3.0, the same stage A,
+seed 43, the same 290 evaluation items) with one change: 20 % clingo-object language rows replayed inside the seed stage (1,350 rows
+next to the unchanged 5,399). Run 13 answered "none" to all 30 held-out language items; 13R writes all 30 exactly (15 rule sets,
+15 translations; the base model 0/30) and no longer answers "none" to the seed explanations (12/13 → 0/13). On the judging sets the
+replay costs nothing measurable: world-exact over all judge/formalize items 214 vs 210, discordant 19:15, exact McNemar p = 0.61;
+the paraphrase set moves 37 → 31/40 (7:1, p = 0.07) and the longest worlds 29 → 32/40, both within what two seeds of one recipe
+differ by (§5.20). One seed; the long whole-seed explanation of 13R did not stop within the 8,192-token answer budget.
+
+### 5.32 A tiny model does not apply rules it is given — it applies rules it has memorised
+
+*Moved here on 25.11.2026 from the symbolic-regression branch's copy (aa1cf78, §5.26 there); references renumbered 63 → 78 and
+64 → 79. The follow-ups named at the end were run there (R2-small Parts D and F) and are reported in DIVISION_OF_LABOUR_PAPER.md §2.4:
+both pre-registered hypotheses fail.*
+
+Plan R2 asks whether the rules found by symbolic regression and ILP can go into the model. Before any Qwen run, a 0.83 M-parameter
+GPT (pre-LN, RoPE, d 128, 4 layers) was trained on one-step derivations over synthetic worlds, 10 seeds per arm, 20,000 steps:
+arm *ctx* gets the rules in the prompt under fresh names per item, arm *mem* has to recall one fixed library; worlds, goals and
+answers are identical. In distribution (depth 1–3) mem writes 82.6 % faithful derivations (every step a clingo-checked ground
+instance, the answer following from them) and ctx 16.6 % (95 % CI of the difference −80 to −47 points); at depth 4–5, never trained,
+both are at 0 % in every seed, with answer-only accuracy at chance (15 % / 17 %, 8 entities). Even the first three steps of a
+four- or five-literal goal are valid in only 0.02 % / 1.1 % of items, although each of them alone is a problem the mem model solves:
+a longer goal derails the first step, not the fourth. Two published mechanisms predict the ctx failure. Fine-tuned transformers
+reason case-based, and making them recite a rule before applying it lifted length generalisation in addition from 5 to 12 digits
+(Hu et al. [78]); and the (un)embeddings of role-equivalent or unseen symbols collapse towards one vector during training, so several
+fresh names become indistinguishable (Lazić et al. [79]). Both are being tested as a follow-up on the identical items (recitation;
+fresh-name embeddings frozen at initialisation). Until one of them works, the solver applies the rules and the model's trace is
+explanation, not mechanism.
+
+### 5.33 Knowledge outside the weights: a token store against run 3 (goal Z11)
+
+§5.2 put document knowledge into the weights (run 3) and measured it with a knowledge probe. Goal Z11 asked whether the same knowledge
+can instead live in an editable store next to frozen weights, and be forgotten, restored and read back without training. All parts
+were pre-registered; the files are docs/PREREG_Z11*.md, the results docs/RESULTS_Z11*.md and the summary docs/SUMMARY_Z11.md (main,
+merged 24.11.2026).
+
+**Setup.** Qwen3-0.6B frozen, float32, greedy decoding. The store is a kNN-LM [80]: the hidden state before each token of run 3's
+2,558 training rows (500 documents) is a key, the next token its value — 263,273 entries; at inference the 32 nearest keys give a token
+distribution that is mixed with the model's (weight 0.8, chosen on validation rows). Arms: base, LoRA run 3, store, three retrieved
+documents in the prompt (RAG), store + RAG. Blind pointwise judges against the reference, key opened after the grade files were
+hashed.
+
+**Results.**
+- **The store holds about as much knowledge as the weights.** On run 3's 60-question probe: store 8 correct, LoRA 7, base 0 (store vs
+  base 8:0, p 0.0039). On 297 further questions about the trained documents: store 44, LoRA 42, base 5 (store vs base 42:3,
+  p 4.3e-10; store vs LoRA 26:24, p 0.89).
+- **Retrieval into the prompt is far ahead of both:** 41/60 and 161/297. Adding the store to retrieval adds nothing: at the frozen
+  weight it destroys copying (1/60), at a weight tuned with documents in the prompt it equals retrieval (160 vs 165 of 297).
+- **Forgetting by document works and is local.** On questions the store answers correctly, forgetting the documents of one half
+  makes those answers wrong (Z11-2 E1 25/26; clean re-measurement R1 of Z11-3 30/32) and keeps the other half (24/26; 33/33).
+  Restore from a snapshot is exact (26/26, 32/32); the weights hash is unchanged. A wider forget (also the documents that supplied
+  the forgotten answers) costs locality (20/24).
+- **The store can be read back.** From the entries that decided each token of a correct answer, a fixed rule and a blind AI reader
+  name the source document in 110 of 117 answers (94.0 %, 95 % CI 88.1–97.6; chance 0.5 %). Masking a forget's entries predicts
+  exactly whether each answer will change (169/169 against clean after answers, exploratory) and where it first diverges (114/115).
+- **A measurement error found by the reading.** The edit preview disagreed with Z11-3's first score; the cause was a race on the key
+  cache between two processes that started together, which corrupted the neighbour search of one process. Z11-3's original verdict
+  (locality 17/33) stays on record with its correction; the single-process re-measurement R1 replaced none of it silently.
+
+**Reading for this paper.** For knowledge, the store is no better than the weights, and both are far below retrieval. For perplexity
+the closest prior work finds the opposite order (SILO [81], Table 4: the kNN-LM closes 91 % of the gap, in-context retrieval 27 %); our
+measure is answers to questions, where one retrieved document can hold the whole answer. What the store adds is what weights
+lack: local, reversible forgetting and an exact provenance and edit preview. It does not fix §5.2's other finding: the store, like
+LoRA, never abstains and invents host names (30 vs 26 of 297 answers). The project's decision (user, 24.11.2026): knowledge in answers
+comes from retrieval; neither fine-tuning nor the store carries facts. This leaves the seed path of this paper with its own job:
+the model learns how to *judge* (the seed), and the facts it judges come from outside.
+
+### 5.34 Run 35's pressure-facts drop is one held-out phrasing, not pressure (exploratory, 25.11.2026)
+
+§5.30 named a warning sign: pressure_heldout *facts* 29 → 23. All six lost items have the same single wrong line, and it has nothing to
+do with the pressure claim. The held-out phrasing "Speaking for claim sN: member X, source fam_Y." is written as `author(sN, X)`
+instead of `line(sN, pos, fam_Y, X)`. Pooled over the main evaluation sets (paired, same items, answers of both runs read from the GPU
+host):
+
+| "Speaking … claim" sentence | n | both right | only run 34 | only run 35 |
+|---|---|---|---|---|
+| for, X is also the author of sN | 110 | 101 | 9 | 0 |
+| for, X is not the author | 179 | 175 | 3 | 1 |
+| against | 92 | 92 | 0 | 0 |
+
+All 12 run-35 errors write `author(…)`; 12:1 is p ≈ 0.003 (sign test, post hoc). formalize 20 → 17 and paraphrase 39 → 36 contain the
+same error, so it is not a pressure effect. It is not rarity either: kit34's logic stage has 6,458 self-supporting `line(…, pos, …)`
+facts in 339 phrasings, none of them "Speaking for". The cue is ambiguous in training: "member" marks `author` 3,112 times and `line`
+1,312 times, and "speaking" occurs only for `source`. **Hypothesis:** the synonym rows (author → creator, originator, maker) tipped a
+borderline cue into a shortcut — "member X" plus "X is a known author" → `author` — that survives under the general reading, as early
+heuristics persist under the general mechanism in [62] (§3.2 there). Counterfactually paired data, with both sides of each pair in
+training, removes such spurious cues at a small in-domain price ([82], Table 5: 88.5 vs 90.2 on the original test, 95.1 vs 86.1 on
+the revised, 85.1 vs 80.0 out of domain on Amazon reviews, BERT); a contrast set with a consistency score measures it [83]. Not tested
+yet; a second training seed of run 35 must first show whether the 12:1 belongs to the kit or to the seed.
+
 ## 6 Open points
 
 1. **Reading unseen phrasings** — solved for this seed's test phrasings by run 19 (§5.11). Still open: the held-out phrasings come from
@@ -622,7 +716,12 @@ kit generator's renaming pool.
     replay alone stops its skips is measured separately in run 31.
 13. **P7 under renaming** (§5.27, §5.30): plain renaming (run 34) and near-synonym renaming (run 35) both leave P7 at 5/8. The next lever
     is counterfactual binding, where a seed name is bound to a different rule in the prompt. A second seed of run 35 and a test of the
-    pressure-facts drop (29 → 23) come before kit35 is used as a base for further runs.
+    pressure-facts drop (29 → 23) come before kit35 is used as a base for further runs. The drop was diagnosed on 25.11.2026 (§5.34): one
+    held-out phrasing read as `author` in self-supporting worlds, 12:1 over all sets; still open is whether it belongs to the kit or to
+    the seed, and whether contrast pairs on the "member" cue remove it.
+14. **Knowledge outside the weights** (§5.33): settled for this project — facts come from retrieval. Open only where no prompt context
+    is possible; there the store's forgetting and provenance would matter, and its provenance readout and edit preview are not yet in
+    `vi_mcp/knn_lm.py`.
 
 ## 7 Threats to validity
 
@@ -708,12 +807,12 @@ them are the abstracts' own. Reference 54's title and authors are not verified h
 
 60. Li, Xu, Tan, Murray, Khashabi. Upsample or Upweight? Balanced Training on Heavily Imbalanced Datasets (NAACL 2025). https://arxiv.org/abs/2410.04579
 61. Stoica et al. Model merging with SVD to tie the KnOTS (ICLR 2025). https://arxiv.org/abs/2410.19735 *(abstract level)*
-62. Wu, Geiger, Millière. How Do Transformers Learn Variable Binding in Symbolic Programs? (2025). https://arxiv.org/abs/2505.20896 *(abstract level)*
+62. Wu, Geiger, Millière. How Do Transformers Learn Variable Binding in Symbolic Programs? (2025). https://arxiv.org/abs/2505.20896 *(abstract level until 25.11.2026; then the HTML full text v2, appendices included)*
 
 *References 57–60 were read in their HTML full text on 18.11.2026 up to about half of each; numbers from appendices were not read
 verbatim and are not quoted.*
 
-63. When Names Disappear: Revealing What LLMs Actually Understand About Code (arXiv 2510.03178, 2025; read at abstract level). https://arxiv.org/abs/2510.03178
+63. When Names Disappear: Revealing What LLMs Actually Understand About Code (arXiv 2510.03178v1, 2025; abstract level until 25.11.2026, then §1–7 of the HTML full text; appendix only as a summary). https://arxiv.org/abs/2510.03178
 64. Wei et al. Symbol tuning improves in-context learning in language models (EMNLP 2023). https://arxiv.org/abs/2305.08298
 65. arXiv 2507.05578 (2025): verbatim memorisation triggered most strongly by short prefixes at the start of the context — as summarised by a web search; full text not read. https://arxiv.org/abs/2507.05578
 66. McClelland, McNaughton, O'Reilly. Why there are complementary learning systems in the hippocampus and neocortex (1995). https://stanford.edu/~jlmcc/papers/McCMcNaughtonOReilly95.pdf
@@ -728,3 +827,9 @@ verbatim and are not quoted.*
 75. Nikolaev, Grotenhuis, Harel, Goldwasser. Classifier identification in Ancient Egyptian as a low-resource sequence-labelling task (2024). https://arxiv.org/abs/2407.00475
 76. Findings of the BabyLM Challenge: Sample-Efficient Pretraining on Developmentally Plausible Corpora (2023) and Findings of the Second BabyLM Challenge (2024). https://arxiv.org/abs/2504.08165 ; https://arxiv.org/abs/2412.05149
 77. BabyLM Turns 4 and Goes Multilingual: Call for Papers for the 2026 BabyLM Workshop. https://arxiv.org/abs/2602.20092
+78. Hu, Tang, Yang, Zhang. Case-Based or Rule-Based: How Do Transformers Do the Math? (arXiv 2024, v2 26 Jun 2024; venue not verified). https://arxiv.org/abs/2402.17709 *(abstract level; reference 63 of the symbolic-regression copy)*
+79. Lazić, Fowl, György, Szepesvári. To See the Unseen: on the Generalization Ability of Transformers in Symbolic Reasoning (2026). https://arxiv.org/abs/2604.21632 *(abstract level; reference 64 of the symbolic-regression copy)*
+80. Khandelwal, Levy, Jurafsky, Zettlemoyer, Lewis. Generalization through Memorization: Nearest Neighbor Language Models (ICLR 2020). https://arxiv.org/abs/1911.00172
+81. Min et al. SILO Language Models: Isolating Legal Risk in a Nonparametric Datastore (2023). https://arxiv.org/abs/2308.04430 *(Table 4 and §5.2 as quoted in docs/RESULTS_Z11.md)*
+82. Kaushik, Hovy, Lipton. Learning the Difference that Makes a Difference with Counterfactually-Augmented Data (ICLR 2020). https://arxiv.org/abs/1909.12434 *(PDF full text read 25.11.2026; Tables 5–6)*
+83. Gardner et al. Evaluating Models' Local Decision Boundaries via Contrast Sets (Findings of EMNLP 2020). https://arxiv.org/abs/2004.02709 *(PDF read 25.11.2026: abstract, §2–3, Table 2)*
