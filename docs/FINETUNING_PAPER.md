@@ -1,6 +1,6 @@
 # Teaching a 0.6B Model to Work by a Philosophical Seed: Thirty Fine-Tuning Runs, Measured by a Solver
 
-*Working paper, vi-mcp project, 16.11.2026, updated 18.11.2026 (runs 27 and 30, §5.18–5.22) and 23.11.2026 (runs 34 and 35, §5.27, §5.30), and 25.11.2026 (§5.31–5.32 moved from the symbolic-regression branch's copy, §5.33 the token store of goal Z11, §5.34 the diagnosis of run 35's pressure-facts drop and its second-seed follow-up, §4a the results across two training seeds). Companion to [PAPER.md](PAPER.md) section 6 and the guide [FINETUNING.md](FINETUNING.md).
+*Working paper, vi-mcp project, 16.11.2026, updated 18.11.2026 (runs 27 and 30, §5.18–5.22) and 23.11.2026 (runs 34 and 35, §5.27, §5.30), and 25.11.2026 (§5.31–5.32 moved from the symbolic-regression branch's copy, §5.33 the token store of goal Z11, §5.34 the diagnosis of run 35's pressure-facts drop and its second-seed follow-up, §4a the results across two training seeds), and 26.11.2026 (§4a: the first real-source test, I3′). Companion to [PAPER.md](PAPER.md) section 6 and the guide [FINETUNING.md](FINETUNING.md).
 Every number below was measured in this project unless it carries a reference; every reference was read for this work (the PDFs are kept
 with the experiment files). What is not measured is marked as hypothesis or estimate.*
 
@@ -45,7 +45,10 @@ solver. The 0.6B model:
 
 Run 35 misread one phrasing in 9 of 110 sentences, which looked like a kit effect. A second seed gets all 110 right, so differences
 of that size between two single runs are seed variation. The worlds come from the package's own generator, and one model size was
-trained. A test on real sources and the P7 kit are pending.
+trained. The first test on real sources (I3′, 26.11.2026) is mixed. On 321 worlds whose provenance comes from real retrieval runs,
+run 35's model is exact in 245 (76.3 %). That is below the registered 80 % but far above both shortcuts (47 and 1). It reads the
+facts exactly in 298 cases. When one statement has three unchecked sources, it often drops the verify and do-not-cite duties of one
+of them: 24 of 83 such worlds are exact. The P7 kit is pending.
 
 ## 1 Goal and targets
 
@@ -238,9 +241,19 @@ paper counts as established only where both seeds of kit35 agree, as in the bold
   solves the space exactly (Theorem 1). We have not tested a second world sampler.
 - **One base model size** for this recipe, 0.6B; 1.7B was run only on earlier kits (§3).
 - **Seed and GPU are confounded** in the step-0 comparison: one more seed, not three, and on another card of the same type.
-- **No real-source test yet.** All situations are generated. I3′ (`PREREG_I3`, frozen before any answer, Z11 integration) runs
-  tonight on the RTX 3060 and is not reported here. It gives run 35's adapter worlds whose provenance comes from real retrieval runs:
-  2WikiMultiHopQA paragraphs, mapped to the seed's source facts.
+- **One real-source test, and it misses its criterion.** I3′ (`PREREG_I3`, frozen before any answer, Z11 integration; results in
+  `RESULTS_I3`, z11-integration caa0ed0) gives run 35's adapter 321 worlds whose provenance comes from real retrieval runs:
+  2WikiMultiHopQA paragraphs, mapped to the seed's source facts, with real titles in sentences that state no fact.
+  - World exact is 245/321 = 76.3 % (Clopper–Pearson 71.3–80.9 %), so the registered ≥ 80 % fails.
+  - The model beats the majority verdict (47/321) and the "count every source as checked" shortcut (1/321): sign tests p < 10⁻⁵⁰,
+    Holm.
+  - Facts are exact in 298/321.
+  - By the number of unchecked sources for the one statement: two gives 216/233 (92.7 %), three gives 24/83 (28.9 %).
+  - Post hoc, not registered: 62 of the 76 misses keep the right acceptance and drop both duties of one unchecked source. In 59 of
+    those the facts are read exactly, so the reading holds and the derivation does not.
+  - Three unchecked sources for one statement occur in 15 of kit35's 16,636 training rows. That this count is out of distribution
+    is a hypothesis, not tested.
+  - The answers were generated on an RTX 3060, not the training card, and only for seed 42.
 - **kit36 is pending**: P7 counterfactual blocks and member-cue contrast rows, two seeds, 26.11.2026 (`PREREG_kit36`). P7 under
   renaming (5/8) is the open block.
 - **Partial catalogue for the second seed:** 90 items. judge_same, judge_more, the minimal pairs, SYN-HO and the seed prose were not
