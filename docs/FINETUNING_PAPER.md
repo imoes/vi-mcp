@@ -881,6 +881,102 @@ kollektiv's words, correctly.
 
 **Reporting rule.** The kit-37 measurement reports empty worlds apart, so that this effect is not mixed into the structure effects.
 
+### 5.36 The seed model maps sentences to fact templates: six structure breakers (kit 37, pre-registered, 28.11.2026)
+
+**Question.** The literalness check (§5.35) showed that kit 34/35's eval situations are literal: one sentence per fact, and every
+name is taken verbatim. Does the 0.6B model *read* a situation, or does it map each sentence onto a trained fact template? A model
+that reads should not care how the same facts are spread over sentences.
+
+**Design.** Pre-registered before any answer existed: `PREREG_kit37.md`, frozen at symbolic-regression 3a7095c.
+- 40 fresh kollektiv 1.2.0 worlds with 2–3 statements each; none of them occurs among the 4,264 training worlds.
+- Each world is rendered in 8 ways, all from the training render table:
+  - **C:** the control, 1 sentence per fact.
+  - **B1:** two facts merged into one sentence.
+  - **B2:** a statement or instance is referred to by "that statement" / "the same instance".
+  - **B3:** facts of one predicate aggregated ("s1 and s2 …").
+  - **B4:** C plus 2 near-miss sentences that state no fact.
+  - **B5:** one fact split over two sentences.
+  - **B6:** a cross-sentence chain ("the same instance that made …").
+  - **R:** C with one verdict-relevant sentence removed.
+- That gives 320 items.
+- Every rendering is unit-tested to state exactly the gold facts. Two blind checks were done: 18/20, the two B6 forward
+  references were fixed, then 20/20.
+- Three stage-B adapters answered, with no training: run 34 and run 35 decide, and run 35 with seed 43 is reported as seed variation.
+- Primary measure: world_exact (§4a). Exact McNemar of each B against C on the same worlds, Holm over the 6 subsets.
+- "Structure effect" requires C > B with Holm p < 0.05 in both deciding runs.
+- Answers, the scorer and the decision rule are recorded in `RESULTS_kit37.md` (symbolic-regression 00ebbd9b … 1d0b3d7e). The
+  coordinator's recount of `scores_kit37.json` is byte-identical.
+
+**Result.** The control holds: 40/40 world_exact in run 34, 40/40 in run 35 and 39/40 for seed 43.
+
+| world_exact | run 34 | run 35 | seed 43 | McNemar, C only : B only (run 34; run 35) |
+|---|---|---|---|---|
+| C | 40/40 | 40/40 | 39/40 | |
+| B1 merge | 25/40 | 23/40 | 34/40 | 15:0; 17:0 |
+| B2 reference | 0/40 | 1/40 | 0/40 | 40:0; 39:0 |
+| B3 aggregate | 7/40 | 6/40 | 7/40 | 33:0; 34:0 |
+| B4 near-miss sentences | 24/40 | 20/40 | 25/40 | 16:0; 20:0 |
+| B5 split | 27/40 | 28/40 | 29/40 | 13:0; 12:0 |
+| B6 chain | 23/40 | 28/40 | 29/40 | 17:0; 12:0 |
+
+- All six subsets show a **structure effect**: Holm p ≤ 0.001 in both runs.
+- In runs 34 and 35, no B item is right where its C item is wrong.
+- Seed 43 points the same way everywhere, but its B1 loss is smaller (6:1, Holm p 0.125).
+- Items with at least one invented fact: C 0, B4 22 and 25.
+- Removal R: the verdict differs from the same model's C verdict in 85 % and 87.5 % of worlds. That is "sentence-sensitive" by the
+  descriptive threshold taken from RuleTaker §4.2 [17], where 81 % flip. Yet R is right against the reduced gold in only 25/40 and
+  26/40.
+- The `messung` sentence of §5.35 occurs in 0 of 960 answers. Only 1 world has an empty statement, so this does not refute §5.35.
+
+**Reading.** The pre-registered hypothesis H1 (sentence → fact template mapping) holds in every part it predicted. H2 (a
+semantic reading, no effect in B1–B5) is rejected.
+- This fits the "statistical features" account of learning to reason from data [84]: near-perfect accuracy in distribution, and
+  failure on another sampling of the same problem space.
+- It holds for these adapters, this package and 40 worlds per subset. The minimum detectable effect is 8:0 discordant pairs at the
+  worst Holm rank.
+- The new words in B3–B6 cannot be fully separated from the structure.
+
+**Post hoc, data-informed hypotheses** (`RESULTS_kit37.md` Part B, `DIARY_Z4.md`). Each was found after the scores existed. None is
+a result until a pre-registered test.
+1. **B2: non-existing statement names.**
+   - Under B2 the Facts block often names statements that are not in the world (s4, s7, sB, s). Where it uses an existing
+     statement, the first-mentioned one is most frequent in run 35 (140 of 316 swapped atoms), but not in run 34 (60 of 353).
+   - The size depends on the counting definition. Lines with a non-world statement name (run 34 / run 35 / seed 43):
+
+     | Definition | run 34 | run 35 | seed 43 |
+     |---|---|---|---|
+     | **D1**: lines whose first argument matches `s\w*` | 225/588 | 108/589 | 295/538 |
+     | **D2**: all lines, any argument matching `s[0-9A-Za-z]+` | 124/627 | 45/628 | 31/575 |
+     | **D2s**: D2 plus the bare `s` | 206/627 | 114/628 | 302/575 |
+
+   - C and R are 0 under every definition. Seed 43 also has B1 62/1347 (D2), of which 1,035 lines come from three budget-hit
+     loops.
+   - Script: `count_nonworld_names.py`, sha256 7d90be90….
+   - Measured: in the user texts of stages A and B, "that statement" occurs 93 and 62 times, always as a complementiser ("certifies
+     that statement sX …") and never as an anaphor. B2 is therefore an untrained construction. This is closer to a learned
+     positional prior [91] than to the human first-mention bias, which LLMs reproduce only in part [92].
+2. **The verdict and the Facts block come apart.**
+   - B5 has the right verdict with wrong facts in 27–28 worlds.
+   - R has exactly the reduced facts but the wrong verdict in 14–15 worlds.
+   - The trace may read parts of the prompt again instead of its own block. This matches "intermediate structures … function as
+     influential context rather than stable causal mediators" [88], and unfaithful explanations [86, 87].
+3. **Author prior.**
+   - When `author(s, i)` is removed, the Facts block omits it, but the trace still writes "i must not confirm s". Removed authors
+     get a wrong verdict in 11 of 11 in runs 34 and 35. Other removals are almost always right (25 of 26 in run 34).
+   - Measured: in training, statements with `line` or `source` facts but no `author` are 0 of 1,813 (stage A) and 0 of 15,171
+     (stage B).
+   - "Every statement has an author" is a shortcut opportunity in the sense of [89] and a statistical feature in the sense of [84].
+
+**Next.** These hypotheses are tested by kit 38, decided by the user on 28.11.2026; nothing has run yet.
+- It uses intervention on a forced Facts block with the prompt fixed, following the COR/CNF protocol of [88]. The solver gives
+  the exact target for every edit, which avoids the accuracy confound named in [90].
+- Its arms:
+  - E1: drop a non-author atom;
+  - E2: swap the author;
+  - E3: no author, n = 40;
+  - E4: the gold block forced on B2.
+- An identity calibration on 10 fresh worlds comes first: it must reach ≥ 9/10 per adapter, otherwise the run is invalid.
+
 ## 6 Open points
 
 1. **Reading unseen phrasings** — solved for this seed's test phrasings by run 19 (§5.11). Still open: the held-out phrasings come from
@@ -1038,3 +1134,10 @@ verbatim and are not quoted.*
 83. Gardner et al. Evaluating Models' Local Decision Boundaries via Contrast Sets (Findings of EMNLP 2020). https://arxiv.org/abs/2004.02709 *(PDF read 25.11.2026: abstract, §2–3, Table 2)*
 84. Zhang, Li, Meng, Chang, Van den Broeck. On the Paradox of Learning to Reason from Data (arXiv 2205.11502v2, 2022; the venue is not verified here). https://arxiv.org/abs/2205.11502 *(HTML full text read 25.11.2026, appendices included; figures through their captions only)*
 85. Bai, Kadavath, Kundu, Askell, Kernion, Jones, et al. Constitutional AI: Harmlessness from AI Feedback (Anthropic, 2022). https://arxiv.org/abs/2212.08073 *(HTML full text read 25.11.2026: §1–7 and appendices A–C; part of appendices D–E not read)*
+86. Turpin, Michael, Perez, Bowman. Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting (NeurIPS 2023). https://arxiv.org/abs/2305.04388 *(PDF full text read 28.11.2026: abstract, §1–2)*
+87. Lanham et al. Measuring Faithfulness in Chain-of-Thought Reasoning (Anthropic, 2023). https://arxiv.org/abs/2307.13702 *(PDF full text read 28.11.2026: §2.3–2.5, §3)*
+88. Somov, Chaichuk, Ershov, Vafin, Seleznyov, Panchenko, Tutubalina. Breaking the Chain: A Causal Analysis of LLM Faithfulness to Intermediate Structures (arXiv 2603.16475v2, 2026; venue not verified). https://arxiv.org/abs/2603.16475 *(PDF full text read 28.11.2026: abstract, §1, §3.1–3.3, §4 opening, tool case study)*
+89. Geirhos et al. Shortcut Learning in Deep Neural Networks (Nature Machine Intelligence 2020). https://arxiv.org/abs/2004.07780 *(PDF read 28.11.2026: the shortcut definition and taxonomy section)*
+90. Bentham, Stringham, Marasović. Chain-of-Thought Unfaithfulness as Disguised Accuracy (TMLR 06/2024). https://arxiv.org/abs/2402.14897 *(PDF read 28.11.2026: abstract, §1)*
+91. Ko, Lee, Kim, Kim, Kang. Look at the First Sentence: Position Bias in Question Answering (EMNLP 2020). https://arxiv.org/abs/2004.14602 *(PDF read 28.11.2026: abstract, §1–3; authors as printed in the arXiv PDF header)*
+92. Lam, Zeng, Zhang, You, Voigt. Large Language Models Are Partially Primed in Pronoun Interpretation (arXiv 2305.16917v1, 2023; venue not verified). https://arxiv.org/abs/2305.16917 *(abstract only, 28.11.2026)*
