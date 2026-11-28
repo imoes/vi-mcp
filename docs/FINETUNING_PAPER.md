@@ -844,6 +844,43 @@ since run 23 measured +4/−2 for the same kit and seed on two GPUs (§7). This 
 By the reading fixed in PREREG_kit36 before this result, kit36's contrast rows (H-36a) can no longer show a repair. Only the P7
 counterfactual blocks (H-36b) and no harm decide kit36. Results: `RESULTS_kit35_S43.md` (symbolic-regression).
 
+### 5.35 Run 35 answers kollektiv's empty worlds in the other package's words (post hoc, 28.11.2026)
+
+**How it was found.** A post hoc literalness check (`POSTHOC_literalness_Z4.md`, symbolic-regression 6268fae → 50c4182) checked
+per item the run-35 errors of its least literal third. Two of the three are not the "Speaking for" error of §5.34.
+
+**The error.**
+- Both items are worlds with no evidence at all: only `author` and `closed`.
+- The fact lines are exact, but the verdict is the "unknown" sentence of the *other* stage-B package, `messung`: "s1 is not
+  measured. Reason: the closed view has no deciding measurement."
+- kollektiv's sentence would be "s1 stays unresolved. Reason: the closed view shows no evidence."
+- With it, the `confirm` duty is lost. In one item (`judge_more:137`) a second statement is dropped too.
+
+**Where the sentence comes from.**
+- It occurs 182 times in kit34's logic stage (`kit34_logic.jsonl`, sha256 863f6970…), all in `messung` rows (judge 139, pressure 43).
+- It occurs 0 times in stage A.
+- Both runs trained on the same stage B.
+
+**How often (all 9 untagged eval worlds without `line` or `source` facts):**
+
+| Run | Worlds answered with the `messung` sentence |
+|---|---|
+| run 34 | 1 of 9 |
+| run 35 | 7 of 9 |
+| run 35, seed 43 (step 0; it answered only 3 of the 9) | 0 of 3 |
+
+Two of those three are items that run 35 answers with the `messung` sentence (`judge_paraphrase:21`, `:37`). Seed 43 answers both in
+kollektiv's words, correctly.
+
+**Reading (post hoc, hypothesis).**
+- This is interference between the two packages of stage B on the one case where `messung` and kollektiv share a shape: a closed
+  view with nothing in it.
+- The paired seed-43 items point to the same seed or GPU variation as §5.34, not to kit35. With n = 2 that is not shown.
+- It does not depend on how literal the prompt is.
+- A test would be a second seed on all 9 empty worlds, or a package tag on the judge prompt. Neither is planned yet.
+
+**Reporting rule.** The kit-37 measurement reports empty worlds apart, so that this effect is not mixed into the structure effects.
+
 ## 6 Open points
 
 1. **Reading unseen phrasings** — solved for this seed's test phrasings by run 19 (§5.11). Still open: the held-out phrasings come from
