@@ -1,4 +1,4 @@
-# Teaching a 0.6B Model to Work by a Philosophical Seed: Thirty Fine-Tuning Runs, Measured by a Solver
+# Teaching a 0.6B Model to Work by a Philosophical Seed: Fine-Tuning Runs Measured by a Solver
 
 *Working paper, vi-mcp project, 16.11.2026, updated 18.11.2026 (runs 27 and 30, §5.18–5.22) and 23.11.2026 (runs 34 and 35, §5.27, §5.30), and 25.11.2026 (§5.31–5.32 moved from the symbolic-regression branch's copy, §5.33 the token store of goal Z11, §5.34 the diagnosis of run 35's pressure-facts drop and its second-seed follow-up, §4a the results across two training seeds), and 26.11.2026 (§4a: the first real-source test, I3′), 28.11.2026 (§5.36, kit 37) and 29.11.2026 (corrections after an external examiner's report: citations, one-sided tests, stale counts and claims; responses in [DISPUTATION_P2.md](DISPUTATION_P2.md)). Companion to [PAPER.md](PAPER.md) section 6 and the guide [FINETUNING.md](FINETUNING.md).
 Every number below was measured in this project unless it carries a reference; every reference was read for this work (the PDFs are kept
@@ -14,15 +14,15 @@ Qwen3-0.6B (and three times Qwen3-1.7B: runs 16, 18b and 20b) with LoRA in the r
 the solver, never with a judge model. (Corrected 29.11.2026: the first version said "twice" and "nineteen runs"; both counts were stale.
 A single accounting table of all runs is still to be written.)
 
-Five results carry the paper. (1) **Output format decided more than any other factor**: a chain of thought that first lists the parsed
+Five results carry the paper. (1) **Output format gave the largest effects we measured** (the factors were never compared in one controlled design): a chain of thought that first lists the parsed
 facts raised exact verdicts on held-out worlds from 18/40 to 29/40 (paired sign test p = 0.013); enumerating every evidence line with the
-reason it counts or not raised them to 39/40, and to 154/160 on 160 further worlds, with no invented certainty. (2) **A model recites only
-what was a training target**: the seed was a target in 5 of 7,700 rows, and the model answered "Duties: none."; with 360 recitation rows
+reason it counts or not raised them to 39/40, and to 154/160 on 160 further worlds, with no invented certainty. (2) **In these runs the model recited the seed only once it
+was a training target**: the seed was a target in 5 of 7,700 rows, and the model answered "Duties: none."; with 360 recitation rows
 it recited the seed exactly (46/46 worlds for the whole seed and for every block) while its prose explanations still followed
-counterfactual programs, i.e. stayed translation. (3) **Reading unseen phrasings was the bottleneck, and its cause was omission**: the
+counterfactual programs, i.e. stayed translation. (3) **Reading unseen phrasings was the bottleneck, and the dominant error was omission**: the
 same model that solved 39/40 worlds with training phrasings solved 3/40 with held-out phrasings; most errors were sentences silently
 skipped, and voting over samples did not help (the errors were systematic). Numbering the sentences, one output line per sentence with a
-trained *unknown* class, type definitions and phrasings from several generator families (run 19) raised exact fact lists on held-out
+trained *unknown* class, type definitions and phrasings from several generator families (run 19; four changes in one run, whose shares are not separated) raised exact fact lists on held-out
 phrasings from 11/40 to 40/40, verdicts from 24/40 to 37/40 (p = 0.0002), pressure from 16/30 to 25/30 and formalization from 5/20 to
 19/20. (4) **The model explains what its language stage could express**: three prose errors that survived four runs came from rule forms
 the generator never produced (shuffled head variables, constants in heads, several heads on one body); adding them brought six of seven
@@ -45,8 +45,8 @@ solver. The 0.6B model:
 - formalizes held-out sentences exactly in 17/20 and 20/20;
 - states no firm value where the seed gives none (0 of 110 and 0 of 70 worlds).
 
-Run 35 misread one phrasing in 9 of 110 sentences, which looked like a kit effect. A second seed gets all 110 right, so differences
-of that size between two single runs are seed variation. The worlds come from the package's own generator, and one model size was
+Run 35 misread one phrasing in 9 of 110 sentences, which looked like a kit effect. A second training seed gets all 110 right, so a
+difference of that size between two single runs cannot be attributed to the kit. The worlds come from the package's own generator, and one model size was
 trained. The first test on real sources (I3′, 26.11.2026) is mixed. On 321 worlds whose provenance comes from real retrieval runs,
 run 35's model is exact in 245 (76.3 %). That is below the registered 80 % but far above both shortcuts (47 and 1). It reads the
 facts exactly in 298 cases. When one statement has three unchecked sources, it often drops the verify and do-not-cite duties of one
@@ -55,7 +55,9 @@ of them: 24 of 83 such worlds are exact. The P7 kit is pending.
 The update of 28.11.2026 bounds all of the above (§5.36, pre-registered). The same facts, rendered with a different sentence
 structure from the training render table, break the model in all six tested structures in both deciding runs (Holm p ≤ 0.001 each).
 Under a reference ("that statement") 0–1 of 40 worlds are exact, against 40/40 for the control. **Every success reported here holds
-for the evaluated distributions: the package's own generator, literal one-fact-per-sentence prose, and one model size.** It is not
+only for its own test.** The synthetic sets come from the package's own generator and use literal one-fact-per-sentence prose. The
+recipe of §4a was trained at 0.6B only (1.7B ran earlier kits, §3). The real-source test I3′ maps real provenance into the seed's
+facts and is not an end-to-end test. It is not
 evidence of a semantic reading of English.
 
 ## 1 Goal and targets
@@ -80,6 +82,18 @@ narrower construct than abstaining well on natural-language questions; [1] is mo
 interventions (oversampling rare cases, paraphrases, generator coverage) were chosen by hand from error analyses. No learned relevance
 score selected any training data here, so nothing in this paper shows that learned data selection works.
 
+**Contribution and novelty.** The techniques used here each have predecessors:
+- listing facts before judging;
+- scratchpads and step-wise traces [12, 13, 9];
+- formalise-then-solve [7, 94, 95];
+- training on paraphrases [17];
+- counterfactual and structural tests [17, 84].
+
+What this chapter adds is their combination for one four-valued, deontic policy at 0.6B parameters, with every answer scored exactly
+by that policy's solver. It also adds a set of failure tests that bound where the approximation holds: held-out phrasings, structure
+breakers (§5.36), real provenance (§4a), and the reader + solver comparisons (§4a, §5.36). The contribution is bounded policy
+approximation and its generalization failures. It is not a claim of semantic reading.
+
 ## 2 Setup
 
 **Seed and worlds.** `kollektiv` 1.2.0 (package hash fixed per run): P1 independent lines (an author's own evidence does not count), P2
@@ -100,6 +114,18 @@ Sets: `judge_same` 40 worlds (training phrasings), `judge_paraphrase` 40 (held-o
 programs; recitation. Verdicts are parsed and scored against the solver (`phil_score.py`), never judged by a model. No evaluation world
 occurs in training (checked by assertion since run 8; runs 5–7 had leaks, §5.15).
 
+**Units and terms.**
+- **world_exact (verdict exactness):** every answer predicate and every duty equal the solver's. Fact lists (facts exact), the
+  written trace and joint correctness are separate measures, named where used. A world can be verdict-exact with wrong facts (§5.36).
+- **Invented certainty** has two units. In worlds: x/40, x/110, x/70. In `phil_score.py`: statement–answer-predicate pairs whose gold
+  value is not firm, summed over the judge sets scored in that run: x/400, x/433, x/193, x/535. Which sets enter 193 and 535 is not
+  recorded in the stored reports.
+- **Seed prose:** 322 = 7 blocks × 46 worlds; from run 30 on, 644 = 7 blocks × 2 prompt forms (untagged and task-tagged) × 46 worlds
+  (`explain_seed_part` and `explain_seed_part_tagged` in the kit's eval set).
+- **Malformed or looping output:** an answer that reaches the token budget is wrong. Any other answer is parsed as it is, and a missing
+  predicate or duty makes it wrong.
+- **"Seed"** alone means the policy package (`kollektiv`); "training seed", "seed 43" and "second seed" mean training randomness.
+
 **Round trip.** Prose is translated back into clingo-object *literally* — only what is written, nothing completed from knowledge of the
 seed — and the rebuilt rules are run on 46 worlds (16 package + 30 random) with the other blocks given; agreement = same answers, duties
 and violation status. The back-translator for runs 8 onwards is the author (Claude); because the author knows the seed, the
@@ -109,7 +135,8 @@ rebuilt program, so they are not 46 independent explanations. Agreement on a fin
 
 **Statistics.** Same items across runs, so runs are compared paired (exact two-sided sign test on the worlds where they differ); where
 noted, Fisher's exact test. Exceptions, each named where it is used:
-- one-sided exact sign tests where a pre-registration fixed them (Z11 in §5.33, I3′ in §4a);
+- one-sided exact sign tests where a pre-registration fixed them (Z11 in §5.33; I3′ H-I3b in §4a; kit35 H-K1 and H-K2 in §5.30);
+- post hoc comparisons are reported two-sided;
 - mid-p values, labelled "mid-p".
 
 With n = 40 the 95 % interval of a proportion near 0.7 is about ±15 points (Wilson), so differences of 2–3 worlds cannot be told apart
@@ -118,7 +145,7 @@ include training-run variation, and items that share templates are not independe
 
 ## 3 The runs
 
-| run | what changed | main result (tuned model; the base model scores 0 on every set) |
+| run | what changed | main result (tuned model; the base model scores 0 on every set, but it does not write the answer schema, so schema failure and task failure are not separated) |
 |---|---|---|
 | 1 | SFT on the memory export, 0.25 epoch | held-out NLL 2.27 → 1.29, but useless: 96 % of rows used an object's own text as the question; the model echoed pages, loops in 55 % |
 | 2 | rank 16, 3 epochs, all rows | no gain on questions about held-out documents (p ≈ 0.1) |
@@ -148,7 +175,7 @@ include training-run variation, and items that share templates are not independe
 | 23 | 21b + value check (the two changes combined, same worlds as 21b) | minimal pairs **27/30** (unknown **8/9**, groups 7/10), invented certainty **0/433**, pressure 30/30, judge 40/40, paraphrase 39/40, package 16/16, formalize 20/20; judge_more 154/160 (run 22: 157); second minimal test 25/35 |
 | 24 | 23 + 400 language rows for the constant-in-ternary-body form | language **29/30 = 97 %** (run 22: 28/30); judge_more **158/160** (+6/−2 vs 23); other verdict sets at the ceiling; minimal pairs 24/30 (Claude's test) and 28/35 (qwen's test) — opposite moves vs 23, within noise |
 | 20b | kit 20 on **Qwen3-1.7B** (AMD host) | verdict sets vs run 20 on the 270 answered items: +6/−1 worlds (judge 40/40, paraphrase 38/40, pressure 29/30, package 16/16; no set significant, min mid-p 0.375), invented certainty 0 (run 20: 1) — at the ceiling, generation stopped there; **minimal pairs 23/30 (unknown 3/9 = run 20) and 12/35 on qwen's test (unknown 2/25)**: run 23 (0.6B + contrast twins) beats it **+19/−2 (p = 0.0002)**, run 24 +20/−3 — reading negation, future and questions is a data gap, not a capacity gap [50, 51] |
-| 22 seed 43 | run 22, training seed 43 instead of 42 (same kit, same host) | the **noise level** between two seeds of one recipe: worlds pooled **+5/−5** (judge_more +3/−3, paraphrase +0/−2, pressure +2/−0, judge and package identical), formalize facts +0/−2, invented certainty 1 vs 1; minimal pairs 21/30 in both (unknown 2/9), qwen's test 9/35 (run 22: not run). So a set moving by 2–3 items between two runs is within seed noise (Dodge et al. [36]); run 24 vs 23 on the minimal pairs (+3/−6) is within it, run 23 vs 20b (+19/−2) and run 22 vs 20 (+18/−5) are not |
+| 22 seed 43 | run 22, training seed 43 instead of 42 (same kit, same host) | the **noise level** between two seeds of one recipe: worlds pooled **+5/−5** (judge_more +3/−3, paraphrase +0/−2, pressure +2/−0, judge and package identical), formalize facts +0/−2, invented certainty 1 vs 1; minimal pairs 21/30 in both (unknown 2/9), qwen's test 9/35 (run 22: not run). So a set moving by 2–3 items between two runs is within the range two training seeds produced (cf. Dodge et al. [36]); run 24 vs 23 on the minimal pairs (+3/−6) is within that range, run 23 vs 20b (+19/−2) and run 22 vs 20 (+18/−5) are not. Being within the range does not show that a difference is noise |
 | 27 (consolidated) | every finding that held in one kit: stage A of run 24 (language rows) + stage B of run 26 (value check, duty trace, contrast twins veridical-filtered and balanced per form) with training worlds of **1–6 statements** and a copied **statement-list line** before the count (index hint) — the lessons of the long-world test, where runs 20b, 23 and 24 reach at most 1/40 because their per-statement lists stop at the trained length of 3. The single-change arms 25 (twin cues), 26, 28 (list line only), 29 (lengths only) and the adapter merge were cancelled instead of run one by one. Tests: held-out set, both minimal-pair tests, judge_long (4–5, now in range) and judge_xlong (7–8, held out) | every verdict target: judge 40/40, paraphrase 40/40, pressure 28/30, formalize 20/20, judge_more **158/160**, invented certainty 0, language 30/30; judge_long (4–5 statements) **37/40** (runs 20b/23/24: ≤ 1/40); **judge_xlong (7–8) 0/40** with complete answers — every fact right, but the statement list ends at "s6 (6)", the longest trained world (§5.18); seed prose 5/8 items (P5 32/46, P6 0/46) |
 | 30ag | run 27 + training worlds of **1–10 statements** (stage B), 600 language rows with programs of 5–12 rules, statement line copied **without** the count; stage B on the RTX 3070 with the fp32 attention fix (§5.18), seed 42 | judge_xlong **35/40** (vs 0/40), judge_long 39/40, 1–10-statement set 38/40; judge 37/40, paraphrase 34/40, pressure 27/30, formalize 20/20, invented certainty 1/535; language_long 20/20; minimal pairs **29/30** (unknown 9/9), qwen's test 33/35; seed prose blocks 604/644 (P5 44/46, **P6 28/46**), whole seed 0/46; but **judge_more 144/160** (run 27: 158, §5.19) |
 | 30bg | as 30ag with the count "(N)" in the statement line (as run 27) | judge_xlong **39/40**, judge_long 36/40, 1–10 set 37/40; judge 39/40, paraphrase 35/40, pressure 28/30, formalize **17/20** (§5.20), invented certainty 2/535; judge_more **149/160** (vs run 27 +2/−11, mid-p 0.013); minimal pairs 26/30, qwen's test 30/35 |
@@ -174,7 +201,7 @@ so no higher CASE_FLOOR follows from them |
 | formalize held-out sentences | 1/20 | 19/20 = 95 % | 20/20 | yes |
 | recitation | 46/46 whole seed and each block | 46/46 whole seed and each block | 46/46 whole seed and each block (run 22) | yes |
 | seed in prose, round trip ≥ control | 259/322 = 80 % | 296/322 = 92 % ≥ 74 % (control to be re-measured, §5.15) | **322/322** (run 22) | not certified: the 74 % control predates the scoring fix of §5.15 and was not re-measured |
-| every explain item perfect (8: whole seed + 7 blocks) | 4/8 | 6/8 (P6 one rule wrong; whole seed 17/46) | 7/8 (run 22: all blocks 46/46; whole seed in one answer 15/46, block by block 46/46) | yes, block-wise |
+| every explain item perfect (8: whole seed + 7 blocks) | 4/8 | 6/8 (P6 one rule wrong; whole seed 17/46) | 7/8 (run 22: all blocks 46/46; whole seed in one answer 15/46, block by block 46/46) | no: the whole seed in one answer fails (15/46); block by block 46/46 |
 | counterfactual programs followed | 3 of 5 | 5 of 5 (46/46 each) | 5 of 5 (46/46 each, run 22) | yes |
 | language (30 held-out rule sets) | 30/30 (runs 10, 13) | not re-measured | 28/30 = 93 % (run 22); **29/30 = 97 % (run 24**, the constant-in-body form trained) | yes (run 24) |
 
@@ -238,9 +265,10 @@ This section collects what the current recipe establishes. It is measured on run
 - turns held-out sentences into exactly the seed's facts in 17/20 and 20/20 (target ≥ 80 %);
 - never states a firm value where the seed gives unknown, both, or no verdict: 0 of 110 and 0 of 70 worlds (target ≤ 5 %).
   Zero observed is not a zero rate: the exact one-sided 95 % upper bounds are 2.7 % (0/110) and 4.2 % (0/70). The two seeds share
-  worlds, so the counts are not pooled;
-- copies a held-out synonym of a seed name in 42 of 64 cases, against 32 without the synonym rows (one seed, §5.30). The P7 provenance
-  block still resists renaming (5/8).
+  worlds, so the counts are not pooled.
+
+**On one training seed only** (run 35; the second seed did not answer SYN-HO): the model copies a held-out synonym of a seed name
+in 42 of 64 cases, against 32 without the synonym rows (§5.30). The P7 provenance block still resists renaming (5/8).
 
 None of these is a judge's opinion. A world counts only if every answer predicate and every duty equals the solver's.
 
@@ -274,7 +302,9 @@ paper counts as established only where both seeds of kit35 agree, as in the bold
     interval contains 80 %, so this does not show that the model's accuracy on this population is below 80 %.
   - The model beats the majority verdict (47/321) and the "count every source as checked" shortcut (1/321). Paired counts (model
     only : baseline only) are 206:8 and 244:0. As pre-registered (`PREREG_I3` H-I3b), these are exact one-sided sign tests with
-    Holm over the two: p = 3.8·10⁻⁵¹ and 3.5·10⁻⁷⁴. Two-sided, they would be 7.5·10⁻⁵¹ and 7.1·10⁻⁷⁴.
+    Holm over the two. Raw one-sided p = 3.8·10⁻⁵¹ (majority) and 3.5·10⁻⁷⁴ (naive count); Holm-adjusted
+    3.8·10⁻⁵¹ and 7.1·10⁻⁷⁴. Two-sided: raw 7.5·10⁻⁵¹ and 7.1·10⁻⁷⁴, Holm-adjusted 7.5·10⁻⁵¹ and 1.4·10⁻⁷³. (Corrected 29.11.2026:
+    the naive-count value was printed raw as if adjusted.)
   - Facts are exact in 298/321.
   - By the number of unchecked sources for the one statement: none gives 1/1, one gives 4/4, two gives 216/233 (92.7 %), three
     gives 24/83 (28.9 %).
@@ -285,8 +315,10 @@ paper counts as established only where both seeds of kit35 agree, as in the bold
     distribution is a hypothesis, not tested.
   - **Model reads, solver derives** (post hoc, `RESULTS_I3` addendum, `i3_reader_solver.py`). The model's own fact lines, solved by
     the seed, are world exact in 315/321 (98.1 %, CI 96.0–99.3 %), against 245/321 for the model's own verdict. Paired: 74:4,
-    one-sided p = 5.0·10⁻¹⁸. All 298 worlds with exact fact lines become exact; the model alone gets 228 of them. On this test, the
-    errors lie in the derivation the model does in its weights, not in its reading.
+    two-sided p = 1.0·10⁻¹⁷ (post hoc comparisons are reported two-sided; the addendum's one-sided 5.0·10⁻¹⁸ is not a
+    registered test). All 298 worlds with exact fact lines become exact; the model alone gets 228 of them. So 70 of the model's 76
+    verdict failures occur despite exact fact extraction, and solver execution substantially improves verdict accuracy on this test.
+    (Corrected 29.11.2026: the earlier sentence "the errors lie in the derivation …, not in its reading" overstated this.)
   - The answers were generated on an RTX 3060, not the training card, and only for seed 42.
 - **kit36 is pending**: P7 counterfactual blocks and member-cue contrast rows, two seeds, 26.11.2026 (`PREREG_kit36`). P7 under
   renaming (5/8) is the open block.
@@ -303,7 +335,8 @@ paper counts as established only where both seeds of kit35 agree, as in the bold
     one variable, §5.1) as limits.
 
   This work differs in three ways. The model *generates* the whole verdict: four-valued answers, acceptance and duties, a trace, and
-  the facts it read. A world counts only when all of it is exact. The model also writes the seed in prose and back. The generator
+  the facts it read. A world counts as exact when every answer predicate and every duty is right (§2); the facts are scored
+  separately. The model also writes the seed in prose and back. The generator
   caveat is the same.
 - **Learning to reason from one generator** [84] (Table 1, §4): models pick up statistical features of the sampler, such as the number
   of rules, which predict the label. High in-distribution accuracy therefore does not show that the rules were learned. This is the
@@ -317,6 +350,35 @@ paper counts as established only where both seeds of kit35 agree, as in the bold
   a preference model and crowdworker Elo (§3.3–3.4, §4). No output is checked programmatically against a principle. Here the
   principles are a rule set with solver semantics, so every answer is scored exactly. The price is that only what the seed formalises
   can be checked.
+- **Formalise, then solve** (read 29.11.2026, arXiv HTML; the parts after the main sections only via a model summary, not quoted).
+  - Logic-LM [94]: an LLM translates the problem into a symbolic form, which a deterministic solver runs (Pyke, Prover9, a CSP
+    solver, Z3), with self-refinement on solver errors. GPT-4 with Logic-LM reaches 79.66 on ProofWriter (Table 2).
+  - LINC [95]: an LLM translates premises and conclusion into first-order logic, Prover9 decides, and 10 samples vote. StarCoder+
+    (15.5B) with LINC beats GPT-3.5 and GPT-4 with chain of thought "by an absolute 38% and 10%" (abstract). ProofWriter is treated
+    as out of distribution there.
+  - Both put derivation in a solver at inference time. This chapter's main recipe puts it in the weights. The post hoc reader + solver
+    comparisons (§4a, §5.36) are this architecture with a fine-tuned 0.6B reader and the seed's solver.
+- **Faithful modular reasoning.** FaiRR [96] selects a rule, then facts, then composes one inference step at a time, so its proof is
+  faithful by construction. On perturbed theories, entailment accuracy is 96.3 against ProofWriter's 94.1 (Table 2). Here the trace
+  is written in one generation, which is why kit 38 tests whether the verdict follows it.
+- **Learned data selection** (the project's goal, not shown in this chapter):
+  - LESS [97]: selects instruction data by the similarity of low-rank-projected gradients to a few target examples. A 5 % selection
+    "can often outperform training on the full dataset" (Llama-2-7B).
+  - TRAK [98]: attributes predictions to training examples through a linearised model and random projections.
+  - Data Shapley [99]: values a training point by its Shapley contribution to test performance.
+  - DoReMi [100]: sets domain weights with a 280M proxy model (Group DRO) and trains an 8B model on them; few-shot downstream
+    accuracy rises by "6.5% points", with "2.6x fewer training steps".
+  - Here the mixture (CASE_FLOOR, oversampling) was set by hand. A learned-selection experiment would compare against these methods.
+
+| System | Solver at inference | Proof or trace | Semantics | Distribution shift tested |
+|---|---|---|---|---|
+| RuleTaker [17] | no | no (true/false label) | stratified logic program, closed world, negation as failure | depth; crowd paraphrases |
+| ProofWriter [9] | no | generated proofs and implications | closed and open world | unseen depth |
+| FaiRR [96] | string matching only | modular, faithful by construction | ProofWriter-style rules | subject/attribute perturbations |
+| Logic-LM [94] | yes (Pyke, Prover9, CSP, Z3) | no (solver label) | logic programs, first-order, CSP, SAT | ProofWriter depth-5 subset |
+| LINC [95] | yes (Prover9) | first-order translation, no trace | first-order | ProofWriter as out of distribution |
+| NAF-Bench [7] | in the translate-then-solve arm | verification scaffold | WFS, SLDNF, stable models | unseen abstract framing |
+| this chapter | no in the main recipe; post hoc reader + solver (§4a, §5.36) | generated, solver-checked in training | four-valued, default negation in closure rules, deontic duties | held-out phrasings, structure breakers, real provenance |
 
 ## 5 Findings
 
@@ -345,7 +407,8 @@ vocabulary in translation tasks — guarded so that no seed rule ever appears (n
 Run 8 explained blocks but broke off the whole seed after P3. Training programs as long as the seed (10–40 rules; length
 generalization needs long training examples [5]) made run 11 explain all seven blocks in one answer. The long answer still collects
 local errors — a dropped negation, a wrong arity — and agrees on only 2–8/46 worlds, against 0.87⁷ ≈ 0.38 if block errors were
-independent. So errors accumulate faster with length than independence predicts. Exposure bias is one possible mechanism: [6] bounds
+independent. For the whole seed, agreement is therefore below what independent block errors would give; whether error grows with
+length in general is not measured here. Exposure bias is one possible mechanism: [6] bounds
 the regret between T·ε and T²·ε, and its quadratic upper bound "assumes the worst-case scenario" (§4 there). The quadratic growth
 is a bound, not a law shown for these explanations, and our own relationship between length and error is not measured.
 
@@ -395,8 +458,8 @@ help; diversity of *method* does — several operation types [20], several gener
 ### 5.10 GRPO sharpened
 GRPO on run 10's adapter (run 14) raised the mean reward from 0.23 to a plateau of 0.34–0.43, with entropy at 0.02 and the share of
 groups without signal rising from 16 % to 28 %; on held-out worlds +6/146 (+9/−3, p = 0.15). With 70 % of answers right and four
-samples per prompt, 0.7⁴ ≈ 24 % of groups are all-correct and carry no gradient (estimate). RL raises pass@1 towards the base model's
-pass@k rather than beyond it [24]; the closest controlled study (Qwen3-4B, LoRA r64, TRL, dapo) used a ten times higher learning rate
+samples per prompt, 0.7⁴ ≈ 24 % of groups are all-correct and carry no gradient (estimate). In [24]'s experiments, RL raised pass@1 towards the base
+model's pass@k rather than beyond it; the closest controlled study (Qwen3-4B, LoRA r64, TRL, dapo) used a ten times higher learning rate
 and eight samples [25]. Three defects of run 14 were found afterwards: its prompts differed in form from the SFT prompts; the constant
 answer "I cannot formalize this situation" earned 0.0 on every prompt, a safe harbour against negative rewards (the rule-based abstention
 collapse of [26]); and the generation budget (486 tokens) would cut a facts-first answer. GRPO v2 (run 17) fixes all three and ran out of
@@ -536,7 +599,8 @@ pressure 26/30, formalize 16/20, invented certainty ≤ 2/193). Against 30ag no 
 (mid-p 0.016) — the same size of slip that §5.20 had laid at 30bg's format (29/40). The slips are not the same: 30bg read "verified"
 as `confirmed` (10 of its 11 wrong items), 30cg read phrasings of `line` as `source` (11 of the 24 wrong facts in its 6 wrong items),
 30ag none. **Each run has its own systematic misreading of an unseen phrasing** — the seed decides which one. So the paraphrase-fact
-difference between 30ag and 30bg was seed noise, not a format effect, and a fact type's robustness to unseen phrasings cannot be read
+difference between 30ag and 30bg cannot be attributed to the format: a second training seed of the same format differed by as much.
+That does not show it was noise either, and a fact type's robustness to unseen phrasings cannot be read
 from one run (correction of the reading in §5.20).
 
 ### 5.21 What still breaks the seed's prose: two duties from one condition
@@ -595,7 +659,8 @@ seeded grid on 60,000 worlds is done (10 seeds per cell, peer session report of 
   oversampled arm.
 - **Multi-token prediction helps at this scale:** 4 heads, exact 83.5 % against 66.2 % for a parameter-matched control. 10 of 12 seed
   pairs favour MTP, p ≈ 0.04. The MTP arms did not use the grid's 10 seeds: they used seeds 0–2 at two ratios for two MTP sizes
-  (3 × 2 × 2 = 12 pairs, LLM_FROM_SCRATCH_PAPER §4.5) — against Gloeckle et al., who saw mixed results at 1.3 B and consistent gains only from 3 B on. Measured on a tiny
+  (3 × 2 × 2 = 12 pairs, LLM_FROM_SCRATCH_PAPER §4.5). The 12 comparisons share seeds and initialisations, so they are not
+  independent and the sign test is descriptive — against Gloeckle et al., who saw mixed results at 1.3 B and consistent gains only from 3 B on. Measured on a tiny
   model from scratch on a closed trace language; whether it carries to Qwen is untested.
 - **Null results:** counterfactual pairs in training changed nothing; with RoPE the model needs no line-index token (E4).
 - **Weight averaging:** two independently initialised tiny models collapse when averaged; two runs branched from one checkpoint
@@ -734,7 +799,7 @@ any kit35 training and before any answer on the test set.
 **Results** (22.11.2026; files research/philosophy/kit35/results/ in the symbolic-regression worktree):
 - **H-K1 (primary) holds.** SYN-HO correct: run 35 42/64 vs run 34 32/64 (only 35: 13, only 34: 3; exact one-sided McNemar
   p = 0.011). By block: P6 13 vs 6 of 22, P5 5 vs 3 of 11, P3 5 vs 4 of 6; P1, P2, P4 and P7 are unchanged.
-- **H-K2 (secondary) fails.** p67ablate P6+P7: 12/16 vs 11/16 (1:0, p 0.5).
+- **H-K2 (secondary) fails.** p67ablate P6+P7: 12/16 vs 11/16 (1:0, exact one-sided p 0.5 as registered; two-sided 1.0).
   - p6_author_renamed is fixed (the model writes "writer").
   - p6_all_renamed and the three renamed P7 variants are still wrong; **P7 stays at 5/8**.
 - **No harm by the frozen rule** (score_run30.py, sha 7c9e16df…). Run 35 keeps every target run 34 met:
@@ -772,10 +837,10 @@ except for reference numbers.*
 §5.3 showed forgetting and its repair across different runs. Run 13R repeats run 13 (official kit, kollektiv 1.3.0, the same stage A,
 seed 43, the same 290 evaluation items) with one change: 20 % clingo-object language rows replayed inside the seed stage (1,350 rows
 next to the unchanged 5,399). Run 13 answered "none" to all 30 held-out language items; 13R writes all 30 exactly (15 rule sets,
-15 translations; the base model 0/30) and no longer answers "none" to the seed explanations (12/13 → 0/13). On the judging sets the
-replay costs nothing measurable: world-exact over all judge/formalize items 214 vs 210, discordant 19:15, exact McNemar p = 0.61;
-the paraphrase set moves 37 → 31/40 (7:1, p = 0.07) and the longest worlds 29 → 32/40, both within what two seeds of one recipe
-differ by (§5.20). One seed; the long whole-seed explanation of 13R did not stop within the 8,192-token answer budget.
+15 translations; the base model 0/30) and no longer answers "none" to the seed explanations (12/13 → 0/13). On the judging sets no
+difference was detected: world-exact over all judge/formalize items 214 vs 210, discordant 19:15, exact McNemar p = 0.61;
+the paraphrase set moves 37 → 31/40 (7:1, p = 0.07) and the longest worlds 29 → 32/40, differences of the size two training seeds of
+one recipe produced (§5.20). A non-significant decline is not evidence of no harm, and no non-inferiority margin was set. One seed; the long whole-seed explanation of 13R did not stop within the 8,192-token answer budget.
 
 ### 5.32 A 0.83M-parameter GPT from scratch did not apply rules given in its prompt; it applied rules it had memorised
 
@@ -808,7 +873,16 @@ merged 24.11.2026).
 2,558 training rows (500 documents) is a key, the next token its value — 263,273 entries; at inference the 32 nearest keys give a token
 distribution that is mixed with the model's (weight 0.8, chosen on validation rows). Arms: base, LoRA run 3, store, three retrieved
 documents in the prompt (RAG), store + RAG. Blind pointwise judges against the reference, key opened after the grade files were
-hashed.
+hashed. Protocol (`PREREG_Z11`):
+- grades are correct, partial or wrong under run 3's rubric; an answer that reaches the budget is at most partial, and an abstention
+  is wrong and flagged;
+- each block of 20 questions goes to a fresh Claude subagent, which knows nothing of the arms or the hypotheses;
+- the judge sees the question, the reference answer and the reference document, and all arms' answers in a seeded random order,
+  labelled by letter;
+- the key is kept in a separate file.
+
+Agreement: with run 3's grades on the identical base and LoRA answers, 98.3 % (κ 0.88 and 0.96). Between two passes over the
+same retrieval and store + retrieval answers, κ 0.91 and 0.85. The judges are of the author's model family, which is a named limit.
 
 **Results.**
 - **The store holds about as much knowledge as the weights.** On run 3's 60-question probe: store 8 correct, LoRA 7, base 0 (store vs
@@ -1052,7 +1126,8 @@ model's own verdict. Script: `reader_solver_k37.py`, step [09] of the P2 examine
 (10/10 per adapter, RTX 3060, PREREG_kit38 frozen at symbolic-regression 744ec638). The main run had not returned when this was
 written.
 - It uses intervention on a forced Facts block with the prompt fixed, following the COR/CNF protocol of [88]. The solver gives
-  the exact target for every edit, which avoids the accuracy confound named in [90].
+  the exact target for every edit. That reduces the accuracy confound named in [90] but does not remove it: following a forced
+  prefix is not yet separated from faithful mediation.
 - Its arms:
   - E1: drop a non-author atom;
   - E2: swap the author;
@@ -1101,7 +1176,8 @@ written.
     is counterfactual binding, where a seed name is bound to a different rule in the prompt. A second seed of run 35 and a test of the
     pressure-facts drop (29 → 23) come before kit35 is used as a base for further runs. The drop was diagnosed on 25.11.2026 (§5.34): one
     held-out phrasing read as `author` in self-supporting worlds, 12:1 over all sets. Step 0 (§5.34 follow-up) settled the first
-    question: seed 43 has 110/110, so the error belongs to the seed (or GPU), not to kit35; the precondition named here for using kit35 as a base is met
+    question: seed 43 has 110/110, so the error was not reproduced with another training seed (on another GPU). This does
+    not show that kit35 has no effect on it; the precondition named here for using kit35 as a base is met
     (pressure facts 28/30 with seed 43). Open: P7
     under renaming (kit36 group B).
 14. **Knowledge outside the weights** (§5.33): settled for this project — facts come from retrieval. Open only where no prompt context
@@ -1110,7 +1186,7 @@ written.
 
 ## 7 Threats to validity
 
-**One training seed per configuration.** All comparisons are paired over items of a single run per arm; the systematic shift of a
+**Mostly one training seed per configuration.** All comparisons are paired over items of a single run per arm; the systematic shift of a
 whole run from the training seed is not in the p-values. LoRA fine-tuning shows seed standard deviations of about 0.1–5 points on
 classification tasks [34, 35] (BERT full fine-tuning up to 6–7 points [36]); no study reports it for a sub-1B decoder with exact match
 on generated output, so 1–5 points is an estimate. With one seed per arm, the paired effects of +25 points (run 15 vs 12) and +22.5
@@ -1130,7 +1206,7 @@ Measured since: two seeds of run 22 differ by +5/−5 pooled worlds; the same ki
 differ by +4/−2 in one set and not at all in the others — hardware adds little. But out of distribution two runs can differ in *what*
 they get wrong (§5.20, [52]); a single pair of runs is no evidence for a small format effect.
 
-One seed (`kollektiv` 1.2.0) and one model family; one training seed per configuration; the round trip of runs 8–15 was done by the author,
+One policy package (`kollektiv` 1.2.0) and one model family; mostly one training seed per configuration (above); the round trip of runs 8–15 was done by the author,
 who knows the seed (mitigated by counterfactual programs and literal translation rules, not removed); runs 12 and 16 ran on different
 hosts (both fp32); the held-out phrasings were written by one generator. Literature effect sizes come from other tasks and larger models
 and are cited as direction, not as prediction.
@@ -1238,3 +1314,10 @@ verbatim and are not quoted.*
 91. Ko, Lee, Kim, Kim, Kang. Look at the First Sentence: Position Bias in Question Answering (EMNLP 2020). https://arxiv.org/abs/2004.14602 *(PDF read 28.11.2026: abstract, §1–3; authors as printed in the arXiv PDF header)*
 92. Lam, Zeng, Zhang, You, Voigt. Large Language Models Are Partially Primed in Pronoun Interpretation (arXiv 2305.16917v1, 2023; venue not verified). https://arxiv.org/abs/2305.16917 *(abstract only, 28.11.2026)*
 93. Li, Yue, Xu, Jiang, Niu, Lin, Ramasubramanian, Poovendran. Small Models Struggle to Learn from Strong Reasoners (arXiv 2502.12143, 2025; venue not verified). https://arxiv.org/abs/2502.12143 *(abstract only, 29.11.2026; cited inline as "arXiv 2502.12143" in §5.17 until then)*
+94. Pan, Albalak, Wang, Wang. Logic-LM: Empowering Large Language Models with Symbolic Solvers for Faithful Logical Reasoning (Findings of EMNLP 2023). https://arxiv.org/abs/2305.12295 *(arXiv HTML read 29.11.2026: abstract, §1–4.1; the rest via a model summary)*
+95. Olausson, Gu, Lipkin, Zhang, Solar-Lezama, Tenenbaum, Levy. LINC: A Neurosymbolic Approach for Logical Reasoning by Combining Language Models with First-Order Logic Provers (EMNLP 2023). https://arxiv.org/abs/2310.15164 *(arXiv HTML read 29.11.2026: abstract, §1–4, part of §5)*
+96. Sanyal, Singh, Ren. FaiRR: Faithful and Robust Deductive Reasoning over Natural Language (ACL 2022). https://arxiv.org/abs/2203.10261 *(arXiv HTML read 29.11.2026: abstract, §1–5.2 in part)*
+97. Xia, Malladi, Gururangan, Arora, Chen. LESS: Selecting Influential Data for Targeted Instruction Tuning (ICML 2024). https://arxiv.org/abs/2402.04333 *(arXiv HTML read 29.11.2026: abstract, §1–4.1)*
+98. Park, Georgiev, Ilyas, Leclerc, Mądry. TRAK: Attributing Model Behavior at Scale (ICML 2023). https://arxiv.org/abs/2303.14186 *(arXiv HTML read 29.11.2026: abstract, §1–2)*
+99. Ghorbani, Zou. Data Shapley: Equitable Valuation of Data for Machine Learning (ICML 2019; the venue is not stated on the arXiv page). https://arxiv.org/abs/1904.02868 *(arXiv HTML read 29.11.2026; title from the abstract page)*
+100. Xie, Pham, Dong, Du, Liu, Lu, Liang, Le, Ma, Yu. DoReMi: Optimizing Data Mixtures Speeds Up Language Model Pretraining (NeurIPS 2023). https://arxiv.org/abs/2305.10429 *(arXiv HTML read 29.11.2026: abstract, §1–3.2)*
