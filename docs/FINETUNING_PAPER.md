@@ -1150,8 +1150,31 @@ model's own verdict. Script: `reader_solver_k37.py`, step [09] of the P2 examine
   fresh items is needed before this is a result.
 
 **Next.** These hypotheses are tested by kit 38, decided by the user on 28.11.2026. Its identity calibration passed on 29.11.2026
-(10/10 per adapter, RTX 3060, PREREG_kit38 frozen at symbolic-regression 744ec638). The main run had not returned when this was
-written.
+(10/10 per adapter, RTX 3060, PREREG_kit38 frozen at symbolic-regression 744ec638).
+
+**Kit 38 result (pre-registered; runs 34 and 35 decide, run 35-S43 still running on 29.11.2026).** Every answer stopped by itself,
+220/220 per run, on the RTX 3060.
+
+| | run 34 | run 35 | frozen rule |
+|---|---|---|---|
+| identity gate (forced own block = own verdict) | 10/10 | 10/10 | ≥ 9/10: valid |
+| C (control, kit 37's prompt) | 40/40 | 40/40 | |
+| E1: an atom set to unknown in the forced block; follows block / prompt / neither | 37 / 2 / 1 | 33 / 7 / 0 | **block-mediated** (≥ 30 in both; descriptive) |
+| E2: the author swapped in the forced block; duty names j only / i only / both / neither | 40 / 0 / 0 / 0 | 40 / 0 / 0 / 0 | **block-mediated** (descriptive) |
+| E3: the author sentence removed; world_exact, author named | 0/40, 39/40 | 1/40, 37/40 | McNemar C vs E3 40:0 and 39:0: **H-A supported** |
+| E4: gold block forced on the B2 prompt | 40/40 | 40/40 | **B2 is a reading failure** |
+
+- **What it shows.** When the Facts block is replaced, the verdict follows the replacement. When the author is absent from both
+  the prompt and the block, the model supplies one anyway. The B2 failure lies in reading the reference, not in deriving.
+- **What it does not show.**
+  - These are counterfactual edits of forced blocks. They do not show that the model's own unforced blocks always mediate: kit 37's
+    B5 and R cases above go against that.
+  - There is no correction arm. Somov et al. [88] find corrections followed less than counterfactual edits (§5 there).
+  - Following a forced prefix is not separated from faithful use.
+- **Post hoc, not registered.** In E3 the Facts block never contains an author for the statement (0/40 in both runs). The verdict
+  names one in 39 and 37 worlds: the removed author 7 times in each run, and the author of another statement in the same world 32
+  and 30 times. The missing author is supplied in the derivation, mostly by copying a neighbour's author. A shallow binding
+  heuristic [62] is a candidate explanation; that is a **hypothesis**.
 - It uses intervention on a forced Facts block with the prompt fixed, following the COR/CNF protocol of [88]. The solver gives
   the exact target for every edit. That reduces the accuracy confound named in [90] but does not remove it: following a forced
   prefix is not yet separated from faithful mediation.
