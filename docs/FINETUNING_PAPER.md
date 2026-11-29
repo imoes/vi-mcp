@@ -1022,7 +1022,35 @@ a result until a pre-registered test.
      (stage B).
    - "Every statement has an author" is a shortcut opportunity in the sense of [89] and a statistical feature in the sense of [84].
 
-**Next.** These hypotheses are tested by kit 38, decided by the user on 28.11.2026; nothing has run yet.
+**Post hoc, data-informed: the model reads, the solver derives (29.11.2026).** This was not pre-registered, and the comparison was
+chosen after all kit 37 scores existed. The fact atoms of each answer's own Facts block are solved by the seed
+(`philosophy_train.verdict`). The derived verdict is scored with the same world_exact rule and compared, world by world, with the
+model's own verdict. Script: `reader_solver_k37.py`, step [09] of the P2 examiner artifact.
+
+| world_exact of 40: model → reader + solver (solver only : model only) | run 34 | run 35 | seed 43 |
+|---|---|---|---|
+| C | 40 → 40 (0:0) | 40 → 40 (0:0) | 39 → 39 (0:0) |
+| B1 merge | 25 → 31 (6:0) | 23 → 37 (15:1) | 34 → 36 (2:0) |
+| B2 reference | 0 → 0 (0:0) | 1 → 0 (0:1) | 0 → 0 (0:0) |
+| B3 aggregate | 7 → 7 (0:0) | 6 → 5 (0:1) | 7 → 5 (0:2) |
+| B4 near-miss | 24 → 29 (9:4) | 20 → 28 (11:3) | 25 → 25 (5:5) |
+| B5 split | 27 → 22 (0:5) | 28 → 26 (1:3) | 29 → 27 (1:3) |
+| B6 chain | 23 → 21 (0:2) | 28 → 29 (3:2) | 29 → 28 (0:1) |
+| R removal | 25 → 40 (15:0) | 26 → 40 (14:0) | 25 → 39 (14:0) |
+
+- **Under R** the model reads the reduced facts and derives the wrong verdict. The solver repairs every such world. This fits
+  hypothesis 3 (author prior): the failure is in the derivation the model does in its weights.
+- **Under B1 and B4** the solver gains, so part of those losses is derivation too.
+- **Under B2** nothing changes: the Facts blocks themselves are wrong, so this is a reading failure.
+- **Under B5** the model is sometimes right *despite* wrong facts, and the solver loses those worlds (hypothesis 2: the verdict does
+  not always follow the block).
+- The same comparison on the real-source test I3′ gave 315/321 against 245/321 (§4a). Both are post hoc. They suggest that reading
+  with the model and deriving with the solver beats deriving in the weights wherever the reading holds. A pre-registered test on
+  fresh items is needed before this is a result.
+
+**Next.** These hypotheses are tested by kit 38, decided by the user on 28.11.2026. Its identity calibration passed on 29.11.2026
+(10/10 per adapter, RTX 3060, PREREG_kit38 frozen at symbolic-regression 744ec638). The main run had not returned when this was
+written.
 - It uses intervention on a forced Facts block with the prompt fixed, following the COR/CNF protocol of [88]. The solver gives
   the exact target for every edit, which avoids the accuracy confound named in [90].
 - Its arms:
