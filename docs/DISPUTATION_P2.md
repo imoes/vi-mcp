@@ -153,3 +153,73 @@ comparison the examiner names is a pre-registered version of it on fresh items.
 holds the plans with a chronology, the code, item-level results, the synthetic data in full, and `reproduce.sh` with expected
 hashes. Of 37 cited number groups, 29 regenerate offline and 8 do not, each with its reason. It is not published; that is the
 user's decision.
+
+---
+
+# Round 2: Codex's ruling (grade: rite, unchanged) and what was done
+
+- **Ruling:** `RULING.md`, sha256 00a403b3…, 29.11.2026. It reviews the paper at 3464aebc and this response at 3f3f3caf.
+- **Corrections:** commit 608de269, paper sha256 6c440158….
+- **Earlier the same day:** the kit 37 reader + solver count went in at 18c86d81, after the ruling's paper version.
+
+## New problems the ruling found in the revision (all nine)
+
+| # | Problem | Answer |
+|---|---|---|
+| 1 | §4a "errors lie in the derivation …, not in its reading" overstated | **ACCEPT** (fixed, 608de269). Replaced by the examiner's wording: 70 of the 76 verdict failures occur despite exact fact extraction, and solver execution substantially improves verdict accuracy on this test. |
+| 2 | Holm: the naive-count p was printed raw as if adjusted | **ACCEPT** (fixed). Raw and Holm-adjusted values are given for both sidednesses: one-sided 3.8·10⁻⁵¹ and 7.1·10⁻⁷⁴ adjusted, two-sided 7.5·10⁻⁵¹ and 1.4·10⁻⁷³. The correction is stated. |
+| 3 | Sidedness convention incomplete; §5.30 1:0 "p 0.5" unlabelled; a post hoc one-sided test | **ACCEPT** (fixed). §2 now lists kit35 H-K1/H-K2 as registered one-sided tests (PREREG_kit35, lines 29–30, "exact one-sided McNemar"). §5.30 gives one-sided 0.5 as registered and two-sided 1.0. §4a gives the post hoc reader + solver test two-sided (1.0·10⁻¹⁷). §2 states that post hoc comparisons are two-sided. |
+| 4 | Outcome exactness contradictory inside §4a | **ACCEPT** (fixed). §2 has a new "Units and terms" list: world_exact = verdict exactness; facts, trace and joint are separate. The RuleTaker sentence now uses the same definition. |
+| 5 | Abstract headlines not bounded | **ACCEPT** (fixed). (1) "gave the largest effects we measured (the factors were never compared in one controlled design)"; (2) "In these runs the model recited the seed only once it was a training target"; (3) "the dominant error was omission", with run 19 named a bundle of four changes. The bound sentence is now stated per test: synthetic sets, the 0.6B-only recipe with 1.7B on earlier kits, and I3′ as mapped provenance. |
+| 6 | Kit 38 status differs between response and chapter | **ACCEPT** (fixed in 18c86d81 and now completed). §5.36 records the calibration (10/10 per adapter). The main run's result is in the kit 38 section below. |
+| 7 | The response said kit 38 "answers" mediation; the confound was "avoided" | **ACCEPT**. §5.36 now says the solver target *reduces* the accuracy confound and does not separate prefix-following from faithful mediation. "Answers" in §8 of round 1 should have read "addresses (by design)". With the main run now in, see the kit 38 section for what it does and does not show. |
+| 8 | "On both training seeds" included the single-seed SYN-HO result | **ACCEPT** (fixed). SYN-HO now has its own paragraph, "On one training seed only". |
+| 9 | Non-rejection turned into "seed noise" and "no harm" | **ACCEPT** (fixed). §5.20: "cannot be attributed to the format … That does not show it was noise either". §5.31: "no difference was detected … not evidence of no harm, no non-inferiority margin was set". The same applies to the §3 row "22 seed 43", the abstract's run-35 sentence and §6.13 ("does not show that kit35 has no effect"). |
+
+## Other PARTLY / MAINTAIN items fixed in 608de269
+
+| Ruling | Fix |
+|---|---|
+| [24]: §5.10 generalises "rather than beyond it" | Scoped: "In [24]'s experiments, RL raised pass@1 towards … pass@k". |
+| [52]: stronger seed-noise conclusions survive in the abstract, §3, §5.20 and §6.13 | All four reworded (see #9). |
+| [13]/novelty: the consolidated statement is unwritten | New "Contribution and novelty" paragraph in §1: the predecessors are named, and the contribution is stated as bounded policy approximation plus its failure tests. |
+| §4 explain-item row "yes, block-wise" | Now "no: the whole seed in one answer fails (15/46); block by block 46/46". |
+| §7 heading and blanket "one training seed per configuration" | "Mostly one training seed per configuration" in both places. "One seed (kollektiv)" now reads "One policy package". The seed/training-seed terms are defined in §2. |
+| Invented-certainty denominators (193, 535) | **PARTLY**. The unit is now defined from the scorer (`phil_score.py`, `vi_mcp/finetune.py` around lines 890–902): statement–answer-predicate pairs whose gold value is not firm, summed over the judge sets scored in that run. Which sets enter 193 and 535 is not recorded in the stored reports, and the paper says so. |
+| 644 undefined | Defined: 7 blocks × 2 prompt forms (`explain_seed_part`, `explain_seed_part_tagged`) × 46 worlds. Counted in kit34's `eval/eval.jsonl`. |
+| Malformed-output handling | Defined in §2: a budget hit is wrong; any other output is parsed as it is, and a missing predicate or duty makes it wrong. |
+| MTP: 12 comparisons not independent | Stated: they share seeds and initialisations; the sign test is descriptive. |
+| §5.5 infers faster-than-independent accumulation | Narrowed to the whole seed vs the independence product; the general length–error relation is "not measured". |
+| Format-compatible base baseline | **PARTLY**. §3 now says the base model does not write the answer schema, so schema failure and task failure are not separated. A format-compatible baseline was not run. |
+| §5.33 grading protocol | Added from `PREREG_Z11`: rubric, budget and abstention handling, fresh blind subagents per 20 questions, seeded order, separate key. Agreement with run 3's grades is 98.3 % (κ 0.88 / 0.96); two passes give κ 0.91 / 0.85. The same-family judge is a named limit. |
+| Related work (FaiRR, Logic-LM, LINC, LESS, TRAK, Data Shapley, DoReMi) and the comparison matrix | **Added** to §4a, with references 94–100. Each paper's arXiv HTML was read on 29.11.2026: abstract and main sections, the rest only via a model summary, which is not quoted. Titles were checked on the abstract pages. The matrix covers RuleTaker, ProofWriter, FaiRR, Logic-LM, LINC, NAF-Bench and this chapter: solver at inference, proof/trace, semantics, distribution shift. |
+
+## The "to reach cum laude" list, item by item
+
+| Requirement (verbatim summary) | Status after 608de269 |
+|---|---|
+| Consolidate around bounded policy approximation; remove universal claims; reconcile contradictions | **In part.** Universal headlines are bounded, a contribution statement is written, and the listed contradictions are fixed. The restructuring of the laboratory diary into methods → results → limits with an appendix chronology is **not done**. It is the largest remaining edit. |
+| Examiner-accessible executable package | **Built, not yet handed over.** A local examiner artifact (29/37 cited number groups regenerate offline, byte-identical; 8 not, with reasons) exists. Giving it to the examiner is a data copy and waits for the user's decision through the coordinator. |
+| Locked test with an independent world sampler, held-out constructions, replicated training runs | **Not done.** It needs new training runs and a new sampler, which is a new experiment and the user's decision. |
+| Define metrics and denominators; correct Holm and sidedness; multiplicity families; replace noise/equivalence claims | **Mostly done** (see above). Open: an explicit multiplicity family per section, and intervals for paired differences. |
+| Generated verdict vs extracted facts + solver, with costs; independent prose validation and the corrected control | **In part.** There are two post hoc comparisons (I3′; kit 37). Costs, a pre-registered version, the corrected prose control and independent back-translation are open. |
+| Related work and comparison matrix | **Done** in 608de269. |
+
+## Kit 38 main run (pre-registered; frozen PREREG_kit38, symbolic-regression 744ec638)
+
+- Answers: RTX 3060, vi-ft-kits 67f789a (run 34, sha256 9169d420…) and 36b102d (run 35, 7e607073…), 220/220 each, all stopped.
+- Scorer: `score_k38.py` a80302f1… Run 35-S43 (seed variation) is still running.
+
+| | run 34 | run 35 | frozen rule |
+|---|---|---|---|
+| identity gate (CALF = CAL) | 10/10 | 10/10 | ≥ 9/10 → valid |
+| C | 40/40 | 40/40 | (descriptive) |
+| E1: block / prompt / neither | 37 / 2 / 1 | 33 / 7 / 0 | ≥ 30 block in both → **block-mediated** (descriptive) |
+| E2: j only / i only / both / neither | 40 / 0 / 0 / 0 | 40 / 0 / 0 / 0 | **block-mediated** (descriptive) |
+| E3 world_exact; author named | 0/40; 39/40 | 1/40; 37/40 | McNemar C vs E3 40:0 and 39:0, author ≥ 30/40 → **H-A supported** |
+| E4 (gold block on B2) | 40/40 | 40/40 | ≥ 34/40 in both → **B2 is a reading failure** |
+
+What it shows and does not show:
+- When the model's Facts block is replaced, the verdict follows the replacement in 33–40 of 40 worlds. The prompt wins in only 2–7.
+- This is a counterfactual (CNF-type) intervention. It does not show that the model's *own*, unforced blocks always mediate. Kit 37 had right verdicts with wrong blocks (B5) and wrong verdicts with right blocks (R). It also does not separate prefix-following from faithful use: the frozen prereg names the prefix shift as a limit.
+- Post hoc, not registered: in E3 the Facts block never contains an author for the statement (0/40 in both runs), yet the verdict names one in 39 and 37 worlds. It is the removed author in only 7 of these. In 32 and 30 it is the author of another statement in the same world. So the author is supplied in the derivation, mostly by copying a neighbouring statement's author, not in the reading.
