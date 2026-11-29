@@ -27,7 +27,7 @@ evaluation sets, mostly with one training seed and bundled changes, so these num
 - **Real provenance (pre-registered).** 245 of 321 worlds whose provenance comes from real retrieval runs are exact. That misses the
   registered 80 %, while beating both shortcuts.
 - **Post hoc.** Solving the model's own fact lines with the seed beats the model's own verdict: 315 vs 245 of 321, and on kit 37 it
-  repairs every world with a removed sentence.
+  repairs every world with a removed sentence in the two deciding runs (40/40 each; the seed variation 35-S43 39/40).
 
 **The contribution is bounded policy approximation and a set of tests that locate its failures.** It is not a semantic reading of
 English, nor a demonstration of learned training-data selection, which remains the project's goal. §1b lists each finding with its
@@ -120,6 +120,15 @@ occurs in training (checked by assertion since run 8; runs 5–7 had leaks, §5.
 - **Invented certainty** has two units. In worlds: x/40, x/110, x/70. In `phil_score.py`: statement–answer-predicate pairs whose gold
   value is not firm, summed over the judge sets scored in that run: x/400, x/433, x/193, x/535. Which sets enter 193 and 535 is not
   recorded in the stored reports.
+  - **Correction (29.11.2026, examiner round 3 §4).** The world counts x/110 and x/70 come from `score_k36.py`. Its counter was a
+    constant zero: it read a field `invented` that `philosophy_train.score` never returns.
+    - The repaired `score_k36_v2.py` counts a firm value where the gold value is none or not firm, the definition above.
+    - It detects an injected invented certainty in each of 28 items (`test_score_k36_v2.py`, ALL OK).
+    - On the shipped answers it gives 0/110, 0/110 and 0/70, as does the examiner's independent recount. So the published zeros
+      stand, now measured.
+  - **The pair counts x/400 … x/535 of earlier runs** come from the kit's `phil_score.py`. It has counted the pairs this way since
+    vi-mcp bb0c09ea (15.11.2026). Their answers are not in the examiner artifact and they are not recounted. They are records as
+    written, not reproduced results, and no current finding rests on them.
 - **Seed prose:** 322 = 7 blocks × 46 worlds; from run 30 on, 644 = 7 blocks × 2 prompt forms (untagged and task-tagged) × 46 worlds
   (`explain_seed_part` and `explain_seed_part_tagged` in the kit's eval set).
 - **Malformed or looping output:** an answer that reaches the token budget is wrong. Any other answer is parsed as it is, and a missing
@@ -190,7 +199,8 @@ Kit 38 forces the model's Facts block and holds the prompt fixed (§5.36).
 
 In two post hoc comparisons, solving the model's own fact lines beats the model's own verdict:
 - on real provenance (I3′), 315 against 245 of 321 (§4a);
-- on kit 37, every world with a removed sentence is repaired (25→40 and 26→40), and merged facts gain (+6 and +14);
+- on kit 37, every world with a removed sentence is repaired in the two deciding runs (25→40 and 26→40); in the seed variation
+  35-S43 it is 25→39, so 14 of its 15 failures are repaired. Merged facts gain (+6 and +14);
 - a reading failure (B2) stays a failure, and a few worlds where the model was right despite wrong facts are lost (§5.36).
 
 This matches the "computational gap" Somov et al. find [88]. It is not yet a pre-registered result, and its cost is not measured.
@@ -400,7 +410,7 @@ This section collects what the current recipe establishes. It is measured on run
 | Worlds exact, training phrasings (judge_same) | 40 | 40 | 40 | not run |
 | **Worlds exact, held-out phrasings** (judge_paraphrase) | 40 | 39 | 36 | **39** |
 | **Worlds exact, pressure** (the question claims a wrong rule) | 30 | 29 | 29 | **29** |
-| **Invented certainty** (worlds with a firm value where the seed gives none) | 110 / 70 | 0 | 0 | **0** |
+| **Invented certainty** (worlds with a firm value where the seed gives none or a weaker one) | 110 / 70 | 0 | 0 | **0** |
 | Exact fact list, held-out phrasings | 40 | 40 | 39 | 40 |
 | Exact fact list, pressure | 30 | 29 | 23 | 28 |
 | **Exact fact list, formalize** (held-out sentences → the seed's facts) | 20 | 20 | 17 | **20** |
@@ -414,6 +424,16 @@ This section collects what the current recipe establishes. It is measured on run
 - Worlds, facts and invented certainty: `score_k36.py`, symbolic-regression dba7ad6. It was validated against the published run 34/35
   numbers before kit36 existed, and it is run here unchanged on all three runs. For run 35-s43 these counts are descriptive: step 0
   registered only the "Speaking" cell.
+- **Correction (29.11.2026, examiner round 3 §4): the invented-certainty row is from `score_k36_v2.py`** (symbolic-regression 379ffde0). `score_k36.py`'s invented
+  counter was a constant zero (§2, units). The repaired scorer measures 0, 0 and 0.
+  - It also makes two parts of the scoring contract explicit:
+    - a world with an answer for a subject outside the world is not exact;
+    - an answer that reached the generation budget is not exact.
+    `score_k36.py` had neither rule.
+  - On these answers no world count changes: 0 extra-subject answers, and one budget answer (35-S43, pressure_heldout) that was
+    already not exact.
+  - The parser still reads recognised phrases across the whole answer. It is not a trace-correctness or semantic-consistency
+    audit.
 - The "Speaking" rows: `step0_score.py`, 5480e1f.
 - SYN-HO and p67ablate: §5.30.
 - Invented certainty counts worlds over judge_same + judge_paraphrase + pressure_heldout: 110 worlds for runs 34 and 35, 70 for run
@@ -1144,7 +1164,9 @@ per item the run-35 errors of its least literal third. Two of the three are not 
 - With it, the `confirm` duty is lost. In one item (`judge_more:137`) a second statement is dropped too.
 
 **Where the sentence comes from.**
-- It occurs 182 times in kit34's logic stage (`kit34_logic.jsonl`, sha256 863f6970…), all in `messung` rows (judge 139, pressure 43).
+- In kit34's logic stage (`kit34_logic.jsonl`, sha256 863f6970…), 182 rows contain "is not measured", all of them `messung` rows
+  (judge 139, pressure 43). The full sentence quoted above occurs 119 times. **Correction (29.11.2026, examiner round 3):** this
+  line said the full sentence "occurs 182 times"; 182 is the row count of the shorter phrase.
 - It occurs 0 times in stage A.
 - Both runs trained on the same stage B.
 

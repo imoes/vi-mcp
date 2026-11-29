@@ -25,7 +25,7 @@ are listed with each item.
 | 6 | Controlled comparisons for causal claims | **ACCEPT** (open), **DEFEND** in part | The paper already marks several as bundled: §5.11 says which of run 19's four changes did the work "is not separated"; §5.27 correction 2 names three confounded changes; §5.31 31h9 says the added rows reorder data like a seed change. kit35 was a single-change kit (PREREG_kit35). Token exposure and optimizer steps per arm are not reported. Open: label every remaining recipe comparison as a bundled recipe effect. |
 | 7 | Correct and unify the statistics | **ACCEPT** (fixed in part) | Fixed: one-sided tests disclosed with their prereg (§5.33, §4a); §2 lists the exceptions; the MTP pair count explained (§5.23); the 3-seed protocol stated as not followed; the "11–16 points" claim withdrawn (§7); "noise" reworded in §2; the "minimum detectable effect" in §5.36 restated as a rejection boundary. Open: multiplicity families across the paper, intervals for paired differences, explicit non-inferiority margins for "no harm". |
 | 8 | Independent validation of explanation fidelity; recompute the prose control | **ACCEPT** (open) | §2 now states that the author-made back-translation is not independent and that 46 worlds test one program. §4 now says the prose target is "not certified" because the 74 % control predates the §5.15 fix. Recomputing the control and blinded back-translation with agreement are open. |
-| 9 | Architectural baseline: the model's extracted facts → solver, against its own verdict | **DEFEND** in part (two post hoc tests), **ACCEPT** for the rest | **I3′:** `RESULTS_I3.md` addendum (vi-mcp z11-integration, `research/z11_integration/i3_reader_solver.py`). The model's own fact lines solved by the seed give 315/321 (98.1 %) against 245/321 for its own verdict, paired 74:4; now in §4a. **Kit 37** (added 29.11.2026, §5.36): `reader_solver_k37.py` on the stored answers, step [09] of the P2 examiner artifact. The solver path repairs every R world (25 → 40 and 26 → 40; 15:0 and 14:0) and gains on B1 (+6, +14) and B4 (+5, +8). It cannot help B2 (0 either way: a reading failure) and loses a few B5 worlds where the model was right despite wrong facts (27 → 22, 28 → 26). Both tests are post hoc and data-informed. Open: a pre-registered comparison on fresh items, and token cost and latency of the two paths. |
+| 9 | Architectural baseline: the model's extracted facts → solver, against its own verdict | **DEFEND** in part (two post hoc tests), **ACCEPT** for the rest | **I3′:** `RESULTS_I3.md` addendum (vi-mcp z11-integration, `research/z11_integration/i3_reader_solver.py`). The model's own fact lines solved by the seed give 315/321 (98.1 %) against 245/321 for its own verdict, paired 74:4; now in §4a. **Kit 37** (added 29.11.2026, §5.36): `reader_solver_k37.py` on the stored answers, step [09] of the P2 examiner artifact. The solver path repairs every R world in the deciding runs (25 → 40 and 26 → 40; 15:0 and 14:0; 35-S43 25 → 39) and gains on B1 (+6, +14) and B4 (+5, +8). It cannot help B2 (0 either way: a reading failure) and loses a few B5 worlds where the model was right despite wrong facts (27 → 22, 28 → 26). Both tests are post hoc and data-informed. Open: a pre-registered comparison on fresh items, and token cost and latency of the two paths. |
 | 10 | Reconcile the manuscript | **ACCEPT** (fixed in part) | Fixed: the 1.7B count (three: runs 16, 18b, 20b), "nineteen runs", "three" → "four" rules (§5.12), run 13R finished (§5.28), 1.3.0 runs named (§6.8), the stale §7 seed protocol, references 54 and 93. Open: one authoritative run table and the title's "Thirty" (see §5). |
 
 ## 2 Should-fix items
@@ -242,3 +242,30 @@ What is still open:
 - Part II keeps superseded readings, each with its correction in place. That is deliberate: it is the audit trail the examiner asked
   to keep separately.
 - §6 (open points) and §7 (threats) are still in Part II. §R ends with a summary of the limits, which points to §7.
+
+
+# Round 3: Codex's ruling (grade: rite, passed) and what was done
+
+- **Ruling:** `RULING.md` of round 3, sha256 952077ac…, on paper 43ea3230… and examiner artifact `SHA256SUMS` 028093d0….
+- **Reproduction:** all 30 expected outputs byte-identical; 188/188 checksums pass. The examiner's own recount is in
+  `examiner_checks.py` / `.json`.
+- **The four defects, fixed in one revision:**
+
+| # | Defect (ruling) | Answer | What was done |
+|---|---|---|---|
+| 1 | §4: `score_k36.py`'s invented-certainty counter is a constant zero | **ACCEPT** (fixed) | `score_k36.py` sums `v.get("invented", 0)`, but `philosophy_train.score` returns only right/wrong/missing. The new `score_k36_v2.py` (symbolic-regression 379ffde0) counts a firm value where gold is none or not firm, the definition of §2 and of `phil_score.py`. Its test injects an invented certainty, an extra subject and a budget answer into 28 items: ALL OK, and the old counter stays 0 on the injected case. On the shipped answers: 0/110, 0/110, 0/70, as the examiner's recount found. `score_k36.py` stays unchanged because PREREG_kit36 pins it; step [16] of the artifact runs v2. §2 and §4a are corrected. The earlier pair counts x/400 … x/535 come from `phil_score.py`, whose counter works (since vi-mcp bb0c09ea), but their answers are not in the artifact. They are now marked as records, not reproduced results. |
+| 1b | §4: no budget exclusion and no extra-subject check in `score_k36.py` | **ACCEPT** (fixed) | v2 makes both explicit. No world count changes on these answers: 0 extra subjects, and one budget answer (35-S43, pressure_heldout) that was already not exact. Named in §4a. |
+| 2 | §4: `train_counts_p2.py` counts the resource of `verified(R, S)` as a statement | **ACCEPT** (fixed) | Statement argument corrected. Step [10] now gives 1,813 / 15,171 statements and 0 / 39 without an author, as the paper and the examiner state. REPRODUCE group 31 is R\*. |
+| 3 | §2: `RESULTS/kit35_syn/SHA256SUMS` fails (7 missing, 1 mismatch) | **ACCEPT** (fixed) | Kept as `SHA256SUMS.as-pushed` (= symbolic-regression 2d7ac287). Rebuilt over the 5 shipped files (5/5 OK). `CORRECTION.md` names the missing files, the mismatch (26e76ede listed, f24cb4e8 committed) and the unrecorded cause, with a hypothesis. |
+| 4a | §3: §5.35 "occurs 182 times" | **ACCEPT** (fixed) | 182 rows contain "is not measured" (judge 139, pressure 43); the full sentence occurs 119 times. Both counts come from step [10]. |
+| 4b | §3: abstract and §R4 "repairs every world" | **ACCEPT** (fixed) | Restricted to the deciding runs (40/40 each), with 35-S43 39/40 stated. Also in this file, §1 item 9. |
+| 4c | §3: REPRODUCE groups 18, 19, 31 are reproducible | **ACCEPT** (fixed) | 18 and 19 come from the new `paired_counts_p2.py` (step [16]): +0/−6, p 0.03125; +1/−4, p 0.375; Speaking pooled 12:1, p 0.00342. These equal the examiner's recount. 31: see item 2. Inventory: 35 of 40 groups reproducible (28 R + 7 R\*), 5 N. |
+
+- **Still open** (the ruling's §5–§7, not part of this revision):
+  - the categorical template-mechanism wording (§R2, §5.36) and the causal seed-noise wording (§4a, §5.34);
+  - B6's exploratory status in F2;
+  - the two chronology inconsistencies (I3′ freeze 09:23:56 vs 10:23; Z11-2 split 08:15:57);
+  - Z11's amendment labels;
+  - the run inventory.
+- **Cum laude items 1 and 4** (a locked evaluation; a pre-registered reader+solver comparison with costs) are new experiments. A
+  proposal for each goes to the user.
