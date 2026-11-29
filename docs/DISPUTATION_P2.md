@@ -34,7 +34,7 @@ are listed with each item.
 |---|---|
 | §5.36 vocabulary-matched structural controls, several renderings, human-written cases, clustered uncertainty | **ACCEPT** (open). §5.36 already names that new words and structure are not separated. Kit 38 does not add these controls. |
 | Per-duty and per-source-count performance | **ACCEPT**, partly done. §4a now gives all four source-count cells (0: 1/1, 1: 4/4, 2: 216/233, 3: 24/83). `RESULTS_I3.md` has the error classes per duty. Not done for the synthetic sets. |
-| Token cost, latency and memory | **ACCEPT** (open). Only throughput figures exist (§5.18; kit38's 46 s per item on an RTX 3060). |
+| Token cost, latency and memory | **ACCEPT** (open). Only throughput figures exist (§5.18; kit38's 46 s per item on an RTX 3060 in the calibration, then 2.74 h, 2.74 h and 2.34 h per adapter in the main run, RESULTS_kit38). |
 | A format-compatible baseline for "base model scores 0" | **ACCEPT** (open). The base model's 0 is not separated from failing to emit the schema. |
 | §5.33 grading protocol for knowledge answers | **DEFEND** in part. The judges, blinding and key handling are in `PREREG_Z11.md` and `RESULTS_Z11.md` (z11-integration). The paper only summarises them. **ACCEPT** that the paper should state the rubric and disagreements. |
 | Move §5.29 analogies and the tiny-model studies into bounded subsections or an appendix | **ACCEPT** (open). |
@@ -61,7 +61,7 @@ are listed with each item.
 | [81] SILO | Supported | **DEFEND**. No change. |
 | [84] Learning to reason from data | Does not identify a unique mechanism | **DEFEND**. §5.36 says "fits", not "is caused by". |
 | [85] Constitutional AI | Solver agreement measures compliance with the formalisation | **DEFEND**. §4a already says "only what the seed formalises can be checked". |
-| [88] Faithfulness to intermediate structures | The causal account is untested until the intervention study runs | **ACCEPT**. Kit 38 is that study (frozen PREREG_kit38, vi-mcp-sr 744ec638); no main-run answer exists yet. |
+| [88] Faithfulness to intermediate structures | The causal account is untested until the intervention study runs | **ACCEPT**. Kit 38 is that study (frozen PREREG_kit38, vi-mcp-sr 744ec638). *Update 29.11.2026:* the main run is complete for all three adapters; see the kit 38 section below. It measures counterfactual edits only, with no correction arm. |
 | [90] Disguised accuracy | Must separate instruction-following, intervention validity and mediation | **ACCEPT** in part. Kit 38's identity gate (10/10 per adapter on the RTX 3060) checks intervention validity for the model's own block only. Instruction-following vs mediation is not separated: the frozen prereg names the prefix shift as a limit. |
 | [1] AbstentionBench | A different construct | **ACCEPT** (fixed, §1). |
 | Unnumbered 2502.12143 | Add a bibliography entry | **ACCEPT** (fixed): reference 93. Verified title and authors on the abstract page; venue not stated there. "Not verified for this policy" is added in §5.17. |
@@ -208,21 +208,23 @@ user's decision.
 ## Kit 38 main run (pre-registered; frozen PREREG_kit38, symbolic-regression 744ec638)
 
 - Answers: RTX 3060, vi-ft-kits 67f789a (run 34, sha256 9169d420…) and 36b102d (run 35, 7e607073…), 220/220 each, all stopped.
-- Scorer: `score_k38.py` a80302f1… Run 35-S43 (seed variation) is still running.
+- Answers of 35-S43 (seed variation): vi-ft-kits ef0aba4, d9591710…, 220/220, all stopped.
+- Scorer: `score_k38.py` a80302f1…, three-run output `scores_kit38.json` 01c77367… (18:06:31 UTC). The run 34/35 blocks are identical to the earlier two-run scoring. Full record: symbolic-regression `docs/RESULTS_kit38.md` (ed69c6f0).
 
-| | run 34 | run 35 | frozen rule |
-|---|---|---|---|
-| identity gate (CALF = CAL) | 10/10 | 10/10 | ≥ 9/10 → valid |
-| C | 40/40 | 40/40 | (descriptive) |
-| E1: block / prompt / neither | 37 / 2 / 1 | 33 / 7 / 0 | ≥ 30 block in both → **block-mediated** (descriptive) |
-| E2: j only / i only / both / neither | 40 / 0 / 0 / 0 | 40 / 0 / 0 / 0 | **block-mediated** (descriptive) |
-| E3 world_exact; author named | 0/40; 39/40 | 1/40; 37/40 | McNemar C vs E3 40:0 and 39:0, author ≥ 30/40 → **H-A supported** |
-| E4 (gold block on B2) | 40/40 | 40/40 | ≥ 34/40 in both → **B2 is a reading failure** |
+| | run 34 | run 35 | 35-S43 | frozen rule |
+|---|---|---|---|---|
+| identity gate (CALF = CAL) | 10/10 | 10/10 | 10/10 | ≥ 9/10 → valid |
+| C | 40/40 | 40/40 | 39/40 | (descriptive) |
+| E1: block / prompt / neither | 37 / 2 / 1 | 33 / 7 / 0 | 34 / 4 / 2 | ≥ 30 block in both → **block-mediated** (descriptive) |
+| E2: j only / i only / both / neither | 40 / 0 / 0 / 0 | 40 / 0 / 0 / 0 | 40 / 0 / 0 / 0 | **block-mediated** (descriptive) |
+| E3 world_exact; author named | 0/40; 39/40 | 1/40; 37/40 | 0/40; 40/40 (McNemar 39:0) | McNemar C vs E3 40:0 and 39:0, author ≥ 30/40 → **H-A supported** |
+| E4 (gold block on B2) | 40/40 | 40/40 | 40/40 | ≥ 34/40 in both → **B2 is a reading failure** |
 
 What it shows and does not show:
 - When the model's Facts block is replaced, the verdict follows the replacement in 33–40 of 40 worlds. The prompt wins in only 2–7.
 - This is a counterfactual (CNF-type) intervention. It does not show that the model's *own*, unforced blocks always mediate. Kit 37 had right verdicts with wrong blocks (B5) and wrong verdicts with right blocks (R). It also does not separate prefix-following from faithful use: the frozen prereg names the prefix shift as a limit.
-- Post hoc, not registered: in E3 the Facts block never contains an author for the statement (0/40 in both runs), yet the verdict names one in 39 and 37 worlds. It is the removed author in only 7 of these. In 32 and 30 it is the author of another statement in the same world. So the author is supplied in the derivation, mostly by copying a neighbouring statement's author, not in the reading.
+- Post hoc, not registered (`posthoc_e3_author.py`, RESULTS_kit38 Part B1): in E3 the Facts block never contains an author for the statement (0/40 in all three runs), yet the verdict names one in 39, 37 and 40 worlds. Run 34 / run 35 / 35-S43: another statement's author only 25 / 24 / 32; both that and the removed author 7 / 6 / 7; the removed author only 0 / 1 / 0; neither 7 / 6 / 1. So the author is supplied in the derivation, mostly from a neighbouring statement's author, not in the reading. Mechanism candidates (a copy from context [101], a shallow binding heuristic [62]) are hypotheses.
+- *Correction (29.11.2026).* The earlier version of the bullet above said "the removed author in only 7 … in 32 and 30 the author of another statement". The counts were right, but the two groups overlap and the "neither" worlds were missing. The paper's §5.36 carries the same correction.
 
 ## Restructuring (examiner: "replace the laboratory chronology with a consolidated argument"), 29.11.2026
 

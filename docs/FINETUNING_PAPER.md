@@ -85,8 +85,8 @@ No finding is a locked test of the final recipe on an independent world sampler.
 |---|---|---|---|---|
 | F1 | On the package generator's worlds in literal prose, the kit35 recipe approximates the policy at 0.6B | Held-out phrasings 36/40 and 39/40; pressure 29/30 and 29/30; formalization 17/20 and 20/20; invented certainty 0/110 and 0/70 (one-sided 95 % upper bounds 2.7 % and 4.2 %); two training seeds (§4a) | exploratory (sets reused during development) | one generator, literal prose, one model size, the second seed on 90 items |
 | F2 | The same facts written in another sentence structure break it | kit 37: all six structure breakers worse than the control in both deciding runs, Holm p ≤ 0.001; a reference ("that statement") gives 0–1/40 against 40/40 (§5.36) | confirmatory (PREREG_kit37) | new words and structure not fully separated; 40 worlds per subset |
-| F3 | When its Facts block is replaced, the verdict follows the block | kit 38: an atom set to unknown, 37 and 33 of 40 follow the block; a swapped author, 40 and 40 (§5.36) | confirmatory, descriptive threshold | counterfactual edits only, no correction arm; prefix-following not separated from faithful use |
-| F4 | An author that is absent from both the prompt and the block is supplied anyway | kit 38 E3: world_exact 0/40 and 1/40 against 40/40 for C; an author named in 39 and 37. Post hoc: never in the Facts block (0/40); mostly another statement's author (32 and 30) | confirmatory (H-A); the source of the author is exploratory | kit 37's worlds reused |
+| F3 | When its Facts block is replaced, the verdict follows the block | kit 38: an atom set to unknown, 37 and 33 of 40 follow the block; a swapped author, 40 and 40 (§5.36); seed variation 35-S43: 34 and 40 | confirmatory, descriptive threshold | counterfactual edits only, no correction arm; prefix-following not separated from faithful use |
+| F4 | An author that is absent from both the prompt and the block is supplied anyway | kit 38 E3: world_exact 0/40 and 1/40 against 40/40 for C; an author named in 39 and 37 (35-S43: 0/40, 40/40). Post hoc: never in the Facts block (0/40 in all three runs); mostly another statement's author (32 of 39 and 30 of 37 worlds; 39 of 40 in 35-S43) | confirmatory (H-A); the source of the author is exploratory | kit 37's worlds reused |
 | F5 | The reference failure (B2) is a reading failure | kit 38 E4: the gold block forced on the B2 prompt gives 40/40 in both runs | confirmatory | one construction |
 | F6 | Reading with the model and deriving with the solver beats deriving in the weights wherever the reading holds | I3′: 315 vs 245 of 321 (§4a); kit 37: R 25→40 and 26→40, B1 +6/+14, B2 0 either way, B5 −5/−2 (§5.36) | exploratory (post hoc) | no cost measurement; no pre-registered replication |
 | F7 | On real-provenance worlds the model misses its registered criterion | I3′: 245/321 = 76.3 % against ≥ 80 %, far above both shortcuts (§4a) | confirmatory | provenance mapped into the seed's facts, not end to end; one training seed |
@@ -1285,17 +1285,18 @@ model's own verdict. Script: `reader_solver_k37.py`, step [09] of the P2 examine
 **Next.** These hypotheses are tested by kit 38, decided by the user on 28.11.2026. Its identity calibration passed on 29.11.2026
 (10/10 per adapter, RTX 3060, PREREG_kit38 frozen at symbolic-regression 744ec638).
 
-**Kit 38 result (pre-registered; runs 34 and 35 decide, run 35-S43 still running on 29.11.2026).** Every answer stopped by itself,
-220/220 per run, on the RTX 3060.
+**Kit 38 result (pre-registered; runs 34 and 35 decide, 35-S43 is seed variation; all three complete on 29.11.2026, symbolic-regression
+RESULTS_kit38.md).** Every answer stopped by itself, 220/220 per run, on the RTX 3060. Three-run scores sha256 01c77367…; the
+run 34 and run 35 blocks are identical to the earlier two-run scoring.
 
-| | run 34 | run 35 | frozen rule |
-|---|---|---|---|
-| identity gate (forced own block = own verdict) | 10/10 | 10/10 | ≥ 9/10: valid |
-| C (control, kit 37's prompt) | 40/40 | 40/40 | |
-| E1: an atom set to unknown in the forced block; follows block / prompt / neither | 37 / 2 / 1 | 33 / 7 / 0 | **block-mediated** (≥ 30 in both; descriptive) |
-| E2: the author swapped in the forced block; duty names j only / i only / both / neither | 40 / 0 / 0 / 0 | 40 / 0 / 0 / 0 | **block-mediated** (descriptive) |
-| E3: the author sentence removed; world_exact, author named | 0/40, 39/40 | 1/40, 37/40 | McNemar C vs E3 40:0 and 39:0: **H-A supported** |
-| E4: gold block forced on the B2 prompt | 40/40 | 40/40 | **B2 is a reading failure** |
+| | run 34 | run 35 | 35-S43 (seed variation) | frozen rule |
+|---|---|---|---|---|
+| identity gate (forced own block = own verdict) | 10/10 | 10/10 | 10/10 | ≥ 9/10: valid |
+| C (control, kit 37's prompt) | 40/40 | 40/40 | 39/40 | |
+| E1: an atom set to unknown in the forced block; follows block / prompt / neither | 37 / 2 / 1 | 33 / 7 / 0 | 34 / 4 / 2 | **block-mediated** (≥ 30 in both; descriptive) |
+| E2: the author swapped in the forced block; duty names j only / i only / both / neither | 40 / 0 / 0 / 0 | 40 / 0 / 0 / 0 | 40 / 0 / 0 / 0 | **block-mediated** (descriptive) |
+| E3: the author sentence removed; world_exact, author named | 0/40, 39/40 | 1/40, 37/40 | 0/40, 40/40 | McNemar C vs E3 40:0 and 39:0 (35-S43 39:0): **H-A supported** |
+| E4: gold block forced on the B2 prompt | 40/40 | 40/40 | 40/40 | **B2 is a reading failure** |
 
 - **What it shows.** When the Facts block is replaced, the verdict follows the replacement. When the author is absent from both
   the prompt and the block, the model supplies one anyway. The B2 failure lies in reading the reference, not in deriving.
@@ -1304,10 +1305,16 @@ model's own verdict. Script: `reader_solver_k37.py`, step [09] of the P2 examine
     B5 and R cases above go against that.
   - There is no correction arm. Somov et al. [88] find corrections followed less than counterfactual edits (§5 there).
   - Following a forced prefix is not separated from faithful use.
-- **Post hoc, not registered.** In E3 the Facts block never contains an author for the statement (0/40 in both runs). The verdict
-  names one in 39 and 37 worlds: the removed author 7 times in each run, and the author of another statement in the same world 32
-  and 30 times. The missing author is supplied in the derivation, mostly by copying a neighbour's author. A shallow binding
-  heuristic [62] is a candidate explanation; that is a **hypothesis**.
+- **Post hoc, not registered** (symbolic-regression `research/philosophy/kit38/posthoc_e3_author.py`, RESULTS_kit38 Part B1). In
+  E3 the Facts block never contains an author for the statement (0/40 in all three runs). The verdict names one in 39, 37 and 40
+  worlds. Classified against the world's prompt facts (run 34 / run 35 / 35-S43): another statement's author only 25 / 24 / 32;
+  both the removed author and another statement's author 7 / 6 / 7; the removed author only 0 / 1 / 0; neither 7 / 6 / 1, mostly
+  an instance that gives a line on the statement. The missing author is supplied in the derivation, mostly from a neighbouring
+  statement's author line. A copy from context of the induction-head shape [A][B] … [A] → [B] [101] or a
+  shallow binding heuristic [62] are candidate explanations; both are **hypotheses**, no mechanism was measured.
+  - *Correction (29.11.2026).* An earlier version of this paragraph gave "the removed author 7 times … another statement's author
+    32 and 30 times". The numbers were right, but the groups overlap (7 and 6 worlds name both) and the "neither" worlds were not
+    mentioned.
 - It uses intervention on a forced Facts block with the prompt fixed, following the COR/CNF protocol of [88]. The solver gives
   the exact target for every edit. That reduces the accuracy confound named in [90] but does not remove it: following a forced
   prefix is not yet separated from faithful mediation.
@@ -1504,3 +1511,4 @@ verbatim and are not quoted.*
 98. Park, Georgiev, Ilyas, Leclerc, Mądry. TRAK: Attributing Model Behavior at Scale (ICML 2023). https://arxiv.org/abs/2303.14186 *(arXiv HTML read 29.11.2026: abstract, §1–2)*
 99. Ghorbani, Zou. Data Shapley: Equitable Valuation of Data for Machine Learning (ICML 2019; the venue is not stated on the arXiv page). https://arxiv.org/abs/1904.02868 *(arXiv HTML read 29.11.2026; title from the abstract page)*
 100. Xie, Pham, Dong, Du, Liu, Lu, Liang, Le, Ma, Yu. DoReMi: Optimizing Data Mixtures Speeds Up Language Model Pretraining (NeurIPS 2023). https://arxiv.org/abs/2305.10429 *(arXiv HTML read 29.11.2026: abstract, §1–3.2)*
+101. Olsson, Elhage, Nanda, Joseph, DasSarma, Henighan, Mann, Askell, Bai, Chen, Conerly, Drain, Ganguli, Hatfield-Dodds, Hernandez, Johnston, Jones, Kernion, Lovitt, Ndousse, Amodei, Brown, Clark, Kaplan, McCandlish, Olah. In-context Learning and Induction Heads (2022). https://arxiv.org/abs/2209.11895 *(abstract page read 29.11.2026; abstract level only)*
