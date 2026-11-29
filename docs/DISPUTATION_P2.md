@@ -261,10 +261,16 @@ What is still open:
 | 4b | §3: abstract and §R4 "repairs every world" | **ACCEPT** (fixed) | Restricted to the deciding runs (40/40 each), with 35-S43 39/40 stated. Also in this file, §1 item 9. |
 | 4c | §3: REPRODUCE groups 18, 19, 31 are reproducible | **ACCEPT** (fixed) | 18 and 19 come from the new `paired_counts_p2.py` (step [16]): +0/−6, p 0.03125; +1/−4, p 0.375; Speaking pooled 12:1, p 0.00342. These equal the examiner's recount. 31: see item 2. Inventory: 35 of 40 groups reproducible (28 R + 7 R\*), 5 N. |
 
+- **Chronology (ruling §5), fixed in the artifact's `PLANS/CHRONOLOGY.md`:**
+  - The I3′ freeze "09:23:56" (UTC) and "10:23" in RESULTS_I3 are the same commit: 2026-11-25T10:23:56+01:00, local time CET.
+  - The Z11-2 note "all data after both commits" is corrected: the pool and split (08:15:57Z) came between the freeze (08:14:05Z)
+    and A1 (08:22:52Z). All answers came after both commits.
+- **Examiner artifact after this revision:** `SHA256SUMS` sha256 d0ea716a7eea12198b8c8cbffa940ade243a90267c4f2eecc37d73ced170c948
+  (193 files). `reproduce.sh` runs steps [01]–[16], exit 0, and `EXPECTED.sha256` is 33/33 OK. Only `10_train_counts_p2.json`
+  changed against round 3, by design; three outputs of [16] are new. The gate is clean, with 0 pycache.
 - **Still open** (the ruling's §5–§7, not part of this revision):
   - the categorical template-mechanism wording (§R2, §5.36) and the causal seed-noise wording (§4a, §5.34);
   - B6's exploratory status in F2;
-  - the two chronology inconsistencies (I3′ freeze 09:23:56 vs 10:23; Z11-2 split 08:15:57);
   - Z11's amendment labels;
   - the run inventory.
 - **Cum laude items 1 and 4** (a locked evaluation; a pre-registered reader+solver comparison with costs) are new experiments. A
