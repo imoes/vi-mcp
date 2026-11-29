@@ -94,6 +94,31 @@ by that policy's solver. It also adds a set of failure tests that bound where th
 breakers (§5.36), real provenance (§4a), and the reader + solver comparisons (§4a, §5.36). The contribution is bounded policy
 approximation and its generalization failures. It is not a claim of semantic reading.
 
+## 1b Consolidated findings (29.11.2026)
+
+This section is the stable account of what the evidence supports. §3–§5 are kept as the chronological laboratory record, with
+every correction in place.
+
+Each finding carries one status:
+- **confirmatory**: pre-registered before any answer existed, with a frozen decision rule;
+- **exploratory**: chosen or analysed after seeing data, including every recipe-development comparison on the reused evaluation
+  sets.
+
+No finding is a locked test of the final recipe on an independent world sampler. That test has not been run.
+
+| # | Finding | Evidence | Status | Bound |
+|---|---|---|---|---|
+| F1 | On the package generator's worlds in literal prose, the kit35 recipe approximates the policy at 0.6B | Held-out phrasings 36/40 and 39/40; pressure 29/30 and 29/30; formalization 17/20 and 20/20; invented certainty 0/110 and 0/70 (one-sided 95 % upper bounds 2.7 % and 4.2 %); two training seeds (§4a) | exploratory (sets reused during development) | one generator, literal prose, one model size, the second seed on 90 items |
+| F2 | The same facts written in another sentence structure break it | kit 37: all six structure breakers worse than the control in both deciding runs, Holm p ≤ 0.001; a reference ("that statement") gives 0–1/40 against 40/40 (§5.36) | confirmatory (PREREG_kit37) | new words and structure not fully separated; 40 worlds per subset |
+| F3 | When its Facts block is replaced, the verdict follows the block | kit 38: an atom set to unknown, 37 and 33 of 40 follow the block; a swapped author, 40 and 40 (§5.36) | confirmatory, descriptive threshold | counterfactual edits only, no correction arm; prefix-following not separated from faithful use |
+| F4 | An author that is absent from both the prompt and the block is supplied anyway | kit 38 E3: world_exact 0/40 and 1/40 against 40/40 for C; an author named in 39 and 37. Post hoc: never in the Facts block (0/40); mostly another statement's author (32 and 30) | confirmatory (H-A); the source of the author is exploratory | kit 37's worlds reused |
+| F5 | The reference failure (B2) is a reading failure | kit 38 E4: the gold block forced on the B2 prompt gives 40/40 in both runs | confirmatory | one construction |
+| F6 | Reading with the model and deriving with the solver beats deriving in the weights wherever the reading holds | I3′: 315 vs 245 of 321 (§4a); kit 37: R 25→40 and 26→40, B1 +6/+14, B2 0 either way, B5 −5/−2 (§5.36) | exploratory (post hoc) | no cost measurement; no pre-registered replication |
+| F7 | On real-provenance worlds the model misses its registered criterion | I3′: 245/321 = 76.3 % against ≥ 80 %, far above both shortcuts (§4a) | confirmatory | provenance mapped into the seed's facts, not end to end; one training seed |
+| F8 | Near-synonym training rows teach copying the prompt's name, except in P7 | SYN-HO 42 vs 32 of 64, 13:3, one-sided p 0.011; P7 5/8 (§5.30) | confirmatory | one training seed |
+| F9 | Document knowledge in a token store is about as good as in LoRA weights, and both are far below retrieval | Z11: 44 vs 42 vs 161 of 297; forgetting is local (§5.33) | confirmatory | internal documents: not reproducible outside the project |
+| F10 | Output format, enumeration, sentence alignment, trained lengths and recitation targets carried the development | §3, §5.6–§5.19 | exploratory; mostly bundled changes, one training seed | adaptive evaluation; shares of the bundled changes not separated |
+
 ## 2 Setup
 
 **Seed and worlds.** `kollektiv` 1.2.0 (package hash fixed per run): P1 independent lines (an author's own evidence does not count), P2
@@ -144,6 +169,8 @@ from seed variation. They are not shown to be noise either. Item-level paired te
 include training-run variation, and items that share templates are not independent.
 
 ## 3 The runs
+
+*Chronological laboratory record; §1b gives the consolidated account.*
 
 | run | what changed | main result (tuned model; the base model scores 0 on every set, but it does not write the answer schema, so schema failure and task failure are not separated) |
 |---|---|---|
