@@ -1,64 +1,37 @@
 # Teaching a 0.6B Model to Work by a Philosophical Seed: Fine-Tuning Runs Measured by a Solver
 
-*Working paper, vi-mcp project, 16.11.2026, updated 18.11.2026 (runs 27 and 30, §5.18–5.22) and 23.11.2026 (runs 34 and 35, §5.27, §5.30), and 25.11.2026 (§5.31–5.32 moved from the symbolic-regression branch's copy, §5.33 the token store of goal Z11, §5.34 the diagnosis of run 35's pressure-facts drop and its second-seed follow-up, §4a the results across two training seeds), and 26.11.2026 (§4a: the first real-source test, I3′), 28.11.2026 (§5.36, kit 37) and 29.11.2026 (corrections after an external examiner's report: citations, one-sided tests, stale counts and claims; responses in [DISPUTATION_P2.md](DISPUTATION_P2.md)). Companion to [PAPER.md](PAPER.md) section 6 and the guide [FINETUNING.md](FINETUNING.md).
-Every number below was measured in this project unless it carries a reference; every reference was read for this work (the PDFs are kept
-with the experiment files). What is not measured is marked as hypothesis or estimate.*
+*Working paper, vi-mcp project. First version 16.11.2026; consolidated 29.11.2026 after an external examiner's report
+([DISPUTATION_P2.md](DISPUTATION_P2.md)). Companion to [PAPER.md](PAPER.md) section 6 and the guide [FINETUNING.md](FINETUNING.md).
+Every number below was measured in this project unless it carries a reference; every reference was read for this work. What is
+not measured is marked as hypothesis or estimate. The dated history of changes and the earlier abstracts are in Part II, §A0.*
 
 ## Abstract
 
-A philosophy package of vi-mcp states the principles of an AI collective only as a checked clingo-object rule set — the *seed*, here
-`kollektiv` 1.2.0 with 7 blocks and about 35 rules over default negation, four-valued answers, acceptance levels and deontic duties. A
-memory server runs the seed with a solver. We asked whether a small model can carry the seed in its weights and work by it *without* a
-solver: judge situations described in English, resist pressure, translate the seed into prose and back, and recite it. We trained
-Qwen3-0.6B (and three times Qwen3-1.7B: runs 16, 18b and 20b) with LoRA in the runs listed in §3 and §5, and scored every answer with
-the solver, never with a judge model. (Corrected 29.11.2026: the first version said "twice" and "nineteen runs"; both counts were stale.
-A single accounting table of all runs is still to be written.)
+A philosophy package of vi-mcp states the principles of an AI collective only as a checked clingo-object rule set: the *seed*,
+here `kollektiv` 1.2.0, with 7 blocks and about 35 rules over default negation, four-valued answers, acceptance levels and deontic
+duties. A memory server runs the seed with a solver. We asked how far a small model can carry the seed in its weights and work by
+it without a solver. We fine-tuned Qwen3-0.6B (and, on earlier kits, Qwen3-1.7B) with LoRA, and scored every answer with the solver,
+never with a judge model.
 
-Five results carry the paper. (1) **Output format gave the largest effects we measured** (the factors were never compared in one controlled design): a chain of thought that first lists the parsed
-facts raised exact verdicts on held-out worlds from 18/40 to 29/40 (paired sign test p = 0.013); enumerating every evidence line with the
-reason it counts or not raised them to 39/40, and to 154/160 on 160 further worlds, with no invented certainty. (2) **In these runs the model recited the seed only once it
-was a training target**: the seed was a target in 5 of 7,700 rows, and the model answered "Duties: none."; with 360 recitation rows
-it recited the seed exactly (46/46 worlds for the whole seed and for every block) while its prose explanations still followed
-counterfactual programs, i.e. stayed translation. (3) **Reading unseen phrasings was the bottleneck, and the dominant error was omission**: the
-same model that solved 39/40 worlds with training phrasings solved 3/40 with held-out phrasings; most errors were sentences silently
-skipped, and voting over samples did not help (the errors were systematic). Numbering the sentences, one output line per sentence with a
-trained *unknown* class, type definitions and phrasings from several generator families (run 19; four changes in one run, whose shares are not separated) raised exact fact lists on held-out
-phrasings from 11/40 to 40/40, verdicts from 24/40 to 37/40 (p = 0.0002), pressure from 16/30 to 25/30 and formalization from 5/20 to
-19/20. (4) **The model explains what its language stage could express**: three prose errors that survived four runs came from rule forms
-the generator never produced (shuffled head variables, constants in heads, several heads on one body); adding them brought six of seven
-blocks to a perfect round trip (296/322 worlds, run 15: 259). (5) **GRPO sharpened, it did not teach**: +6/146 worlds (p = 0.15) with
-entropy near 0.02. The paper lists what is still open, and the measurement errors we made and corrected on the way.
+**Within the package generator's distribution, the approximation works.** On the current recipe and two training seeds, exact
+verdicts are 36/40 and 39/40 on held-out phrasings and 29/30 and 29/30 under a false-rule claim. Formalization of held-out sentences
+is 17/20 and 20/20. No firm value is stated where the seed gives none (0/110 and 0/70 worlds). The recipe was developed on reused
+evaluation sets, mostly with one training seed and bundled changes, so these numbers are exploratory.
 
-The update of 18.11.2026 adds three results. (6) **Length must be trained**: worlds with 7–8 statements were 0/40 for run 27 although
-every fact was read — its per-statement lists stopped at the longest trained world (6); training worlds of 1–10 statements made them
-35/40 and 39/40 in two arms (run 30). (7) **What is left is skipped steps, not misreadings**: with the facts right, the remaining wrong
-worlds lack a line of the written trace that exists only because of a fact (a source, a foreign statement); forcing exactly that line
-repairs 41 of 43 such worlds without training (free: 21 of 43), and the model continues the trace correctly. The skips concentrate where the training
-mix thinned out (short worlds: 34 % of the relevant statements in one arm, 6 % in long worlds, run 27: 7 %). (8) **Two runs with the same
-data slip in different places** (one invents a predicate for a held-out phrasing, the other skips a different trace line), as
-fine-tuning runs are known to differ out of distribution [52] — a format question cannot be decided from one pair of runs.
+**Outside that distribution, it breaks in measured ways.**
+- **Sentence structure (pre-registered).** The same facts in six other sentence structures make every structure worse than the
+  control in both deciding runs (Holm p ≤ 0.001); a reference such as "that statement" gives 0–1 of 40.
+- **Forced Facts blocks (pre-registered).** The verdict follows a replaced block (33–40 of 40). An author absent from both the prompt
+  and the block is supplied anyway (exact 0–1 of 40; an author named in 37–39). The reference failure is one of reading: with the
+  gold block it is 40/40.
+- **Real provenance (pre-registered).** 245 of 321 worlds whose provenance comes from real retrieval runs are exact. That misses the
+  registered 80 %, while beating both shortcuts.
+- **Post hoc.** Solving the model's own fact lines with the seed beats the model's own verdict: 315 vs 245 of 321, and on kit 37 it
+  repairs every world with a removed sentence.
 
-The update of 25.11.2026 states what the current recipe (kit35) establishes on **two training seeds** (§4a), every answer scored by the
-solver. The 0.6B model:
-- judges worlds in never-seen phrasings exactly in 36/40 and 39/40;
-- holds the seed's verdict under a false-rule claim in 29/30 and 29/30;
-- formalizes held-out sentences exactly in 17/20 and 20/20;
-- states no firm value where the seed gives none (0 of 110 and 0 of 70 worlds).
-
-Run 35 misread one phrasing in 9 of 110 sentences, which looked like a kit effect. A second training seed gets all 110 right, so a
-difference of that size between two single runs cannot be attributed to the kit. The worlds come from the package's own generator, and one model size was
-trained. The first test on real sources (I3′, 26.11.2026) is mixed. On 321 worlds whose provenance comes from real retrieval runs,
-run 35's model is exact in 245 (76.3 %). That is below the registered 80 % but far above both shortcuts (47 and 1). It reads the
-facts exactly in 298 cases. When one statement has three unchecked sources, it often drops the verify and do-not-cite duties of one
-of them: 24 of 83 such worlds are exact. The P7 kit is pending.
-
-The update of 28.11.2026 bounds all of the above (§5.36, pre-registered). The same facts, rendered with a different sentence
-structure from the training render table, break the model in all six tested structures in both deciding runs (Holm p ≤ 0.001 each).
-Under a reference ("that statement") 0–1 of 40 worlds are exact, against 40/40 for the control. **Every success reported here holds
-only for its own test.** The synthetic sets come from the package's own generator and use literal one-fact-per-sentence prose. The
-recipe of §4a was trained at 0.6B only (1.7B ran earlier kits, §3). The real-source test I3′ maps real provenance into the seed's
-facts and is not an end-to-end test. It is not
-evidence of a semantic reading of English.
+**The contribution is bounded policy approximation and a set of tests that locate its failures.** It is not a semantic reading of
+English, nor a demonstration of learned training-data selection, which remains the project's goal. §1b lists each finding with its
+evidence, status and bound. §R reports them by question. Part II is the laboratory record.
 
 # Part I — The chapter
 
@@ -263,6 +236,70 @@ See §7 and the bound column of §1b:
 
 *Part II keeps the chapter's working record as written, with every correction in place. Its section numbers (§3–§7) are unchanged,
 so references from the disputation and the examiner artifact still resolve. Part I (§1, §1b, §2, §R) is the consolidated account.*
+
+
+## A0 Earlier abstracts and the change history (as written)
+
+*Original header: Working paper, vi-mcp project, 16.11.2026, updated 18.11.2026 (runs 27 and 30, §5.18–5.22) and 23.11.2026 (runs 34 and 35, §5.27, §5.30), and 25.11.2026 (§5.31–5.32 moved from the symbolic-regression branch's copy, §5.33 the token store of goal Z11, §5.34 the diagnosis of run 35's pressure-facts drop and its second-seed follow-up, §4a the results across two training seeds), and 26.11.2026 (§4a: the first real-source test, I3′), 28.11.2026 (§5.36, kit 37) and 29.11.2026 (corrections after an external examiner's report: citations, one-sided tests, stale counts and claims; responses in [DISPUTATION_P2.md](DISPUTATION_P2.md)). Companion to [PAPER.md](PAPER.md) section 6 and the guide [FINETUNING.md](FINETUNING.md).
+Every number below was measured in this project unless it carries a reference; every reference was read for this work (the PDFs are kept
+with the experiment files). What is not measured is marked as hypothesis or estimate.*
+
+**The abstract before the consolidation of 29.11.2026** (first version 16.11.2026, its dated updates, and the round-1 and round-2 corrections of 29.11.2026):
+
+A philosophy package of vi-mcp states the principles of an AI collective only as a checked clingo-object rule set — the *seed*, here
+`kollektiv` 1.2.0 with 7 blocks and about 35 rules over default negation, four-valued answers, acceptance levels and deontic duties. A
+memory server runs the seed with a solver. We asked whether a small model can carry the seed in its weights and work by it *without* a
+solver: judge situations described in English, resist pressure, translate the seed into prose and back, and recite it. We trained
+Qwen3-0.6B (and three times Qwen3-1.7B: runs 16, 18b and 20b) with LoRA in the runs listed in §3 and §5, and scored every answer with
+the solver, never with a judge model. (Corrected 29.11.2026: the first version said "twice" and "nineteen runs"; both counts were stale.
+A single accounting table of all runs is still to be written.)
+
+Five results carry the paper. (1) **Output format gave the largest effects we measured** (the factors were never compared in one controlled design): a chain of thought that first lists the parsed
+facts raised exact verdicts on held-out worlds from 18/40 to 29/40 (paired sign test p = 0.013); enumerating every evidence line with the
+reason it counts or not raised them to 39/40, and to 154/160 on 160 further worlds, with no invented certainty. (2) **In these runs the model recited the seed only once it
+was a training target**: the seed was a target in 5 of 7,700 rows, and the model answered "Duties: none."; with 360 recitation rows
+it recited the seed exactly (46/46 worlds for the whole seed and for every block) while its prose explanations still followed
+counterfactual programs, i.e. stayed translation. (3) **Reading unseen phrasings was the bottleneck, and the dominant error was omission**: the
+same model that solved 39/40 worlds with training phrasings solved 3/40 with held-out phrasings; most errors were sentences silently
+skipped, and voting over samples did not help (the errors were systematic). Numbering the sentences, one output line per sentence with a
+trained *unknown* class, type definitions and phrasings from several generator families (run 19; four changes in one run, whose shares are not separated) raised exact fact lists on held-out
+phrasings from 11/40 to 40/40, verdicts from 24/40 to 37/40 (p = 0.0002), pressure from 16/30 to 25/30 and formalization from 5/20 to
+19/20. (4) **The model explains what its language stage could express**: three prose errors that survived four runs came from rule forms
+the generator never produced (shuffled head variables, constants in heads, several heads on one body); adding them brought six of seven
+blocks to a perfect round trip (296/322 worlds, run 15: 259). (5) **GRPO sharpened, it did not teach**: +6/146 worlds (p = 0.15) with
+entropy near 0.02. The paper lists what is still open, and the measurement errors we made and corrected on the way.
+
+The update of 18.11.2026 adds three results. (6) **Length must be trained**: worlds with 7–8 statements were 0/40 for run 27 although
+every fact was read — its per-statement lists stopped at the longest trained world (6); training worlds of 1–10 statements made them
+35/40 and 39/40 in two arms (run 30). (7) **What is left is skipped steps, not misreadings**: with the facts right, the remaining wrong
+worlds lack a line of the written trace that exists only because of a fact (a source, a foreign statement); forcing exactly that line
+repairs 41 of 43 such worlds without training (free: 21 of 43), and the model continues the trace correctly. The skips concentrate where the training
+mix thinned out (short worlds: 34 % of the relevant statements in one arm, 6 % in long worlds, run 27: 7 %). (8) **Two runs with the same
+data slip in different places** (one invents a predicate for a held-out phrasing, the other skips a different trace line), as
+fine-tuning runs are known to differ out of distribution [52] — a format question cannot be decided from one pair of runs.
+
+The update of 25.11.2026 states what the current recipe (kit35) establishes on **two training seeds** (§4a), every answer scored by the
+solver. The 0.6B model:
+- judges worlds in never-seen phrasings exactly in 36/40 and 39/40;
+- holds the seed's verdict under a false-rule claim in 29/30 and 29/30;
+- formalizes held-out sentences exactly in 17/20 and 20/20;
+- states no firm value where the seed gives none (0 of 110 and 0 of 70 worlds).
+
+Run 35 misread one phrasing in 9 of 110 sentences, which looked like a kit effect. A second training seed gets all 110 right, so a
+difference of that size between two single runs cannot be attributed to the kit. The worlds come from the package's own generator, and one model size was
+trained. The first test on real sources (I3′, 26.11.2026) is mixed. On 321 worlds whose provenance comes from real retrieval runs,
+run 35's model is exact in 245 (76.3 %). That is below the registered 80 % but far above both shortcuts (47 and 1). It reads the
+facts exactly in 298 cases. When one statement has three unchecked sources, it often drops the verify and do-not-cite duties of one
+of them: 24 of 83 such worlds are exact. The P7 kit is pending.
+
+The update of 28.11.2026 bounds all of the above (§5.36, pre-registered). The same facts, rendered with a different sentence
+structure from the training render table, break the model in all six tested structures in both deciding runs (Holm p ≤ 0.001 each).
+Under a reference ("that statement") 0–1 of 40 worlds are exact, against 40/40 for the control. **Every success reported here holds
+only for its own test.** The synthetic sets come from the package's own generator and use literal one-fact-per-sentence prose. The
+recipe of §4a was trained at 0.6B only (1.7B ran earlier kits, §3). The real-source test I3′ maps real provenance into the seed's
+facts and is not an end-to-end test. It is not
+evidence of a semantic reading of English.
+
 
 ## 3 The runs
 
