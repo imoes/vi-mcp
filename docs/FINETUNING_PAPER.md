@@ -60,6 +60,8 @@ recipe of §4a was trained at 0.6B only (1.7B ran earlier kits, §3). The real-s
 facts and is not an end-to-end test. It is not
 evidence of a semantic reading of English.
 
+# Part I — The chapter
+
 ## 1 Goal and targets
 
 The targets were set before the runs (one run must meet all at once, on clean held-out worlds):
@@ -167,6 +169,100 @@ noted, Fisher's exact test. Exceptions, each named where it is used:
 With n = 40 the 95 % interval of a proportion near 0.7 is about ±15 points (Wilson), so differences of 2–3 worlds cannot be told apart
 from seed variation. They are not shown to be noise either. Item-level paired tests condition on the trained checkpoints: they do not
 include training-run variation, and items that share templates are not independent.
+
+## R Results by question (consolidated)
+
+This section reports the final evidence by question. Numbers are cited with the Part II section that holds their full record. The
+status labels (confirmatory or exploratory) are those of §1b.
+
+### R1 Can a 0.6B model approximate the policy on its own distribution? (F1, F10)
+
+**Yes, within that distribution, after a development path that is exploratory.**
+- On the current recipe (kit35, two training seeds, §4a), exact verdicts are:
+  - 36/40 and 39/40 on held-out phrasings;
+  - 29/30 and 29/30 under a false-rule claim;
+  - 17/20 and 20/20 for formalization of held-out sentences.
+- No firm value was stated where the seed gives none (0/110 and 0/70).
+
+The route there was found by repeatedly measuring the same evaluation sets and changing the data in response (adaptive). Most steps
+bundled several changes in one run with one training seed:
+- listing the facts first raised exact verdicts from 18/40 to 29/40 (+14/−3, §5.6);
+- enumerating every evidence line raised them to 39/40, and 154/160 on fresh worlds (§5.7);
+- one output line per numbered sentence with a trained *unknown* class, one bundle of four changes, raised exact fact lists on
+  held-out phrasings from 11/40 to 40/40 (§5.11);
+- training worlds of 1–10 statements fixed worlds of 7–8 statements: from 0/40 to 35/40 and 39/40 (§5.18);
+- the seed was recited only once it was a training target (§5.8).
+
+These are the recipe's history. They do not isolate the share of each component.
+
+### R2 Does it read the situation, or map sentences to templates? (F2)
+
+**It maps sentences to templates.** Kit 37 renders the same facts in six other sentence structures from the training render table:
+- every structure is worse than the control in both deciding runs (Holm p ≤ 0.001 each), with the control at 40/40;
+- under a reference ("that statement") 0–1 of 40 worlds are exact;
+- when one verdict-relevant sentence is removed, the verdict changes in 85–88 % of worlds, but it is right against the reduced gold
+  in only 25–26 of 40 (§5.36).
+
+### R3 What does the verdict depend on? (F3–F5)
+
+Kit 38 forces the model's Facts block and holds the prompt fixed (§5.36).
+- **The verdict follows a replaced block:** 33–37 of 40 for an atom set to unknown, 40 of 40 for a swapped author.
+- **An absent author is supplied anyway:** world_exact is 0–1 of 40, and an author is named in 37–39. Post hoc, that author is
+  never in the block. It is usually the author of another statement in the same world.
+- **The reference failure is a reading failure:** with the gold block forced, 40/40.
+- These are counterfactual edits only. Whether the model's own blocks mediate its verdicts in general is not shown. Kit 37 has cases
+  in both directions (§5.36).
+
+### R4 Should the model read and the solver derive? (F6, exploratory)
+
+In two post hoc comparisons, solving the model's own fact lines beats the model's own verdict:
+- on real provenance (I3′), 315 against 245 of 321 (§4a);
+- on kit 37, every world with a removed sentence is repaired (25→40 and 26→40), and merged facts gain (+6 and +14);
+- a reading failure (B2) stays a failure, and a few worlds where the model was right despite wrong facts are lost (§5.36).
+
+This matches the "computational gap" Somov et al. find [88]. It is not yet a pre-registered result, and its cost is not measured.
+
+### R5 Does it transfer to real provenance? (F7)
+
+**Partly.** On 321 worlds whose provenance comes from real retrieval runs (mapped into the seed's facts), 245 are exact (76.3 %),
+below the registered 80 %. That is far above both shortcuts (47 and 1). Most misses drop the duties of one of three unchecked
+sources (§4a).
+
+### R6 Names and prose (F8)
+
+- Near-synonym training rows teach the model to copy the prompt's name in seed-shaped blocks (SYN-HO 42 vs 32 of 64, one training
+  seed), except in the provenance block P7 (5/8, §5.30).
+- Block-wise prose round trips reached 322/322 (run 22). The whole seed in one answer did not (15/46). The comparison with the
+  prose control is not certified, because the control predates a scoring fix (§4, §5.15).
+
+### R7 Pressure
+
+Verdicts under a false-rule claim are 29/30 on both training seeds of kit35. The pressure set also uses held-out phrasings, so
+pressure and wording are confounded (§5.9, §6.2).
+
+### R8 Knowledge outside the weights (F9)
+
+A token store holds document knowledge about as well as LoRA weights: 44 vs 42 of 297. Both are far below retrieval (161). The store
+forgets locally and can be read back, with the source document named in 110 of 117 answers (§5.33). The project's decision: facts
+come from retrieval, and the model judges.
+
+### Limits that apply to all of the above
+
+See §7 and the bound column of §1b:
+- one generator of synthetic worlds;
+- one policy package;
+- one model family and, for the current recipe, one size;
+- mostly one training seed per configuration;
+- evaluation sets reused during development;
+- an author-made back-translation;
+- no locked test of the final recipe on an independent world sampler.
+
+---
+
+# Part II — Laboratory record (chronological)
+
+*Part II keeps the chapter's working record as written, with every correction in place. Its section numbers (§3–§7) are unchanged,
+so references from the disputation and the examiner artifact still resolve. Part I (§1, §1b, §2, §R) is the consolidated account.*
 
 ## 3 The runs
 
