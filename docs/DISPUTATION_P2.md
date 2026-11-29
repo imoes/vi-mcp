@@ -223,3 +223,20 @@ What it shows and does not show:
 - When the model's Facts block is replaced, the verdict follows the replacement in 33–40 of 40 worlds. The prompt wins in only 2–7.
 - This is a counterfactual (CNF-type) intervention. It does not show that the model's *own*, unforced blocks always mediate. Kit 37 had right verdicts with wrong blocks (B5) and wrong verdicts with right blocks (R). It also does not separate prefix-following from faithful use: the frozen prereg names the prefix shift as a limit.
 - Post hoc, not registered: in E3 the Facts block never contains an author for the statement (0/40 in both runs), yet the verdict names one in 39 and 37 worlds. It is the removed author in only 7 of these. In 32 and 30 it is the author of another statement in the same world. So the author is supplied in the derivation, mostly by copying a neighbouring statement's author, not in the reading.
+
+## Restructuring (examiner: "replace the laboratory chronology with a consolidated argument"), 29.11.2026
+
+Status: **done in three steps.** No data was changed. Part II's section numbers are kept, so every reference from this disputation
+and from the examiner artifact still resolves.
+
+| Step | Commit | What |
+|---|---|---|
+| 1 | 1a842c19 | §1b *Consolidated findings* F1–F10, each with its evidence, a confirmatory/exploratory status and its bound |
+| 1b | b35f555e | §5.36: the kit 38 result for runs 34/35 (frozen rule), its limits, and the post hoc source of the E3 author |
+| 2 | a3ce519d | **Part I**: §1, §1b, §2 and a new **§R "Results by question"** (R1–R8, with a shared limits list). **Part II**: the chronological laboratory record, §3–§7 unchanged. |
+| 3 | a1e50d79 | One consolidated abstract (bounded approximation; the three pre-registered failure tests; the post hoc reader + solver result; the scope). The dated header and the earlier abstract are moved verbatim to Part II §A0. |
+
+What is still open:
+- Part II keeps superseded readings, each with its correction in place. That is deliberate: it is the audit trail the examiner asked
+  to keep separately.
+- §6 (open points) and §7 (threats) are still in Part II. §R ends with a summary of the limits, which points to §7.
