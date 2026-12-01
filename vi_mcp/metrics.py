@@ -194,7 +194,7 @@ def age_line(l: dict) -> str:
 def _randomized(hours: float, viewer: str | None, infra: bool = True):
     """Actions in which the ε-exploration could have happened (a candidate further back existed), with their label. Pure apart from reading."""
     since = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat(timespec="seconds")
-    for _, o, _g in g.recall("kind:experience (ok:yes OR ok:no)", limit=OUTCOME_LIMIT, viewer=viewer):
+    for o in _outcomes(since, viewer):
         v = o.data.get("before") or {}
         if o.ts < since or v.get("from_memory") or not v.get("rest_n") or not v.get("shown") or (infra and _infra_out(o)):
             continue
@@ -204,6 +204,26 @@ def _randomized(hours: float, viewer: str | None, infra: bool = True):
 #: how many outcome-tagged experiences the randomized effects read at most (before 0.74.0 a literal 50000 — over 30 days more would be cut
 #: silently; outcome_coverage reports the count against it)
 OUTCOME_LIMIT = 50000
+
+
+def _outcomes(since: str, viewer: str | None):
+    """The outcome-tagged experiences since `since`. 0.74.0: without a viewer straight from the database, no limit — before, the
+    effects read g.recall(..., limit=50000), ranked by relevance, recency and importance: over 30 days a production copy had 59,724
+    (01.12.2026), so the effects were computed on a ranked subset without saying so. With a viewer the ranked search remains, its cut
+    named by outcome_coverage."""
+    if viewer is not None:
+        for _, o, _g in g.recall("kind:experience (ok:yes OR ok:no)", limit=OUTCOME_LIMIT, viewer=viewer):
+            yield o
+        return
+    with g.reading() as con:
+        ids = [r[0] for r in con.execute("SELECT o.id FROM object o WHERE o.kind = 'experience' AND o.mode = 'active' AND o.ts >= ? AND "
+                                         "EXISTS (SELECT 1 FROM tag t WHERE t.object_id = o.id AND t.tag IN ('ok:yes', 'ok:no')) ORDER BY o.ts",
+                                         (since,))]
+    for i in range(0, len(ids), g.VISIBLE_CHUNK):
+        got = g.load_many(ids[i:i + g.VISIBLE_CHUNK])
+        for oid in ids[i:i + g.VISIBLE_CHUNK]:
+            if oid in got:
+                yield got[oid]
 
 
 def _infra_out(o) -> bool:
@@ -249,7 +269,8 @@ def outcome_coverage(hours: float = 24 * 30) -> dict:
 def coverage_line(c: dict) -> str:
     return (f"outcomes (30 d): held back {c['held_back_with']} with / {c['held_back_without']} without an outcome, shown {c['shown_with']} "
             f"with / {c['shown_without']} without — actions without one are in no randomized effect · {c['with_outcome']} actions with an "
-            f"outcome, read limit {c['limit']}" + (" — EXCEEDED: the effects are computed on the newest part only" if c["truncated"] else ""))
+            f"outcome; the effects read all of them (a viewer-limited call reads at most {c['limit']}"
+            + (" — EXCEEDED for such a call)" if c["truncated"] else ")"))
 
 
 def exploration_effect(hours: float = 168, viewer: str | None = None, infra: bool = True) -> dict:
@@ -294,7 +315,7 @@ def holdback_effect(hours: float = 24 * 30, viewer: str | None = None, infra: bo
     (instance, tool) −3.9 ± 1.1 points, (instance, tool, hold probability) −0.1 ± 1.1 (Simpson's paradox)."""
     since = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat(timespec="seconds")
     strata: dict[tuple, dict] = {}
-    for _, o, _g in g.recall("kind:experience (ok:yes OR ok:no)", limit=OUTCOME_LIMIT, viewer=viewer):
+    for o in _outcomes(since, viewer):
         v = o.data.get("before") or {}
         if o.ts < since or v.get("from_memory") or "hold_probability" not in v or (infra and _infra_out(o)):
             continue

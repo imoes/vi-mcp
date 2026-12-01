@@ -143,3 +143,15 @@ def test_the_effects_report_the_unfiltered_value_beside_the_filtered_one(gd, mon
     monkeypatch.setattr(il, "EXCLUDE", ("quota",))
     both = metrics.holdback_effect()
     assert "without the provider-failure filter" in both["urteil"] and both["ohne_infra_filter"]["urteil"] == plain["urteil"]
+
+
+def test_the_effects_read_every_outcome_not_a_ranked_cut(gd, monkeypatch):
+    """Before 0.74.0 the effects read g.recall(..., limit=50000), ranked: a production copy had 59,724 outcome-tagged actions in 30 days
+    (01.12.2026). Now the window is read whole; the limit holds only for a viewer-limited call, and the coverage line says so."""
+    for i in range(400):
+        _exp(None if i % 3 else "x", ok=bool(i % 3), before={"hold_probability": 0.2, "held_back": i % 5 == 0, "shown": []})
+    monkeypatch.setattr(metrics, "OUTCOME_LIMIT", 50)
+    r = metrics.holdback_effect()
+    assert r["gezeigt"] + r["zurueckgehalten"] == 400
+    c = metrics.outcome_coverage()
+    assert c["truncated"] and "EXCEEDED for such a call" in metrics.coverage_line(c)
