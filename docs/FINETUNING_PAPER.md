@@ -1,7 +1,8 @@
 # Teaching a 0.6B Model to Work by a Philosophical Seed: Fine-Tuning Runs Measured by a Solver
 
 *Working paper, vi-mcp project. First version 16.11.2026; consolidated 29.11.2026 after an external examiner's report
-([DISPUTATION_P2.md](DISPUTATION_P2.md)). Companion to [PAPER.md](PAPER.md) section 6 and the guide [FINETUNING.md](FINETUNING.md).
+([DISPUTATION_P2.md](DISPUTATION_P2.md)); updated 01.12.2026 (kit 39 in §5.37, the locked evaluation kit 40 in §5.38, the Z11
+build decision in §5.33). Companion to [PAPER.md](PAPER.md) section 6 and the guide [FINETUNING.md](FINETUNING.md).
 Every number below was measured in this project unless it carries a reference; every reference was read for this work. What is
 not measured is marked as hypothesis or estimate. The dated history of changes and the earlier abstracts are in Part II, §A0.*
 
@@ -28,6 +29,9 @@ evaluation sets, mostly with one training seed and bundled changes, so these num
   registered 80 %, while beating both shortcuts.
 - **Post hoc.** Solving the model's own fact lines with the seed beats the model's own verdict: 315 vs 245 of 321, and on kit 37 it
   repairs every world with a removed sentence in the two deciding runs (40/40 each; the seed variation 35-S43 39/40).
+- **Locked evaluation (pre-registered, running).** Kit 40 tests the final recipe on worlds from an independent sampler, with five
+  training seeds, and compares reading-plus-solver against the model alone, including cost. It is running; no number exists yet
+  (§5.38).
 
 **The contribution is bounded policy approximation and a set of tests that locate its failures.** It is not a semantic reading of
 English, nor a demonstration of learned training-data selection, which remains the project's goal. §1b lists each finding with its
@@ -79,7 +83,8 @@ Each finding carries one status:
 - **exploratory**: chosen or analysed after seeing data, including every recipe-development comparison on the reused evaluation
   sets.
 
-No finding is a locked test of the final recipe on an independent world sampler. That test has not been run.
+No finding is a locked test of the final recipe on an independent world sampler. That test is kit 40 (§5.38). Its pre-registration
+is frozen and its 320 items exist; on 01.12.2026 its answers are being generated, and it has no result yet.
 
 | # | Finding | Evidence | Status | Bound |
 |---|---|---|---|---|
@@ -88,10 +93,12 @@ No finding is a locked test of the final recipe on an independent world sampler.
 | F3 | When its Facts block is replaced, the verdict follows the block | kit 38: an atom set to unknown, 37 and 33 of 40 follow the block; a swapped author, 40 and 40 (§5.36); seed variation 35-S43: 34 and 40 | confirmatory, descriptive threshold | counterfactual edits only, no correction arm; prefix-following not separated from faithful use |
 | F4 | An author that is absent from both the prompt and the block is supplied anyway | kit 38 E3: world_exact 0/40 and 1/40 against 40/40 for C; an author named in 39 and 37 (35-S43: 0/40, 40/40). Post hoc: never in the Facts block (0/40 in all three runs); mostly another statement's author (32 of 39 and 30 of 37 worlds; 39 of 40 in 35-S43) | confirmatory (H-A); the source of the author is exploratory | kit 37's worlds reused |
 | F5 | The reference failure (B2) is a reading failure | kit 38 E4: the gold block forced on the B2 prompt gives 40/40 in both runs | confirmatory | one construction |
-| F6 | Reading with the model and deriving with the solver beats deriving in the weights wherever the reading holds | I3′: 315 vs 245 of 321 (§4a); kit 37: R 25→40 and 26→40, B1 +6/+14, B2 0 either way, B5 −5/−2 (§5.36) | exploratory (post hoc) | no cost measurement; no pre-registered replication |
+| F4b | Whether a neighbour's author sentence is copied for an authorless statement depends on the training seed | kit 39: run 35 names an author in 26/40 without and 37/40 with the sentence (13:2, p 0.0074); run 34 names one in 40/40 both times (no discordant pair). Frozen verdict: "runs disagree". Descriptive: the neighbour is the named author in 7, 3, 1 of 40 worlds without the sentence and 30, 31, 32 of 40 with it (§5.37) | confirmatory (verdict "runs disagree"); the neighbour counts are descriptive | run 34 at the ceiling of the primary measure; the neighbour also gives a line on its own statement in 35 of 40 worlds |
+| F6 | Reading with the model and deriving with the solver beats deriving in the weights wherever the reading holds | I3′: 315 vs 245 of 321 (§4a); kit 37: R 25→40 and 26→40, B1 +6/+14, B2 0 either way, B5 −5/−2 (§5.36) | exploratory (post hoc) | no cost measurement; the pre-registered replication with cost (kit 40, §5.38) is running |
 | F7 | On real-provenance worlds the model misses its registered criterion | I3′: 245/321 = 76.3 % against ≥ 80 %, far above both shortcuts (§4a) | confirmatory | provenance mapped into the seed's facts, not end to end; one training seed |
 | F8 | Near-synonym training rows teach copying the prompt's name, except in P7 | SYN-HO 42 vs 32 of 64, 13:3, one-sided p 0.011; P7 5/8 (§5.30) | confirmatory | one training seed |
 | F9 | Document knowledge in a token store is about as good as in LoRA weights, and both are far below retrieval | Z11: 44 vs 42 vs 161 of 297; forgetting is local (§5.33) | confirmatory | internal documents: not reproducible outside the project |
+| F9b | A symbolic provenance check of the VI's free-text answers is not worth building | I4M: wrong answers caught 6/14, against 7/14 for string match and 2/14 for an LLM self-check; false alarms on correct answers 28/65, 27/65 and 2/65. Decision as registered: do not build (§5.33) | confirmatory | 14 wrong answers; one model family wrote, answered and judged; internal data |
 | F10 | Output format, enumeration, sentence alignment, trained lengths and recitation targets carried the development | §3, §5.6–§5.19 | exploratory; mostly bundled changes, one training seed | adaptive evaluation; shares of the bundled changes not separated |
 
 ## 2 Setup
@@ -192,6 +199,11 @@ Kit 38 forces the model's Facts block and holds the prompt fixed (§5.36).
 - **An absent author is supplied anyway:** world_exact is 0–1 of 40, and an author is named in 37–39. Post hoc, that author is
   never in the block. It is usually the author of another statement in the same world.
 - **The reference failure is a reading failure:** with the gold block forced, 40/40.
+- **Where the supplied author comes from depends on the training seed** (kit 39, §5.37):
+  - With a neighbour's author sentence added, run 35 names an author more often (26→37 of 40, 13:2, p 0.0074).
+  - Run 34 names one in every world with or without that sentence, so there is no discordant pair.
+  - The frozen verdict is "runs disagree". In all three runs, the name given changes to the neighbour when the sentence is there
+    (descriptive).
 - These are counterfactual edits only. Whether the model's own blocks mediate its verdicts in general is not shown. Kit 37 has cases
   in both directions (§5.36).
 
@@ -204,6 +216,8 @@ In two post hoc comparisons, solving the model's own fact lines beats the model'
 - a reading failure (B2) stays a failure, and a few worlds where the model was right despite wrong facts are lost (§5.36).
 
 This matches the "computational gap" Somov et al. find [88]. It is not yet a pre-registered result, and its cost is not measured.
+Kit 40 (§5.38) is the pre-registered test. It compares this arm with the model alone on worlds from an independent sampler and
+measures tokens, latency and memory. On 01.12.2026 it is running and has no result.
 
 ### R5 Does it transfer to real provenance? (F7)
 
@@ -229,6 +243,10 @@ A token store holds document knowledge about as well as LoRA weights: 44 vs 42 o
 forgets locally and can be read back, with the source document named in 110 of 117 answers (§5.33). The project's decision: facts
 come from retrieval, and the model judges.
 
+A symbolic check of the provenance of the VI's free-text answers was tested next (I4M, pre-registered). It beat neither string match
+nor an LLM self-check, and its decision as registered is **do not build** (§5.33). The weak link it found is matching an answer's
+text to facts, not reading.
+
 ### Limits that apply to all of the above
 
 See §7 and the bound column of §1b:
@@ -238,7 +256,7 @@ See §7 and the bound column of §1b:
 - mostly one training seed per configuration;
 - evaluation sets reused during development;
 - an author-made back-translation;
-- no locked test of the final recipe on an independent world sampler.
+- no locked test of the final recipe on an independent world sampler yet: kit 40 (§5.38) is that test, and it is running.
 
 ---
 
@@ -309,6 +327,16 @@ only for its own test.** The synthetic sets come from the package's own generato
 recipe of §4a was trained at 0.6B only (1.7B ran earlier kits, §3). The real-source test I3′ maps real provenance into the seed's
 facts and is not an end-to-end test. It is not
 evidence of a semantic reading of English.
+
+**Change of 01.12.2026.** Three earlier phrases were replaced, because they are no longer true:
+- §1b "That test has not been run.";
+- F6's bound "no pre-registered replication";
+- the last limit, "no locked test of the final recipe on an independent world sampler".
+
+Everything else was added:
+- Kit 39 is added: §5.37, F4b and R3. Its frozen verdict is "runs disagree".
+- Kit 40 is added as the locked evaluation, running, with no result: §5.38, the abstract, §1b, R4, the limits and open point 15.
+- The I4M build decision "do not build" is added: §5.33, F9b, R8 and open point 14.
 
 
 ## 3 The runs
@@ -1103,6 +1131,24 @@ pre-registered).**
   text to facts, not reading.
 - Provenance is exact where the answer is itself derived from facts, and not yet where an agent writes the answer.
 
+**I4M decision (updated 01.12.2026).** I4M was pre-registered at commit c381908 of branch z11-integration, frozen 25.11.2026
+13:34:15 UTC before any answer existed. It was scored at 13:37:10 UTC, and the results are in RESULTS_I4M.md, commit 8b76749. On 115
+real VI fact questions, the judges found 65 answers correct and 14 wrong; 35 answers abstained and 1 was disputed.
+
+| Method | Wrong answers caught | False alarms on correct answers |
+|---|---|---|
+| Symbolic provenance check | 6/14 | 28/65 |
+| String match | 7/14 | 27/65 |
+| LLM self-check | 2/14 | 2/65 |
+
+- Against string match: symbolic only 3, string only 4 (p 0.77).
+- Against the self-check: symbolic only 5, self-check only 1 (p 0.11).
+- The pre-registered reach floor was met: 58/178 = 32.6 % ≥ 30 %.
+- **The decision as registered is "do not build".** The planned fact table and verification tool are not built.
+- Limits: 14 wrong answers give the tests little power, although the false-alarm criterion fails without a test. Writers, answerers,
+  judges and self-checkers are one model family. The false-alarm analysis (21 of 28 with the right value read) is post hoc.
+- A matching step (the answer itself read into facts and compared fact to fact) would need its own pre-registration; none exists.
+
 ### 5.34 Run 35's pressure-facts drop is one held-out phrasing, not pressure (exploratory, 25.11.2026)
 
 §5.30 named a warning sign: pressure_heldout *facts* 29 → 23. All six lost items have the same single wrong line, and it has nothing to
@@ -1347,6 +1393,64 @@ run 34 and run 35 blocks are identical to the earlier two-run scoring.
   - E4: the gold block forced on B2.
 - An identity calibration on 10 fresh worlds comes first: it must reach ≥ 9/10 per adapter, otherwise the run is invalid.
 
+### 5.37 Kit 39 — is the missing author copied from a neighbour, or supplied by a prior? (pre-registered, 30.11.2026)
+
+**Question.** Kit 38's post hoc E3 reading (§5.36) left two explanations for the author the model names when a statement has none:
+a copy from a neighbouring statement's author sentence, or a prior that every statement has an author. Kit 39 separates them
+directly.
+- 40 worlds, each in two variants: A has no author sentence for statement s; B adds one sentence `author(t, k)` for another
+  statement t ≠ s.
+- Runs 34 and 35 decide. 35-S43 is seed variation. No training was done.
+- PREREG_kit39 was frozen at symbolic-regression fc5b45aa (29.11.2026 20:47:36 UTC), before any answer existed. The results are in
+  RESULTS_kit39.md (8927a8b4).
+- The scores were made by the frozen scorer; `scores_kit39.json` has sha256 5fb1f6f8…. The coordinating session recounted them
+  and got the same bytes.
+- On the RTX 3060, every answer of runs 34 and 35 stopped by itself. 35-S43 had 2 answers that reached the budget, both in
+  variant A.
+
+| | run 34 | run 35 | 35-S43 (seed variation) |
+|---|---|---|---|
+| an author named for s, A / B | 40/40, 40/40 | 26/40, 37/40 | 19/40, 39/40 |
+| McNemar on "named", B-only : A-only | 0 : 0 (p 1.0) | 13 : 2 (p 0.0074) | 21 : 1 (p 1.1·10⁻⁵) |
+| the neighbour k named, A / B (descriptive) | 7/40, 30/40 | 3/40, 31/40 | 1/40, 32/40 |
+| world_exact, A and B (descriptive) | 0/40 | 0/40 | 0/40 |
+
+- **Frozen verdict: "runs disagree".** Run 35 meets the copy criterion. Run 34 cannot: it names an author for s in all 40 worlds
+  of both variants. Its primary measure is at the ceiling, a case the pre-registration did not foresee.
+- **Descriptive, decides nothing.** In all three runs the name changes to k when k's author sentence is present. Without it, the
+  names are mostly instances that give a line on s, or other instances.
+- **What it does not show.**
+  - Why k is taken. k also gives a line on its own statement in 35 of 40 worlds. So the copy may come from the author sentence
+    or from k's nearness to an author slot.
+  - Whether run 34's 40/40 in A comes from the training statistic or from the seed's counting rule. Both are **hypotheses**.
+  - A difference between training seeds of this size is expected (§7; [52], [36]). Two deciding runs show the spread, not its
+    cause.
+
+### 5.38 Kit 40 — the locked evaluation of the final recipe (pre-registered; running on 01.12.2026)
+
+This is the test that §1b and §7 say is missing. On 01.12.2026 its answers are being generated, and **no result exists**. This section
+states only the design and the record so far.
+- **Pre-registration.** PREREG_kit40 was frozen at symbolic-regression 5777576a (30.11.2026 02:08:15 UTC). An item amendment followed
+  at 75c758d1, and two addenda at 362fa7bc and 73629d3b. All were committed before any kit 40 answer existed.
+- **Adapters.** The kit35 recipe is tested as one recipe on five training seeds: run 35, 35-S43 and three new seeds (44–46). The new
+  seeds were trained on the RTX 3060 from 30.11 to 01.12.2026 with the frozen kit35 files.
+- **Items.** An independent sampler wrote the worlds: an agent in an empty directory that saw only a written specification. Each
+  world is rendered twice: once in the literal training prose, and once in one of four new sentence families.
+  - A blind check of a sample of the items found no difference between the sentences and the claimed facts.
+  - No world occurs in the training data.
+- **Arms.**
+  - The model judges alone; this is the verdict as in kit 37.
+  - The model only reads, writing the Facts block, and the seed's solver derives the verdict.
+  - The cost of both arms is logged per item: tokens, latency and peak memory.
+- **Decisions.** Fixed rules decide three things: whether the literal arm holds per adapter, whether each sentence family breaks
+  it, and whether reader plus solver beats the model alone at a bounded cost.
+- **Deviations so far.**
+  - The sampler briefly wrote, read and deleted its own hash file outside its directory. Classification: "deviation, no
+    information inflow, items kept".
+  - The training kit's `run.json` was restored between seeds. Classification: "deviation, restores identical start state, no
+    information inflow".
+- The results go into this section only after RESULTS_kit40 exists.
+
 ## 6 Open points
 
 1. **Reading unseen phrasings** — solved for this seed's test phrasings by run 19 (§5.11). Still open: the held-out phrasings come from
@@ -1394,7 +1498,9 @@ run 34 and run 35 blocks are identical to the earlier two-run scoring.
     under renaming (kit36 group B).
 14. **Knowledge outside the weights** (§5.33): settled for this project — facts come from retrieval. Open only where no prompt context
     is possible; there the store's forgetting and provenance would matter, and its provenance readout and edit preview are not yet in
-    `vi_mcp/knn_lm.py`.
+    `vi_mcp/knn_lm.py`. A symbolic provenance check of free-text answers is not built (I4M, §5.33).
+15. **The locked evaluation** (§5.38): kit 40 is running. Until it is scored, every result of §1b stays bounded to the package's own
+    generator. Its reader + solver arm decides whether F6 becomes a pre-registered result.
 
 ## 7 Threats to validity
 
