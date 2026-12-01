@@ -3,7 +3,7 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
-## Unreleased (draft for the release after 0.75.0) — agent knowledge linked to the episode it was learned in
+## Unreleased (draft for 0.76.0) — knowledge linked to the episode it was learned in; meaning search uses the current text
 
 ### What was fixed
 
@@ -13,6 +13,15 @@ Linked from [README.md](README.md).
   of the same task. Now the hook hands the call it is about to let through to `vi_context`, the server announces it, and the agent's
   call pairs the two by its exact fingerprint (tool and arguments) — never by timing alone; two hooks announcing the same call pair
   nothing and are counted.
+- **Meaning search matched the first version of an updated object.** A vector was computed only when an object had none; no text
+  change ever replaced it — a keyed `vi_learn` (status objects are updated this way many times a day), credential masking, a
+  documentation re-import, a merge. Production copy of 01.12.2026: 2,670 of 109,637 vectors belong to objects whose change log shows
+  a text change after the vector (an upper estimate from the change log). Now the vector table keeps the sha256 of the text it was
+  made from (`vector.text_sha`), and `catch_up` re-embeds an object whose current text differs — checked in a rotating window of
+  25,000 per call, in the same batches and time budget as missing vectors, logged with counts.
+- **Vectors made before this release carry no hash.** The first passes decide by the change log: a text-changing entry (repeated,
+  credentials replaced, updated from …, merged …, Version …) after the vector → re-embedded; none → the current text is taken as the
+  embedded one and only its hash is stored, with no model call.
 
 ### What is new
 
@@ -29,6 +38,9 @@ Linked from [README.md](README.md).
 ### What is still missing
 
 - The linked share is measured only after about two weeks of new data; calls of MCP tools are still not experiences (option B, deferred).
+- The first sleeps after the update re-embed the vectors whose text changed (counted on the production copy of 01.12.2026:
+  2,668 of 25,380 checked vectors, about 167 requests of 16 texts), spread over sleeps by the existing time budget of
+  `catch_up`; the separation guard (L1–L3) on a working copy decides whether this release ships with the fix.
 
 ## 0.75.0 — 2026-12-01 — inventory questions answered by rules (shadow, default off); migration no longer runs at every start
 

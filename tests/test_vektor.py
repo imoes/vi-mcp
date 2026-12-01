@@ -76,7 +76,9 @@ def test_catch_up_names_the_real_remainder(gd, monkeypatch):
     for i in range(5):
         g.new_object("insight", f"Wissen Nummer {i} zum Einbetten", ["topic:a"], {"source": "x"}, reason="T")
     r = vector.catch_up(max_s=0)  # time already up: nothing embedded, everything pending
-    assert r == {"zustand": "fertig", "neu": 0, "offen": 5, "pause_s": 0.0}
+    assert {k: r[k] for k in ("zustand", "neu", "offen", "pause_s", "erneuert")} == {"zustand": "fertig", "neu": 0, "offen": 5, "pause_s": 0.0,
+                                                                                    "erneuert": 0}
+    assert r["geprueft"]["checked"] == 0  # 0.76.0: no vector yet, so none to check for a changed text
     r = vector.catch_up()
     assert r["neu"] == 5 and r["offen"] == 0
 

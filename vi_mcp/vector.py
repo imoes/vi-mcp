@@ -51,8 +51,13 @@ def _table() -> None:
         g.db().execute("CREATE TABLE IF NOT EXISTS vector (id TEXT PRIMARY KEY, dim INTEGER NOT NULL, model TEXT NOT NULL, "
                        "ts TEXT NOT NULL, raw BLOB NOT NULL)")
         # 0.20.0: compared = 1 once the vector's proximity edges are computed (a newly embedded vector starts at 0)
-        if "compared" not in {r[1] for r in g.db().execute("PRAGMA table_info(vector)")}:
+        cols = {r[1] for r in g.db().execute("PRAGMA table_info(vector)")}
+        if "compared" not in cols:
             g.db().execute("ALTER TABLE vector ADD COLUMN compared INTEGER NOT NULL DEFAULT 0")
+        # 0.76.0: the sha256 of the text the vector was made from — a changed text is re-embedded (before, only a MISSING vector was
+        # computed, so every text change kept the first vector for good: production copy 01.12.2026, 2,670 of 109,637 by the change log)
+        if "text_sha" not in cols:
+            g.db().execute("ALTER TABLE vector ADD COLUMN text_sha TEXT")
         g.db().commit()
 
 
@@ -106,12 +111,65 @@ def _matrix(vs: dict[str, np.ndarray]) -> tuple[list[str], np.ndarray]:
     return ids, m / norms
 
 
-def save(oid: str, v, model: str) -> None:
+def text_sha(text: str | None) -> str:
+    import hashlib
+    return hashlib.sha256((text or "").encode()).hexdigest()
+
+
+def save(oid: str, v, model: str, text: str | None = None) -> None:
+    """text: what was embedded — its hash is kept so a later change of the object's text is noticed (catch_up). Without it (an imported
+    vector) the hash stays empty and the backfill rule of catch_up decides."""
     _table()
     with g.lock:
-        g.db().execute("INSERT OR REPLACE INTO vector (id, dim, model, ts, raw) VALUES (?,?,?,?,?)", (oid, len(v), model, g.now(), _pack(v)))
+        g.db().execute("INSERT OR REPLACE INTO vector (id, dim, model, ts, raw, text_sha) VALUES (?,?,?,?,?,?)",
+                       (oid, len(v), model, g.now(), _pack(v), None if text is None else text_sha(text)))
         g.db().commit()
     _invalidate()
+
+
+#: 0.76.0: how many vectors catch_up checks per call for a changed text (a rotating window: the whole store in a few calls, never a
+#: scan of everything per call), and the change-log entries that change an object's text — the backfill rule for vectors made before
+#: 0.76.0, which carry no hash: one of these after the vector → re-embed; none → the current text is taken as the embedded one
+STALE_WINDOW = 25000
+TEXT_CHANGES = ("repeated", "credentials replaced", "updated from", "merged", "Version")
+_cursor = {"after": ""}
+
+
+def stale(limit: int = STALE_WINDOW) -> tuple[list[tuple[str, str]], dict]:
+    """(objects to re-embed [(id, text)], counts): the next window of vectors whose stored text hash differs from the object's current
+    text, plus the backfill of vectors without a hash. Reads only, except that the backfill stores the hash of an unchanged text."""
+    import json as _json
+    with g.lock:
+        rows = g.db().execute("SELECT v.id, v.text_sha, v.ts, o.text, o.changes FROM vector v JOIN object o ON o.id = v.id "
+                              "WHERE v.id > ? AND o.mode NOT IN ('refuted', 'withdrawn', 'archived', 'quarantine') AND length(o.text) > 0 "
+                              # as catch_up: an index searched only when named (its vectors imported offline) is never embedded here
+                              "AND o.idx NOT IN (SELECT name FROM vi_index WHERE explicit <> 0) "
+                              "ORDER BY v.id LIMIT ?", (_cursor["after"], limit)).fetchall()
+    _cursor["after"] = rows[-1][0] if len(rows) == limit else ""  # wrap around at the end
+    out, hashed = [], []
+    c = {"checked": len(rows), "changed": 0, "backfill_hashed": 0, "backfill_changed": 0}
+    for oid, sha, vts, text, changes in rows:
+        if sha:
+            if sha != text_sha(text):
+                out.append((oid, text))
+                c["changed"] += 1
+            continue
+        try:
+            later = [x for x in _json.loads(changes or "[]") if isinstance(x, dict) and str(x.get("ts") or "") > str(vts)
+                     and str(x.get("what") or "").startswith(TEXT_CHANGES)]
+        except ValueError:
+            later = []
+        if later:
+            out.append((oid, text))
+            c["backfill_changed"] += 1
+        else:
+            hashed.append((text_sha(text), oid))
+            c["backfill_hashed"] += 1
+    if hashed:
+        with g.lock:
+            g.db().executemany("UPDATE vector SET text_sha = ? WHERE id = ? AND text_sha IS NULL", hashed)
+            g.db().commit()
+    return out, c
 
 
 def remove_entry(oid: str) -> None:
@@ -164,6 +222,9 @@ def catch_up(max_s: float | None = None) -> dict:
             # embedding service busy for weeks; it is found by full text when named
             "AND o.idx NOT IN (SELECT name FROM vi_index WHERE explicit <> 0) ORDER BY o.ts DESC",
             (*VECTOR_KINDS, *FACT_TAGS)).fetchall()
+    changed, sc = stale()  # 0.76.0: changed texts after the missing ones
+    n_missing = len(missing)
+    missing = list(missing) + changed
     n, error, end, paused = 0, None, time.monotonic() + (CATCHUP_MAX_S if max_s is None else max_s), 0.0
     model = (config or {}).get("model") or "embed"
     for i in range(0, len(missing), BATCH):
@@ -177,15 +238,19 @@ def catch_up(max_s: float | None = None) -> dict:
             error = f"{type(e).__name__}: {e}"
             log(f"Vectors: batch failed — {error}")
             break
-        for (oid, _), v in zip(part, vs):
-            save(oid, v, model)
+        for (oid, text), v in zip(part, vs):
+            save(oid, v, model, text)
             n += 1
         pause = (time.monotonic() - t_batch) * float((config or {}).get("pause_anteil", PAUSE_SHARE))
         if pause > 0 and i + BATCH < len(missing):
             paused += pause
             time.sleep(min(pause, max(0.0, end - time.monotonic())))
-    return {"zustand": "fertig" if error is None else "fehler", "neu": n, "offen": len(missing) - n, "pause_s": round(paused, 1),
-            **({"fehler": error} if error else {})}
+    renewed = max(0, n - n_missing)
+    if changed or sc["backfill_hashed"]:
+        log(f"Vectors: {sc['checked']} checked for a changed text — {sc['changed']} changed, backfill {sc['backfill_hashed']} hashed and "
+            f"{sc['backfill_changed']} changed by the change log; {renewed} re-embedded now")
+    return {"zustand": "fertig" if error is None else "fehler", "neu": min(n, n_missing), "erneuert": renewed, "offen": len(missing) - n,
+            "pause_s": round(paused, 1), "geprueft": sc, **({"fehler": error} if error else {})}
 
 
 def proximity_edges() -> dict:
