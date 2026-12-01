@@ -15,6 +15,7 @@ Every German name maps to exactly one English name, and no two German names map 
 """
 from __future__ import annotations
 
+import json
 import re
 import shutil
 from pathlib import Path
@@ -675,12 +676,44 @@ def history_keys(changes):
 
 
 def _data_pending(con: Any) -> bool:
+    """0.74.2: the LIKE only finds candidates; a candidate counts only when a German key stands where migrate_data would rename it —
+    outside the opaque subtrees (OPAQUE_DATA: tool arguments, offers, weights …). Before, one tool argument named "zustand" (an agent's
+    own call, production copy of 01.12.2026: exactly one experience) kept the migration pending for ever: every start ran migrate_* over
+    the whole memory, and a fresh copy got a full backup."""
     if "object" not in _tables(con):
         return False
-    return bool(con.execute("SELECT 1 FROM object WHERE changes LIKE '%\"wer\":%' LIMIT 1").fetchone()
-                or con.execute(f"SELECT 1 FROM object WHERE kind IN ({','.join('?' * len(DOMAIN_KINDS))}) AND (data LIKE '%\"quelle\":%' "
-                               "OR data LIKE '%\"inhalt\":%' OR data LIKE '%\"vorher\":%' OR data LIKE '%\"zustand\":%') LIMIT 1",
-                               DOMAIN_KINDS).fetchone())
+    for (changes,) in con.execute("SELECT changes FROM object WHERE changes LIKE '%\"wer\":%'"):
+        try:
+            if any(isinstance(c, dict) and "wer" in c for c in json.loads(changes or "[]")):
+                return True
+        except ValueError:
+            continue
+    rows = con.execute(f"SELECT data FROM object WHERE kind IN ({','.join('?' * len(DOMAIN_KINDS))}) AND (data LIKE '%\"quelle\":%' "
+                       "OR data LIKE '%\"inhalt\":%' OR data LIKE '%\"vorher\":%' OR data LIKE '%\"zustand\":%')", DOMAIN_KINDS)
+    for (data,) in rows:
+        try:
+            if _german_key_outside_opaque(json.loads(data) if isinstance(data, str) else data):
+                return True
+        except ValueError:
+            continue
+    return False
+
+
+def _german_key_outside_opaque(d, _depth: int = 0) -> bool:
+    """A key of DATA_KEYS that data_keys would rename — never inside an opaque subtree. Pure."""
+    if _depth > 12:
+        return False
+    if isinstance(d, dict):
+        for k, v in d.items():
+            if k in OPAQUE_DATA:
+                continue
+            if k in DATA_KEYS and DATA_KEYS[k] != k:
+                return True
+            if isinstance(v, (dict, list)) and _german_key_outside_opaque(v, _depth + 1):
+                return True
+    elif isinstance(d, list):
+        return any(_german_key_outside_opaque(x, _depth + 1) for x in d if isinstance(x, (dict, list)))
+    return False
 
 
 def migrate_data(con: Any) -> dict[str, int]:
@@ -732,6 +765,23 @@ def _pending_schema(con: Any, tables: dict[str, str]) -> bool:
     if any(old in present for old, new in tables.items() if old != new):
         return True
     return any(old in _columns(con, t) for t in set(COLUMNS) & present if not t.endswith("_fts") for old in COLUMNS[t])
+
+
+def _require_writable(con: Any, label: str) -> None:
+    """Refuse (RuntimeError, named) before anything is written when the database cannot be written — e.g. a copy opened with
+    mode=ro: before 0.74.2 the migration wrote a full backup next to it and only then failed ("attempt to write a readonly database")."""
+    from . import db as dbmod
+    if dbmod.backend(con) == "postgres" or getattr(con, "in_transaction", False):
+        return
+    try:  # BEGIN IMMEDIATE alone succeeds on a read-only connection; only a real write fails — a probe table, rolled back
+        con.execute("BEGIN IMMEDIATE")
+        try:
+            con.execute("CREATE TABLE vi__write_probe (x INTEGER)")
+        finally:
+            con.execute("ROLLBACK")
+    except Exception as e:  # noqa: BLE001 — named, nothing written
+        raise RuntimeError(f"migration {STEP} ({label}) needs to write, but the database is read-only ({e}) — nothing was written, "
+                           "no backup made") from None
 
 
 def _backup(con: Any, target: Any, label: str) -> str:
@@ -793,6 +843,7 @@ def migrate_db(con: Any, tables: dict[str, str], target: Any, label: str) -> dic
     schema = _pending_schema(con, tables)
     if not schema and not (values and (_value_pending(con, values) or (label == "memory" and (_tags_pending(con) or _data_pending(con))))):
         return {}
+    _require_writable(con, label)  # 0.74.2: before the backup — a read-only open must not get a full copy and then fail
     backup = _backup(con, target, label)
     log(f"migration {STEP} ({label}): backup copy before renaming: {backup}")
     counts: dict[str, int] = {}

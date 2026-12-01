@@ -2,8 +2,11 @@
 backup copy first, every table and column renamed, the counts recorded — and afterwards no German stored name is left."""
 import hashlib
 import os
+import json
 import sqlite3
 from pathlib import Path
+
+import pytest
 
 from conftest import sqlite_only
 
@@ -349,3 +352,32 @@ def test_a_migrated_memory_stays_english_after_new_writes(tmp_path):
             _assert_no_german_values(g.db())
     finally:
         g.close_db()
+
+
+def test_a_german_key_inside_tool_arguments_does_not_keep_the_migration_pending(gd):
+    """0.74.2: one agent's tool argument named "zustand" (production copy 01.12.2026: exactly one experience) kept the migration
+    pending for ever — every start ran migrate_* over the whole memory. A key inside an opaque subtree is user content, not a name."""
+    o = g.new_object("experience", "x", ["tool:t", "ok:yes"], {"args": {"zustand": "draft", "quelle": "a"}}, instance="a")
+    assert not names._data_pending(g.db())
+    with g.lock:  # a real German key where migrate_data would rename it
+        g.db().execute("UPDATE object SET data = ? WHERE id = ?", (json.dumps({"args": {"zustand": 1}, "vorher": {}}), o.id))
+        g.db().commit()
+    assert names._data_pending(g.db())
+
+
+@sqlite_only
+def test_a_read_only_open_refuses_before_writing_a_backup(tmp_path):
+    p = tmp_path / "vi.db"
+    g.open_db(p)
+    o = g.new_object("experience", "x", ["tool:t"], {}, instance="a")
+    with g.lock:
+        g.db().execute("UPDATE object SET data = ? WHERE id = ?", (json.dumps({"vorher": {"gezeigt": []}}), o.id))
+        g.db().commit()
+    g.close_db()
+    con = sqlite3.connect(f"file:{p}?mode=ro", uri=True)
+    try:
+        with pytest.raises(RuntimeError, match="read-only"):
+            names.migrate_db(con, names.TABLES, p, "memory")
+    finally:
+        con.close()
+    assert not p.with_name(p.name + ".pre-0.67.0.db").exists()  # nothing written, no 3.8 GB copy
