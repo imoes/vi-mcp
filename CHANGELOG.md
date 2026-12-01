@@ -13,7 +13,7 @@ Linked from [README.md](README.md).
   of the same task. Now the hook hands the call it is about to let through to `vi_context`, the server announces it, and the agent's
   call pairs the two by its exact fingerprint (tool and arguments) — never by timing alone; two hooks announcing the same call pair
   nothing and are counted. Visible since 0.66.0: `vi_ask` to the own instance always added "this conversation is not paired
-  with a hook yet, so your own hook may show you this question once", and the 0.66.0 pairing counts in `vi_stats` stayed 0.
+  with a hook yet, so your own hook may show you this question once" (the pairing counts were kept in memory only, never shown).
 - **Meaning search matched the first version of an updated object.** A vector was computed only when an object had none; no text
   change ever replaced it — a keyed `vi_learn` (status objects are updated this way many times a day), credential masking, a
   documentation re-import, a merge. Production copy of 01.12.2026: 2,670 of 109,637 vectors belong to objects whose change log shows
