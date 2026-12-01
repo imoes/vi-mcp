@@ -508,6 +508,8 @@ def build(k: config.Config) -> list[Server]:
     intuition.HOLD_BACK = k.hold_back  # 0.61.0
     from . import anchor
     anchor.MODE, anchor.SHARE = k.search_anchor, k.search_anchor_share  # 0.72.0
+    from . import infra_labels
+    infra_labels.MODE, infra_labels.EXCLUDE = k.router_infra_exclusion, k.router_infra_classes  # 0.74.0
     anchor.record_mode()
     log(anchor.line().strip())  # the switch and its gate at every start: "gate passed, switch still off" is not forgotten
     intuition.NUDGE_OFF = k.feedback_nudge_off  # 0.68.0

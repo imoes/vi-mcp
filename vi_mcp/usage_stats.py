@@ -351,6 +351,7 @@ def report(days: float = 7) -> str:
     z.append("    " + index_transfer.stats_line())
     hb = metrics.holdback_effect(24 * max(days, 30))  # 0.61.0: the total effect needs weeks — always over at least 30 days
     z.append(f"    randomized (hints held back on a random {intuition.HOLD_BACK * 100:g} % of actions, 30 d): {hb['urteil']}")
+    z.append("    " + metrics.coverage_line(metrics.outcome_coverage(24 * max(days, 30))))  # 0.74.0: what the effects never see
     z.append(f"    feedback request A/B (0.68.0; left out in {intuition.NUDGE_OFF * 100:g} % of conversations, 30 d): "
              f"{metrics.nudge_effect(24 * max(days, 30))['verdict']}")
     z.append(f"    after an error (0.63.0; error hints held back on a random {intuition.HOLD_BACK * 100:g} %, recovery = next action with the "
@@ -388,6 +389,9 @@ def report(days: float = 7) -> str:
     z.append(search_questions.line())
     from . import anchor  # 0.72.0
     z.append(anchor.line())
+    from . import infra_labels, learning  # 0.74.0: provider failures in the router's last training — counted, excluded only after the arm check
+    m = learning.model()
+    z += ["    " + x.strip() if i == 0 else x for i, x in enumerate(infra_labels.lines((m.data.get("infra") if m else None) or {}))]
     m = learning.model()
     z.append(f"F Cleanup: {a['schlaefe']} sleeps (median {a['schlaf_ms_median'] // 1000} s, {a['neue_erkenntnisse']} new insights, {a['fehler']} step errors) · "
              f"{on_demand.line()} · router AUC "

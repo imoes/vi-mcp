@@ -14,6 +14,8 @@ Path: $VI_MCP_CONFIG or ~/.config/vi-mcp/config.json. Content:
     "use_rate_share": 0.0,                                 share of conversations whose hints are ranked by the agents' use rate instead of the bandit — its A/B test (Z7; 0 = off)
     "search_anchor": "auto",                               vi_recall: the page titled with a host the question names first (0.72.0; auto | on | off | ab — auto = on exactly when the release's offline gate passed)
     "search_anchor_share": 0.0,                            with ab: the share of conversations that get it (0.72.0; at most 0.5)
+    "router_infra_exclusion": "on",                        model-provider failures in router labels: on = classified and counted, the classes in router_infra_classes left out; off = as before 0.74.0
+    "router_infra_classes": [],                            the provider classes left out (quota, method, server, timeout, connection) — only those that passed the arm check (0.74.0)
     "llm":   {"url": "https://host/qwen/v1/chat/completions", "token": "", "model": ""}  optional (stage 4, during sleep)
     "plugins": true,                                       serve the client integration under /plugins (0.71.0; false = 404)
     "public_url": "https://host/vi-mcp"                    optional: the URL clients see in front of /plugins and /mcp (0.71.0)
@@ -164,6 +166,8 @@ class Config:
     use_rate_share: float = 0.0  # Z7: conversations ranked by the agents' use rate instead of the bandit (use_rate.SHARE)
     search_anchor: str = "auto"  # 0.72.0: title anchor + mention hop in vi_recall (anchor.MODE): auto | on | off | ab
     search_anchor_share: float = 0.0  # 0.72.0: with ab, the share of conversations that get it (anchor.SHARE)
+    router_infra_exclusion: str = "on"  # 0.74.0: infra_labels.MODE — on | off
+    router_infra_classes: tuple = ()  # 0.74.0: infra_labels.EXCLUDE — classes that passed the arm check
     archive_days: dict[str, int] = field(default_factory=dict)
     p2p: dict = field(default_factory=dict)
     reviewer_prompt: str | None = None
@@ -236,6 +240,9 @@ def load(p: Path | None = None) -> Config:
         k.search_anchor_share = min(0.5, max(0.0, float(raw.get("search_anchor_share", 0.0))))
     except (TypeError, ValueError):
         k.search_anchor_share = 0.0
+    k.router_infra_exclusion = "off" if str(raw.get("router_infra_exclusion", "on")).strip().lower() == "off" else "on"
+    from .infra_labels import CLASSES as _infra
+    k.router_infra_classes = tuple(c for c in (raw.get("router_infra_classes") or []) if c in _infra)  # unknown names are dropped
     k.p2p = raw.get("p2p") or {}
     k.reviewer_prompt = raw.get("reviewer_prompt")
     k.archive_days = {a: int(t) for a, t in (raw.get("archive_days") or {}).items()}

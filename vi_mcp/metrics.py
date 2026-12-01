@@ -191,23 +191,74 @@ def age_line(l: dict) -> str:
             + (f"; {l['unbekannt']['n']} of hints that no longer exist" if l["unbekannt"]["n"] else "") + f" → {l['urteil']}")
 
 
-def _randomized(hours: float, viewer: str | None):
+def _randomized(hours: float, viewer: str | None, infra: bool = True):
     """Actions in which the ε-exploration could have happened (a candidate further back existed), with their label. Pure apart from reading."""
     since = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat(timespec="seconds")
-    for _, o, _g in g.recall("kind:experience (ok:yes OR ok:no)", limit=50000, viewer=viewer):
+    for _, o, _g in g.recall("kind:experience (ok:yes OR ok:no)", limit=OUTCOME_LIMIT, viewer=viewer):
         v = o.data.get("before") or {}
-        if o.ts < since or v.get("from_memory") or not v.get("rest_n") or not v.get("shown"):
+        if o.ts < since or v.get("from_memory") or not v.get("rest_n") or not v.get("shown") or (infra and _infra_out(o)):
             continue
         yield o, v, _ok(o)
 
 
-def exploration_effect(hours: float = 168, viewer: str | None = None) -> dict:
+#: how many outcome-tagged experiences the randomized effects read at most (before 0.74.0 a literal 50000 — over 30 days more would be cut
+#: silently; outcome_coverage reports the count against it)
+OUTCOME_LIMIT = 50000
+
+
+def _infra_out(o) -> bool:
+    """0.74.0: an action left out of the effects because its failure is a model-provider failure of a class that passed the arm check
+    (infra_labels.EXCLUDE; empty = nothing left out)."""
+    from . import infra_labels
+    if not infra_labels.EXCLUDE or "ok:no" not in o.hashtags:
+        return False
+    return infra_labels.excluded(infra_labels.classify(o.data.get("error")))
+
+
+def _with_old(result: dict, old) -> dict:
+    """R6 (one release): when classes are excluded, the effect without the filter stands beside the filtered one."""
+    from . import infra_labels
+    if infra_labels.MODE == "on" and infra_labels.EXCLUDE:
+        o = old()
+        result["ohne_infra_filter"] = o
+        result["urteil"] += f" · without the provider-failure filter: {o.get('urteil')}"
+    return result
+
+
+def outcome_coverage(hours: float = 24 * 30) -> dict:
+    """0.74.0 (Codex round 3 for the Z7 paper): the randomized effects read only actions with an outcome (ok:yes/ok:no). This counts the
+    actions they never see — held back or shown, without an outcome — and the outcome-tagged actions of the period against
+    OUTCOME_LIMIT, so a cut is never silent."""
+    import json as _json
+    since = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat(timespec="seconds")
+    with g.reading() as con:
+        rows = con.execute("SELECT o.data, (SELECT COUNT(*) FROM tag t WHERE t.object_id = o.id AND t.tag IN ('ok:yes', 'ok:no')) "
+                           "FROM object o WHERE o.kind = 'experience' AND o.mode = 'active' AND o.ts >= ?", (since,)).fetchall()
+    out = {"held_back_without": 0, "held_back_with": 0, "shown_without": 0, "shown_with": 0, "with_outcome": 0, "limit": OUTCOME_LIMIT}
+    for data, tagged in rows:
+        out["with_outcome"] += bool(tagged)
+        v = (_json.loads(data) if isinstance(data, str) else data or {}).get("before") or {}
+        if "hold_probability" not in v or v.get("from_memory"):
+            continue
+        arm = "held_back" if v.get("held_back") else "shown"
+        out[f"{arm}_{'with' if tagged else 'without'}"] += 1
+    out["truncated"] = out["with_outcome"] > OUTCOME_LIMIT
+    return out
+
+
+def coverage_line(c: dict) -> str:
+    return (f"outcomes (30 d): held back {c['held_back_with']} with / {c['held_back_without']} without an outcome, shown {c['shown_with']} "
+            f"with / {c['shown_without']} without — actions without one are in no randomized effect · {c['with_outcome']} actions with an "
+            f"outcome, read limit {c['limit']}" + (" — EXCEEDED: the effects are computed on the newest part only" if c["truncated"] else ""))
+
+
+def exploration_effect(hours: float = 168, viewer: str | None = None, infra: bool = True) -> dict:
     """0.57.0: the one randomized experiment the VI runs — with probability ε the last hint slot goes to a random candidate from further
     back. Success of actions with exploration minus without, Mantel-Haenszel within (instance, tool, router), with its standard error.
     Negative = the ranked hint beats a random one (the ranking helps); about 0 = the ranking adds nothing over chance. Causal, because
     whether an action explores is a coin flip (Li et al. 2010, arXiv:1003.0146)."""
     strata: dict[tuple, dict] = {}
-    for o, v, ok in _randomized(hours, viewer):
+    for o, v, ok in _randomized(hours, viewer, infra):
         t = next((x[5:] for x in o.hashtags if x.startswith("tool:")), "?")
         c = strata.setdefault((o.instance or "?", t, v.get("router")), {True: [0, 0], False: [0, 0]})[bool(v.get("exploration"))]
         c[0] += ok
@@ -229,11 +280,12 @@ def exploration_effect(hours: float = 168, viewer: str | None = None) -> dict:
     d, se = num / den, math.sqrt(var) / den
     verdict = ("the ranked hint beats a random candidate" if d < -2 * se else "a random candidate beats the ranked hint" if d > 2 * se
                else "no difference beyond 2 standard errors")
-    return {"zustand": "gemessen", "differenz": round(d, 4), "standardfehler": round(se, 4), "explorationen": n_e, "regulaer": n_r,
-            "schichten": used, "urteil": f"exploration − regular {d * 100:+.1f} ± {se * 100:.1f} points ({n_e} vs {n_r} actions, {used} strata): {verdict}"}
+    res = {"zustand": "gemessen", "differenz": round(d, 4), "standardfehler": round(se, 4), "explorationen": n_e, "regulaer": n_r,
+           "schichten": used, "urteil": f"exploration − regular {d * 100:+.1f} ± {se * 100:.1f} points ({n_e} vs {n_r} actions, {used} strata): {verdict}"}
+    return _with_old(res, lambda: exploration_effect(hours, viewer, infra=False)) if infra else res
 
 
-def holdback_effect(hours: float = 24 * 30, viewer: str | None = None) -> dict:
+def holdback_effect(hours: float = 24 * 30, viewer: str | None = None, infra: bool = True) -> dict:
     """0.61.0: the total effect of showing hints — over actions that had hints to show, those whose hints were held back by the coin flip
     (vorher.zurueckgehalten) against those that showed them. Success shown minus held back, Mantel-Haenszel within (instance, tool,
     hold probability), with its standard error. Positive = hints raise the success of an action. Causal, because holding back is random.
@@ -242,9 +294,9 @@ def holdback_effect(hours: float = 24 * 30, viewer: str | None = None) -> dict:
     (instance, tool) −3.9 ± 1.1 points, (instance, tool, hold probability) −0.1 ± 1.1 (Simpson's paradox)."""
     since = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat(timespec="seconds")
     strata: dict[tuple, dict] = {}
-    for _, o, _g in g.recall("kind:experience (ok:yes OR ok:no)", limit=50000, viewer=viewer):
+    for _, o, _g in g.recall("kind:experience (ok:yes OR ok:no)", limit=OUTCOME_LIMIT, viewer=viewer):
         v = o.data.get("before") or {}
-        if o.ts < since or v.get("from_memory") or "hold_probability" not in v:
+        if o.ts < since or v.get("from_memory") or "hold_probability" not in v or (infra and _infra_out(o)):
             continue
         held = bool(v.get("held_back"))
         t = next((x[5:] for x in o.hashtags if x.startswith("tool:")), "?")
@@ -284,10 +336,11 @@ def holdback_effect(hours: float = 24 * 30, viewer: str | None = None) -> dict:
     # disagreed with them when an arm had no failures (its normal SE is 0).
     verdict = ("hints raise the success of an action" if lower > 0 else "hints lower the success of an action" if upper < 0
                else "no difference beyond the simultaneous 95 % Wilson bounds")
-    return {"zustand": "gemessen", "differenz": round(d, 4), "standardfehler": round(se, 4), "gezeigt": n_s, "zurueckgehalten": n_h,
-            "lower_95": lower, "upper_95": upper, "confidence_method": "simultaneous Wilson bounds within instance/tool strata",
-            "schichten": used, "urteil": f"shown − held back {d * 100:+.1f} points, simultaneous 95 % bounds [{lower * 100:+.1f}, {upper * 100:+.1f}] "
-                                          f"({n_s} vs {n_h} actions, {used} strata): {verdict}"}
+    res = {"zustand": "gemessen", "differenz": round(d, 4), "standardfehler": round(se, 4), "gezeigt": n_s, "zurueckgehalten": n_h,
+           "lower_95": lower, "upper_95": upper, "confidence_method": "simultaneous Wilson bounds within instance/tool strata",
+           "schichten": used, "urteil": f"shown − held back {d * 100:+.1f} points, simultaneous 95 % bounds [{lower * 100:+.1f}, {upper * 100:+.1f}] "
+                                         f"({n_s} vs {n_h} actions, {used} strata): {verdict}"}
+    return _with_old(res, lambda: holdback_effect(hours, viewer, infra=False)) if infra else res
 
 
 def ips_lift(hours: float = 24 * 30, viewer: str | None = None, min_shown: int = 5) -> dict[str, dict]:

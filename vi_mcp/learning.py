@@ -109,20 +109,29 @@ def weighted_observations(since: str | None = None, index: str | None = None, ip
     if index:
         cond, par = cond + " AND idx = ?", par + [index]
     with g.lock:
-        rows = g.db().execute("SELECT id, ts, data, conversation FROM object WHERE kind = 'experience' AND mode = 'active'" + cond + " ORDER BY ts",
-                              tuple(par)).fetchall()
+        rows = g.db().execute("SELECT id, ts, data, conversation, instance FROM object WHERE kind = 'experience' AND mode = 'active'" + cond
+                              + " ORDER BY ts", tuple(par)).fetchall()
         labeled = {r[0] for r in g.db().execute("SELECT DISTINCT object_id FROM tag WHERE tag IN ('ok:yes', 'ok:no')")}
         ok_yes = {r[0] for r in g.db().execute("SELECT object_id FROM tag WHERE tag = 'ok:yes'")}
     from . import scorer
     grades = scorer.grade_details()
     born: dict = {}
-    for oid, ts, data, serial in rows:
+    from . import infra_labels
+    infra_labels.begin()
+    for oid, ts, data, serial, inst in rows:
         if oid not in labeled:
             continue
         d = json.loads(data)
         v = d.get("before") or {}
         if v.get("from_memory"):
             continue
+        if oid not in ok_yes:  # 0.74.0: a failure of the model provider is classified and counted; excluded only after the arm check
+            cls = infra_labels.classify(d.get("error"))
+            drop = infra_labels.excluded(cls)
+            infra_labels.COUNTS["observations"] += 1
+            infra_labels.note(cls, inst, drop)
+            if drop:
+                continue
         y, w, _src = scorer.label(d, oid in ok_yes, serial, grades)
         base = action_features(v.get("triggers", []), ts)
         shown = [h for h in v.get("shown", v.get("found", [])) if not names.id_has_kind(h, "answer")]
@@ -315,8 +324,9 @@ def train(reason: str = "sleep") -> dict:
     X_d = [{k: v for k, v in m.items() if k in kept} for m, _y, _o in obs]
     y = np.array([yy for _m, yy, _o in obs])
     n_pos, n_neg = int(y.sum()), int(len(y) - y.sum())
+    from . import infra_labels
     report = {"n": len(obs), "ok": n_pos, "nicht_ok": n_neg, "merkmale": len(kept), "verworfen": len(tally) - len(kept),
-               "sklearn": skv, "trainiert": g.now(), "grund": reason}
+               "sklearn": skv, "trainiert": g.now(), "grund": reason, "infra": dict(infra_labels.COUNTS)}
     if min(n_pos, n_neg) < MIN_EVENTS or not kept:
         report.update(zustand="zu_wenig_daten", urteil=f"min(ok, not ok) = {min(n_pos, n_neg)} < {MIN_EVENTS} or no features ≥ {MIN_PER_FEATURE}")
         _save(report, {}, 0.0, "test")
@@ -785,7 +795,8 @@ def explanation(limit: int = 12) -> str:
     z = [m.text, f"  trained {str(d.get('trainiert', '—'))[:16]} · sklearn {d.get('sklearn', '—')} · ok {d.get('ok', 0)} / not ok {d.get('nicht_ok', 0)} "
                  f"· features {d.get('merkmale', 0)} (dropped {d.get('verworfen', 0)}: < {MIN_PER_FEATURE} occurrences) · holdout {d.get('holdout', 0)} "
                  f"({d.get('holdout_fehler', '—')} failures) · direct feedback on hints {d.get('rueckmeldungen', 0)}"]
-    from . import weight_writer
+    from . import infra_labels, weight_writer
+    z += ["  " + x for x in infra_labels.lines(d.get("infra") or {})]  # 0.74.0: provider failures, counted per class and instance
     z.append("  " + weight_writer.line(m))  # 0.58.0
     if d.get("C") is not None:  # 0.55.0
         cw = d.get("c_wahl") or {}
