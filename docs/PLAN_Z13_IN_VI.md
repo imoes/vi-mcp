@@ -138,7 +138,8 @@ the research). The rules file moves into the package (`vi_mcp/rules/inventory.lp
 ## 8a The gate for stage C — pre-registered here, before any shadow data is read
 
 Frozen by the commit of this section (its sha is sent to the coordinator); a change after the first shadow row is read is a named
-deviation. Data: the shadow records of stage A from the first day on, until at least 100 questions with a goal other than
+deviation. Amended once before any shadow data existed (01.12.2026, the coordinator's review): fallback counts as R = S, and the
+retrieval-vs-answer asymmetry is named. Data: the shadow records of stage A from the first day on, until at least 100 questions with a goal other than
 `goal(none)` exist (or 8 weeks; fewer → the gate is "not decided", stage C stays off).
 
 - **Unit:** a question that the intent check passed and the model gave a goal for.
@@ -146,7 +147,12 @@ deviation. Data: the shadow records of stage A from the first day on, until at l
   collector's raw data or the host, read only) — judged blind to which arm produced what.
 - **Outcome S (plain search):** the plain `vi_recall` top 4 of the same question contains a page that states the right answer
   (same judge, same reference).
+- **The system as a whole is compared:** where the rule path falls back to the search (any state other than `answered`), R for that
+  question is the search's outcome, R = S. So the comparison is "vi_recall with the rule path" against "vi_recall without it".
 - **Primary:** R − S paired over the same questions, exact one-sided McNemar on the discordant pairs, α = 0.05: R better than S.
+- **Named limit (asymmetry):** S measures retrieval — a page with the answer among the top 4, which the asker still has to read and
+  count — while R measures a derived answer. A win of R may partly be the reading the search leaves to the agent; the comparison
+  says which form gives the asker the right answer more often, not that the search failed to find the page.
 - **Safety, both required:** (1) wrong answers of the rule path (state `answered`, answer disagrees with the reference): one-sided
   95 % Clopper-Pearson upper bound ≤ 5 %; (2) no named state (`incomplete`, `both`, `unknown_entity`, `ambiguous_entity`,
   `no_goal`) reaches a caller as an answer — every one checked.
