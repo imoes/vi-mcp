@@ -2,9 +2,16 @@
 outside the global lock — under session churn every read had waited for that lock (production 0.71.1: 180 threads)."""
 import threading
 
+from conftest import sqlite_only
+
 from vi_mcp import memory as g
 
+# the read pool is SQLite's (memory.reading: "the one connection under the lock … when there is no pool (PostgreSQL …)") — on
+# PostgreSQL a read waits for the lock by design; these tests check the pool itself (found in the 0.74.0 PostgreSQL run, failing
+# since the pool came on 24.11.2026 because the PostgreSQL suite had not been run since)
 
+
+@sqlite_only
 def test_a_read_does_not_wait_for_the_global_lock(gd):
     o = g.new_object("insight", "Backups run at 02:00", ["topic:backup"], {}, instance="a")
     held, release = threading.Event(), threading.Event()
@@ -56,6 +63,7 @@ def test_an_uncommitted_change_is_read_through_the_writing_connection(gd):
         assert con.execute("SELECT text FROM object WHERE id = ?", (o.id,)).fetchone() == ("changed, not committed",)
 
 
+@sqlite_only
 def test_the_pool_is_closed_with_the_database(gd, tmp_path):
     assert g._readers is not None and g._readers.qsize() == g.READERS
     g.close_db()

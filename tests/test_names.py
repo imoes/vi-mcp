@@ -5,6 +5,8 @@ import os
 import sqlite3
 from pathlib import Path
 
+from conftest import sqlite_only
+
 from vi_mcp import db as dbmod
 from vi_mcp import db_migrate
 from vi_mcp import logbook as lb
@@ -304,6 +306,7 @@ def test_old_and_new_ids_are_found_alike(gd):
     session.finish(s.id)
 
 
+@sqlite_only  # reads the SQLite schema (sqlite_master); found failing in the 0.74.0 PostgreSQL run
 def test_a_migrated_memory_stays_english_after_new_writes(tmp_path):
     """24.11.2026, production 0.71.1: every start renamed German values again (22 object.mode + 22 visibility, index sources, a tag).
     A database migrated from 0.66 keeps its German column DEFAULTs (SQLite's RENAME COLUMN does not touch them), so an INSERT that
