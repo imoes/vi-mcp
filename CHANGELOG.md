@@ -3,7 +3,7 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
-## Unreleased — Z13 stage A
+## 0.75.0 — 2026-12-01 — inventory questions answered by rules (shadow, default off); migration no longer runs at every start
 
 ### What is new
 
@@ -40,7 +40,7 @@ Linked from [README.md](README.md).
 
 Evidence (2026-12-01, `tests/test_inventory_rules.py`, SQLite and PostgreSQL):
 - Fact-builder parity on a synthetic 12-page fixture (example names): the port gives the same 65 parser lines
-  (sha256 9f9437bb…) and 43 Z13 facts (sha256 8addea75…) and the same refusal counts as the research parser (vi-facts 7275ce2 +
+  (sha256 41ee0f14…) and 43 Z13 facts (sha256 a30cea6a…) and the same refusal counts as the research parser (vi-facts 7275ce2 +
   Kb2 of vi-mcp-z13 8c1632a2), whose output is frozen in `tests/fixtures/inventory_pages.json`.
 - Oracle parity: the rules give the research's own `run()` result for all 46 runs of 23 oracle goals (every page at hand and none),
   and the research's Python reference on every answered goal of the seven types.
@@ -49,6 +49,17 @@ Evidence (2026-12-01, `tests/test_inventory_rules.py`, SQLite and PostgreSQL):
   path and `shadow` returns exactly the text the search formed.
 - The Debian package built from this tree contains `vi_mcp/rules/inventory.lp` and loads it; the MSI source (`vi-mcp.wxs`) generated
   by `deploy/windows/build.sh` puts it in the `rules` directory (wixl itself not run).
+
+### What was fixed
+
+- **The 0.67.0 name migration ran over the whole memory at every server start.** Its check for leftover German data keys searched
+  the whole object data by text; on the production copy of 01.12.2026 exactly one experience carried a tool argument named
+  `zustand` — user content the migration rightly never touches — so the migration stayed "pending" for ever. Measured on a work
+  copy of that database: **27.3 s per start**, nothing changed; with the fix the check takes 2.6 s and nothing runs. A key now
+  counts only outside the opaque parts (tool arguments, offers, weights …).
+- **A read-only open no longer writes a full backup first.** The migration wrote its backup (3.79 GB on that copy) before it tried
+  to write and only then failed; it now probes with a rolled-back table first and refuses with a named error, nothing written.
+  Found by the separation-guard strand on 01.12.2026.
 
 ### What is still missing
 
