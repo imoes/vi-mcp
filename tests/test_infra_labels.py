@@ -155,3 +155,14 @@ def test_the_effects_read_every_outcome_not_a_ranked_cut(gd, monkeypatch):
     assert r["gezeigt"] + r["zurueckgehalten"] == 400
     c = metrics.outcome_coverage()
     assert c["truncated"] and "EXCEEDED for such a call" in metrics.coverage_line(c)
+
+
+def test_declared_shapes_per_instance(gd):
+    from vi_mcp import intuition
+    for inst, used in (("a", []), ("a", ["h1", "h2"]), ("b", ["h1"]), ("b", ["zz"])):
+        o = g.new_object("experience", "x", ["tool:t", "ok:yes"], {"before": {"shown": ["h1", "h2"]}}, instance=inst)
+        intuition.declare_used(o, used, True, label=False)
+    d = metrics.declared_shapes()
+    assert d["a"] == {"actions": 2, "none": 1, "all": 1, "mixed": 0, "used_pairs": 2, "ignored_ids": 0}
+    assert d["b"] == {"actions": 2, "none": 1, "all": 0, "mixed": 1, "used_pairs": 1, "ignored_ids": 1}
+    assert "4 actions — none used 2, all 1, mixed 1; 3 used pairs" in metrics.declared_line(d)

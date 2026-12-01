@@ -273,6 +273,37 @@ def coverage_line(c: dict) -> str:
             + (" — EXCEEDED for such a call)" if c["truncated"] else ")"))
 
 
+def declared_shapes(hours: float = 168) -> dict:
+    """0.74.0 (Z7, asked by the router work): how agents declared the hints shown before their actions (intuition.declare_used), per
+    instance — none used, all used, mixed — and the used (action, hint) pairs. Without it this needed a database copy."""
+    import json as _json
+    since = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat(timespec="seconds")
+    out: dict = {}
+    with g.reading() as con:
+        rows = con.execute("SELECT instance, data FROM object WHERE kind = 'experience' AND mode = 'active' AND ts >= ? "
+                           "AND data LIKE '%\"declared\"%'", (since,)).fetchall()
+    for inst, data in rows:
+        dcl = (_json.loads(data) if isinstance(data, str) else data or {}).get("declared")
+        if not isinstance(dcl, dict):
+            continue
+        used, unused = len(dcl.get("used") or []), len(dcl.get("unused") or [])
+        c = out.setdefault(inst or "?", {"actions": 0, "none": 0, "all": 0, "mixed": 0, "used_pairs": 0, "ignored_ids": 0})
+        c["actions"] += 1
+        c["none" if not used else "all" if not unused else "mixed"] += 1
+        c["used_pairs"] += used
+        c["ignored_ids"] += len(dcl.get("ignored") or [])
+    return out
+
+
+def declared_line(d: dict) -> str:
+    if not d:
+        return "declared hint use (0.74.0): no action declared in the period"
+    tot = {k: sum(c[k] for c in d.values()) for k in ("actions", "none", "all", "mixed", "used_pairs", "ignored_ids")}
+    per = " · ".join(f"{i} {c['actions']} ({c['none']}/{c['all']}/{c['mixed']})" for i, c in sorted(d.items(), key=lambda x: -x[1]["actions"])[:6])
+    return (f"declared hint use (0.74.0): {tot['actions']} actions — none used {tot['none']}, all {tot['all']}, mixed {tot['mixed']}; "
+            f"{tot['used_pairs']} used pairs, {tot['ignored_ids']} ids not shown before · per instance (none/all/mixed): {per}")
+
+
 def exploration_effect(hours: float = 168, viewer: str | None = None, infra: bool = True) -> dict:
     """0.57.0: the one randomized experiment the VI runs — with probability ε the last hint slot goes to a random candidate from further
     back. Success of actions with exploration minus without, Mantel-Haenszel within (instance, tool, router), with its standard error.

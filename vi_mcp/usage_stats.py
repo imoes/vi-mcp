@@ -352,6 +352,7 @@ def report(days: float = 7) -> str:
     hb = metrics.holdback_effect(24 * max(days, 30))  # 0.61.0: the total effect needs weeks — always over at least 30 days
     z.append(f"    randomized (hints held back on a random {intuition.HOLD_BACK * 100:g} % of actions, 30 d): {hb['urteil']}")
     z.append("    " + metrics.coverage_line(metrics.outcome_coverage(24 * max(days, 30))))  # 0.74.0: what the effects never see
+    z.append("    " + metrics.declared_line(metrics.declared_shapes(24 * days)))  # 0.74.0: declarations by shape, per instance
     z.append(f"    feedback request A/B (0.68.0; left out in {intuition.NUDGE_OFF * 100:g} % of conversations, 30 d): "
              f"{metrics.nudge_effect(24 * max(days, 30))['verdict']}")
     z.append(f"    after an error (0.63.0; error hints held back on a random {intuition.HOLD_BACK * 100:g} %, recovery = next action with the "
