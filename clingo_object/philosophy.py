@@ -468,6 +468,9 @@ def evaluate(pkg: dict, facts: str, result: dict | None = None) -> dict:
     """The seed's verdict on given facts: answers per answer predicate, duties, reasons, violations — what a model must reproduce.
     result: an already computed solve(pkg, facts), so a caller that also needs other atoms solves once."""
     r = result if result is not None else solve(pkg, facts)
+    if r.get("zustand") in ("erfuellt", "verletzt") and not r.get("vollstaendig", True):  # 0.74.0: never a verdict over a partial enumeration
+        raise n.IncompleteError(f"the seed has more answer sets than were enumerated ({r.get('modelle')}) — no verdict; a seed should "
+                                "have one answer set per world")
     got = [_norm(a) for a in r.get("folgerungen", [])]
     voc = vocabulary(pkg)
     duties = sorted(a for a in got if (voc.get(a.split("(", 1)[0]) or {}).get("kind") == "duty"

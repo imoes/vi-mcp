@@ -188,8 +188,7 @@ def _solve(pkg: dict, facts: list[str]) -> set[str]:
     program, stmts, _f = n.translate_full(ph.program(pkg))
     asp = "\n".join(_asp(f) for f in facts)
     raw = n.run_program(asp + "\n" + program, stmts, n.prior_belief, None)
-    models = [set(m) for m in raw.get("models") or []]
-    return {"".join(a.split()) for a in (set.intersection(*models) if models else set())}
+    return {"".join(a.split()) for a in n.certain_atoms(raw)}  # 0.74.0: IncompleteError instead of a partial intersection
 
 
 def _asp(fact: str) -> str:

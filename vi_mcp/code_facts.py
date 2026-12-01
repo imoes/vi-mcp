@@ -406,8 +406,10 @@ def evaluate(structures: dict[str, dict], repo: str, profile: str = "", extra: s
     program, stmts, _filters = n.translate_full(pc.SEED + "\n" + profile + "\n" + extra)
     raw = n.run_program(facts + "\n" + program, stmts, n.prior_belief, timeout)
     res = n.check_result(raw, n.prior_belief)  # its folgerungen are cut at a display limit — the atoms below are complete
-    models = [set(m) for m in raw.get("models") or []]
-    res["atoms"] = sorted(a for a in (set.intersection(*models) if models else set()) if n._visible(a))
+    try:  # 0.74.0: atoms only from a complete enumeration — otherwise named
+        res["atoms"] = sorted(a for a in n.certain_atoms(raw) if n._visible(a))
+    except n.IncompleteError as e:
+        res["atoms"], res["atoms_state"] = [], f"incomplete: {e}"
     return res
 
 

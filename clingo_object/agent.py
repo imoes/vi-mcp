@@ -123,7 +123,10 @@ def check_locally(prog: str, memory) -> tuple[str, list[str]]:
     r = notation.run_program((facts + "\n" + program) if facts else program, stmts)
     r["importiert"] = imported
     res = notation.check_result(r)
-    ans = sorted(a for a in (set.intersection(*r["map"]) if r["map"] else set()) if a.startswith("ans("))
+    try:  # 0.74.0: no answer from a partial enumeration — the model is told why
+        ans = sorted(a for a in notation.certain_atoms(r) if a.startswith("ans("))
+    except notation.IncompleteError as e:
+        return "\n".join(notation.lines(res) + [f"  incomplete: {e} — narrow the program (fewer choices) and ask again"]), []
     return "\n".join(notation.lines(res)), ans
 
 

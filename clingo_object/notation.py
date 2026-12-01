@@ -100,6 +100,11 @@ permitted(A) :- obligatory(A).
 _RESERVED = ("vi__", "neg__")
 
 
+class IncompleteError(ValueError):
+    """0.74.0: the enumeration stopped (MAX_MODELS or the time limit) before every answer set was seen — what holds in all of them is
+    not known, so no verdict is formed from the ones seen (a later model could remove a consequence). Named, never a silent 'true'."""
+
+
 class LogicError(ValueError):
     """The notation is wrong — the message names where and why."""
 
@@ -612,7 +617,8 @@ def run_program(program: str, stmts: list[dict], belief=prior_belief, timeout: f
     program, w = weighted(program, stmts, belief)
     if not w:
         r = _solve(program, timeout=timeout)
-        return {**r, "stmts": stmts, "program": program, "w": w, "prob": None, "map": r["models"], "exact": True, "timeout_s": timeout or TIMEOUT_S}
+        return {**r, "stmts": stmts, "program": program, "w": w, "prob": None, "map": r["models"], "exact": True, "map_complete": r["complete"],
+                "timeout_s": timeout or TIMEOUT_S}
     r = _solve(program, limit=MAX_SOFT_ENUM, timeout=timeout)
     models = r["models"]
     exact = r["complete"]
@@ -622,12 +628,15 @@ def run_program(program: str, stmts: list[dict], belief=prior_belief, timeout: f
         prob = [z / total for z in zs]
         best = min(_cost(m, w) for m in models)
         mapm = [m for m in models if abs(_cost(m, w) - best) < 1e-9]
+        map_complete = exact
         if not exact:
             o = _solve(program, optimal=True, timeout=timeout)
             mapm = o["models"] or mapm
+            map_complete = bool(o["models"]) and o["complete"]
     else:
-        prob, mapm = [], []
-    return {**r, "stmts": stmts, "program": program, "w": w, "prob": prob, "map": mapm, "exact": exact, "timeout_s": timeout or TIMEOUT_S}
+        prob, mapm, map_complete = [], [], r["complete"]
+    return {**r, "stmts": stmts, "program": program, "w": w, "prob": prob, "map": mapm, "exact": exact, "map_complete": map_complete,
+            "timeout_s": timeout or TIMEOUT_S}
 
 
 def check_result(r: dict, belief=prior_belief) -> dict:
@@ -692,14 +701,27 @@ def ask_result(r: dict, qs: list[str]) -> dict:
         except LogicError:
             view = {"satisfiable": False}
         if not view["satisfiable"]:
-            return {q: "no_model" for q in qs}
-        return _values(view["models"], qs, r["program"])
-    return _values(r["map"], qs, r["program"])
+            return {q: "no_model" if view.get("complete", True) else "incomplete" for q in qs}
+        return _values(view["models"], qs, r["program"], view.get("complete", True))
+    return _values(r["map"], qs, r["program"], r.get("map_complete", r.get("complete", True)))
 
 
-def _values(models: list[set[str]], qs: list[str], program: str) -> dict:
+def certain_atoms(r: dict) -> set[str]:
+    """The atoms in every answer set (of the MAP models with soft rules) — raises IncompleteError when not every one was seen. The one
+    place a caller forms 'what follows' from a run_program result (0.74.0: philosophy verdicts and the agent built it themselves and
+    never looked at the flag)."""
+    models = [set(m) for m in r.get("map") or r.get("models") or []]
+    if not r.get("map_complete", r.get("complete", True)):
+        raise IncompleteError(f"not every answer set was seen ({len(models)} seen; limit {MAX_MODELS} or the time limit) — no verdict")
+    return set.intersection(*models) if models else set()
+
+
+def _values(models: list[set[str]], qs: list[str], program: str, complete: bool = True) -> dict:
     """Per query atom over answer sets: true, false, both (p and -p in every answer set), undetermined (answer sets disagree),
-    not_derived or unknown. Ambiguity between answer sets is never 'both' (Codex's review 15.11.2026)."""
+    not_derived or unknown. Ambiguity between answer sets is never 'both' (Codex's review 15.11.2026).
+    0.74.0: complete=False (the enumeration stopped at MAX_MODELS or the time limit) — a value that needs ALL answer sets (true, false,
+    both, not_derived) becomes 'incomplete': a later answer set could remove it. 'undetermined' stays (two answer sets seen already
+    disagree), 'unknown' stays (the program never names the predicate)."""
     out = {}
     for q in qs:
         neg, base = _split(q)
@@ -708,7 +730,7 @@ def _values(models: list[set[str]], qs: list[str], program: str) -> dict:
         pos_some = any(base in m for m in models)
         neg_some = any(f"-{base}" in m for m in models)
         if pos_all and neg_all:
-            out[q] = "both"
+            out[q] = "both" if complete else "incomplete"
             continue
         if pos_all and not neg_some:
             v = "true"
@@ -722,6 +744,8 @@ def _values(models: list[set[str]], qs: list[str], program: str) -> dict:
             v = "unknown"  # the program says nothing about the predicate (Kleene: no value)
         if neg and v in ("true", "false"):
             v = "false" if v == "true" else "true"
+        if not complete and v in ("true", "false", "not_derived"):
+            v = "incomplete"
         out[q] = v
     return out
 

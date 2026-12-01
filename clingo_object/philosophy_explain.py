@@ -366,7 +366,7 @@ def verdict(pkg: dict, facts: str) -> tuple[tuple, tuple, bool]:
     program, stmts, _f = n.translate_full(ph.program(pkg) + "\n" + facts)  # facts in the notation, as worlds write them
     raw = n.run_program(program, stmts, n.prior_belief, None)
     models = [set(m) for m in raw.get("models") or []]
-    atoms = {"".join(a.split()) for a in (set.intersection(*models) if models else set())}
+    atoms = {"".join(a.split()) for a in n.certain_atoms(raw)}  # 0.74.0: raises IncompleteError instead of a verdict over a partial enumeration
     voc = ph.vocabulary(pkg)
     duty = {k for k, v in voc.items() if v["kind"] == "duty"} | {"obligatory", "forbidden", "permitted"}
     answers = tuple(sorted(a for a in atoms if a.split("(", 1)[0] in pkg["answers"]))
