@@ -393,6 +393,8 @@ def report(days: float = 7) -> str:
     z.append(search_questions.line())
     from . import anchor  # 0.72.0
     z.append(anchor.line())
+    from . import inventory_shadow  # Z13 stage A: candidates, model calls, the cap and the named states of the shadow
+    z.append(inventory_shadow.line(days))
     from . import infra_labels, learning  # 0.74.0: provider failures in the router's last training — counted, excluded only after the arm check
     m = learning.model()
     last = (m.data if m and m.data.get("infra") else ((m.data.get("herausforderer") or {}) if m else {})) or {}

@@ -1,0 +1,1081 @@
+{
+ "_about": "Synthetic inventory pages in the collector's format (example.org names, 192.0.2.0/24 addresses) and what the RESEARCH pipeline produced for them: vi-facts vi_facts/kb_pages.py at 7275ce2 (parse per page, sorted union of the lines) and vi-mcp-z13 scripts/z13_2_kb.py at 8c1632a2 (Kb2 over that kb.lp; facts of every page in page order). Computed once on 2026-12-01 with those frozen sources; sha256 over the sorted lines joined by newline plus a final newline.",
+ "pages": {
+  "insight:doc-n1": "# [KB] node1.example.org\nErhoben am | 2026-11-20T10:00\n## node1 > Serverinformationen\nStandort | IT München\nServertyp | physisch\nProxmox-Rolle | host\nProxmox-Host | -\nBetriebssystem | Debian 12\nStandard-Gateway | 192.0.2.1\nIPv4-Adressen | 192.0.2.10, 192.0.2.11, 300.1.2.3, -\n## node1 > Proxmox Gäste\nVMID | Typ | Name | Status\n100 | qemu | vm1.example.org | running\n101 | qemu | vm2.example.org | stopped\n102 | qemu | ghost.example.org | running\nVMID | Typ | Name | Status\n103 | template | tmpl.example.org | stopped\n104 | lxc | ct1.example.org | paused\n105 | lxc | dup | running\n106 | lxc | ct9.example.org\n",
+  "insight:doc-n2": "# [KB] node2.example.org\nErhoben am | 2026-11-20T10:00\n## node2 > Serverinformationen\nProxmox-Rolle | host\nBetriebssystem | Debian 13\nStandort | IT Nord\n## node2 > Proxmox Gäste\nVMID | Typ | Name | Status\n200 | qemu | VM2.example.org | running\n201 | lxc | vm4.example.org | stopped\n",
+  "insight:doc-n3": "# [KB] node3.example.org\nErhoben am | 2026-11-20T10:00\n## node3 > Serverinformationen\nProxmox-Rolle | host\n## node3 > Proxmox Gäste\nVMID | Typ | Name | Status\n",
+  "insight:doc-vm1": "# [KB] vm1.example.org\nErhoben am | 2026-11-20T10:00\n## vm1 > Serverinformationen\nProxmox-Host | node1\nBetriebssystem | Debian 12\nServertyp | virtuell | alt\n## vm1 > Aktivierte Dienste (Autostart)\nssh.service, cron.service, bad unit!\nignored second line\n## vm1 > Laufende Dienste\nnginx.service (running), ssh.service\n## vm1 > Laufende Docker-Container\nName | Image | Zustand\nweb | nginx:1 | running\n",
+  "insight:doc-vm2": "# [KB] vm2.example.org\nErhoben am | 2026-11-20T10:00\n## vm2 > Serverinformationen\nProxmox-Host | node2.example.org\nIPv4-Adressen | 192.0.2.20\n## vm2 > Aktivierte Dienste (Autostart)\nssh.service\n## vm2 > Laufende Docker-Container\nName | Image | Zustand\nweb | nginx:1 | running\ndb | pg:16 | restarting\nold | pg:16 | exited\nName | Image | Zustand\n",
+  "insight:doc-vm3": "# [KB] vm3.example.org\nErhoben am | 2026-11-20T10:00\n## vm3 > Serverinformationen\nProxmox-Host | node1\n## vm3 > Laufende Docker-Container\nName | Image | Zustand\nweb | nginx:1 | running\n",
+  "insight:doc-vm4": "# [KB] vm4.example.org\nErhoben am | 2026-11-20T10:00\n## vm4 > Serverinformationen\nBetriebssystem | Alpine 3\n",
+  "insight:doc-bare": "# [KB] bare.example.org\nErhoben am | 2026-11-20T10:00\n## bare > Serverinformationen\nServertyp | physisch\n## bare > Laufende Docker-Container\nName | Image | Zustand\nweb | nginx:1 | running\nold | pg:16 | Up 3 days\n## bare > Aktivierte Dienste (Autostart)\n\n",
+  "insight:doc-dupa": "# [KB] dup.a.example.org\nErhoben am | 2026-11-20T10:00\n## dup > Serverinformationen\nBetriebssystem | Debian 11\n",
+  "insight:doc-dupb": "# [KB] dup.b.example.org\nErhoben am | 2026-11-20T10:00\n## dup > Serverinformationen\nBetriebssystem | Debian 12\n",
+  "insight:doc-notitle": "# Notes about the inventory\nStandort | IT Nord\n",
+  "insight:doc-badhost": "# [KB] not_a_host\nBetriebssystem | Debian 12\n"
+ },
+ "research": {
+  "kb_lines": 65,
+  "kb_sha256": "9f9437bbd21a74cda26634094808c3ce3afcea431e7c626ef10a22f61e729407",
+  "facts": 43,
+  "facts_sha256": "8addea757812cee8dea9057de898d12b39512b9ecb1272026faf6e32864ad6dd",
+  "skipped": {
+   "ip_not_parsed": 1,
+   "page_without_host_title": 2,
+   "unit_not_parsed": 1
+  },
+  "refused": {
+   "ambiguous_short_name": 1,
+   "container_state_not_parsed": 2,
+   "fact_of_ambiguous_host": 2,
+   "guest_row_not_parsed": 2,
+   "table_header_row": 2
+  }
+ },
+ "_about_oracle": "research_oracle: scripts/z13_2_solve.py run() of vi-mcp-z13 8c1632a2 (rules z13_2_rules.lp, clingo 5.8.3) over the research Kb2 of these pages, per oracle goal, with every page at hand (all) and from no page (none); computed 2026-12-01.",
+ "research_oracle": [
+  {
+   "goal": [
+    "count_guests",
+    "node1",
+    null
+   ],
+   "cands": "all",
+   "state": "answered",
+   "answer": 4,
+   "coverage": {},
+   "truncated": [],
+   "type_error": [],
+   "rounds": 0,
+   "pages": [
+    "insight:doc-bare",
+    "insight:doc-n1",
+    "insight:doc-n2",
+    "insight:doc-n3",
+    "insight:doc-vm1",
+    "insight:doc-vm2",
+    "insight:doc-vm3",
+    "insight:doc-vm4"
+   ]
+  },
+  {
+   "goal": [
+    "count_guests",
+    "node1",
+    null
+   ],
+   "cands": "none",
+   "state": "answered",
+   "answer": 4,
+   "coverage": {},
+   "truncated": [],
+   "type_error": [],
+   "rounds": 1,
+   "pages": [
+    "insight:doc-n1"
+   ]
+  },
+  {
+   "goal": [
+    "count_guests",
+    "node2",
+    null
+   ],
+   "cands": "all",
+   "state": "answered",
+   "answer": 2,
+   "coverage": {},
+   "truncated": [],
+   "type_error": [],
+   "rounds": 0,
+   "pages": [
+    "insight:doc-bare",
+    "insight:doc-n1",
+    "insight:doc-n2",
+    "insight:doc-n3",
+    "insight:doc-vm1",
+    "insight:doc-vm2",
+    "insight:doc-vm3",
+    "insight:doc-vm4"
+   ]
+  },
+  {
+   "goal": [
+    "count_guests",
+    "node2",
+    null
+   ],
+   "cands": "none",
+   "state": "answered",
+   "answer": 2,
+   "coverage": {},
+   "truncated": [],
+   "type_error": [],
+   "rounds": 1,
+   "pages": [
+    "insight:doc-n2"
+   ]
+  },
+  {
+   "goal": [
+    "count_guests",
+    "node3",
+    null
+   ],
+   "cands": "all",
+   "state": "answered",
+   "answer": 0,
+   "coverage": {},
+   "truncated": [],
+   "type_error": [],
+   "rounds": 0,
+   "pages": [
+    "insight:doc-bare",
+    "insight:doc-n1",
+    "insight:doc-n2",
+    "insight:doc-n3",
+    "insight:doc-vm1",
+    "insight:doc-vm2",
+    "insight:doc-vm3",
+    "insight:doc-vm4"
+   ]
+  },
+  {
+   "goal": [
+    "count_guests",
+    "node3",
+    null
+   ],
+   "cands": "none",
+   "state": "answered",
+   "answer": 0,
+   "coverage": {},
+   "truncated": [],
+   "type_error": [],
+   "rounds": 1,
+   "pages": [
+    "insight:doc-n3"
+   ]
+  },
+  {
+   "goal": [
+    "count_stopped",
+    "node1",
+    null
+   ],
+   "cands": "all",
+   "state": "answered",
+   "answer": 1,
+   "coverage": {},
+   "truncated": [],
+   "type_error": [],
+   "rounds": 0,
+   "pages": [
+    "insight:doc-bare",
+    "insight:doc-n1",
+    "insight:doc-n2",
+    "insight:doc-n3",
+    "insight:doc-vm1",
+    "insight:doc-vm2",
+    "insight:doc-vm3",
+    "insight:doc-vm4"
+   ]
+  },
+  {
+   "goal": [
+    "count_stopped",
+    "node1",
+    null
+   ],
+   "cands": "none",
+   "state": "answered",
+   "answer": 1,
+   "coverage": {},
+   "truncated": [],
+   "type_error": [],
+   "rounds": 1,
+   "pages": [
+    "insight:doc-n1"
+   ]
+  },
+  {
+   "goal": [
+    "count_containers",
+    "vm2",
+    null
+   ],
+   "cands": "all",
+   "state": "answered",
+   "answer": 2,
+   "coverage": {},
+   "truncated": [],
+   "type_error": [],
+   "rounds": 0,
+   "pages": [
+    "insight:doc-bare",
+    "insight:doc-n1",
+    "insight:doc-n2",
+    "insight:doc-n3",
+    "insight:doc-vm1",
+    "insight:doc-vm2",
+    "insight:doc-vm3",
+    "insight:doc-vm4"
+   ]
+  },
+  {
+   "goal": [
+    "count_containers",
+    "vm2",
+    null
+   ],
+   "cands": "none",
+   "state": "answered",
+   "answer": 2,
+   "coverage": {},
+   "truncated": [],
+   "type_error": [],
+   "rounds": 1,
+   "pages": [
+    "insight:doc-vm2"
+   ]
+  },
+  {
+   "goal": [
+    "count_containers",
+    "bare",
+    null
+   ],
+   "cands": "all",
+   "state": "answered",
+   "answer": 1,
+   "coverage": {},
+   "truncated": [],
+   "type_error": [],
+   "rounds": 0,
+   "pages": [
+    "insight:doc-bare",
+    "insight:doc-n1",
+    "insight:doc-n2",
+    "insight:doc-n3",
+    "insight:doc-vm1",
+    "insight:doc-vm2",
+    "insight:doc-vm3",
+    "insight:doc-vm4"
+   ]
+  },
+  {
+   "goal": [
+    "count_containers",
+    "bare",
+    null
+   ],
+   "cands": "none",
+   "state": "answered",
+   "answer": 1,
+   "coverage": {},
+   "truncated": [],
+   "type_error": [],
+   "rounds": 1,
+   "pages": [
+    "insight:doc-bare"
+   ]
+  },
+  {
+   "goal": [
+    "count_containers",
+    "vm1",
+    null
+   ],
+   "cands": "all",
+   "state": "answered",
+   "answer": 1,
+   "coverage": {},
+   "truncated": [],
+   "type_error": [],
+   "rounds": 0,
+   "pages": [
+    "insight:doc-bare",
+    "insight:doc-n1",
+    "insight:doc-n2",
+    "insight:doc-n3",
+    "insight:doc-vm1",
+    "insight:doc-vm2",
+    "insight:doc-vm3",
+    "insight:doc-vm4"
+   ]
+  },
+  {
+   "goal": [
+    "count_containers",
+    "vm1",
+    null
+   ],
+   "cands": "none",
+   "state": "answered",
+   "answer": 1,
+   "coverage": {},
+   "truncated": [],
+   "type_error": [],
+   "rounds": 1,
+   "pages": [
+    "insight:doc-vm1"
+   ]
+  },
+  {
+   "goal": [
+    "absent_unit",
+    "node1",
+    "nginx"
+   ],
+   "cands": "all",
+   "state": "answered",
+   "answer": [
+    "vm2"
+   ],
+   "coverage": {
+    "not_inventoried": 2,
+    "units_not_listed": 0,
+    "inventoried": 2
+   },
+   "truncated": [],
+   "type_error": [],
+   "rounds": 1,
+   "pages": [
+    "insight:doc-bare",
+    "insight:doc-n1",
+    "insight:doc-n2",
+    "insight:doc-n3",
+    "insight:doc-vm1",
+    "insight:doc-vm2",
+    "insight:doc-vm3",
+    "insight:doc-vm4"
+   ]
+  },
+  {
+   "goal": [
+    "absent_unit",
+    "node1",
+    "nginx"
+   ],
+   "cands": "none",
+   "state": "answered",
+   "answer": [
+    "vm2"
+   ],
+   "coverage": {
+    "not_inventoried": 2,
+    "units_not_listed": 0,
+    "inventoried": 2
+   },
+   "truncated": [],
+   "type_error": [],
+   "rounds": 2,
+   "pages": [
+    "insight:doc-n1",
+    "insight:doc-vm1",
+    "insight:doc-vm2"
+   ]
+  },
+  {
+   "goal": [
+    "absent_unit",
+    "node1",
+    "ssh"
+   ],
+   "cands": "all",
+   "state": "answered",
+   "answer": [],
+   "coverage": {
+    "not_inventoried": 2,
+    "units_not_listed": 0,
+    "inventoried": 2
+   },
+   "truncated": [],
+   "type_error": [],
+   "rounds": 1,
+   "pages": [
+    "insight:doc-bare",
+    "insight:doc-n1",
+    "insight:doc-n2",
+    "insight:doc-n3",
+    "insight:doc-vm1",
+    "insight:doc-vm2",
+    "insight:doc-vm3",
+    "insight:doc-vm4"
+   ]
+  },
+  {
+   "goal": [
+    "absent_unit",
+    "node1",
+    "ssh"
+   ],
+   "cands": "none",
+   "state": "answered",
+   "answer": [],
+   "coverage": {
+    "not_inventoried": 2,
+    "units_not_listed": 0,
+    "inventoried": 2
+   },
+   "truncated": [],
+   "type_error": [],
+   "rounds": 2,
+   "pages": [
+    "insight:doc-n1",
+    "insight:doc-vm1",
+    "insight:doc-vm2"
+   ]
+  },
+  {
+   "goal": [
+    "absent_unit",
+    "node2",
+    "ssh"
+   ],
+   "cands": "all",
+   "state": "answered",
+   "answer": [],
+   "coverage": {
+    "not_inventoried": 0,
+    "units_not_listed": 1,
+    "inventoried": 1
+   },
+   "truncated": [],
+   "type_error": [],
+   "rounds": 0,
+   "pages": [
+    "insight:doc-bare",
+    "insight:doc-n1",
+    "insight:doc-n2",
+    "insight:doc-n3",
+    "insight:doc-vm1",
+    "insight:doc-vm2",
+    "insight:doc-vm3",
+    "insight:doc-vm4"
+   ]
+  },
+  {
+   "goal": [
+    "absent_unit",
+    "node2",
+    "ssh"
+   ],
+   "cands": "none",
+   "state": "answered",
+   "answer": [],
+   "coverage": {
+    "not_inventoried": 0,
+    "units_not_listed": 1,
+    "inventoried": 1
+   },
+   "truncated": [],
+   "type_error": [],
+   "rounds": 2,
+   "pages": [
+    "insight:doc-n2",
+    "insight:doc-vm2",
+    "insight:doc-vm4"
+   ]
+  },
+  {
+   "goal": [
+    "with_image",
+    "node1",
+    "nginx:1"
+   ],
+   "cands": "all",
+   "state": "answered",
+   "answer": [
+    "vm1",
+    "vm2"
+   ],
+   "coverage": {
+    "not_inventoried": 2,
+    "inventoried": 2
+   },
+   "truncated": [],
+   "type_error": [],
+   "rounds": 1,
+   "pages": [
+    "insight:doc-bare",
+    "insight:doc-n1",
+    "insight:doc-n2",
+    "insight:doc-n3",
+    "insight:doc-vm1",
+    "insight:doc-vm2",
+    "insight:doc-vm3",
+    "insight:doc-vm4"
+   ]
+  },
+  {
+   "goal": [
+    "with_image",
+    "node1",
+    "nginx:1"
+   ],
+   "cands": "none",
+   "state": "answered",
+   "answer": [
+    "vm1",
+    "vm2"
+   ],
+   "coverage": {
+    "not_inventoried": 2,
+    "inventoried": 2
+   },
+   "truncated": [],
+   "type_error": [],
+   "rounds": 2,
+   "pages": [
+    "insight:doc-n1",
+    "insight:doc-vm1",
+    "insight:doc-vm2"
+   ]
+  },
+  {
+   "goal": [
+    "with_image",
+    "node2",
+    "pg:16"
+   ],
+   "cands": "all",
+   "state": "answered",
+   "answer": [
+    "vm2"
+   ],
+   "coverage": {
+    "not_inventoried": 0,
+    "inventoried": 2
+   },
+   "truncated": [],
+   "type_error": [],
+   "rounds": 0,
+   "pages": [
+    "insight:doc-bare",
+    "insight:doc-n1",
+    "insight:doc-n2",
+    "insight:doc-n3",
+    "insight:doc-vm1",
+    "insight:doc-vm2",
+    "insight:doc-vm3",
+    "insight:doc-vm4"
+   ]
+  },
+  {
+   "goal": [
+    "with_image",
+    "node2",
+    "pg:16"
+   ],
+   "cands": "none",
+   "state": "answered",
+   "answer": [
+    "vm2"
+   ],
+   "coverage": {
+    "not_inventoried": 0,
+    "inventoried": 2
+   },
+   "truncated": [],
+   "type_error": [],
+   "rounds": 2,
+   "pages": [
+    "insight:doc-n2",
+    "insight:doc-vm2",
+    "insight:doc-vm4"
+   ]
+  },
+  {
+   "goal": [
+    "agree",
+    "vm1",
+    null
+   ],
+   "cands": "all",
+   "state": "answered",
+   "answer": "agree",
+   "coverage": {},
+   "truncated": [],
+   "type_error": [],
+   "rounds": 1,
+   "pages": [
+    "insight:doc-bare",
+    "insight:doc-n1",
+    "insight:doc-n2",
+    "insight:doc-n3",
+    "insight:doc-vm1",
+    "insight:doc-vm2",
+    "insight:doc-vm3",
+    "insight:doc-vm4"
+   ]
+  },
+  {
+   "goal": [
+    "agree",
+    "vm1",
+    null
+   ],
+   "cands": "none",
+   "state": "answered",
+   "answer": "agree",
+   "coverage": {},
+   "truncated": [],
+   "type_error": [],
+   "rounds": 1,
+   "pages": [
+    "insight:doc-n1",
+    "insight:doc-vm1"
+   ]
+  },
+  {
+   "goal": [
+    "agree",
+    "vm2",
+    null
+   ],
+   "cands": "all",
+   "state": "answered",
+   "answer": "disagree",
+   "coverage": {},
+   "truncated": [],
+   "type_error": [],
+   "rounds": 1,
+   "pages": [
+    "insight:doc-bare",
+    "insight:doc-n1",
+    "insight:doc-n2",
+    "insight:doc-n3",
+    "insight:doc-vm1",
+    "insight:doc-vm2",
+    "insight:doc-vm3",
+    "insight:doc-vm4"
+   ]
+  },
+  {
+   "goal": [
+    "agree",
+    "vm2",
+    null
+   ],
+   "cands": "none",
+   "state": "answered",
+   "answer": "disagree",
+   "coverage": {},
+   "truncated": [],
+   "type_error": [],
+   "rounds": 1,
+   "pages": [
+    "insight:doc-n1",
+    "insight:doc-n2",
+    "insight:doc-vm2"
+   ]
+  },
+  {
+   "goal": [
+    "agree",
+    "vm3",
+    null
+   ],
+   "cands": "all",
+   "state": "answered",
+   "answer": "one_source",
+   "coverage": {},
+   "truncated": [],
+   "type_error": [],
+   "rounds": 1,
+   "pages": [
+    "insight:doc-bare",
+    "insight:doc-n1",
+    "insight:doc-n2",
+    "insight:doc-n3",
+    "insight:doc-vm1",
+    "insight:doc-vm2",
+    "insight:doc-vm3",
+    "insight:doc-vm4"
+   ]
+  },
+  {
+   "goal": [
+    "agree",
+    "vm3",
+    null
+   ],
+   "cands": "none",
+   "state": "answered",
+   "answer": "one_source",
+   "coverage": {},
+   "truncated": [],
+   "type_error": [],
+   "rounds": 1,
+   "pages": [
+    "insight:doc-vm3"
+   ]
+  },
+  {
+   "goal": [
+    "agree",
+    "vm4",
+    null
+   ],
+   "cands": "all",
+   "state": "answered",
+   "answer": "one_source",
+   "coverage": {},
+   "truncated": [],
+   "type_error": [],
+   "rounds": 1,
+   "pages": [
+    "insight:doc-bare",
+    "insight:doc-n1",
+    "insight:doc-n2",
+    "insight:doc-n3",
+    "insight:doc-vm1",
+    "insight:doc-vm2",
+    "insight:doc-vm3",
+    "insight:doc-vm4"
+   ]
+  },
+  {
+   "goal": [
+    "agree",
+    "vm4",
+    null
+   ],
+   "cands": "none",
+   "state": "answered",
+   "answer": "one_source",
+   "coverage": {},
+   "truncated": [],
+   "type_error": [],
+   "rounds": 1,
+   "pages": [
+    "insight:doc-n2",
+    "insight:doc-vm4"
+   ]
+  },
+  {
+   "goal": [
+    "node_os",
+    "nginx:1",
+    null
+   ],
+   "cands": "all",
+   "state": "answered",
+   "answer": [
+    "Debian 12",
+    "Debian 13"
+   ],
+   "coverage": {
+    "nodes_without_os": 0,
+    "nodes": 2,
+    "hosts_without_node": 1,
+    "hosts": 4
+   },
+   "truncated": [],
+   "type_error": [],
+   "rounds": 1,
+   "pages": [
+    "insight:doc-bare",
+    "insight:doc-n1",
+    "insight:doc-n2",
+    "insight:doc-n3",
+    "insight:doc-vm1",
+    "insight:doc-vm2",
+    "insight:doc-vm3",
+    "insight:doc-vm4"
+   ]
+  },
+  {
+   "goal": [
+    "node_os",
+    "nginx:1",
+    null
+   ],
+   "cands": "none",
+   "state": "answered",
+   "answer": [
+    "Debian 12",
+    "Debian 13"
+   ],
+   "coverage": {
+    "nodes_without_os": 0,
+    "nodes": 2,
+    "hosts_without_node": 1,
+    "hosts": 4
+   },
+   "truncated": [],
+   "type_error": [],
+   "rounds": 2,
+   "pages": [
+    "insight:doc-bare",
+    "insight:doc-vm1",
+    "insight:doc-vm2",
+    "insight:doc-vm3",
+    "insight:doc-n1",
+    "insight:doc-n2"
+   ]
+  },
+  {
+   "goal": [
+    "node_os",
+    "pg:16",
+    null
+   ],
+   "cands": "all",
+   "state": "answered",
+   "answer": [
+    "Debian 12",
+    "Debian 13"
+   ],
+   "coverage": {
+    "nodes_without_os": 0,
+    "nodes": 2,
+    "hosts_without_node": 0,
+    "hosts": 1
+   },
+   "truncated": [],
+   "type_error": [],
+   "rounds": 1,
+   "pages": [
+    "insight:doc-bare",
+    "insight:doc-n1",
+    "insight:doc-n2",
+    "insight:doc-n3",
+    "insight:doc-vm1",
+    "insight:doc-vm2",
+    "insight:doc-vm3",
+    "insight:doc-vm4"
+   ]
+  },
+  {
+   "goal": [
+    "node_os",
+    "pg:16",
+    null
+   ],
+   "cands": "none",
+   "state": "answered",
+   "answer": [
+    "Debian 12",
+    "Debian 13"
+   ],
+   "coverage": {
+    "nodes_without_os": 0,
+    "nodes": 2,
+    "hosts_without_node": 0,
+    "hosts": 1
+   },
+   "truncated": [],
+   "type_error": [],
+   "rounds": 2,
+   "pages": [
+    "insight:doc-bare",
+    "insight:doc-vm2",
+    "insight:doc-n1",
+    "insight:doc-n2"
+   ]
+  },
+  {
+   "goal": [
+    "count_guests",
+    "ghost",
+    null
+   ],
+   "cands": "all",
+   "state": "unknown_entity",
+   "answer": null,
+   "coverage": {},
+   "truncated": [],
+   "type_error": [],
+   "rounds": 1,
+   "pages": [
+    "insight:doc-bare",
+    "insight:doc-n1",
+    "insight:doc-n2",
+    "insight:doc-n3",
+    "insight:doc-vm1",
+    "insight:doc-vm2",
+    "insight:doc-vm3",
+    "insight:doc-vm4"
+   ]
+  },
+  {
+   "goal": [
+    "count_guests",
+    "ghost",
+    null
+   ],
+   "cands": "none",
+   "state": "unknown_entity",
+   "answer": null,
+   "coverage": {},
+   "truncated": [],
+   "type_error": [],
+   "rounds": 1,
+   "pages": []
+  },
+  {
+   "goal": [
+    "count_guests",
+    "dup",
+    null
+   ],
+   "cands": "all",
+   "state": "ambiguous_entity",
+   "answer": null,
+   "coverage": {},
+   "truncated": [],
+   "type_error": [],
+   "rounds": 1,
+   "pages": [
+    "insight:doc-bare",
+    "insight:doc-n1",
+    "insight:doc-n2",
+    "insight:doc-n3",
+    "insight:doc-vm1",
+    "insight:doc-vm2",
+    "insight:doc-vm3",
+    "insight:doc-vm4"
+   ]
+  },
+  {
+   "goal": [
+    "count_guests",
+    "dup",
+    null
+   ],
+   "cands": "none",
+   "state": "ambiguous_entity",
+   "answer": null,
+   "coverage": {},
+   "truncated": [],
+   "type_error": [],
+   "rounds": 1,
+   "pages": []
+  },
+  {
+   "goal": [
+    "node_os",
+    "nosuch:1",
+    null
+   ],
+   "cands": "all",
+   "state": "unknown_entity",
+   "answer": null,
+   "coverage": {},
+   "truncated": [],
+   "type_error": [],
+   "rounds": 1,
+   "pages": [
+    "insight:doc-bare",
+    "insight:doc-n1",
+    "insight:doc-n2",
+    "insight:doc-n3",
+    "insight:doc-vm1",
+    "insight:doc-vm2",
+    "insight:doc-vm3",
+    "insight:doc-vm4"
+   ]
+  },
+  {
+   "goal": [
+    "node_os",
+    "nosuch:1",
+    null
+   ],
+   "cands": "none",
+   "state": "unknown_entity",
+   "answer": null,
+   "coverage": {},
+   "truncated": [],
+   "type_error": [],
+   "rounds": 1,
+   "pages": []
+  },
+  {
+   "goal": null,
+   "cands": "all",
+   "state": "no_goal",
+   "answer": null,
+   "coverage": {},
+   "truncated": [],
+   "type_error": [],
+   "rounds": 0,
+   "pages": [
+    "insight:doc-bare",
+    "insight:doc-n1",
+    "insight:doc-n2",
+    "insight:doc-n3",
+    "insight:doc-vm1",
+    "insight:doc-vm2",
+    "insight:doc-vm3",
+    "insight:doc-vm4"
+   ]
+  },
+  {
+   "goal": null,
+   "cands": "none",
+   "state": "no_goal",
+   "answer": null,
+   "coverage": {},
+   "truncated": [],
+   "type_error": [],
+   "rounds": 0,
+   "pages": []
+  },
+  {
+   "goal": [
+    "absent_unit",
+    "vm1",
+    "ssh"
+   ],
+   "cands": "all",
+   "state": "answered",
+   "answer": [],
+   "coverage": {
+    "not_inventoried": 0,
+    "units_not_listed": 0,
+    "inventoried": 0
+   },
+   "truncated": [],
+   "type_error": [
+    "count_of_a_non_node"
+   ],
+   "rounds": 0,
+   "pages": [
+    "insight:doc-bare",
+    "insight:doc-n1",
+    "insight:doc-n2",
+    "insight:doc-n3",
+    "insight:doc-vm1",
+    "insight:doc-vm2",
+    "insight:doc-vm3",
+    "insight:doc-vm4"
+   ]
+  },
+  {
+   "goal": [
+    "absent_unit",
+    "vm1",
+    "ssh"
+   ],
+   "cands": "none",
+   "state": "answered",
+   "answer": [],
+   "coverage": {
+    "not_inventoried": 0,
+    "units_not_listed": 0,
+    "inventoried": 0
+   },
+   "truncated": [],
+   "type_error": [
+    "count_of_a_non_node"
+   ],
+   "rounds": 1,
+   "pages": [
+    "insight:doc-vm1"
+   ]
+  }
+ ]
+}

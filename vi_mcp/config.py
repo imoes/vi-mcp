@@ -17,6 +17,9 @@ Path: $VI_MCP_CONFIG or ~/.config/vi-mcp/config.json. Content:
     "search_anchor_share": 0.0,                            with ab: the share of conversations that get it (0.72.0; at most 0.5)
     "router_infra_exclusion": "on",                        model-provider failures in router labels: on = classified and counted, the classes in router_infra_classes left out; off = as before 0.74.0
     "router_infra_classes": ["quota", "method"],           the provider classes left out of the router's training labels (0.74.0; quota, method, server, timeout, connection — the user's decision 01.12.2026: quota and method)
+    "inventory_rules": "off",                              the inventory rule path beside vi_recall (Z13 stage A; off | shadow — shadow runs and logs it, the caller's answer stays the same)
+    "inventory_rules_daily_max": 50,                       with shadow: at most this many model calls per UTC day and server (Z13 stage A)
+    "inventory_rules_share": 1.0,                          with shadow: the share of candidate questions that are run while under the cap (Z13 stage A)
     "llm":   {"url": "https://host/qwen/v1/chat/completions", "token": "", "model": ""}  optional (stage 4, during sleep)
     "plugins": true,                                       serve the client integration under /plugins (0.71.0; false = 404)
     "public_url": "https://host/vi-mcp"                    optional: the URL clients see in front of /plugins and /mcp (0.71.0)
@@ -170,6 +173,9 @@ class Config:
     search_anchor_share: float = 0.0  # 0.72.0: with ab, the share of conversations that get it (anchor.SHARE)
     router_infra_exclusion: str = "on"  # 0.74.0: infra_labels.MODE — on | off
     router_infra_classes: tuple = ("quota", "method")  # 0.74.0: infra_labels.EXCLUDE — left out of the router's training labels
+    inventory_rules: str = "off"  # Z13 stage A: inventory_shadow.MODE — off | shadow
+    inventory_rules_daily_max: int = 50  # Z13 stage A: inventory_shadow.DAILY_MAX — model calls per UTC day and server
+    inventory_rules_share: float = 1.0  # Z13 stage A: inventory_shadow.SHARE — share of candidates run while under the cap
     archive_days: dict[str, int] = field(default_factory=dict)
     p2p: dict = field(default_factory=dict)
     reviewer_prompt: str | None = None
@@ -250,6 +256,16 @@ def load(p: Path | None = None) -> Config:
     from .infra_labels import CLASSES as _infra
     classes = raw.get("router_infra_classes", ["quota", "method"])  # missing: the decided default; [] leaves nothing out
     k.router_infra_classes = tuple(c for c in (classes if isinstance(classes, list) else []) if c in _infra)  # unknown names are dropped
+    # Z13 stage A: shadow only when it is asked for by name; an unknown value is off, never on by accident
+    k.inventory_rules = "shadow" if str(raw.get("inventory_rules", "off")).strip().lower() == "shadow" else "off"
+    try:
+        k.inventory_rules_daily_max = max(0, int(raw.get("inventory_rules_daily_max", 50)))
+    except (TypeError, ValueError):
+        k.inventory_rules_daily_max = 50
+    try:
+        k.inventory_rules_share = min(1.0, max(0.0, float(raw.get("inventory_rules_share", 1.0))))
+    except (TypeError, ValueError):
+        k.inventory_rules_share = 1.0
     k.p2p = raw.get("p2p") or {}
     k.reviewer_prompt = raw.get("reviewer_prompt")
     k.archive_days = {a: int(t) for a, t in (raw.get("archive_days") or {}).items()}

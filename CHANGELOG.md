@@ -3,6 +3,61 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
+## Unreleased — Z13 stage A
+
+### What is new
+
+- **Structural questions about the inventory are answered by rules, in the shadow first** (`docs/PLAN_Z13_IN_VI.md` stage A;
+  config `inventory_rules`, default `off`). For a question that fits one of seven types (guest counts, stopped guests, containers,
+  a missing unit, guests running an image, whether two sources agree on a guest's node, the operating system behind an image), the
+  server builds facts from the `label:kb-inventar` pages the asker may see (`vi_mcp/inventory_facts.py`, fixed rules, no model,
+  parsed on access and cached per content hash), its own model (classify, else llm; temperature 0, thinking off, no token cap, a
+  GBNF grammar per request) writes one goal atom, and clingo derives the answer with the pages it rests on
+  (`vi_mcp/rules/inventory.lp`, `vi_mcp/inventory_rules.py`). In this release it only runs beside `vi_recall` and is logged
+  (`inventory_rules = shadow`, `vi_mcp/inventory_shadow.py`); nothing a caller sees changes.
+  - **Who becomes a candidate:** a logged search whose words carry a type cue (how many / wie viele / count / Anzahl, guests, VMs,
+    containers, unit / service / Dienst, image, agree / stimmt, OS / Betriebssystem) and name a host — or, for the OS type, an
+    image — of those pages. No model call for any other search.
+  - **Cap and sample:** at most `inventory_rules_daily_max` model calls per UTC day and server (default 50) and a share
+    `inventory_rules_share` of the candidates (default 1.0); beyond them a candidate is recorded as `skipped_cap` or
+    `skipped_sample`, never silently.
+  - **Exactly one named state per candidate:** `answered`, `incomplete` (the fetch cap, a truncated mention search, or a clingo
+    enumeration that did not finish), `both` (the pages name two nodes for a guest), `unknown_entity`, `ambiguous_entity`,
+    `no_goal`; and for the shadow run itself `skipped_cap`, `skipped_sample`, `no_model`, `no_solver`, `model_error`, `invalid`.
+  - **Every answer element and every coverage count names its pages** (`why/2`, `cov_why/3` in the rules — the justification the
+    plan asked for before stage B).
+  - **The record holds no question text** (table `inventory_shadow`): type, the goal's arguments as page object ids (a name without
+    a page, a unit or an image as a short hash), the state and its reason, coverage, the pages used, guests in the answer as page
+    ids, each model round's duration and token counts, and the id of its `search_log` row (new column `search_log.sid`). The
+    records follow the search log's retention.
+  - **`vi_stats`** (E, search) shows the switch, searches checked, candidates and why the others were not, model calls and days at
+    the cap, `skipped_cap`, `skipped_sample`, the states, the model call's p50/p95 and the newest fact set's refusal counts.
+  - **Refused and counted, never silent:** table header rows, guest rows of unknown type or status, container states other than
+    running/restarting, facts of ambiguous hosts; beyond the research also a table row of the wrong width, a key value that
+    contains the column separator, a second value of one key on a page, and a fact line its reader cannot read.
+- **Packages ship `vi_mcp/rules/inventory.lp`** (Debian, RPM, Arch, Windows MSI in its own `vi_mcp\rules` directory; the Homebrew
+  formula installs the whole tree).
+
+Evidence (2026-12-01, `tests/test_inventory_rules.py`, SQLite and PostgreSQL):
+- Fact-builder parity on a synthetic 12-page fixture (example names): the port gives the same 65 parser lines
+  (sha256 9f9437bb…) and 43 Z13 facts (sha256 8addea75…) and the same refusal counts as the research parser (vi-facts 7275ce2 +
+  Kb2 of vi-mcp-z13 8c1632a2), whose output is frozen in `tests/fixtures/inventory_pages.json`.
+- Oracle parity: the rules give the research's own `run()` result for all 46 runs of 23 oracle goals (every page at hand and none),
+  and the research's Python reference on every answered goal of the seven types.
+- `inventory_rules = off` and `shadow` give `vi_recall` text byte-identical to 0.74.1: 15 searches on the fixture memory, 8,628 bytes
+  each with timestamps masked (a one-off comparison against `git archive origin/main`); in the suite, `off` never enters the rule
+  path and `shadow` returns exactly the text the search formed.
+- The Debian package built from this tree contains `vi_mcp/rules/inventory.lp` and loads it; the MSI source (`vi-mcp.wxs`) generated
+  by `deploy/windows/build.sh` puts it in the `rules` directory (wixl itself not run).
+
+### What is still missing
+
+- **Nothing about real questions is measured yet.** Template questions only in the research (490 of 490 answered, +28.4 points
+  over a SQL agent); free wording by people is untested — stage A measures it (PLAN §8 test 8: share that fits a type, share of
+  `goal(none)`, states, model call p50/p95). The expected 4–20 model calls a day are an estimate, not a measurement.
+- "Right" still means agreement with one parser; the independent check against the source system (PLAN §8 test 9) is open.
+- Stage B (`vi_recall(answer="rules")`) and stage C (`auto`) are not built.
+
 ## 0.74.1 — 2026-12-01 — the provider-failure counts are shown even when the champion stays
 
 ### What was fixed

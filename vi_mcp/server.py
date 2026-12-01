@@ -511,6 +511,10 @@ def build(k: config.Config) -> list[Server]:
     anchor.MODE, anchor.SHARE = k.search_anchor, k.search_anchor_share  # 0.72.0
     from . import infra_labels
     infra_labels.MODE, infra_labels.EXCLUDE = k.router_infra_exclusion, k.router_infra_classes  # 0.74.0
+    from . import inventory_shadow  # Z13 stage A: the inventory rule path beside vi_recall, only logged
+    inventory_shadow.MODE, inventory_shadow.DAILY_MAX, inventory_shadow.SHARE = (k.inventory_rules, k.inventory_rules_daily_max,
+                                                                                 k.inventory_rules_share)
+    log(inventory_shadow.line().strip())
     anchor.record_mode()
     log(anchor.line().strip())  # the switch and its gate at every start: "gate passed, switch still off" is not forgotten
     guard = intuition.order_guard()  # Z7g: a tripped guardrail keeps the shuffle off across restarts, and says so

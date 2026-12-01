@@ -1056,7 +1056,20 @@ def search(args: dict, only: str | None, first: str | None) -> tuple[list, str, 
 
 
 def _recall(args: dict, instance: str, only: str | None, first: str | None) -> str:
-    """vi_recall (its own function since 0.61.0, so the index restriction can wrap it): search, then log, reinforce and answer."""
+    """vi_recall (its own function since 0.61.0, so the index restriction can wrap it): search, then log, reinforce and answer.
+    Z13 stage A: with config inventory_rules = shadow, the inventory rule path runs after the answer is formed, beside it, and is only
+    logged (inventory_shadow) — the answer returned is the one formed before; with off it is not entered at all."""
+    from . import inventory_shadow
+    if inventory_shadow.MODE == "off":
+        return _recall_answer(args, instance, only, first, None)
+    trace: dict = {}
+    answer = _recall_answer(args, instance, only, first, trace)
+    if trace.get("sid"):  # only a logged search (reinforce not false) has a search_log row to belong to
+        inventory_shadow.observe(trace["question"], trace["hits"], trace["sid"], instance)
+    return answer
+
+
+def _recall_answer(args: dict, instance: str, only: str | None, first: str | None, trace: dict | None) -> str:
     hits, f, kind_used = search(args, only, first)
     # 0.70.0: index:<name> is a filter (0.69.8), not a word — the notes below read the filter without it. Reported by CentralStation
     # (18.11.2026): "index:ansible docker" found the right 6 objects, but the answer said "searched as text, no hashtag kind:
@@ -1069,11 +1082,14 @@ def _recall(args: dict, instance: str, only: str | None, first: str | None) -> s
     # 0.31.0: a measurement must not change what it measures — a benchmark of 49 questions reinforced 733 objects once each
     # (10.11.2026), making them look more used and more recent than real use justifies. reinforce=false only reads.
     reinforce = args.get("reinforce", True) is not False
+    sid = None
     if reinforce:  # 0.57.0: a real search is logged with its ranking; a measurement (reinforce=false) is not
         from . import evaluation
         s_log = session.current()
-        evaluation.log_search(instance, s_log.serial if s_log else None, args.get("filter") or "",
-                              kind_used, [o.id for _, o, _g in hits])
+        sid = evaluation.log_search(instance, s_log.serial if s_log else None, args.get("filter") or "",
+                                    kind_used, [o.id for _, o, _g in hits])
+        if trace is not None:
+            trace.update(sid=sid, question=rest, hits=[o.id for _, o, _g in hits])
     if reinforce:
         for _, o, _g in hits:
             o.access()

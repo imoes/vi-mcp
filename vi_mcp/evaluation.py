@@ -290,17 +290,25 @@ def _log_table() -> None:
         g.db().execute("CREATE TABLE IF NOT EXISTS search_log (ts TEXT NOT NULL, instance TEXT NOT NULL, conversation TEXT, query TEXT NOT NULL, "
                        "search_kind TEXT, hits TEXT NOT NULL, opened TEXT)")
         g.db().execute("CREATE INDEX IF NOT EXISTS search_log_ts ON search_log (ts)")
+        # Z13 stage A: a stable id per row, so a shadow record (inventory_shadow.sid) names the search it belongs to (rowid is not
+        # stable on PostgreSQL, where it is translated to ctid)
+        if "sid" not in {r[1] for r in g.db().execute("PRAGMA table_info(search_log)")}:
+            g.db().execute("ALTER TABLE search_log ADD COLUMN sid TEXT")
         g.db().commit()
 
 
-def log_search(instance: str, conversation: str | None, query: str, kind: str | None, ids: list[str]) -> None:
+def log_search(instance: str, conversation: str | None, query: str, kind: str | None, ids: list[str]) -> str:
     """One vi_recall: the query (masked text as the client sent it; internal like the rest of the memory) and the ids in rank order.
-    Kept USAGE retention days (usage_stats.RETENTION_DAYS) — the data for learning a ranker from what agents open (Joachims 2017)."""
+    Kept USAGE retention days (usage_stats.RETENTION_DAYS) — the data for learning a ranker from what agents open (Joachims 2017).
+    Returns the row's id (column sid, Z13 stage A)."""
+    import secrets
     _log_table()
+    sid = secrets.token_hex(12)
     with g.lock:
-        g.db().execute("INSERT INTO search_log (ts, instance, conversation, query, search_kind, hits) VALUES (?, ?, ?, ?, ?, ?)",
-                       (g.now(), instance, conversation, query[:500], kind, json.dumps(ids[:50])))
+        g.db().execute("INSERT INTO search_log (ts, instance, conversation, query, search_kind, hits, sid) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                       (g.now(), instance, conversation, query[:500], kind, json.dumps(ids[:50]), sid))
         g.db().commit()
+    return sid
 
 
 def log_open(instance: str, oid: str) -> None:
@@ -347,4 +355,6 @@ def cleanup_log() -> int:
     with g.lock:
         n = g.db().execute("DELETE FROM search_log WHERE ts < ?", (bound,)).rowcount
         g.db().commit()
+    from . import inventory_shadow  # Z13 stage A: the shadow records belong to their search rows — the same retention
+    inventory_shadow.cleanup(bound)
     return n

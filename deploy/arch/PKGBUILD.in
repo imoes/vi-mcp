@@ -23,6 +23,8 @@ package() {
     install -d "$pkgdir/usr/lib/vi-mcp/vi_mcp" "$pkgdir/usr/lib/vi-mcp/clingo_object" "$pkgdir/usr/bin" "$pkgdir/usr/lib/systemd/system" \
                "$pkgdir/usr/share/doc/vi-mcp/docs" "$pkgdir/usr/share/vi-mcp/hook" "$pkgdir/usr/lib/sysusers.d" "$pkgdir/usr/share/licenses/vi-mcp"
     install -m 0644 vi_mcp/*.py "$pkgdir/usr/lib/vi-mcp/vi_mcp/"
+    install -d "$pkgdir/usr/lib/vi-mcp/vi_mcp/rules"  # Z13 stage A: the inventory rules (clingo), package data
+    install -m 0644 vi_mcp/rules/*.lp "$pkgdir/usr/lib/vi-mcp/vi_mcp/rules/"
     install -m 0644 clingo_object/*.py "$pkgdir/usr/lib/vi-mcp/clingo_object/"
     install -m 0755 deploy/arch/vi-mcp-start "$pkgdir/usr/lib/vi-mcp/vi-mcp-start"
     install -m 0755 deploy/arch/vi-mcp.sh "$pkgdir/usr/bin/vi-mcp"
