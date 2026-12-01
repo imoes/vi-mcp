@@ -36,6 +36,33 @@ The model call happens inside the request that asks — the passive principle ho
 configured model (classify, else `llm`), as for the philosophy prose (0.73.0); temperature 0, thinking off, no token cap, a GBNF
 grammar per request where the endpoint supports it.
 
+## 2a Cost of the shadow (stage A) — the model is called only for candidates, capped
+
+- **No model call per search.** A model-free intent check runs first: the question must (1) name a host the inventory knows (the
+  short-name gazetteer of §3, built on access) AND (2) contain a cue of one of the seven types from a fixed word list (counts:
+  "how many", "wie viele", "count", "Anzahl"; guests/Gäste/VMs; containers; unit/service/Dienst; image; "agree"/"stimmt";
+  OS/Betriebssystem). Only then the goal atom is asked for.
+- **Cap and sample:** at most `inventory_rules_daily_max` model calls per day and server (default 50), and a sample share
+  `inventory_rules_share` of the candidates (default 1.0 while under the cap). Calls beyond the cap are counted as `skipped_cap`,
+  never silent.
+- **Expected load (estimate, named as such):** `vi_recall` on production ran 1,451 searches in 7 days (about 207 a day; 188 in the
+  24 h before 01.12.2026, `vi_stats`). In the Z6 gate, 6 of 188 logged agent searches named a host with its own page (3 %). With the
+  type cue on top, the candidates are expected at 2–10 % of searches: **about 4–20 model calls a day**, each with a prompt of at most
+  ~1,000 tokens (research: median 296, max 961) and a median of 1.25 s (p95 5.07 s, 35B model). Measured, not assumed, in stage A:
+  the candidate count and the calls per day go to `vi_stats`.
+- The model is the server's configured one (classify, else `llm`). If that is the endpoint behind another service, the cap is the
+  guard; the coordinator is told the measured calls per day after the first week.
+
+## 2b Privacy of the shadow log
+
+- The shadow record holds: the question type, the goal's arguments as **page object ids** (not host names), the state, the coverage
+  counts, the page ids used, the model call's duration and token count, and the id of the `search_log` row it belongs to. **No
+  question text** in the shadow record.
+- The question text already exists in `search_log` for every `vi_recall` (as today, internal, with its retention). The free-wording
+  measurement reads it from there — the same visibility and retention as the asker's own search, no second copy. A question masked
+  by the existing prompt masking (`vi_prompt_context`) stays masked; the shadow never sees an unmasked hook prompt.
+- Nothing of it leaves the server: no network export, no external service.
+
 ## 3 Data → facts
 
 - **Objects:** knowledge objects tagged `label:kb-inventar`, active (not archived, not in quarantine), **visible to the asking
@@ -107,6 +134,25 @@ the research). The rules file moves into the package (`vi_mcp/rules/inventory.lp
 8. **Shadow measurement (stage A, production, read only):** share of real questions that fit a type, share of `goal(none)`, the
    distribution of states, latency (model call p50/p95). Pre-registered before stage C, with the offline gate.
 9. **Independent factual check** of a sample against the source system — before stage C.
+
+## 8a The gate for stage C — pre-registered here, before any shadow data is read
+
+Frozen by the commit of this section (its sha is sent to the coordinator); a change after the first shadow row is read is a named
+deviation. Data: the shadow records of stage A from the first day on, until at least 100 questions with a goal other than
+`goal(none)` exist (or 8 weeks; fewer → the gate is "not decided", stage C stays off).
+
+- **Unit:** a question that the intent check passed and the model gave a goal for.
+- **Outcome R (rule path):** the state is `answered` AND the answer agrees with an independent check of the source (the inventory
+  collector's raw data or the host, read only) — judged blind to which arm produced what.
+- **Outcome S (plain search):** the plain `vi_recall` top 4 of the same question contains a page that states the right answer
+  (same judge, same reference).
+- **Primary:** R − S paired over the same questions, exact one-sided McNemar on the discordant pairs, α = 0.05: R better than S.
+- **Safety, both required:** (1) wrong answers of the rule path (state `answered`, answer disagrees with the reference): one-sided
+  95 % Clopper-Pearson upper bound ≤ 5 %; (2) no named state (`incomplete`, `both`, `unknown_entity`, `ambiguous_entity`,
+  `no_goal`) reaches a caller as an answer — every one checked.
+- **Cost:** p95 of the added latency ≤ 6 s per rule answer; model calls within the cap on ≥ 95 % of days.
+- **Decision:** all of primary, safety and cost hold → stage C may be switched on (`auto`), with the user's OK at release. Otherwise
+  stage C stays off and the result is reported with its numbers.
 
 ## 9 CHANGELOG entry (draft for the release that ships stage A)
 
