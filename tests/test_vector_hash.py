@@ -88,3 +88,27 @@ def test_vectors_without_a_hash_are_backfilled_by_the_change_log(gd):
     assert CALLS == ["new text about the mail relay"]  # only the one the change log says changed
     assert r["geprueft"]["backfill_hashed"] == 1 and r["geprueft"]["backfill_changed"] == 1
     assert _sha(same.id) == vector.text_sha("unchanged fact about the proxy")
+
+
+@pytest.mark.parametrize("entry", ["catch_up", "stale"])
+def test_a_vector_table_of_0_75_gets_the_hash_column_on_every_path(entry):
+    """0.76.0: the guard's arm V called vector.stale() directly on a production copy and failed with "no such column: v.text_sha" —
+    the column was added by _table(), which catch_up and save call but stale did not. A vector table in the 0.75.0 schema (no text_sha),
+    with a vector made by 0.75.0, must work through catch_up and through stale."""
+    o = g.new_object("insight", "the backup of web1 runs at 02:00", ["host:web1.example.org"], {"source": "t"}, instance="a")
+    with g.lock:
+        g.db().execute("DROP TABLE IF EXISTS vector")
+        g.db().execute("CREATE TABLE vector (id TEXT PRIMARY KEY, dim INTEGER NOT NULL, model TEXT NOT NULL, ts TEXT NOT NULL, "
+                       "raw BLOB NOT NULL, compared INTEGER NOT NULL DEFAULT 0)")  # the 0.75.0 schema
+        g.db().execute("INSERT INTO vector (id, dim, model, ts, raw) VALUES (?, ?, 'fake', ?, ?)",
+                       (o.id, DIM, g.now(), vector._pack(_embed([o.text])[0])))
+        g.db().commit()
+    vector._invalidate()
+    CALLS.clear()
+    if entry == "catch_up":
+        r = vector.catch_up(max_s=60)
+        assert r["zustand"] == "fertig" and r["geprueft"]["backfill_hashed"] == 1
+    else:
+        changed, c = vector.stale()
+        assert changed == [] and c["backfill_hashed"] == 1
+    assert _sha(o.id) == vector.text_sha(o.text) and CALLS == []  # hashed, not re-embedded: the text did not change

@@ -139,6 +139,7 @@ def stale(limit: int = STALE_WINDOW) -> tuple[list[tuple[str, str]], dict]:
     """(objects to re-embed [(id, text)], counts): the next window of vectors whose stored text hash differs from the object's current
     text, plus the backfill of vectors without a hash. Reads only, except that the backfill stores the hash of an unchanged text."""
     import json as _json
+    _table()  # the column text_sha on a vector table of 0.75.0 or older — catch_up ensured it, a direct call did not (arm V, 01.12.2026)
     with g.lock:
         rows = g.db().execute("SELECT v.id, v.text_sha, v.ts, o.text, o.changes FROM vector v JOIN object o ON o.id = v.id "
                               "WHERE v.id > ? AND o.mode NOT IN ('refuted', 'withdrawn', 'archived', 'quarantine') AND length(o.text) > 0 "
