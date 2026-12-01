@@ -171,42 +171,121 @@ def back_messages(pkg: dict, prose: str, block: str | None = None) -> list[dict]
 
 # ── back-translation with repair ──────────────────────────────────────────────────────────────────────────────────────────────────
 
+#: a line that can be a rule, a fact or a constraint: a lower-case predicate (optionally negated) or never(…). Everything else a model
+#: writes around its rules — headings, "Here are the rules:", bold labels — is prose, dropped and counted (0.73.1).
+_RULE_LINE = re.compile(r"^(?:never\s*\(|~?[a-z_][A-Za-z0-9_]*\s*\()")
+_VARS = re.compile(r"(?<![\w\"'])([A-Z][A-Za-z0-9_]*)(?![\w\"'(])")
+
+
 def normalize(text: str) -> str:
     """Syntax only, never meaning: ASP-style commas between body literals become ' & ', comparisons get parentheses, trailing dots,
-    list bullets and comments go. Pure."""
-    out = []
+    list bullets and comments go. Pure. (normalize_counted names each repair.)"""
+    return normalize_counted(text)[0]
+
+
+def normalize_counted(text: str) -> tuple[str, dict]:
+    """normalize, with a count per kind of repair — every one a change of syntax, not of meaning (0.73.1, found on the production
+    models' back-translations of kollektiv, 26.11.2026):
+    - prose_lines: a line that is no rule (a heading, "Here are the rules:") is dropped — before, it reached the parser and the whole
+      seed failed ("invalid syntax", "unterminated string literal" from an apostrophe);
+    - markdown: ** and ` around a rule are removed;
+    - disjunctions: `h <= a | b` (or `a or b`) becomes the two rules `h <= a` and `h <= b` — the same program (a rule body is a
+      conjunction; a disjunctive body is the union of its alternatives);
+    - equalities: `(X = Y)` in a body becomes `(X == Y)`;
+    - anonymous: a variable that occurs only inside one negated literal becomes `_` — `~p(O, R)` with R nowhere else can only mean
+      "there is no R with p(O, R)", which clingo writes `not p(O, _)`; as written it is unsafe and refused."""
+    out: list[str] = []
+    count = {"prose_lines": 0, "markdown": 0, "disjunctions": 0, "equalities": 0, "anonymous": 0}
     for line in text.splitlines():
-        line = re.sub(r"^\s*(?:[-*]|\d+[.)])\s+", "", line).strip().rstrip(".")
+        line = re.sub(r"^\s*(?:[-*]|\d+[.)])\s+", "", line).strip()
+        if "**" in line or line.startswith("`"):
+            count["markdown"] += 1
+            line = line.replace("**", "").strip("`").strip()
+        line = line.rstrip(".").strip()
         if not line or line.startswith(("#", "%", "//")):
             continue
         line = line.replace(":-", "<=")
+        if not _RULE_LINE.match(line):
+            count["prose_lines"] += 1
+            continue
         m = re.match(r"^never\((.*)\)\s*<=\s*(.+)$", line)
         if m:  # 'never(A) <= B' — A must never hold when B: the constraint never(A & B) (measured: qwen27b wrote it 4 rounds in a row)
-            line = "never(" + _conjunction(m.group(1) + " & " + m.group(2)) + ")"
-        elif "<=" in line:
-            head, body = line.split("<=", 1)
-            line = head.strip() + " <= " + _conjunction(body)
-        if not m and line.startswith("never(") and "<=" not in line and line.endswith(")"):
-            line = "never(" + _conjunction(line[6:-1]) + ")"
+            out.append("never(" + _conjunction(m.group(1) + " & " + m.group(2), count) + ")")
+            continue
+        if "<=" in line:
+            head, body = (x.strip() for x in line.split("<=", 1))
+            if not head or not _complete(body):  # an empty head or body part (a cut answer): kept as written, so clingo refuses it
+                out.append(line)
+                continue
+            alternatives = _split_top(body, ("|", " or "))
+            count["disjunctions"] += len(alternatives) - 1
+            out += [_anonymous(head, head + " <= " + _conjunction(alt, count), count) for alt in alternatives]
+            continue
+        if line.startswith("never(") and line.endswith(")"):
+            line = "never(" + _conjunction(line[6:-1], count) + ")"
         out.append(line)
-    return "\n".join(out)
+    return "\n".join(out), {k: v for k, v in count.items() if v}
 
 
-def _conjunction(body: str) -> str:
-    """Body literals separated by top-level commas or '&' → 'a & b'; ASP 'not p' → '~p'; comparisons in parentheses. Pure."""
-    parts, depth, cur = [], 0, ""
-    for ch in body:
-        depth += ch == "("
-        depth -= ch == ")"
-        if ch in ",&" and depth == 0:
+def _complete(body: str) -> bool:
+    """No empty literal between separators, and balanced parentheses — else nothing is repaired. Pure."""
+    if body.count("(") != body.count(")"):
+        return False
+    raw = _split_top(body, (",", "&", ";", "|", " or "), keep_empty=True)
+    return bool(raw) and all(raw)
+
+
+def _split_top(body: str, seps: tuple[str, ...], keep_empty: bool = False) -> list[str]:
+    """body split at separators outside parentheses and quotes. Pure."""
+    parts, depth, cur, quote, i = [], 0, "", False, 0
+    while i < len(body):
+        ch = body[i]
+        quote ^= ch == '"'
+        depth += (ch == "(") and not quote
+        depth -= (ch == ")") and not quote
+        sep = next((x for x in seps if body.startswith(x, i)), None) if depth == 0 and not quote else None
+        if sep:
             parts.append(cur.strip())
-            cur = ""
-        else:
-            cur += ch
+            cur, i = "", i + len(sep)
+            continue
+        cur += ch
+        i += 1
     parts.append(cur.strip())
+    return parts if keep_empty else [x for x in parts if x]
+
+
+def _anonymous(head: str, rule: str, count: dict) -> str:
+    """A variable that occurs in exactly one negated literal and nowhere else in the rule becomes `_`. Pure."""
+    _h, body = rule.split(" <= ", 1)
+    parts = body.split(" & ")
+    seen: dict[str, int] = {}
+    for x in [head] + parts:
+        for v in set(_VARS.findall(x)):
+            seen[v] = seen.get(v, 0) + 1
+    new = []
+    for x in parts:
+        if x.startswith("~"):
+            for v in set(_VARS.findall(x)):
+                if seen.get(v) == 1:
+                    x = re.sub(rf"(?<![\w\"']){v}(?![\w\"'(])", "_", x)
+                    count["anonymous"] += 1
+        new.append(x)
+    return head + " <= " + " & ".join(new)
+
+
+def _conjunction(body: str, count: dict | None = None) -> str:
+    """Body literals separated by top-level commas, ';' or '&' → 'a & b'; ASP 'not p' → '~p'; comparisons in parentheses; a single
+    '=' between terms → '=='. Pure."""
+    parts = _split_top(body, (",", "&", ";"))
     parts = ["~" + x[4:].strip() if x.startswith("not ") else x for x in parts]
-    parts = [f"({x})" if re.search(r"(!=|==|<|>)", x) and not x.startswith("(") else x for x in parts if x]
-    return " & ".join(parts)
+    fixed = []
+    for x in parts:
+        if re.fullmatch(r"\(?\s*[A-Za-z0-9_\"]+\s*=\s*[A-Za-z0-9_\"]+\s*\)?", x):
+            x = re.sub(r"\s*=\s*", " == ", x)
+            if count is not None:
+                count["equalities"] += 1
+        fixed.append(x)
+    return " & ".join(f"({x})" if re.search(r"(!=|==|<|>)", x) and not x.startswith("(") else x for x in fixed)
 
 
 def _probe(pkg: dict, seed: str) -> None:
@@ -220,20 +299,52 @@ def back_translate(pkg: dict, prose: str, chat, block: str | None = None, rounds
     loop for every prose tested, so translations and controls are compared alike)."""
     msgs = back_messages(pkg, prose, block)
     errors: list[str] = []
+    raw: list[str] = []          # 0.73.1: what the model wrote, per round — the stored report showed only the last normalised seed
+    repairs: list[dict] = []     # the named syntax repairs of normalize_counted, per round
     seed = ""
     for _ in range(rounds):
-        seed = normalize(chat(msgs))
+        answer = chat(msgs)
+        raw.append(answer[:RAW_KEEP])
+        seed, fixed = normalize_counted(answer)
+        repairs.append(fixed)
         full = _with_block(pkg, block, seed) if block else seed
         try:
+            if not seed.strip():
+                raise ValueError("empty: the answer held no rule")  # an empty seed would run and agree with nothing — never a pass
             _probe(pkg, full)
-            return {"seed": seed, "errors": errors, "rounds": len(errors) + 1}
+            return {"seed": seed, "errors": errors, "rounds": len(errors) + 1, "raw": raw, "repairs": repairs}
         except Exception as e:  # noqa: BLE001 — every failure is named and sent back, never hidden
             errors.append(str(e)[:300])
             msgs = msgs + [{"role": "assistant", "content": seed},
                            {"role": "user", "content": f"clingo refused this: {str(e)[:400]}\nWrite comma-separated body literals as "
                                                        "`&`, comparisons in parentheses, and bind every variable of a negated literal "
                                                        "in a positive literal of the same rule. Reply with the corrected rules only."}]
-    return {"seed": seed, "errors": errors, "rounds": len(errors), "failed": True}
+    return {"seed": seed, "errors": errors, "rounds": len(errors), "failed": True, "raw": raw, "repairs": repairs,
+            "failure_class": failure_class(errors[-1] if errors else "")}
+
+
+RAW_KEEP = 20000  # characters of each raw model answer kept in the report
+
+
+def failure_class(error: str) -> str:
+    """The named class of a back-translation that never ran (0.73.1: a refusal is named, never a silent 0 %). Pure."""
+    e = error.lower()
+    if e.startswith("empty"):
+        return "empty"
+    if "unsafe variables" in e:
+        return "unsafe_variables"
+    if "could not be grounded" in e or "grounding" in e:
+        return "grounding"
+    if "syntax" in e or "unterminated" in e or "expected a predicate" in e or "indent" in e:
+        return "syntax"
+    if "unknown predicate" in e or "arity" in e or "vocabulary" in e:
+        return "vocabulary"
+    return "other"
+
+
+def _trace(bt: dict) -> dict:
+    """What a report keeps of one back-translation besides the seed: raw answers, named repairs, and the failure class if it failed."""
+    return {k: bt[k] for k in ("raw", "repairs", "failure_class") if k in bt}
 
 
 def _with_block(pkg: dict, block: str, rules: str) -> str:
@@ -325,15 +436,17 @@ def round_trip(pkg: dict, translator=None, back_translator=None, *, prose: str |
               "translator": (names or {}).get("translator"), "back_translator": (names or {}).get("back_translator"),
               "worlds": {"package": len(pkg.get("worlds", [])), "random": len(facts) - len(pkg.get("worlds", [])), "rnd_seed": rnd_seed},
               "whole": {"prose": tr["whole"], "rebuilt": whole["seed"], "repair_rounds": whole["rounds"], "errors": whole["errors"],
+                        **_trace(whole),
                         **agreement(pkg, whole["seed"], facts, gold, n_pkg)},
               "blocks": {}}
     for b, text in tr["blocks"].items():
         bt = back_translate(pkg, text, back_translator, block=b)
-        report["blocks"][b] = {"prose": text, "rebuilt": bt["seed"], "repair_rounds": bt["rounds"], "errors": bt["errors"],
+        report["blocks"][b] = {"prose": text, "rebuilt": bt["seed"], "repair_rounds": bt["rounds"], "errors": bt["errors"], **_trace(bt),
                                **agreement(pkg, _with_block(pkg, b, bt["seed"]), facts, gold, n_pkg)}
     if control is not None:
         c = back_translate(pkg, control, back_translator)
-        report["control"] = {"rebuilt": c["seed"], "repair_rounds": c["rounds"], "errors": c["errors"], **agreement(pkg, c["seed"], facts, gold, n_pkg)}
+        report["control"] = {"rebuilt": c["seed"], "repair_rounds": c["rounds"], "errors": c["errors"], **_trace(c),
+                             **agreement(pkg, c["seed"], facts, gold, n_pkg)}
     report["seconds"] = round(time.monotonic() - t0, 1)
     report["time"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     return report

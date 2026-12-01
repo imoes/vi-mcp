@@ -325,7 +325,8 @@ def gate(t: dict | None, pkg: dict) -> tuple[bool, str]:
         return False, "the stored translation was not made by this server's own model"
     w, whole = t.get("worlds") or {}, t.get("whole") or {}
     if whole.get("error"):
-        return False, f"the back-translated seed did not run ({str(whole['error'])[:80]})"
+        cls = f"class {whole['failure_class']}: " if whole.get("failure_class") else ""
+        return False, f"the back-translated seed did not run ({cls}{str(whole['error'])[:80]})"
     if int(w.get("random") or 0) < GATE_RANDOM:
         return False, f"only {w.get('random') or 0} random worlds (the gate needs {GATE_RANDOM})"
     if "package_same" not in whole:

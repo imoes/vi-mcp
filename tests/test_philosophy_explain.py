@@ -158,3 +158,61 @@ def test_a_command_is_a_back_translator_and_sees_only_the_prompt(tmp_path, monke
     (tmp_path / "echo.py").write_text("import sys; print(sys.argv[1].split('[user]')[1])")
     tpl = pe.command_client(f"{sys.executable} {tmp_path / 'echo.py'} {{prompt}}")
     assert tpl([{"role": "user", "content": "rules here"}]).startswith("rules here")  # a template: {prompt}, reply on stdout
+
+
+# ── 0.73.1: the compile step of the round trip (the gate failed every prose, the control too) ────────────────────────────────────
+
+FAILED = Path(__file__).resolve().parent / "fixtures" / "kollektiv_backtranslation_failed_20261126.json"
+
+
+def test_a_stored_failed_back_translation_compiles_after_the_syntax_repairs():
+    """The production models' whole-seed back-translation of 26.11.2026 was refused ('|' in a rule body, line 27) and scored 0/85.
+    Split into two rules it compiles and is measured — a real number, not a silent pass: 48 of 85 worlds."""
+    pkg = ph.load("kollektiv")
+    stored = json.loads(FAILED.read_text(encoding="utf-8"))
+    with pytest.raises(Exception):
+        n_check(pkg, stored["whole_rebuilt"])  # as stored, it does not run
+    text, fixed = pe.normalize_counted(stored["whole_rebuilt"])
+    assert fixed == {"disjunctions": 1}
+    pe._probe(pkg, text)
+    facts = pe.worlds(pkg, 50, 77)
+    ag = pe.agreement(pkg, text, facts, package_n=len(pkg["worlds"]))
+    assert (ag["same"], ag["worlds"], ag["package_same"], ag["package_worlds"]) == (48, 85, 26, 35)
+
+
+def n_check(pkg, seed):
+    from clingo_object import notation as n
+    n.check(ph.program({**pkg, "seed": seed}) + "\n" + pkg["worlds"][0]["facts"])
+
+
+def test_prose_lines_markdown_equalities_disjunctions_and_unsafe_negation_are_repaired_by_name():
+    raw = ("Here's the translated rule set:\n### Independent origins\n**independent_origin(O) <= evidence_kind(O, document) & "
+           "~machine_made(O) & ~derives_from(O, R)**\n- same(S, T) <= line(S, P, O, I) & line(T, P, O, J) & (I = J)\n"
+           "strong(S) <= three(S) | measured(S)\n")
+    text, fixed = pe.normalize_counted(raw)
+    assert text.splitlines() == ["independent_origin(O) <= evidence_kind(O, document) & ~machine_made(O) & ~derives_from(O, _)",
+                                 "same(S, T) <= line(S, P, O, I) & line(T, P, O, J) & (I == J)",
+                                 "strong(S) <= three(S)", "strong(S) <= measured(S)"]
+    assert fixed == {"prose_lines": 1, "markdown": 1, "anonymous": 1, "equalities": 1, "disjunctions": 1}  # '###' is a comment
+    assert pe.normalize("counts(S, P, O) <= line(S, P, O, I), author(S, A), I != A") == \
+        "counts(S, P, O) <= line(S, P, O, I) & author(S, A) & (I != A)"  # unchanged behaviour for what worked before
+
+
+def test_the_original_seed_survives_the_repairs_unchanged():
+    pkg = ph.load("kollektiv")
+    text, fixed = pe.normalize_counted(_rules(pkg))
+    assert fixed == {} and pe.agreement(pkg, text, pe.worlds(pkg, 20, 77))["agreement"] == 1.0
+
+
+def test_a_back_translation_that_never_runs_is_refused_with_a_named_class_and_its_raw_answers():
+    pkg = ph.load("kollektiv")
+    cut = "value(S, t) <= line(S, pos, O, I) &"  # a cut answer is not repaired into a shorter rule
+    assert pe.normalize(cut) == cut
+    bt = pe.back_translate(pkg, "prose", lambda m: cut, rounds=2)
+    assert bt["failed"] and bt["failure_class"] == "syntax" and len(bt["raw"]) == 2 and len(bt["errors"]) == 2
+    assert pe.back_translate(pkg, "prose", lambda m: "Sorry, I cannot.", rounds=1)["failure_class"] == "empty"
+    r = pe.round_trip(pkg, None, lambda m: cut, prose="p", random_n=0, per_block=False)
+    assert r["whole"]["agreement"] == 0.0 and r["whole"]["failure_class"] == "syntax" and r["whole"]["raw"]
+    from vi_mcp import philosophy
+    r.update(server_model=True, worlds={"package": 35, "random": 50})
+    assert "class syntax" in philosophy.gate(r, pkg)[1]
