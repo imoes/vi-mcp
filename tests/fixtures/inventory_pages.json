@@ -1,7 +1,7 @@
 {
- "_about": "Synthetic inventory pages in the collector's format (example.org names, 192.0.2.0/24 addresses) and what the RESEARCH pipeline produced for them: vi-facts vi_facts/kb_pages.py at 7275ce2 (parse per page, sorted union of the lines) and vi-mcp-z13 scripts/z13_2_kb.py at 8c1632a2 (Kb2 over that kb.lp; facts of every page in page order). Computed once on 2026-12-01 with those frozen sources; sha256 over the sorted lines joined by newline plus a final newline.",
+ "_about": "Synthetic inventory pages in the collector's format (example.org names, 192.0.2.0/24 addresses) and what the RESEARCH pipeline produced for them: vi-facts vi_facts/kb_pages.py at 7275ce2 (parse per page, sorted union of the lines) and vi-mcp-z13 scripts/z13_2_kb.py at 8c1632a2 (Kb2 over that kb.lp; facts of every page in page order). Computed once on 2026-12-01 with those frozen sources; sha256 over the sorted lines joined by newline plus a final newline. Recomputed 2026-12-01 with the same frozen research sources after one site label was made neutral (no organisation's site name in the public fixture); counts unchanged.",
  "pages": {
-  "insight:doc-n1": "# [KB] node1.example.org\nErhoben am | 2026-11-20T10:00\n## node1 > Serverinformationen\nStandort | IT München\nServertyp | physisch\nProxmox-Rolle | host\nProxmox-Host | -\nBetriebssystem | Debian 12\nStandard-Gateway | 192.0.2.1\nIPv4-Adressen | 192.0.2.10, 192.0.2.11, 300.1.2.3, -\n## node1 > Proxmox Gäste\nVMID | Typ | Name | Status\n100 | qemu | vm1.example.org | running\n101 | qemu | vm2.example.org | stopped\n102 | qemu | ghost.example.org | running\nVMID | Typ | Name | Status\n103 | template | tmpl.example.org | stopped\n104 | lxc | ct1.example.org | paused\n105 | lxc | dup | running\n106 | lxc | ct9.example.org\n",
+  "insight:doc-n1": "# [KB] node1.example.org\nErhoben am | 2026-11-20T10:00\n## node1 > Serverinformationen\nStandort | Site North\nServertyp | physisch\nProxmox-Rolle | host\nProxmox-Host | -\nBetriebssystem | Debian 12\nStandard-Gateway | 192.0.2.1\nIPv4-Adressen | 192.0.2.10, 192.0.2.11, 300.1.2.3, -\n## node1 > Proxmox Gäste\nVMID | Typ | Name | Status\n100 | qemu | vm1.example.org | running\n101 | qemu | vm2.example.org | stopped\n102 | qemu | ghost.example.org | running\nVMID | Typ | Name | Status\n103 | template | tmpl.example.org | stopped\n104 | lxc | ct1.example.org | paused\n105 | lxc | dup | running\n106 | lxc | ct9.example.org\n",
   "insight:doc-n2": "# [KB] node2.example.org\nErhoben am | 2026-11-20T10:00\n## node2 > Serverinformationen\nProxmox-Rolle | host\nBetriebssystem | Debian 13\nStandort | IT Nord\n## node2 > Proxmox Gäste\nVMID | Typ | Name | Status\n200 | qemu | VM2.example.org | running\n201 | lxc | vm4.example.org | stopped\n",
   "insight:doc-n3": "# [KB] node3.example.org\nErhoben am | 2026-11-20T10:00\n## node3 > Serverinformationen\nProxmox-Rolle | host\n## node3 > Proxmox Gäste\nVMID | Typ | Name | Status\n",
   "insight:doc-vm1": "# [KB] vm1.example.org\nErhoben am | 2026-11-20T10:00\n## vm1 > Serverinformationen\nProxmox-Host | node1\nBetriebssystem | Debian 12\nServertyp | virtuell | alt\n## vm1 > Aktivierte Dienste (Autostart)\nssh.service, cron.service, bad unit!\nignored second line\n## vm1 > Laufende Dienste\nnginx.service (running), ssh.service\n## vm1 > Laufende Docker-Container\nName | Image | Zustand\nweb | nginx:1 | running\n",
@@ -16,9 +16,9 @@
  },
  "research": {
   "kb_lines": 65,
-  "kb_sha256": "9f9437bbd21a74cda26634094808c3ce3afcea431e7c626ef10a22f61e729407",
+  "kb_sha256": "41ee0f1438c155825ef327ff03d7d90bdf8670cc3216765096efce4ce40f1a39",
   "facts": 43,
-  "facts_sha256": "8addea757812cee8dea9057de898d12b39512b9ecb1272026faf6e32864ad6dd",
+  "facts_sha256": "a30cea6a3527318ef22e7331ebf6b1cdeb771ff9854c774622c123eb54e847f7",
   "skipped": {
    "ip_not_parsed": 1,
    "page_without_host_title": 2,

@@ -32,7 +32,6 @@ LABEL = "label:kb-inventar"
 FQDN = re.compile(r'^(?=.{4,253}$)[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}$')
 KEYS = {'Standort': 'it_site', 'Servertyp': 'type', 'Proxmox-Rolle': 'pve_role', 'Proxmox-Host': 'pve_host',
         'Betriebssystem': 'os', 'Standard-Gateway': 'gateway'}
-SITE_SPELLING = {'IT München': 'IT Muenchen'}
 SECTION = re.compile(r'(?ms)^## [^\n]*> ([^>\n]+)\n(.*?)(?=^## |\Z)')
 IPV4 = re.compile(r'^\d{1,3}(\.\d{1,3}){3}$')
 
@@ -76,7 +75,7 @@ def parse(object_id: str, content: str) -> tuple[list[str], Counter]:
         key, _, value = line.partition(' | ')
         value = value.strip()
         if key in KEYS and value and value != '-' and ' | ' not in value:
-            lines.append(f'kb({q},{quote(KEYS[key])},{quote(SITE_SPELLING.get(value, value))}).')
+            lines.append(f'kb({q},{quote(KEYS[key])},{quote(value)}).')
         elif key in KEYS and ' | ' in value:
             skipped['value_with_separator'] += 1  # not in the research (left out there without a count)
         elif key == 'IPv4-Adressen':
