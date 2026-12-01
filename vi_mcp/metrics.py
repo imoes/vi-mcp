@@ -304,6 +304,44 @@ def declared_line(d: dict) -> str:
             f"{tot['used_pairs']} used pairs, {tot['ignored_ids']} ids not shown before · per instance (none/all/mixed): {per}")
 
 
+ORDER_GUARD_MIN, ORDER_GUARD_LOWER = 500, -0.05  # Z7g guardrail: after ≥ 500 shuffled actions, a lower bound below −5 points stops it
+
+
+def order_effect(hours: float = 24 * 30) -> dict:
+    """Z7g harm guardrail: success of actions whose hints were shown in random order minus those shown as ranked (before.order.arm),
+    Mantel-Haenszel within (instance, tool), normal 95 % bound. Only eligible actions (≥ 2 shown hints, not held back) carry the arm."""
+    since = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat(timespec="seconds")
+    strata: dict = {}
+    for o in _outcomes(since, None):
+        arm = ((o.data.get("before") or {}).get("order") or {}).get("arm")
+        if arm not in ("shuffled", "ranked") or o.ts < since:
+            continue
+        t = next((x[5:] for x in o.hashtags if x.startswith("tool:")), "?")
+        c = strata.setdefault((o.instance or "?", t), {"shuffled": [0, 0], "ranked": [0, 0]})[arm]
+        c[0] += _ok(o)
+        c[1] += 1
+    num = den = var = 0.0
+    n_s = n_r = 0
+    for c in strata.values():
+        (a, n1), (b, n0) = c["shuffled"], c["ranked"]
+        if not n1 or not n0:
+            continue
+        w = n1 * n0 / (n1 + n0)
+        p1, p0 = a / n1, b / n0
+        num, den = num + w * (p1 - p0), den + w
+        var += w * w * (p1 * (1 - p1) / n1 + p0 * (1 - p0) / n0)
+        n_s, n_r = n_s + n1, n_r + n0
+    if not den:
+        return {"state": "no comparable actions", "shuffled": n_s, "ranked": n_r, "verdict": "order shuffle: no comparable actions yet"}
+    d, se = num / den, math.sqrt(var) / den
+    lower = d - 1.96 * se
+    trip = n_s >= ORDER_GUARD_MIN and lower < ORDER_GUARD_LOWER
+    return {"state": "measured", "difference": round(d, 4), "lower_95": round(lower, 4), "shuffled": n_s, "ranked": n_r, "trip": trip,
+            "verdict": f"order shuffle (Z7g): shuffled − ranked {d * 100:+.1f} points, lower 95 % bound {lower * 100:+.1f} ({n_s} vs {n_r} "
+                       f"actions); guardrail: stop if the bound is below {ORDER_GUARD_LOWER * 100:+.0f} after ≥ {ORDER_GUARD_MIN} shuffled"
+                       + (" — TRIPPED" if trip else "")}
+
+
 def exploration_effect(hours: float = 168, viewer: str | None = None, infra: bool = True) -> dict:
     """0.57.0: the one randomized experiment the VI runs — with probability ε the last hint slot goes to a random candidate from further
     back. Success of actions with exploration minus without, Mantel-Haenszel within (instance, tool, router), with its standard error.

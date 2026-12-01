@@ -11,6 +11,7 @@ Path: $VI_MCP_CONFIG or ~/.config/vi-mcp/config.json. Content:
     "rerank": {"url": "https://host/rerank/v1/rerank", "token": "", "model": ""},        optional (0.57.0, vi_recall)
     "hold_back": 0.05,                                     share of actions whose hints are held back at random (0.61.0; 0 = off)
     "feedback_nudge_off": 0.2,                             share of conversations without the feedback request under the hints — its A/B test (0.68.0; 0 = always ask)
+    "order_shuffle": 0.0,                                  share of actions with ≥ 2 shown hints whose hints are shown in random order — position bias (Z7g, 0.74.0; at most 0.5, 0 = off)
     "use_rate_share": 0.0,                                 share of conversations whose hints are ranked by the agents' use rate instead of the bandit — its A/B test (Z7; 0 = off)
     "search_anchor": "auto",                               vi_recall: the page titled with a host the question names first (0.72.0; auto | on | off | ab — auto = on exactly when the release's offline gate passed)
     "search_anchor_share": 0.0,                            with ab: the share of conversations that get it (0.72.0; at most 0.5)
@@ -164,6 +165,7 @@ class Config:
     hold_back: float = 0.05  # 0.61.0: hints held back at random to measure their total effect (intuition.HOLD_BACK)
     feedback_nudge_off: float = 0.2  # 0.68.0: conversations without the feedback request (intuition.NUDGE_OFF)
     use_rate_share: float = 0.0  # Z7: conversations ranked by the agents' use rate instead of the bandit (use_rate.SHARE)
+    order_shuffle: float = 0.0  # Z7g (0.74.0): share of actions whose shown hints are shuffled (intuition.ORDER_SHUFFLE)
     search_anchor: str = "auto"  # 0.72.0: title anchor + mention hop in vi_recall (anchor.MODE): auto | on | off | ab
     search_anchor_share: float = 0.0  # 0.72.0: with ab, the share of conversations that get it (anchor.SHARE)
     router_infra_exclusion: str = "on"  # 0.74.0: infra_labels.MODE — on | off
@@ -232,6 +234,10 @@ def load(p: Path | None = None) -> Config:
         k.use_rate_share = min(0.5, max(0.0, float(raw.get("use_rate_share", 0.0))))
     except (TypeError, ValueError):
         k.use_rate_share = 0.0
+    try:  # Z7g: clamped like use_rate_share; a missing or broken value is off
+        k.order_shuffle = min(0.5, max(0.0, float(raw.get("order_shuffle", 0.0))))
+    except (TypeError, ValueError):
+        k.order_shuffle = 0.0
     mode = str(raw.get("search_anchor", "auto")).strip().lower()
     # auto (default, user decision 25.11.2026): on exactly when the release's offline gate passed (anchor.GATE); an unknown value is
     # off, never on by accident

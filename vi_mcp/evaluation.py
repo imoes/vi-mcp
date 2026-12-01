@@ -262,6 +262,12 @@ def nightly(now: str | None = None) -> dict:
         entry["zurueckhalten"] = {k: v for k, v in metrics.holdback_effect(24 * 30).items() if k != "urteil"}
     except Exception as ex:  # noqa: BLE001
         entry["zurueckhalten"] = {"fehler": f"{type(ex).__name__}: {ex}"}
+    try:  # Z7g: the order-shuffle guardrail, checked in this measurement only
+        from . import intuition
+        oe = metrics.order_effect(24 * 30)
+        entry["order_shuffle"] = {**{k: v for k, v in oe.items() if k != "verdict"}, "guard": bool(intuition.order_guard(oe))}
+    except Exception as ex:  # noqa: BLE001
+        entry["order_shuffle"] = {"fehler": f"{type(ex).__name__}: {ex}"}
     try:
         entry["hinweis_lift"] = metrics.hint_lift_matched(168)
     except Exception as ex:  # noqa: BLE001 — named, the measurement of the search stands

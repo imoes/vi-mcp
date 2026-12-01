@@ -40,6 +40,11 @@ def state_dependent(tool: str) -> bool:
 TTL_MAX = 3600
 #: 0.61.0: share of actions with hints whose hints are held back at random (config hold_back; 0 = off)
 HOLD_BACK = 0.05
+#: Z7g (0.74.0, the user 29.11.2026: "Ja, Reihenfolge zufällig tauschen"; share decided 30.11.2026: "ja 30%"): with this probability an
+#: action that shows ≥ 2 hints and is not held back shows them in uniformly random order — the set never changes, only the order — so
+#: that position bias in declared use can be told apart from the ranker's skill (Joachims, Swaminathan, Schnabel 2017). Config
+#: order_shuffle, clamped to [0, 0.5]; default 0 (off): then the coin is never drawn and the random stream is the same as before.
+ORDER_SHUFFLE = 0.0
 #: 0.68.0: share of conversations in which the feedback request under the hints is left out (config feedback_nudge_off) — the A/B test
 #: of the request itself: does asking raise the feedback, and does it cost success? Assigned per conversation (a hash, stable within it).
 NUDGE_OFF = 0.2
@@ -276,6 +281,41 @@ def _question(tool: str, args: dict) -> str:
     return g.hash_value(tool, json.dumps(args, sort_keys=True, ensure_ascii=False))
 
 
+ORDER_GUARD_ID = "insight:z7g-order-guard"
+
+
+def order_guard(effect: dict | None = None) -> dict | None:
+    """Z7g harm guardrail, in the nightly measurement only (no background job): when metrics.order_effect trips, the share goes to 0 —
+    now and after every restart (an internal object records it, with the numbers) — and the user is told through vi_stats and the
+    start-up log. Returns the guard object's data when it is tripped, else None."""
+    global ORDER_SHUFFLE
+    o = g.load(ORDER_GUARD_ID)
+    if o is not None and o.data.get("tripped"):
+        ORDER_SHUFFLE = 0.0
+        return o.data
+    if effect is None or not effect.get("trip"):
+        return None
+    data = {"tripped": True, "at": g.now(), "effect": effect, "share_before": ORDER_SHUFFLE}
+    g.new_object("insight", "Z7g guardrail tripped: the hint-order shuffle is stopped (share 0) — " + effect.get("verdict", ""),
+                 ["topic:z7g", "topic:guardrail"], data, importance=3, oid=ORDER_GUARD_ID, visibility="internal",
+                 reason="order shuffle harmed success beyond the pre-registered bound")
+    ORDER_SHUFFLE = 0.0
+    from .log_output import log
+    log(f"Z7g guardrail tripped: hint-order shuffle stopped — {effect.get('verdict')}")
+    return data
+
+
+def shuffle_order(shown: list, share: float, rnd) -> tuple[list, dict]:
+    """Z7g: with probability `share` the shown hints in uniformly random order, else as ranked; and the record of it. rnd: the random
+    module or a random.Random. With share 0 the coin is never drawn (the random stream stays as before). shown[j] after the shuffle is
+    ranked[permutation[j]]."""
+    if share > 0 and rnd.random() < share:
+        perm = list(range(len(shown)))
+        rnd.shuffle(perm)  # uniform over all k! orders
+        return [shown[i] for i in perm], {"arm": "shuffled", "probability": share, "ranked": [o.id for o in shown], "permutation": perm}
+    return shown, {"arm": "ranked", "probability": share}
+
+
 def before(tool: str, args: dict, instance: str | None = None, is_read_only: bool | None = None,
            context: list[str] | None = None) -> dict:
     args, hints = reflexes.before(tool, dict(args or {}))
@@ -381,6 +421,10 @@ def before(tool: str, args: dict, instance: str | None = None, is_read_only: boo
     held: list[str] = []
     if eligible and HOLD_BACK > 0 and _random.random() < HOLD_BACK:
         held, shown_obj, exploration = [o.id for o in shown_obj], [], False
+    exploration_id = shown_obj[-1].id if exploration and shown_obj else None  # the ε slot is the last place before any shuffle
+    order = None
+    if not held and len(shown_obj) >= 2:  # Z7g: an independent coin per action, after the ε and the hold-back coins
+        shown_obj, order = shuffle_order(shown_obj, ORDER_SHUFFLE, _random)
     if s is not None:
         shown_at = time.monotonic()
         for o in shown_obj:
@@ -395,7 +439,7 @@ def before(tool: str, args: dict, instance: str | None = None, is_read_only: boo
         found.append(o.id)
         provenance = (f"from {o.instance}" + (f", confirmed by {o.foreign_confirmations()} independent line(s)" if o.foreign_confirmations() else "")
                       + f", {bandit.mark(o)}")  # 0.57.0: what the VI measured about it
-        ins = " (exploration: a random pick from further back)" if exploration and i == len(shown_obj) - 1 else ""
+        ins = " (exploration: a random pick from further back)" if exploration and o.id == exploration_id else ""
         if o.kind == "skill":
             from . import skills
             from_memory.append(f"{skills.line(o)}{ins} [{o.id}]")
@@ -472,7 +516,8 @@ def before(tool: str, args: dict, instance: str | None = None, is_read_only: boo
                   "idx_priority_off": sum(1 for o in shown_obj if o.idx == project_idx and o.data.get("priority_off"))} if project_idx else {}),
                **({"code_datei": code_file} if code_file else {}),
                "repeat_suppressed": [o.id for o in repeated], **({"nudge": nudge} if nudge else {}),
-               **({"archive_shown": archive_shown} if archive_shown else {})})
+               **({"archive_shown": archive_shown} if archive_shown else {}),
+               **({"order": order} if order and answer is None else {}), **({"exploration_id": exploration_id} if exploration_id else {})})
     if answer is not None:
         experience(tool, args, True, 0, None, answer, access, instance, is_read_only)
     else:
@@ -547,7 +592,10 @@ def explain(hint: g.MemoryObject, instance: str, triggers: list[str] | None = No
         pos = v.get("shown", []).index(hint.id) + 1
         z.append(f"Shown {ts[:16]} before {tool} ({where}), "
                  f"position {pos} of {len(v.get('shown', []))}, router {router}"
-                 + (" — this slot was ε-exploration (a random candidate from further back)" if v.get("exploration") and pos == len(v.get("shown", [])) else ""))
+                 + (" — this slot was ε-exploration (a random candidate from further back)"
+                    if v.get("exploration") and (hint.id == v["exploration_id"] if v.get("exploration_id") else pos == len(v.get("shown", [])))
+                    else "")  # Z7g: by id; decisions before 0.74.0 have no exploration_id — there the explored hint was the last
+                 + (" · this action's order was shuffled (Z7g)" if (v.get("order") or {}).get("arm") == "shuffled" else ""))
     else:
         router = "modell" if learning.active() else "bandit" if bandit.has_counter([hint]) else "heuristik"
         z.append(f"Situation given: {', '.join(triggers)} · router now {router}")

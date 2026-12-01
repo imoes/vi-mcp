@@ -110,7 +110,9 @@ def arm_check(rows: list[tuple], equivalence: float = EQUIVALENCE) -> dict:
       effects use (metrics.holdback_effect), because the randomisation is only random within them (Z7: the hold probability changed
       0.05 → 0.2 on 16.11.2026; a period's base rate otherwise drifts into the comparison — Simpson's paradox).
     passed = present (≥ 1 occurrence) and, for every randomisation with two arms, the stratified interval within ±equivalence.
-    rows: (class, before) or (class, before, (instance, tool)) for every randomised action, all outcomes. Pure."""
+    rows: (class, before) or (class, before, (instance, tool)) for every randomised action, all outcomes. Units: held_back — every
+    action that carries the hold coin (hold_probability); exploration — only actions with shown hints that were not held back (only
+    they can be explored; agreed with the Z7 recount, 01.12.2026); use-rate and layer arms — every action that carries the field. Pure."""
     classes = sorted({r[0] for r in rows} | set(CLASSES))
     tests = [(c, r) for c in classes for r in ARMS]
     z = NormalDist().inv_cdf(1 - 0.05 / (2 * max(1, len(tests))))
@@ -123,7 +125,7 @@ def arm_check(rows: list[tuple], equivalence: float = EQUIVALENCE) -> dict:
             strata: dict = {}
             for r in rows:
                 b = r[1]
-                if field not in b:
+                if field not in b or (name == "exploration" and (not b.get("shown") or b.get("held_back"))):
                     continue
                 a = b[field] if treat is None else (bool(b[field]) == treat)
                 n = arms.setdefault(a, [0, 0])
