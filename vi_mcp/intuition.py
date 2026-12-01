@@ -972,7 +972,39 @@ def _specific(w: str) -> bool:
 PHILOSOPHY_ROOM = 6000
 
 
+def task_tags(text: str) -> list[str]:
+    """0.76.0: what a task is about, as tags only — the entities the memory's own lexicon recognises in the (already masked) prompt
+    words (hosts, services, sites, topics it knows). A word the lexicon does not know is never kept: no prompt text is stored. Pure
+    apart from reading the lexicon."""
+    from . import lexicon
+    words = prompt_words(text)
+    return sorted({e["tag"] for e in lexicon.link(" ".join(words))})[:20] if words else []
+
+
+def note_task(text: str) -> list[str] | None:
+    """On the first prompt of a hook conversation: its task tags on the conversation object (data.task_tags), set once. The data class
+    is the same as the host:/topic: tags every experience already carries — now also per conversation. Returns the tags stored."""
+    from . import session
+    s = session.current()
+    if s is None:
+        return None
+    tags = task_tags(text)
+    if not tags:
+        return []
+    def first(d, tags=tags):
+        d.setdefault("task_tags", tags)
+    g.update_data(g.keyed_id("conversation", s.serial), first)
+    with g.lock:
+        g.db().commit()
+    return tags
+
+
 def prompt_hints(text: str, instance: str | None, shown: list[str] | None = None) -> dict:
+    if not shown and (text or "").strip():  # 0.76.0: the conversation's first prompt names its task — as tags, never text
+        try:
+            note_task(text)
+        except Exception:  # noqa: BLE001 — the task note must never stop the context
+            pass
     r = _prompt_hints(text, instance, shown)
     key = f"philosophy-bound:{instance}"
     if instance and key not in (shown or []) and (text or "").strip():

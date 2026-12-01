@@ -3,6 +3,33 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
+## Unreleased (draft for the release after 0.75.0) — agent knowledge linked to the episode it was learned in
+
+### What was fixed
+
+- **The pairing of an agent's conversation with its hook's conversation never happened.** Since 0.66.0 the server pairs them when the
+  hook announces the agent's next vi-mcp call; but the hook never announced vi_* calls, so on the production copy of 01.12.2026 not
+  one conversation was paired, and agent knowledge (9,376 objects in 254 conversations) could not be linked to the hook's experiences
+  of the same task. Now the hook hands the call it is about to let through to `vi_context`, the server announces it, and the agent's
+  call pairs the two by its exact fingerprint (tool and arguments) — never by timing alone; two hooks announcing the same call pair
+  nothing and are counted.
+
+### What is new
+
+- **Knowledge names the episode it was learned in:** a `vi_learn` of a paired agent conversation carries `hook_conversation` in its
+  data. `vi_stats` (E) shows how many new knowledge objects carry it and the pairing counts (paired, ambiguous, calls without an
+  announcement, a pair note without a conversation object).
+- **A conversation names its task — as tags, never text:** on the first prompt of a hook conversation, the entities the memory's own
+  lexicon recognises in the (already masked) prompt words are stored on the conversation object as `task_tags`. Data class: the same
+  `host:`/`topic:`/… tags every experience already carries, now also per conversation; a word the lexicon does not know is never
+  kept (test: a unique prompt token appears nowhere in the memory). No model, nothing beyond the prompt request itself.
+- Needs the hook of this release: an older hook still calls `vi_context` without the call, so nothing is paired (counted as calls
+  without an announcement).
+
+### What is still missing
+
+- The linked share is measured only after about two weeks of new data; calls of MCP tools are still not experiences (option B, deferred).
+
 ## 0.75.0 — 2026-12-01 — inventory questions answered by rules (shadow, default off); migration no longer runs at every start
 
 ### What is new

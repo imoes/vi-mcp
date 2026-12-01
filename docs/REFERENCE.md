@@ -522,6 +522,11 @@ VI: rate your own conversation (0.69.3, a self-review) — grade 0–1, a reason
 
 VI, for hooks: note that the next vi_learn/vi_recall of this instance comes from the project of this session (its working directory). Called by the Claude Code hook right before those tools; an agent does not need it.
 
+| Parameter | Type | Required | Meaning |
+|---|---|---|---|
+| `tool` | string |  | the vi-mcp tool the agent is about to call (0.76.0, pairs the hook's conversation with the agent's) |
+| `args` | object |  | its arguments as the hook passes them on (0.76.0) |
+
 ### `vi_stats`
 
 VI: usage statistics — is the VI used and does it work as intended? Calls per tool and instance, rule compliance (search before changing actions, learning, feedback), hints and warnings with success afterwards, new and ever retrieved knowledge, searches without hits, sleep and training. days = period (default 7). · German alias `vi_statistik`

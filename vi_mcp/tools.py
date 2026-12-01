@@ -447,7 +447,9 @@ TOOLS = [
     {"name": "vi_context",
      "description": "VI, for hooks: note that the next vi_learn/vi_recall of this instance comes from the project of this session (its working "
                     "directory). Called by the Claude Code hook right before those tools; an agent does not need it.",
-     "inputSchema": _schema({})},
+     "inputSchema": _schema({"tool": {"type": "string", "description": "the vi-mcp tool the agent is about to call (0.76.0, pairs the hook's "
+                                                         "conversation with the agent's)"},
+                             "args": {"type": "object", "description": "its arguments as the hook passes them on (0.76.0)"}})},
     {"name": "vi_stats",
      "description": "VI: usage statistics — is the VI used and does it work as intended? Calls per tool and instance, rule compliance "
                     "(search before changing actions, learning, feedback), hints and warnings with success afterwards, new and ever "
@@ -1672,6 +1674,9 @@ def call_tool(name: str, args: dict, instance: str, reflex_permission: bool, rel
                 from . import checks
                 held = checks.suspicion("\n".join([text, str(data.get("content") or ""), str(data.get("source") or "")]))
                 extra = {"review": {"rules": held, "reviewer": None, "suspicion": True}} if held else {}
+                hook = session.pairing_of(g.current_conversation.get())  # 0.76.0: the episode this knowledge was learned in
+                if hook:
+                    data = {**data, "hook_conversation": hook}
                 o = g.new_object("image" if data.get("image") else "insight", text,
                                  tags + (["reviewer:pending", "mode:quarantine"] if held else []),
                                  {**data, **({"key": key, "repeats": 1} if key else {}), **extra},
@@ -1818,6 +1823,10 @@ def call_tool(name: str, args: dict, instance: str, reflex_permission: bool, rel
                                            max(1, min(int(args.get("limit") or 30), 200))))
     if name == "vi_context":  # 0.61.0
         s = session.current()
+        if s is not None and args.get("tool"):  # 0.76.0: announce the agent's next call — the evidence the pairing waits for
+            tool = api_en.canonical_name(str(args["tool"]))
+            if tool in _NAMES:
+                session.announce(instance, s.serial, tool, api_en.canonical_args(args.get("args") or {}))
         if s is not None and s.project:
             session.note_project(instance, s.project)
             return f"project {s.project} noted for the next vi_learn/vi_recall of {instance}"

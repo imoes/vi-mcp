@@ -104,7 +104,7 @@ ANNOUNCE_S = 60.0
 _announced: dict[str, list[tuple[float, str, str]]] = {}  # instance → [(monotonic time, fingerprint, hook serial)]
 _agent_of: dict[str, str] = {}  # hook serial → agent serial
 _hook_of: dict[str, str] = {}  # agent serial → hook serial
-pairing_counts = {"gekoppelt": 0, "mehrdeutig": 0}
+pairing_counts = {"gekoppelt": 0, "mehrdeutig": 0, "ohne_ansage": 0, "notiz_fehlt": 0}  # 0.76.0: also unannounced calls, lost notes
 _announcers: set[str] = set()
 
 
@@ -142,8 +142,7 @@ def pair_on_call(instance: str, agent_serial: str, tool: str, args: dict) -> str
         hooks = {h for t, f, h in _announced.get(instance, []) if f == fp and now - t <= ANNOUNCE_S and h != agent_serial
                  and h not in _agent_of}
         if len(hooks) != 1:
-            if len(hooks) > 1:
-                pairing_counts["mehrdeutig"] += 1
+            pairing_counts["mehrdeutig" if len(hooks) > 1 else "ohne_ansage"] += 1  # never guessed — counted
             return None
         hook = hooks.pop()
         _agent_of[hook], _hook_of[agent_serial] = agent_serial, hook
@@ -152,11 +151,12 @@ def pair_on_call(instance: str, agent_serial: str, tool: str, args: dict) -> str
         try:
             note = {"partner": other, "partner_rolle": role,
                     "partner_grund": f"the hook announced {tool} with the same arguments before the agent sent it"}
-            g.update_data(g.keyed_id("conversation", mine), lambda d, note=note: d.update(note))
+            if not g.update_data(g.keyed_id("conversation", mine), lambda d, note=note: d.update(note)):
+                pairing_counts["notiz_fehlt"] += 1  # 0.76.0: no conversation object to carry it — counted, not silent
             with g.lock:
                 g.db().commit()
         except Exception:  # noqa: BLE001 — the pairing holds in memory; the note on the conversation object is only its explanation
-            pass
+            pairing_counts["notiz_fehlt"] += 1
     return hook
 
 

@@ -353,6 +353,7 @@ def report(days: float = 7) -> str:
     z.append(f"    randomized (hints held back on a random {intuition.HOLD_BACK * 100:g} % of actions, 30 d): {hb['urteil']}")
     z.append("    " + metrics.coverage_line(metrics.outcome_coverage(24 * max(days, 30))))  # 0.74.0: what the effects never see
     z.append("    " + metrics.declared_line(metrics.declared_shapes(24 * days)))  # 0.74.0: declarations by shape, per instance
+    z.append("    " + _pairing_line(days))  # 0.76.0: agent knowledge linked to the hook conversation it was learned in
     oe = metrics.order_effect(24 * max(days, 30))  # Z7g
     guard = intuition.order_guard()
     z.append(f"    {oe['verdict']} · share now {intuition.ORDER_SHUFFLE:g}" + (f" — STOPPED by the guardrail {str(guard.get('at'))[:16]}" if guard else ""))
@@ -434,3 +435,21 @@ def measurement_lines(limit: int = 7) -> list[str]:
                    + (f" · hints shown − held back {e['zurueckhalten']['differenz'] * 100:+.1f} ± {e['zurueckhalten']['standardfehler'] * 100:.1f} points"
                       if (e.get("zurueckhalten") or {}).get("differenz") is not None else ""))
     return out
+
+
+def _pairing_line(days: float) -> str:
+    """0.76.0: how much agent knowledge carries the hook conversation it was learned in (data.hook_conversation), and the pairing counts
+    of this server process (paired, ambiguous, calls without an announcement, a note without a conversation object)."""
+    from datetime import datetime, timedelta, timezone
+    from . import session
+    since = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat(timespec="seconds")
+    with g.reading() as con:
+        n, linked = con.execute("SELECT COUNT(*), SUM(CASE WHEN data LIKE '%\"hook_conversation\"%' THEN 1 ELSE 0 END) FROM object "
+                                "WHERE kind = 'insight' AND ts >= ? AND conversation IS NOT NULL", (since,)).fetchone()
+        tagged = con.execute("SELECT COUNT(*) FROM object WHERE kind = 'conversation' AND ts >= ? AND data LIKE '%\"task_tags\"%'",
+                             (since,)).fetchone()[0]
+    c = session.pairing_counts
+    return (f"episode links (0.76.0): {int(linked or 0)} of {int(n or 0)} new knowledge objects carry the hook conversation they were "
+            f"learned in · {tagged} conversations with task tags · since start: paired {c.get('gekoppelt', 0)}, ambiguous "
+            f"{c.get('mehrdeutig', 0)}, calls without an announcement {c.get('ohne_ansage', 0)}, pair note without a conversation object "
+            f"{c.get('notiz_fehlt', 0)}")
