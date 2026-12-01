@@ -40,8 +40,15 @@ KEPT = ("task", "no_error_text", "request", "auth", "provider_other")
 
 #: switch (config router_infra_exclusion): "off" = training exactly as before; "on" = classify, count, exclude the classes in EXCLUDE
 MODE = "off"
-#: classes that passed the arm check (config router_infra_classes) — empty until a count on a copy shows equivalence
-EXCLUDE: tuple[str, ...] = ()
+#: classes left out of the router's TRAINING labels (config router_infra_classes). The user's decision of 01.12.2026 ("Wie empfohlen",
+#: the Z7 recommendation REVIEW_INFRA_EXCLUSION b1ffeb98): quota (402) and method (405). This departs from the pre-set rule (±1 point
+#: equivalence for every randomisation), named as POST HOC: that margin was infeasible at this n (production copy 01.12.2026: no class
+#: within ±1 point, e.g. quota held back [−2.3, +2.9] points, stratified) — the reviewer's own admission. The causal effects are not
+#: filtered by it (metrics: unfiltered primary, filtered secondary).
+DEFAULT_EXCLUDE = ("quota", "method")
+EXCLUDE: tuple[str, ...] = DEFAULT_EXCLUDE
+#: provider classes kept in training and reported as a sensitivity analysis (decision of 01.12.2026)
+SENSITIVITY = ("server",)
 EQUIVALENCE = 0.01  # ±1 percentage point
 #: the last counts of a training pass: {"rule", "mode", "exclude", "by_class": {class: {instance: n}}, "excluded": n, "observations": n}
 COUNTS: dict = {}
@@ -90,7 +97,8 @@ def lines(c: dict | None = None) -> list[str]:
             f"{c.get('excluded', 0)} observation(s) left out of {c.get('observations', 0)} failed actions classified")
     out = [head]
     for cls, per in sorted((c.get("by_class") or {}).items(), key=lambda x: -sum(x[1].values())):
-        out.append(f"    {cls}: {sum(per.values())} — " + ", ".join(f"{i} {n}" for i, n in sorted(per.items(), key=lambda x: -x[1])[:6]))
+        tag = " (left out)" if cls in (c.get("exclude") or []) else " (kept, sensitivity class)" if cls in SENSITIVITY else ""
+        out.append(f"    {cls}{tag}: {sum(per.values())} — " + ", ".join(f"{i} {n}" for i, n in sorted(per.items(), key=lambda x: -x[1])[:6]))
     return out
 
 

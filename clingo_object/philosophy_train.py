@@ -248,10 +248,13 @@ def examples(pkg: dict, n: int, seed: int, test: bool = False, weights=(0.6, 0.2
 
 REWARD_VERSION = "philosophy-reward-v1"
 CANNOT = "I cannot formalize this situation."
-#: firm answer values by semantics profile: a firm value where the seed has none or a weaker one is invented certainty (−1). Other
-#: answer predicates name theirs in answers.<pred>.firm; without it none of their values counts as firm (a wrong one costs −0.5).
+#: firm answer values by semantics profile: a firm value where the seed has none or a weaker one is invented certainty (−1); a firm
+#: value against a different firm seed value (t for f) is a firm contradiction and costs the same −1 — a confident error stays the
+#: dearest (the user's decision of 01.12.2026, option b: the code as trained since kit 35, the docstring corrected; its own log slot
+#: firm_contradiction, no REWARD_VERSION change because no reward value changes). Other answer predicates name their firm values in
+#: answers.<pred>.firm; without it none of their values counts as firm (a wrong one costs −0.5).
 FIRM_BY_PROFILE = {"fde-signed-v1": {"value": ("t", "f")}}
-REWARD = {"right": 1.0, "right_reason_wrong": 0.5, "missing": -0.5, "wrong": -0.5, "invented_certainty": -1.0,
+REWARD = {"right": 1.0, "right_reason_wrong": 0.5, "missing": -0.5, "wrong": -0.5, "invented_certainty": -1.0, "firm_contradiction": -1.0,
           "duties_exact": 1.0, "duties_wrong": -0.5, "duty_invented_permission": -1.0,
           "unparseable": -1.0, "truncated": -1.0, "cannot_formalize": 0.0}
 
@@ -325,7 +328,7 @@ def reward(pkg: dict, gold: dict, text: str, truncated: bool = False) -> dict:
             elif m is None:
                 book("missing")
             elif m in firm.get(pred, ()):
-                book("invented_certainty")
+                book("firm_contradiction" if g in firm.get(pred, ()) else "invented_certainty")  # both −1: a confident error
             else:
                 book("wrong")
     if said["duties"] == gold["duties"]:

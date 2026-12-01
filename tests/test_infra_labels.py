@@ -19,7 +19,7 @@ CASES = {
 @pytest.fixture(autouse=True)
 def _reset(monkeypatch):
     monkeypatch.setattr(il, "MODE", "on")
-    monkeypatch.setattr(il, "EXCLUDE", ())
+    monkeypatch.setattr(il, "EXCLUDE", ())  # each test names what it leaves out (the shipped default is il.DEFAULT_EXCLUDE)
     yield
 
 
@@ -71,7 +71,7 @@ def test_r7_3_counts_are_visible_per_class_and_instance(gd, monkeypatch):
     assert c["rule"] == il.RULE_VERSION and c["excluded"] == 2 and c["observations"] == 4
     assert c["by_class"]["quota"] == {"a": 1, "b": 1} and c["by_class"]["server"] == {"a": 1} and c["by_class"]["task"] == {"a": 1}
     text = "\n".join(il.lines())
-    assert "infra-v1" in text and "excluded classes: quota" in text and "2 observation(s) left out of 4" in text and "server: 1" in text
+    assert "infra-v1" in text and "excluded classes: quota" in text and "2 observation(s) left out of 4" in text and "server (kept, sensitivity class): 1" in text
 
 
 def test_r7_4_champion_and_challenger_see_the_same_set(gd, monkeypatch):
@@ -139,10 +139,13 @@ def test_the_effects_report_the_unfiltered_value_beside_the_filtered_one(gd, mon
         _exp(QUOTA if i % 4 == 0 else ("x" if i % 3 else None), ok=i % 3 == 0 and i % 4,
              before={"hold_probability": 0.2, "held_back": i % 5 == 0, "shown": []})
     plain = metrics.holdback_effect()
-    assert "ohne_infra_filter" not in plain  # nothing excluded: one value
+    assert "mit_infra_filter" not in plain  # nothing excluded: one value
     monkeypatch.setattr(il, "EXCLUDE", ("quota",))
     both = metrics.holdback_effect()
-    assert "without the provider-failure filter" in both["urteil"] and both["ohne_infra_filter"]["urteil"] == plain["urteil"]
+    # the user's decision 01.12.2026: unfiltered is the primary (intention to treat), the filtered value secondary
+    assert both["gezeigt"] + both["zurueckgehalten"] == plain["gezeigt"] + plain["zurueckgehalten"]
+    assert "secondary, without the provider failures left out of training (quota)" in both["urteil"]
+    assert both["mit_infra_filter"]["gezeigt"] + both["mit_infra_filter"]["zurueckgehalten"] < both["gezeigt"] + both["zurueckgehalten"]
 
 
 def test_the_effects_read_every_outcome_not_a_ranked_cut(gd, monkeypatch):

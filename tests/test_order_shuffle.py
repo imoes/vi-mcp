@@ -156,3 +156,20 @@ def test_no_trip_below_the_minimum_or_without_harm(gd, monkeypatch):
     metrics._GRADES["db"] = None
     e = metrics.order_effect()
     assert not e["trip"] and intuition.order_guard(e) is None
+
+
+def test_an_off_period_with_another_base_rate_does_not_move_the_guardrail(gd, monkeypatch):
+    """The Z7 review (01.12.2026): actions logged 'ranked' at probability 0 were never randomised — no control. Off period: 50 % success;
+    on period: shuffled and ranked both 90 %. Pooled, the shuffled arm would look 'better' or 'worse' by the period's base rate."""
+    from vi_mcp import metrics
+    for i in range(800):  # the off period, ranked only, probability 0, a low base rate
+        g.new_object("experience", f"off {i}", ["tool:t", "ok:yes" if i % 2 else "ok:no"],
+                     {"before": {"shown": ["a", "b"], "order": {"arm": "ranked", "probability": 0.0}}}, instance="a")
+    for i in range(1200):  # the on period at 0.3, no effect of the order
+        arm = "shuffled" if i % 10 < 3 else "ranked"
+        g.new_object("experience", f"on {i}", ["tool:t", "ok:yes" if (i // 10) % 10 else "ok:no"],
+                     {"before": {"shown": ["a", "b"], "order": {"arm": arm, "probability": 0.3}}}, instance="a")
+    metrics._GRADES["db"] = None
+    e = metrics.order_effect()
+    assert e["ranked"] == 840 and e["shuffled"] == 360  # the off period is not in the control arm
+    assert abs(e["difference"]) < 0.01 and not e["trip"]

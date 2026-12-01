@@ -549,3 +549,22 @@ def test_score_counts_invented_certainty_and_extra_subjects():
     sc3 = pt.score(pkg, v, said3)
     assert sc3["extra_subjects"] == ["ghost"] and sc3["answers"]["value"]["extra"] == 1 and sc3["answers"]["value"]["invented"] == 1
     assert sc3["answers"]["acceptance"]["extra"] == 1 and sc3["answers"]["acceptance"]["wrong"] >= 1
+
+
+def test_a_firm_contradiction_has_its_own_slot_and_the_same_reward():
+    """Option b (the user, 01.12.2026): t for a firm f costs −1 as before, logged as firm_contradiction, not as invented_certainty."""
+    pytest.importorskip("clingo")
+    import random
+    from clingo_object import philosophy_train as pt
+    pkg = ph.load("kollektiv")
+    rnd = random.Random(11)
+    for _ in range(300):
+        gold = pt.verdict(pkg, pt.draw_world(pkg, rnd))
+        firm_s = [s for s in gold["subjects"] if (gold["answers"].get(s) or {}).get("value") in ("t", "f")]
+        if firm_s:
+            break
+    s = firm_s[0]
+    flipped = {**gold, "answers": {**gold["answers"], s: {**gold["answers"][s], "value": {"t": "f", "f": "t"}[gold["answers"][s]["value"]]}}}
+    out = pt.reward(pkg, gold, pt.speak(pkg, flipped))
+    assert out["slots"].get("firm_contradiction") == 1 and "invented_certainty" not in out["slots"]
+    assert pt.REWARD["firm_contradiction"] == pt.REWARD["invented_certainty"] == -1.0 and pt.REWARD_VERSION == "philosophy-reward-v1"
