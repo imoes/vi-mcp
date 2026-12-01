@@ -517,3 +517,35 @@ def test_rule_runs_are_off_by_default_and_well_formed_when_on():
         states = re.findall(r"of X is (ok|late|lost|fresh|stale|hot|cold)[,.]", prose)
         assert len(states) >= 2  # every rule of the run has its own sentence with its constant
     assert found > 50  # runs of 3 and 4 occur, not only pairs
+
+
+def test_score_counts_invented_certainty_and_extra_subjects():
+    """0.73.1 (Codex round 3): score() promised 'invented' but never computed it, and ignored subjects outside the world."""
+    pytest.importorskip("clingo")
+    import random
+    from clingo_object import philosophy_train as pt
+    pkg = ph.load("kollektiv")
+    rnd = random.Random(7)
+    for _ in range(200):  # a world with a subject whose seed value is not firm (b or n)
+        v = pt.verdict(pkg, pt.draw_world(pkg, rnd))
+        weak = [s for s in v["subjects"] if (v["answers"].get(s) or {}).get("value") in ("b", "n")]
+        firm_s = [s for s in v["subjects"] if (v["answers"].get(s) or {}).get("value") in ("t", "f")]
+        if weak and firm_s:
+            break
+    said = pt.parse_verdict(pkg, pt.speak(pkg, v))
+    assert pt.score(pkg, v, said)["answers"]["value"]["invented"] == 0  # the seed's own answer invents nothing
+    s = weak[0]
+    said["answers"][s] = {**said["answers"].get(s, {}), "value": "t"}  # a firm value where the seed has a weaker one
+    sc = pt.score(pkg, v, said)["answers"]["value"]
+    assert sc["invented"] == 1 and sc["wrong"] >= 1  # invented is part of wrong: `wrong == 0` still means exact
+    f = firm_s[0]
+    opposite = {"t": "f", "f": "t"}[v["answers"][f]["value"]]
+    said2 = pt.parse_verdict(pkg, pt.speak(pkg, v))
+    said2["answers"][f] = {**said2["answers"][f], "value": opposite}  # firm for firm: wrong, not invented (the docstring's rule)
+    sc2 = pt.score(pkg, v, said2)["answers"]["value"]
+    assert sc2["wrong"] == 1 and sc2["invented"] == 0
+    said3 = pt.parse_verdict(pkg, pt.speak(pkg, v))
+    said3["answers"]["ghost"] = {"value": "t", "acceptance": "accepted"}  # a subject the world does not have
+    sc3 = pt.score(pkg, v, said3)
+    assert sc3["extra_subjects"] == ["ghost"] and sc3["answers"]["value"]["extra"] == 1 and sc3["answers"]["value"]["invented"] == 1
+    assert sc3["answers"]["acceptance"]["extra"] == 1 and sc3["answers"]["acceptance"]["wrong"] >= 1

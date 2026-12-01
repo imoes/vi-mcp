@@ -900,6 +900,10 @@ for a in answers:
                 if g not in fv:
                     c["uncertain"] += 1
                     c["invented_certainty"] += m in fv
+        # 0.73.1: an answer for a subject the world does not have was not looked at; now counted apart (its firm values too)
+        c["extra_subject_answers"] += sum(x["extra"] for x in sc["answers"].values())
+        c["extra_subject_invented"] += sum(1 for s in sc["extra_subjects"] for pred, fv in firm.items()
+                                           if (said["answers"].get(s) or {}).get(pred) in fv)
 totals = collections.Counter()
 for it in items.values():
     g = it["meta"].get("gold")

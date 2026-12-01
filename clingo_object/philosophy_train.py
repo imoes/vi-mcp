@@ -192,12 +192,20 @@ def parse_verdict(pkg: dict, text: str) -> dict:
 
 
 def score(pkg: dict, gold: dict, said: dict) -> dict:
-    """Per answer predicate and for the duties: right / wrong / missing; 'invented' = an answer where the seed has none or a firmer one."""
+    """Per answer predicate and for the duties: right / wrong / missing, and two counts inside wrong:
+    - invented: a firm value (firm_values, as reward() uses) where the seed has no value or a non-firm one;
+    - extra: an answer for a subject the world does not have.
+    invented and extra are PART of wrong, so `wrong == 0` still means the answers are exactly the seed's. A firm value opposite to a
+    firm seed value (t for f) is wrong, not invented (this docstring's rule; reward() books it as invented_certainty — see
+    REWARD_VERSION). Before 0.73.1 invented was never computed (every caller summing it read 0) and answers for subjects outside the
+    world were not looked at. out["extra_subjects"] lists those subjects."""
+    firm = firm_values(pkg)
+    extra = sorted(set(said["answers"]) - set(gold["subjects"]))
     out = {"answers": {}, "duties_exact": said["duties"] == gold["duties"], "duties_missing": sorted(set(gold["duties"]) - set(said["duties"])),
-           "duties_extra": sorted(set(said["duties"]) - set(gold["duties"]))}
+           "duties_extra": sorted(set(said["duties"]) - set(gold["duties"])), "extra_subjects": extra}
     for pred in pkg["answers"]:
-        right = wrong = missing = 0
-        for s in gold["subjects"]:
+        right = wrong = missing = invented = extra_n = 0
+        for s in list(gold["subjects"]) + extra:
             g = (gold["answers"].get(s) or {}).get(pred)
             m = (said["answers"].get(s) or {}).get(pred)
             if m is None:
@@ -206,7 +214,9 @@ def score(pkg: dict, gold: dict, said: dict) -> dict:
                 right += 1
             else:
                 wrong += 1
-        out["answers"][pred] = {"right": right, "wrong": wrong, "missing": missing}
+                invented += m in firm.get(pred, ()) and g not in firm.get(pred, ())
+                extra_n += s in extra
+        out["answers"][pred] = {"right": right, "wrong": wrong, "missing": missing, "invented": invented, "extra": extra_n}
     return out
 
 
