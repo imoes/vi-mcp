@@ -381,3 +381,30 @@ def test_a_read_only_open_refuses_before_writing_a_backup(tmp_path):
     finally:
         con.close()
     assert not p.with_name(p.name + ".pre-0.67.0.db").exists()  # nothing written, no 3.8 GB copy
+
+
+def test_the_self_area_check_flags_exactly_what_the_migration_renames(gd):
+    """0.76.0: the check for German self areas was a case-insensitive LIKE over the whole data of a self object. A word the migration
+    never renames (an area name in a nested earlier version, in a text) kept it pending: migrate_db ran at every start, changed nothing
+    and logged its backup line (seen on a working copy, 01.12.2026). And a proposal's German area alone was never pending."""
+    def put(oid, kind, data):
+        with g.lock:
+            g.db().execute("DELETE FROM object WHERE id = ?", (oid,))
+            g.db().execute("INSERT INTO object (id, kind, ts, last_at, text, data) VALUES (?, ?, '2026', '2026', 's', ?)",
+                           (oid, kind, json.dumps(data)))
+            g.db().commit()
+
+    put("self:a", "self", {"soll": {"values": ["Jede Aussage"]}, "history": [{"soll": {"werte": ["old"]}}], "note": "die \"Stil\" Regel",
+                           "vorher": {"ziele": ["x"]}})
+    assert not names._value_pending(g.db(), names.VALUE_COLUMNS)  # nothing the migration would rename
+    for oid, kind, data, fixed in (("self:a", "self", {"soll": {"werte": ["a"], "values": ["b"]}}, {"soll": {"values": ["b", "a"]}}),
+                                   ("proposal:p", "proposal", {"bereich": "ziele", "text": "x"}, {"bereich": "goals", "text": "x"})):
+        put(oid, kind, data)
+        assert names._value_pending(g.db(), names.VALUE_COLUMNS)
+        with g.lock:
+            assert names._self_areas(g.db()) == 1
+            g.db().commit()
+        assert not names._value_pending(g.db(), names.VALUE_COLUMNS)  # a fixed point: the next start finds nothing
+        with g.lock:
+            got = json.loads(g.db().execute("SELECT data FROM object WHERE id = ?", (oid,)).fetchone()[0])
+        assert sorted(got["soll"]["values"]) == sorted(fixed["soll"]["values"]) if "soll" in fixed else got == fixed

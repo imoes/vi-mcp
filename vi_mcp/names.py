@@ -374,8 +374,11 @@ def _value_pending(con: Any, columns) -> bool:
             return True
     # 0.68.2: only the memory's object table has data — the archive's object table has none, and asking it raised "no such column: data"
     # at the first archive access after every server start (17.11.2026, the first superseded page of a re-import stayed active)
-    if "object" in present and "data" in _columns(con, "object") and con.execute("SELECT 1 FROM object WHERE kind IN ('self', 'selbst') AND (data LIKE '%\"werte\"%' "
-                                           "OR data LIKE '%\"stil\"%' OR data LIKE '%\"ziele\"%' OR data LIKE '%\"grenzen\"%') LIMIT 1").fetchone():
+    # 0.76.0: pending exactly when _self_areas would change a row. Before, a case-insensitive LIKE on the whole data of a self object
+    # ("werte", "stil", "ziele", "grenzen" anywhere) fired on words the migrator never renames — e.g. in a nested earlier version or
+    # a text — so migrate_db ran at every start, changed nothing and logged "backup copy … (kept from an earlier start)" (seen on a
+    # working copy, 01.12.2026); and a proposal's German area (data.bereich) alone never made it pending.
+    if "object" in present and "data" in _columns(con, "object") and next(_self_area_changes(con), None) is not None:
         return True
     if "tag" in present:
         for gk, ek in _TAG_VALUES_GERMAN_KIND.items():
@@ -385,15 +388,16 @@ def _value_pending(con: Any, columns) -> bool:
     return False
 
 
-def _self_areas(con: Any) -> int:
-    """The areas of the self model are also keys in its data (data.soll.<area>) and a value in a self proposal (data.bereich)."""
+def _self_area_changes(con: Any):
+    """(id, new data) of every self object or self proposal whose stored area names are German: data.soll.<area> as a key, data.bereich
+    as a value. The one definition both the pending check and the migration use (0.76.0)."""
     import json
-    n = 0
-    rows = con.execute("SELECT id, kind, data FROM object WHERE kind IN ('self', 'selbst', 'proposal', 'vorschlag')").fetchall()
-    for oid, kind, raw in rows:
+    for oid, raw in con.execute("SELECT id, data FROM object WHERE kind IN ('self', 'selbst', 'proposal', 'vorschlag')").fetchall():
         try:
             d = json.loads(raw or "{}")
         except ValueError:
+            continue
+        if not isinstance(d, dict):
             continue
         changed = False
         soll = d.get("soll")
@@ -403,11 +407,19 @@ def _self_areas(con: Any) -> int:
                 k2 = SELF_AREAS.get(k, k)
                 new[k2] = (new.get(k2) or []) + (v if isinstance(v, list) else [v]) if k2 in new else v
             d["soll"], changed = new, True
-        if d.get("bereich") in SELF_AREAS and SELF_AREAS[d["bereich"]] != d["bereich"]:
+        if isinstance(d.get("bereich"), str) and d["bereich"] in SELF_AREAS and SELF_AREAS[d["bereich"]] != d["bereich"]:
             d["bereich"], changed = SELF_AREAS[d["bereich"]], True
         if changed:
-            con.execute("UPDATE object SET data = ? WHERE id = ?", (json.dumps(d, ensure_ascii=False), oid))
-            n += 1
+            yield oid, d
+
+
+def _self_areas(con: Any) -> int:
+    """The areas of the self model are also keys in its data (data.soll.<area>) and a value in a self proposal (data.bereich)."""
+    import json
+    n = 0
+    for oid, d in list(_self_area_changes(con)):
+        con.execute("UPDATE object SET data = ? WHERE id = ?", (json.dumps(d, ensure_ascii=False), oid))
+        n += 1
     return n
 
 

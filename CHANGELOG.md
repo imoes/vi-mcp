@@ -20,6 +20,14 @@ Linked from [README.md](README.md).
   a text change after the vector (an upper estimate from the change log). Now the vector table keeps the sha256 of the text it was
   made from (`vector.text_sha`), and `catch_up` re-embeds an object whose current text differs — checked in a rotating window of
   25,000 per call, in the same batches and time budget as missing vectors, logged with counts.
+- **The 0.67.0 name migration could still run at every start, doing nothing.** Its check for German self areas was a
+  case-insensitive text match over a self object's whole data; an area word the migration never renames (in a nested earlier
+  version, in a text) kept it pending, so every start ran the migration over the whole memory, changed nothing and logged
+  "backup copy before renaming … (kept from an earlier start)" — seen on a working copy of the production memory on 01.12.2026
+  after an older version had written to it (the delivered copy itself was clean, checked read-only). The check now uses the
+  migration's own definition (`names._self_area_changes`), so it is pending exactly when a row would change; a self proposal
+  whose area alone is German is now migrated too. Test: `test_the_self_area_check_flags_exactly_what_the_migration_renames`
+  (fails on the old check). Which row fired on that working copy is not known: the copy was deleted before it was read.
 - **Vectors made before this release carry no hash.** The first passes decide by the change log: a text-changing entry (repeated,
   credentials replaced, updated from …, merged …, Version …) after the vector → re-embedded; none → the current text is taken as the
   embedded one and only its hash is stored, with no model call.
