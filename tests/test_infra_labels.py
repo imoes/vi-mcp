@@ -169,3 +169,43 @@ def test_declared_shapes_per_instance(gd):
     assert d["a"] == {"actions": 2, "none": 1, "all": 1, "mixed": 0, "used_pairs": 2, "ignored_ids": 0}
     assert d["b"] == {"actions": 2, "none": 1, "all": 0, "mixed": 1, "used_pairs": 1, "ignored_ids": 1}
     assert "4 actions — none used 2, all 1, mixed 1; 3 used pairs" in metrics.declared_line(d)
+
+
+def test_vi_model_shows_the_counts_of_a_rejected_challenger_and_the_r4_line(gd, monkeypatch):
+    """0.74.1: the display read the active champion only; a rejected challenger's training (which carries the counts) stayed unseen."""
+    class M:
+        text = "Router model (active, champion of 2026-11-20T09:07): challenger rejected"
+        data = {"trainiert": "2026-11-20T09:07", "gewichte": {}, "zustand": "aktiv",
+                "herausforderer": {"infra": {"rule": "infra-v1", "mode": "on", "exclude": ["quota", "method"], "excluded": 30,
+                                             "observations": 40, "by_class": {"quota": {"a": 25}, "method": {"a": 5}, "server": {"a": 10}}},
+                                   "infra_r4": {"auc_filtered": 0.88, "auc_unfiltered": 0.95, "holdout_filtered": 100, "holdout_unfiltered": 130}}}
+    monkeypatch.setattr(learning, "model", lambda: M())
+    text = learning.explanation()
+    assert "excluded classes: quota, method" in text and "whose challenger was rejected" in text
+    assert "quota (left out): 25" in text and "server (kept, sensitivity class): 10" in text
+    assert "R4: holdout AUC 0.88 with the provider-failure filter (100 observations), 0.95 without it (130)" in text
+
+
+def test_r4_scores_the_same_model_on_the_unfiltered_holdout(gd, monkeypatch):
+    import numpy as np
+    from sklearn.feature_extraction import DictVectorizer
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.metrics import roc_auc_score
+    for i in range(300):
+        err = QUOTA if i % 7 == 0 else ("plain failure" if i % 3 == 0 else None)
+        g.new_object("experience", f"t {i}", [f"tool:t{i % 4}", "ok:no" if err else "ok:yes"],
+                     {"error": err, "before": {"triggers": [f"topic:x{i % 5}"], "shown": []}}, instance="a")
+    monkeypatch.setattr(il, "EXCLUDE", ("quota",))
+    wobs = learning.weighted_observations()
+    counts = dict(il.COUNTS)
+    obs = [(f, y, o) for f, y, o, _w in wobs]
+    n_test = 40
+    kept = {k for f, _y, _o in obs for k in f}
+    vec = DictVectorizer(sparse=True)
+    X = vec.fit_transform([f for f, _y, _o in obs[:-n_test]])
+    clf = LogisticRegression(max_iter=200).fit(X, np.array([y for _f, y, _o in obs[:-n_test]]))
+    r = learning._infra_r4(0.7, vec, kept, clf, obs, n_test, roc_auc_score, np)
+    assert r["holdout_filtered"] == n_test and r["holdout_unfiltered"] > n_test and 0 <= r["auc_unfiltered"] <= 1
+    assert il.COUNTS == counts  # the training's own counts are kept, not those of the second read
+    monkeypatch.setattr(il, "EXCLUDE", ())
+    assert learning._infra_r4(0.7, vec, kept, clf, obs, n_test, roc_auc_score, np) is None  # nothing left out: no R4 line

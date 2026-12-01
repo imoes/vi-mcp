@@ -3,6 +3,21 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
+## 0.74.1 — 2026-12-01 — the provider-failure counts are shown even when the champion stays
+
+### What was fixed
+
+- **`vi_model` and `vi_stats` never showed the provider-failure counts while the active model was an older champion.** The counts
+  are written by each training, but the display read only the active champion's data; when the new challenger is rejected (as on
+  production after the 0.74.0 deploy: champion of 20.11.2026 kept), the newest training's counts stayed in the stored challenger
+  report, unseen. Now the newest training's counts are shown, marked "from the last training, whose challenger was rejected".
+
+### What is new
+
+- **R4 line of the Z7 review:** when provider failures are left out of the training labels, the same fitted model's holdout AUC is
+  also computed on the unfiltered holdout of the same time window and shown beside the filtered one (`vi_model`, start-up of the
+  training in the log: `router training (R4): holdout AUC … with the provider-failure filter …, … without it …`).
+
 ## 0.74.0 — 2026-12-01 — honest labels and measurements: provider failures, missing outcomes, hint order, incomplete answers
 
 ### What is new

@@ -395,7 +395,8 @@ def report(days: float = 7) -> str:
     z.append(anchor.line())
     from . import infra_labels, learning  # 0.74.0: provider failures in the router's last training — counted, excluded only after the arm check
     m = learning.model()
-    z += ["    " + x.strip() if i == 0 else x for i, x in enumerate(infra_labels.lines((m.data.get("infra") if m else None) or {}))]
+    last = (m.data if m and m.data.get("infra") else ((m.data.get("herausforderer") or {}) if m else {})) or {}
+    z += ["    " + x.strip() if i == 0 else x for i, x in enumerate(infra_labels.lines(last.get("infra") or {}))]
     m = learning.model()
     z.append(f"F Cleanup: {a['schlaefe']} sleeps (median {a['schlaf_ms_median'] // 1000} s, {a['neue_erkenntnisse']} new insights, {a['fehler']} step errors) · "
              f"{on_demand.line()} · router AUC "

@@ -344,6 +344,7 @@ def train(reason: str = "sleep") -> dict:
     report.update(report["off_policy"].pop("fit", {}))
     auc = float(roc_auc_score(yte, clf.predict_proba(Xte)[:, 1])) if len(set(yte.tolist())) == 2 else None
     weights = {name: round(float(w), 4) for name, w in zip(vec.get_feature_names_out(), clf.coef_[0]) if abs(w) > 1e-6}
+    report["infra_r4"] = _infra_r4(auc, vec, kept, clf, obs, n_test, roc_auc_score, np)  # 0.74.1: the AUC without the filter beside it
     report.update(auc_holdout=None if auc is None else round(auc, 3), holdout=n_test, holdout_fehler=int(len(yte) - yte.sum()),
                    rueckmeldungen=sum(len((json.loads(r[0]) or {}).get("feedback") or {}) for r in _feedbacks()))
     u = utility(weights, float(clf.intercept_[0]), obs[-n_test:], obs[:-n_test])
@@ -771,6 +772,40 @@ def _keep_champion(report: dict) -> None:
     g.save(m)
 
 
+def _infra_r4(auc, vec, kept, clf, obs, n_test, roc_auc_score, np) -> dict | None:
+    """0.74.1, the Z7 review criterion R4: when provider failures are left out of the training labels, the same fitted model's holdout
+    AUC on the unfiltered holdout of the same time window beside the filtered one — so the switch's effect on the headline number is
+    visible. The unfiltered holdout starts at the first filtered holdout observation (both lists are in time order)."""
+    from . import infra_labels
+    if infra_labels.MODE != "on" or not infra_labels.EXCLUDE or not infra_labels.COUNTS.get("excluded"):
+        return None
+    counts = dict(infra_labels.COUNTS)
+    mode = infra_labels.MODE
+    try:
+        infra_labels.MODE = "off"
+        everything = weighted_observations()
+    finally:
+        infra_labels.MODE = mode
+        infra_labels.COUNTS.clear()
+        infra_labels.COUNTS.update(counts)  # the counts of the training itself, not of this second read
+    first = obs[-n_test][2]
+    start = next((i for i, x in enumerate(everything) if x[2] == first), None)
+    if start is None:
+        return {"state": "the holdout's first observation was not found unfiltered"}
+    hold = everything[start:]
+    y_u = np.array([yy for _f, yy, _o, _w in hold])
+    if len(set(y_u.tolist())) < 2:
+        return {"state": "one class only in the unfiltered holdout"}
+    X_u = vec.transform([{k: v for k, v in f.items() if k in kept} for f, _y, _o, _w in hold])
+    auc_u = float(roc_auc_score(y_u, clf.predict_proba(X_u)[:, 1]))
+    out = {"auc_filtered": None if auc is None else round(auc, 3), "auc_unfiltered": round(auc_u, 3), "holdout_filtered": n_test,
+           "holdout_unfiltered": len(hold), "excluded_classes": list(infra_labels.EXCLUDE)}
+    from .log_output import log
+    log(f"router training (R4): holdout AUC {out['auc_filtered']} with the provider-failure filter ({n_test} observations), "
+        f"{out['auc_unfiltered']} without it ({len(hold)}) — classes left out: {', '.join(infra_labels.EXCLUDE)}")
+    return out
+
+
 def training_notice() -> str:
     """0.57.0: the short [Training] block at the top of the instructions — what an AI needs to read the hints: who chooses them, from
     what they learn, what the marker on each line means, and what to do with a solution found elsewhere. With the model's own numbers."""
@@ -796,7 +831,14 @@ def explanation(limit: int = 12) -> str:
                  f"· features {d.get('merkmale', 0)} (dropped {d.get('verworfen', 0)}: < {MIN_PER_FEATURE} occurrences) · holdout {d.get('holdout', 0)} "
                  f"({d.get('holdout_fehler', '—')} failures) · direct feedback on hints {d.get('rueckmeldungen', 0)}"]
     from . import infra_labels, weight_writer
-    z += ["  " + x for x in infra_labels.lines(d.get("infra") or {})]  # 0.74.0: provider failures, counted per class and instance
+    last = d if d.get("infra") else (d.get("herausforderer") or {})  # 0.74.1: a rejected challenger's training carries the counts
+    if last.get("infra"):
+        z += ["  " + x + (" (from the last training, whose challenger was rejected)" if i == 0 and last is not d else "")
+              for i, x in enumerate(infra_labels.lines(last["infra"]))]
+    r4 = last.get("infra_r4")
+    if r4 and r4.get("auc_unfiltered") is not None:
+        z.append(f"  R4: holdout AUC {r4['auc_filtered']} with the provider-failure filter ({r4['holdout_filtered']} observations), "
+                 f"{r4['auc_unfiltered']} without it ({r4['holdout_unfiltered']}) — the same fitted model")
     z.append("  " + weight_writer.line(m))  # 0.58.0
     if d.get("C") is not None:  # 0.55.0
         cw = d.get("c_wahl") or {}
