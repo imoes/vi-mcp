@@ -12,7 +12,8 @@ Linked from [README.md](README.md).
   one conversation was paired, and agent knowledge (9,376 objects in 254 conversations) could not be linked to the hook's experiences
   of the same task. Now the hook hands the call it is about to let through to `vi_context`, the server announces it, and the agent's
   call pairs the two by its exact fingerprint (tool and arguments) — never by timing alone; two hooks announcing the same call pair
-  nothing and are counted.
+  nothing and are counted. Visible since 0.66.0: `vi_ask` to the own instance always added "this conversation is not paired
+  with a hook yet, so your own hook may show you this question once", and the 0.66.0 pairing counts in `vi_stats` stayed 0.
 - **Meaning search matched the first version of an updated object.** A vector was computed only when an object had none; no text
   change ever replaced it — a keyed `vi_learn` (status objects are updated this way many times a day), credential masking, a
   documentation re-import, a merge. Production copy of 01.12.2026: 2,670 of 109,637 vectors belong to objects whose change log shows
@@ -34,6 +35,12 @@ Linked from [README.md](README.md).
   kept (test: a unique prompt token appears nowhere in the memory). No model, nothing beyond the prompt request itself.
 - Needs the hook of this release: an older hook still calls `vi_context` without the call, so nothing is paired (counted as calls
   without an announcement).
+
+### Tests
+
+- `tests/test_machine.py`: the private-port leak check matched the four digits anywhere in the training row, so a random hex
+  digest containing them could fail it (once in the PostgreSQL suite of this draft, 01.12.2026; 0 of 63 reruns). It now matches
+  the value only (non-hex neighbours), so `port:9999`, `"9999"` and `ans("9999")` are still caught (76d1f37b).
 
 ### What is still missing
 
