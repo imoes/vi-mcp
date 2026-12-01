@@ -3,6 +3,90 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
+## 0.74.0 — 2026-12-01 — honest labels and measurements: provider failures, missing outcomes, hint order, incomplete answers
+
+### What is new
+
+- **Model-provider failures are classified, counted, and two classes are left out of the router's training labels**
+  (`vi_mcp/infra_labels.py`, config `router_infra_exclusion` / `router_infra_classes`).
+  - **The rule:** a failed action counts as a provider failure only by its cause — the whole error text carries the model client's
+    exception class (`LLMInvocationError`) or a quota refusal — never by time window, project, instance or client.
+  - **Classes:** quota (402), method (405), server (5xx), timeout and connection. These are never left out:
+    - `request` — HTTP 400 or context length, because hints lengthen the prompt;
+    - `auth` — 401/403;
+    - `no_error_text`.
+  - **The user's decision of 01.12.2026:** quota and method are left out of the TRAINING labels; server stays in as a sensitivity
+    class. The experience and its `ok:` tag never change. `router_infra_exclusion: off` trains exactly as before.
+  - **Measured on the production copy of 01.12.2026** (sha 3bf26374…, `scripts/infra_check.py`, read only): 105,300 training
+    observations, of them:
+    | class | observations | handling |
+    |---|---|---|
+    | quota | 27,836 | left out |
+    | method | 5,022 | left out |
+    | server | 1,725 | kept |
+    | request | 767 | kept |
+    | task failures | 6,364 | kept |
+    | timeout, connection | 0 | — |
+  - **Named as post hoc:** the rule fixed before the count demanded that a class's share be equal within ±1 percentage point
+    between the arms of every randomisation.
+    - Stratified within instance, tool and randomisation parameter, no class met it (quota: held back [−2.3, +2.9] points).
+    - The margin was infeasible at this sample size, as the reviewer stated.
+    - Unstratified, quota differed by +31.9 points between the exploration arms. That is Simpson's paradox, not treatment: the
+      outage fell into one period.
+- **Randomised hint order (Z7g):** config `order_shuffle`, default 0 (off). The user decided a share of 0.3 for the deployed
+  configuration.
+  - A share of actions with ≥ 2 shown hints that are not held back shows them in uniformly random order. Only the order changes,
+    never the set. This lets position bias in declared use be measured apart from the ranker (Joachims et al. 2017).
+  - The decision logs `order` (arm, probability, ranked ids, permutation) and `exploration_id`. The exploration marker and
+    `vi_why` follow the id.
+  - **Harm guardrail**, checked in the nightly measurement only (no background job): after ≥ 500 shuffled actions, a lower
+    95 % bound of (shuffled − ranked) success below −5 points stops the shuffle. The bound is stratified by instance, tool and
+    probability. The stop persists across restarts (`insight:z7g-order-guard`) and is shown by `vi_stats` and the start-up log.
+  - Named limit: the nightly single bound is a repeated look, so a false trip is more likely than 2.5 %.
+- **`vi_stats`, new lines:**
+  - **Missing outcomes:** held-back and shown actions without an outcome, which are in no randomized effect, with their
+    difference stratified. On the copy (30 days): held back 244 of 3,334 (7.3 %), shown 781 of 13,989 (5.6 %).
+  - **Declared hint use** by shape (none / all / mixed) and the used pairs, per instance.
+  - The provider-failure counts per class and instance.
+  - The order shuffle's effect and guardrail state.
+
+### What has changed
+
+- **The randomized effects (hold-back, exploration, IPS) read every outcome of the window.**
+  - Before, they read a search result capped at 50,000 and ranked by relevance, recency and importance. The production copy had
+    59,724 outcome-tagged actions in 30 days, so the effects were computed on a ranked subset without saying so.
+  - Their unfiltered value is the primary one (intention to treat). The value without the training-excluded provider failures
+    stands beside it.
+- **`philosophy_train.score` counts invented certainty and answers for subjects outside the world.**
+  - Before, `invented` was promised but never computed: every caller read 0.
+  - Both counts are part of `wrong`, so "wrong = 0" still means exact.
+- **`reward()`:** a firm answer against a different firm seed value keeps its −1 (the user's decision, option b). It is now
+  logged as `firm_contradiction`, not as invented certainty. No reward value changes, so `REWARD_VERSION` stays the same.
+
+### What was fixed
+
+- **clingo-object no longer answers from a partial enumeration.**
+  - The limit of 50 answer sets or the time limit could stop the enumeration. An atom could then be "true" although an unseen
+    answer set removes it.
+  - Now such a value is `incomplete`. A philosophy verdict refuses an incomplete run with a named error, and so do the
+    round trip, provenance, the code-facts check and the agent.
+- **The philosophy round trip's compile step.**
+  - Prose lines and dialect slips of the back-translating model (`|` in a rule body, `=` for `==`, a variable only in a negated
+    literal) made every back-translation fail: 0 of 85 worlds, the control too.
+  - Each repair is now syntax-only and counted per round. The raw answers and a named failure class are kept. A cut or empty
+    answer is refused, never passed.
+  - The stored failed back-translation of 26.11.2026 now compiles and agrees on 48 of 85 worlds.
+  - Re-run with the production models (27.11.2026): 8 of 13 blocks at 100 %, P10 96 %, P11 92 %, P8 51 %, P1 33 %. P5, the whole
+    seed and the control still fail on syntax.
+
+### What is still missing
+
+- No kollektiv prose passes the 95 % gate yet: the whole seed still fails on a further syntax class.
+- The sensitivity fit without the server class (a second router fit) is not run; only its counts are shown.
+- Issue #9 (rerank cut): a proposal exists, no code.
+
+Full suite: see the release draft (Python 3.12.3, SQLite and PostgreSQL).
+
 ## 0.73.0 — 2026-11-26 — a bound philosophy reaches every session; two vi_recall fixes
 
 ### What is new: a philosophy bound to you is in every session, and its prose comes from the server's own model
