@@ -2,7 +2,7 @@
 
 *Working paper, vi-mcp project. First version 16.11.2026; consolidated 29.11.2026 after an external examiner's report
 ([DISPUTATION_P2.md](DISPUTATION_P2.md)); updated 01.12.2026 (kit 39 in §5.37, the locked evaluation kit 40 in §5.38, the Z11
-build decision in §5.33). Companion to [PAPER.md](PAPER.md) section 6 and the guide [FINETUNING.md](FINETUNING.md).
+build decision in §5.33) and 02.12.2026 (kit 40 scored, §5.38). Companion to [PAPER.md](PAPER.md) section 6 and the guide [FINETUNING.md](FINETUNING.md).
 Every number below was measured in this project unless it carries a reference; every reference was read for this work. What is
 not measured is marked as hypothesis or estimate. The dated history of changes and the earlier abstracts are in Part II, §A0.*
 
@@ -29,9 +29,13 @@ evaluation sets, mostly with one training seed and bundled changes, so these num
   registered 80 %, while beating both shortcuts.
 - **Post hoc.** Solving the model's own fact lines with the seed beats the model's own verdict: 315 vs 245 of 321, and on kit 37 it
   repairs every world with a removed sentence in the two deciding runs (40/40 each; the seed variation 35-S43 39/40).
-- **Locked evaluation (pre-registered, running).** Kit 40 tests the final recipe on worlds from an independent sampler, with five
-  training seeds, and compares reading-plus-solver against the model alone, including cost. It is running; no number exists yet
-  (§5.38).
+- **Locked evaluation (pre-registered).** Kit 40 tests the final recipe on 160 worlds from an independent sampler with five
+  training seeds (§5.38).
+  - The literal reading holds in 4 of 5 seeds (≥ 136/160; the fifth reaches 119), so its frozen verdict is "seed-dependent".
+  - One of four new sentence families breaks it in 3 of 5 seeds.
+  - Reading-plus-solver is not more accurate than the model alone: "not decided" for both renderings. Out of distribution it is
+    worse in one seed.
+  - It is cheaper in all five seeds: about 0.23 of the tokens and 0.24–0.27 of the latency.
 
 **The contribution is bounded policy approximation and a set of tests that locate its failures.** It is not a semantic reading of
 English, nor a demonstration of learned training-data selection, which remains the project's goal. §1b lists each finding with its
@@ -83,8 +87,8 @@ Each finding carries one status:
 - **exploratory**: chosen or analysed after seeing data, including every recipe-development comparison on the reused evaluation
   sets.
 
-No finding is a locked test of the final recipe on an independent world sampler. That test is kit 40 (§5.38). Its pre-registration
-is frozen and its 320 items exist; on 01.12.2026 its answers are being generated, and it has no result yet.
+The locked test of the final recipe on an independent world sampler is kit 40 (§5.38, scored 02.12.2026, F10). The findings
+F1–F9 were made before it; F10 states what kit 40 adds to them.
 
 | # | Finding | Evidence | Status | Bound |
 |---|---|---|---|---|
@@ -94,9 +98,10 @@ is frozen and its 320 items exist; on 01.12.2026 its answers are being generated
 | F4 | An author that is absent from both the prompt and the block is supplied anyway | kit 38 E3: world_exact 0/40 and 1/40 against 40/40 for C; an author named in 39 and 37 (35-S43: 0/40, 40/40). Post hoc: never in the Facts block (0/40 in all three runs); mostly another statement's author (32 of 39 and 30 of 37 worlds; 39 of 40 in 35-S43) | confirmatory (H-A); the source of the author is exploratory | kit 37's worlds reused |
 | F5 | The reference failure (B2) is a reading failure | kit 38 E4: the gold block forced on the B2 prompt gives 40/40 in both runs | confirmatory | one construction |
 | F4b | Whether a neighbour's author sentence is copied for an authorless statement depends on the training seed | kit 39: run 35 names an author in 26/40 without and 37/40 with the sentence (13:2, p 0.0074); run 34 names one in 40/40 both times (no discordant pair). Frozen verdict: "runs disagree". Descriptive: the neighbour is the named author in 7, 3, 1 of 40 worlds without the sentence and 30, 31, 32 of 40 with it (§5.37) | confirmatory (verdict "runs disagree"); the neighbour counts are descriptive | run 34 at the ceiling of the primary measure; the neighbour also gives a line on its own statement in 35 of 40 worlds |
-| F6 | Reading with the model and deriving with the solver beats deriving in the weights wherever the reading holds | I3′: 315 vs 245 of 321 (§4a); kit 37: R 25→40 and 26→40, B1 +6/+14, B2 0 either way, B5 −5/−2 (§5.36) | exploratory (post hoc) | no cost measurement; the pre-registered replication with cost (kit 40, §5.38) is running |
+| F6 | Reading with the model and deriving with the solver beats deriving in the weights wherever the reading holds | I3′: 315 vs 245 of 321 (§4a); kit 37: R 25→40 and 26→40, B1 +6/+14, B2 0 either way, B5 −5/−2 (§5.36) | exploratory (post hoc); **not replicated** by kit 40 | kit 40, pre-registered (§5.38): "not decided" on L and H over five seeds; on H one seed is significantly worse with the solver (140 vs 128, Holm p 0.015); pooled discordant pairs L 1:11, H 44:25 (descriptive). Cheaper in 5 of 5 seeds (tokens about 0.23, latency 0.24–0.27) |
 | F7 | On real-provenance worlds the model misses its registered criterion | I3′: 245/321 = 76.3 % against ≥ 80 %, far above both shortcuts (§4a) | confirmatory | provenance mapped into the seed's facts, not end to end; one training seed |
 | F8 | Near-synonym training rows teach copying the prompt's name, except in P7 | SYN-HO 42 vs 32 of 64, 13:3, one-sided p 0.011; P7 5/8 (§5.30) | confirmatory | one training seed |
+| F10 | On an independent sampler's worlds, the literal reading of the final recipe holds for most training seeds, not all | kit 40: literal world_exact 139, 158, 159, 119, 159 of 160 (threshold 136); five-seed mean 146.8, SD 17.7; family F2 worse than literal in 3 of 5 seeds, F1/F3/F4 in at most 1 (§5.38) | confirmatory (PREREG_kit40: A1 "seed-dependent", A2 F2 "seed-dependent") | worlds within the training generator's bounds; our frame; hardware confounded with seed |
 | F9 | Document knowledge in a token store is about as good as in LoRA weights, and both are far below retrieval | Z11: 44 vs 42 vs 161 of 297; forgetting is local (§5.33) | confirmatory | internal documents: not reproducible outside the project |
 | F9b | A symbolic provenance check of the VI's free-text answers is not worth building | I4M: wrong answers caught 6/14, against 7/14 for string match and 2/14 for an LLM self-check; false alarms on correct answers 28/65, 27/65 and 2/65. Decision as registered: do not build (§5.33) | confirmatory | 14 wrong answers; one model family wrote, answered and judged; internal data |
 | F10 | Output format, enumeration, sentence alignment, trained lengths and recitation targets carried the development | §3, §5.6–§5.19 | exploratory; mostly bundled changes, one training seed | adaptive evaluation; shares of the bundled changes not separated |
@@ -216,8 +221,15 @@ In two post hoc comparisons, solving the model's own fact lines beats the model'
 - a reading failure (B2) stays a failure, and a few worlds where the model was right despite wrong facts are lost (§5.36).
 
 This matches the "computational gap" Somov et al. find [88]. It is not yet a pre-registered result, and its cost is not measured.
-Kit 40 (§5.38) is the pre-registered test. It compares this arm with the model alone on worlds from an independent sampler and
-measures tokens, latency and memory. On 01.12.2026 it is running and has no result.
+Kit 40 (§5.38) is the pre-registered test. It compared this arm with the model alone on worlds from an independent sampler, over
+five training seeds, and measured tokens, latency and memory.
+- Accuracy: **not decided** for both the literal and the new renderings. On the new renderings one seed is significantly better
+  without the solver.
+- Cost: reading-plus-solver is cheaper in all five seeds, at about 0.23 of the tokens and 0.24–0.27 of the latency.
+
+So the post hoc advantage above does not carry over to the trained recipe on new worlds. What remains is the cost advantage, and
+a solver step whose verdict is checkable. Out of distribution the written Facts block is not a faithful trace of the model's
+verdict (a hypothesis from counts, §5.38).
 
 ### R5 Does it transfer to real provenance? (F7)
 
@@ -256,7 +268,8 @@ See §7 and the bound column of §1b:
 - mostly one training seed per configuration;
 - evaluation sets reused during development;
 - an author-made back-translation;
-- no locked test of the final recipe on an independent world sampler yet: kit 40 (§5.38) is that test, and it is running.
+- one locked test of the final recipe on an independent world sampler (kit 40, §5.38). It holds the literal reading in 4 of 5
+  training seeds, within the training generator's world bounds and our frame.
 
 ---
 
@@ -337,6 +350,13 @@ Everything else was added:
 - Kit 39 is added: §5.37, F4b and R3. Its frozen verdict is "runs disagree".
 - Kit 40 is added as the locked evaluation, running, with no result: §5.38, the abstract, §1b, R4, the limits and open point 15.
 - The I4M build decision "do not build" is added: §5.33, F9b, R8 and open point 14.
+
+**Change of 02.12.2026.** Kit 40 is scored (RESULTS_kit40, symbolic-regression bbb28d0f). These phrases were replaced, because they
+are no longer true:
+- "running; no number exists yet" in the abstract, §1b, R4, §5.38, the limits and open point 15;
+- F6's bound "the pre-registered replication with cost (kit 40, §5.38) is running". F6 is now marked "not replicated by kit 40".
+
+Added: F10; the kit 40 results in §5.38; R4's conclusion; the five-seed spread in §7.
 
 
 ## 3 The runs
@@ -1426,30 +1446,70 @@ directly.
   - A difference between training seeds of this size is expected (§7; [52], [36]). Two deciding runs show the spread, not its
     cause.
 
-### 5.38 Kit 40 — the locked evaluation of the final recipe (pre-registered; running on 01.12.2026)
+### 5.38 Kit 40 — the locked evaluation of the final recipe (pre-registered; scored 02.12.2026)
 
-This is the test that §1b and §7 say is missing. On 01.12.2026 its answers are being generated, and **no result exists**. This section
-states only the design and the record so far.
+This is the test that §1b and §7 said was missing. The record is RESULTS_kit40 (symbolic-regression bbb28d0f). The frozen scorer's
+output, run 1 (sha256 deedb728…), is the record, and the coordinator recounted it.
+
+**Design.**
 - **Pre-registration.** PREREG_kit40 was frozen at symbolic-regression 5777576a (30.11.2026 02:08:15 UTC). An item amendment followed
   at 75c758d1, and two addenda at 362fa7bc and 73629d3b. All were committed before any kit 40 answer existed.
-- **Adapters.** The kit35 recipe is tested as one recipe on five training seeds: run 35, 35-S43 and three new seeds (44–46). The new
-  seeds were trained on the RTX 3060 from 30.11 to 01.12.2026 with the frozen kit35 files.
-- **Items.** An independent sampler wrote the worlds: an agent in an empty directory that saw only a written specification. Each
-  world is rendered twice: once in the literal training prose, and once in one of four new sentence families.
-  - A blind check of a sample of the items found no difference between the sentences and the claimed facts.
+- **Adapters.** The kit35 recipe is tested as one recipe on five training seeds: run 35, 35-S43 and three new seeds (44–46). The
+  new seeds were trained on the RTX 3060 from 30.11 to 01.12.2026 with the frozen kit35 files.
+- **Items.** An independent sampler wrote 160 worlds: an agent in an empty directory that saw only a written specification. Each
+  world is rendered twice: literally (L), and in one of four new sentence families (H, F1–F4, 40 worlds each).
+  - A blind check of 20 items found no difference between the sentences and the claimed facts.
   - No world occurs in the training data.
 - **Arms.**
-  - The model judges alone; this is the verdict as in kit 37.
-  - The model only reads, writing the Facts block, and the seed's solver derives the verdict.
-  - The cost of both arms is logged per item: tokens, latency and peak memory.
-- **Decisions.** Fixed rules decide three things: whether the literal arm holds per adapter, whether each sentence family breaks
-  it, and whether reader plus solver beats the model alone at a bounded cost.
-- **Deviations so far.**
-  - The sampler briefly wrote, read and deleted its own hash file outside its directory. Classification: "deviation, no
-    information inflow, items kept".
-  - The training kit's `run.json` was restored between seeds. Classification: "deviation, restores identical start state, no
-    information inflow".
-- The results go into this section only after RESULTS_kit40 exists.
+  - Arm 1: the model judges alone, as in kit 37.
+  - Arm 2: the model only reads, writing the Facts block up to its Statements line, and the seed's solver derives the verdict. A
+    budget answer or a rejected atom list counts as wrong; there is no fallback.
+  - Cost is logged per item: tokens, latency and peak memory.
+- **Deviations.**
+  - The sampler wrote, read and deleted its own hash file outside its directory: "deviation, no information inflow, items kept".
+  - The training kit's `run.json` was restored between seeds: "deviation, restores identical start state, no information inflow".
+  - Neither changes an item, a rule or a script.
+
+**Frozen decisions** (all five adapters decide together):
+
+| Rule | Decision |
+|---|---|
+| A1: literal arm 1 ≥ 136/160 per adapter | **seed-dependent**: 4 of 5 (139, 158, 159, **119**, 159) |
+| A2: sentence family worse than L (Holm over 4 families) | F2 (the "On statement sN:" ledger) **seed-dependent** (3 of 5); F1, F3, F4 no structure effect detected (0, 1, 0 of 5) |
+| B1: reader+solver vs the model alone (Holm over L and H) | L **not decided** (0 better, 0 worse of 5); H **not decided** (0 better, 1 worse: 35-S43, 140 vs 128, 15:3, Holm p 0.015) |
+| B2: median token ratio ≤ 0.40 and median latency ratio ≤ 0.50 | **reader+solver cheaper** in 5 of 5: tokens 0.225–0.229, latency 0.235–0.273 |
+
+- Per adapter, arms 1 and 2 on H: run 35 128 and 135; 35-S43 140 and 128; s44 127 and 120; s45 136 and 133; s46 148 and 144 (of 160).
+- Five-seed means (SD): L arm 1 146.8 (17.7), L arm 2 148.8 (16.3), H arm 1 135.8 (8.7), H arm 2 132.0 (8.9).
+- Peak memory is the same in both arms (ratio 0.98). It decides nothing.
+- The solver adds under 2 ms to a reader pass of about 5 s.
+- Solver errors are 0 in every cell. That is the validity check of the run: the frozen scorer does not stop when the solver is
+  missing. In a recount attempt without clingo it reported arm 2 at 0/160 with exit 0 (RESULTS_kit40, scoring).
+
+**Post hoc reading (decides nothing; RESULTS_kit40 Part B).**
+- **The literal reading has a seed spread.** It ranges over 119–159 of 160. s45 fails in reading: its literal facts_exact is
+  87/160, against 128–160 for the others. s44 and s46 trained on the same GPU reach 159, so the GPU alone does not explain s45
+  (hypothesis).
+- **F6 is not replicated at the pre-registered level.**
+  - Pooled discordant pairs (descriptive): L arm 1 alone 1, arm 2 alone 11; H arm 1 alone 44, arm 2 alone 25.
+  - The literature's fixed-formulation ablations favour the solver by wide margins (PAL, SatLM, Faithful CoT; RESEARCH_kit40
+    §3.1). Here the executor in arm 1 is trained on solver-checked verdicts, and the gap vanishes. On H it even turns, in one
+    adapter significantly.
+  - RESEARCH_kit40 named this as a hypothesis before any answer. kit 40 does not test why.
+- **On H the verdict is not a function of the written facts.**
+  - Example, 35-S43 on H: the stated facts are exact in 98 of 160, the model's verdict is exact in 140, and the solver's verdict
+    on the same blocks is exact in 128. identical_block is 157–160.
+  - The Facts block is therefore not a faithful trace of the model's verdict out of distribution. This is a hypothesis from
+    counts; the items were not read one by one.
+- **Cost.** Reader+solver is about a quarter of the tokens and of the time, as the early stop implies. It is a single greedy pass,
+  so the literature's cost concern about sampling several times does not apply.
+
+**Bounds.**
+- One model family wrote the spec, the sampler, the checker and the scorer.
+- The frame (system text, question line) is ours.
+- The worlds stay within the training generator's bounds.
+- Hardware is confounded with seed.
+- Five seeds give only a rough spread.
 
 ## 6 Open points
 
@@ -1499,8 +1559,12 @@ states only the design and the record so far.
 14. **Knowledge outside the weights** (§5.33): settled for this project — facts come from retrieval. Open only where no prompt context
     is possible; there the store's forgetting and provenance would matter, and its provenance readout and edit preview are not yet in
     `vi_mcp/knn_lm.py`. A symbolic provenance check of free-text answers is not built (I4M, §5.33).
-15. **The locked evaluation** (§5.38): kit 40 is running. Until it is scored, every result of §1b stays bounded to the package's own
-    generator. Its reader + solver arm decides whether F6 becomes a pre-registered result.
+15. **The locked evaluation** (§5.38) is scored, and it leaves three things open:
+    - why seed 45 reads the literal prose worse (87/160 exact facts);
+    - why the ledger family F2 breaks three seeds;
+    - whether the Facts block's unfaithfulness on H can be trained away.
+
+    F6 did not become a pre-registered result. A scorer that refuses to run without its solver is on RESULTS_kit40's open list.
 
 ## 7 Threats to validity
 
@@ -1523,6 +1587,13 @@ power target were not recorded.
 Measured since: two seeds of run 22 differ by +5/−5 pooled worlds; the same kit and seed on two GPUs (run 23, RTX 3070 and RTX 3060)
 differ by +4/−2 in one set and not at all in the others — hardware adds little. But out of distribution two runs can differ in *what*
 they get wrong (§5.20, [52]); a single pair of runs is no evidence for a small format effect.
+
+Measured by kit 40 (§5.38, five training seeds of the final recipe, 160 worlds each):
+- Literal world_exact ranges over 119–159, a mean of 146.8 with an SD of 17.7 worlds (11 points).
+- On the new sentence families it ranges over 127–148, SD 8.7.
+- One seed of five falls far below the others. The 1–5-point estimate above is therefore too small for this recipe out of the
+  package's own sets, and single-seed results in §4a and §5 carry at least this spread.
+- Hardware is confounded with seed there: two seeds trained on RTX 3070s, three on the RTX 3060.
 
 One policy package (`kollektiv` 1.2.0) and one model family; mostly one training seed per configuration (above); the round trip of runs 8–15 was done by the author,
 who knows the seed (mitigated by counterfactual programs and literal translation rules, not removed); runs 12 and 16 ran on different
