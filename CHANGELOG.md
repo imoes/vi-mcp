@@ -3,7 +3,7 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
-## Unreleased (draft for 0.76.0) — knowledge linked to the episode it was learned in; meaning search uses the current text
+## 0.76.0 — 2026-12-02 — knowledge linked to the episode it was learned in; meaning search uses the current text
 
 ### What was fixed
 
@@ -19,7 +19,11 @@ Linked from [README.md](README.md).
   documentation re-import, a merge. Production copy of 01.12.2026: 2,670 of 109,637 vectors belong to objects whose change log shows
   a text change after the vector (an upper estimate from the change log). Now the vector table keeps the sha256 of the text it was
   made from (`vector.text_sha`), and `catch_up` re-embeds an object whose current text differs — checked in a rotating window of
-  25,000 per call, in the same batches and time budget as missing vectors, logged with counts.
+  25,000 per call, in the same batches and time budget as missing vectors, logged with counts. Separation guard on a working copy
+  of the production memory (01.12.2026, 1,146 fixed questions searched with the unchanged 0.74.1 search code before and after
+  the re-embedding): 2,668 vectors re-embedded in 167 requests (median 0.307 s); of 52 tables (6,303,539 rows) only `vector`
+  changed; lure confusion (hybrid) 5.90 % → 6.02 %, +0.12 points [−0.25, +0.49] (gate ≤ +1, n 814); both@4 81.87 % and
+  Hit@4 42.47 % unchanged (n 844 and 299). Pass.
 - **The 0.67.0 name migration could run at every start, doing nothing** (a latent case, not seen in production). Its check
   for German self areas was a case-insensitive text match over a self object's whole data; an area word the migration never
   renames (in a nested earlier version, in a text) would keep it pending, so every start would run the migration over the whole
@@ -55,7 +59,8 @@ Linked from [README.md](README.md).
 - The linked share is measured only after about two weeks of new data; calls of MCP tools are still not experiences (option B, deferred).
 - The first sleeps after the update re-embed the vectors whose text changed (counted on the production copy of 01.12.2026:
   2,668 of 25,380 checked vectors, about 167 requests of 16 texts), spread over sleeps by the existing time budget of
-  `catch_up`; the separation guard (L1–L3) on a working copy decides whether this release ships with the fix.
+  `catch_up`. Whether meaning search answers better with the current vectors is not measured yet: the guard shows only that
+  nothing got worse.
 
 ## 0.75.0 — 2026-12-01 — inventory questions answered by rules (shadow, default off); migration no longer runs at every start
 
