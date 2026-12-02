@@ -2,7 +2,7 @@
 
 *Working paper, vi-mcp project. First version 16.11.2026; consolidated 29.11.2026 after an external examiner's report
 ([DISPUTATION_P2.md](DISPUTATION_P2.md)); updated 01.12.2026 (kit 39 in §5.37, the locked evaluation kit 40 in §5.38, the Z11
-build decision in §5.33) and 02.12.2026 (kit 40 scored, §5.38). Companion to [PAPER.md](PAPER.md) section 6 and the guide [FINETUNING.md](FINETUNING.md).
+build decision in §5.33) and 02.12.2026 (kit 40 scored, §5.38; the post-hoc follow-up C1–C3 in §5.38). Companion to [PAPER.md](PAPER.md) section 6 and the guide [FINETUNING.md](FINETUNING.md).
 Every number below was measured in this project unless it carries a reference; every reference was read for this work. What is
 not measured is marked as hypothesis or estimate. The dated history of changes and the earlier abstracts are in Part II, §A0.*
 
@@ -357,6 +357,10 @@ are no longer true:
 - F6's bound "the pre-registered replication with cost (kit 40, §5.38) is running". F6 is now marked "not replicated by kit 40".
 
 Added: F10; the kit 40 results in §5.38; R4's conclusion; the five-seed spread in §7.
+
+**Change of 02.12.2026, later the same day.** The post-hoc follow-up C1–C3 is added to §5.38. It is marked exploratory, as its
+prereg says (PREREG_kit40_posthoc 885aa05f, RESULTS_kit40_posthoc 1ad918a8, output sha256 1a944e24…, recounted by the
+coordinator). Open point 15 now names what it narrowed. F10, F6 and every frozen kit 40 decision are unchanged.
 
 
 ## 3 The runs
@@ -1511,6 +1515,48 @@ output, run 1 (sha256 deedb728…), is the record, and the coordinator recounted
 - Hardware is confounded with seed.
 - Five seeds give only a rough spread.
 
+**Post-hoc follow-up C1–C3 (02.12.2026; exploratory — it decides nothing about kit 40).**
+
+Basis:
+- Three analyses of the stored kit 40 answers, pre-registered before any of these counts was computed (PREREG_kit40_posthoc,
+  symbolic-regression 885aa05f).
+- Results: RESULTS_kit40_posthoc (1ad918a8). Output sha256 1a944e24…, identical in four runs and in the coordinator's recount.
+- The aggregate kit 40 numbers were known when the prereg was written. Its readings only decide which follow-up candidate is
+  proposed.
+
+- **C1, agreement of the two arms as an abstain signal: not proposed.**
+  - On H the agreeing items are right in 0.861–0.986 of cases (only s46 ≥ 0.95, the registered bar), at a coverage of
+    0.844–0.894.
+  - On L nearly every error is an *agreeing* error: run35 18 of 21 wrong items, s45 37 of 41. Both arms read the same block, so a
+    misread fact sends both to the same wrong verdict.
+  - Agreement can flag where the verdict leaves its own block. It cannot flag a reading error.
+- **C2, the ledger family F2: the template hypothesis holds in part.**
+  - Omitted facts grow with the number of facts per sentence: pooled 5/505 = 0.010, 89/670 = 0.133 and 186/585 = 0.318 for one,
+    two and three facts. r1 < r3 holds in 5 of 5 seeds.
+  - The registered second prediction, more omissions than inventions over the block, fails: 267 against 1,191. Beyond the prereg,
+    the inventions are almost all on stray lines of runaway answers that hit the token budget: 733 of 735 in two items of 35-S43,
+    394 of 410 in one item of s45. On the sentence lines themselves, omissions exceed inventions in 5 of 5 seeds.
+  - F4's two-fact sentences joined by ", and" lose 0.014 of their facts, F2's two-fact sentences 0.133. **The number of facts per
+    sentence alone does not explain F2; its construction (a topic header and a semicolon list) matters too.**
+  - In 62 of the 70 worlds where arm 1 was right on L and wrong on H, the H block omits at least one fact.
+- **C3, s45's literal gap: narrow.**
+  - All 97 of s45's literal sentence errors are polarity substitutions, in 3 of the sampler's 27 sentence templates. All three
+    use the bare verb "opposes": 68/68, 18/18 and 11/11.
+  - Beyond the prereg: every one is read as `pos` instead of `neg`. The other negative wordings ("evidence opposing", "gives
+    evidence against", "speaks against") are read right, 0 errors in 201 sentences. run35 makes the same flip on the first of the
+    three templates (35/68).
+  - The verb does not occur as a kollektiv fact in the kit 35 training rows. The 58 occurrences in the logic split are all another
+    package's line "the measurement eN opposes it".
+  - That s45 maps an unseen negation verb to the default polarity is a **hypothesis** from these counts. No intervention tested
+    it. The training loss does not show it: s45's final train_loss is 0.02838 (sft) and 0.05579 (logic), against 0.02877 /
+    0.05598 for s44 and 0.03031 / 0.0494 for s46 (RESEARCH_kit40_after §1).
+
+What follows for the remaining candidates:
+- The clause splitter (candidate 5) and multi-fact render rows with a held-out construction (candidate 7) are proposed with F2 as
+  their target.
+- A seed-selection rule (candidate 8) would need a literal validation set with *unseen* verbs of negation. A set built from the
+  training render table would pass s45.
+
 ## 6 Open points
 
 1. **Reading unseen phrasings** — solved for this seed's test phrasings by run 19 (§5.11). Still open: the held-out phrasings come from
@@ -1559,10 +1605,13 @@ output, run 1 (sha256 deedb728…), is the record, and the coordinator recounted
 14. **Knowledge outside the weights** (§5.33): settled for this project — facts come from retrieval. Open only where no prompt context
     is possible; there the store's forgetting and provenance would matter, and its provenance readout and edit preview are not yet in
     `vi_mcp/knn_lm.py`. A symbolic provenance check of free-text answers is not built (I4M, §5.33).
-15. **The locked evaluation** (§5.38) is scored, and it leaves three things open:
-    - why seed 45 reads the literal prose worse (87/160 exact facts);
-    - why the ledger family F2 breaks three seeds;
-    - whether the Facts block's unfaithfulness on H can be trained away.
+15. **The locked evaluation** (§5.38) is scored, and it leaves three things open. The post-hoc follow-up C1–C3 (§5.38, exploratory)
+    narrows the first two:
+    - why seed 45 reads the literal prose worse (87/160 exact facts). All its literal errors read the unseen verb "opposes" as
+      support; that the cause is the unseen verb is a hypothesis;
+    - why the ledger family F2 breaks three seeds. Omissions grow with the facts per sentence, and the construction matters
+      beyond the count;
+    - whether the Facts block's unfaithfulness on H can be trained away (candidate 6, counterfactual-block rows, not run).
 
     F6 did not become a pre-registered result. A scorer that refuses to run without its solver is on RESULTS_kit40's open list.
 
