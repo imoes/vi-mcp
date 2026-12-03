@@ -14,7 +14,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir -p dist "$work/src/vi_mcp/rules" "$work/src/clingo_object" "$work/src/hook"
 cp vi_mcp/*.py "$work/src/vi_mcp/"
-cp vi_mcp/rules/*.lp "$work/src/vi_mcp/rules/"  # Z13 stage A: the inventory rules (clingo), package data
+cp vi_mcp/rules/*.lp vi_mcp/rules/*.json "$work/src/vi_mcp/rules/"  # Z13 stage A: the inventory rules (clingo), package data
 cp clingo_object/*.py "$work/src/clingo_object/"
 cp hook/vi_hook.py "$work/src/hook/"
 cp deploy/windows/install.ps1 deploy/windows/uninstall.ps1 deploy/windows/vi-mcp.cmd deploy/windows/vi-mcp-server.cmd deploy/windows/vi-p2p.cmd LICENSE "$work/src/"

@@ -11,7 +11,7 @@ install -d "$r/DEBIAN" "$r/usr/lib/python3/dist-packages/vi_mcp" "$r/usr/lib/pyt
            "$r/usr/share/doc/vi-mcp/docs" "$r/usr/share/vi-mcp/hook"
 install -m 0644 vi_mcp/*.py "$r/usr/lib/python3/dist-packages/vi_mcp/"
 install -d "$r/usr/lib/python3/dist-packages/vi_mcp/rules"  # Z13 stage A: the inventory rules (clingo), package data
-install -m 0644 vi_mcp/rules/*.lp "$r/usr/lib/python3/dist-packages/vi_mcp/rules/"
+install -m 0644 vi_mcp/rules/*.lp vi_mcp/rules/*.json "$r/usr/lib/python3/dist-packages/vi_mcp/rules/"
 install -m 0644 clingo_object/*.py "$r/usr/lib/python3/dist-packages/clingo_object/"  # 0.63.0: the language core vi_mcp.logic uses
 install -m 0755 deploy/debian/vi-mcp.sh "$r/usr/bin/vi-mcp"
 install -m 0644 deploy/debian/vi-mcp.service "$r/lib/systemd/system/vi-mcp.service"
