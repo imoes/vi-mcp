@@ -3,6 +3,32 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
+## Unreleased — the VI logic path: an inventory question answered by rules inside vi_machine (off by default)
+
+### What is new
+
+- **`vi_machine` instruction `ask.inventory QUESTION`** (config `logic_path`, default `off`; PLAN_VI_LOGIC_PATH, the coordinator's OK of
+  03.12.2026):
+  - The question becomes one goal atom in Z13-2's grammar. A translator chosen by `logic_translator` writes it:
+    - `parser` (default): the Z13-2 templates;
+    - `large`: the server's model, unmeasured on production phrasing, said in every reply;
+    - `small`: refused by name.
+    There is no fallback between translators.
+  - clingo answers over the facts of the inventory pages the asker may see.
+  - The reply carries exactly one named state, a value only when `answered`, and the derivation: every answer element and coverage count names its pages.
+  - The page set is pinned by one digest in the machine, so an answer is reproducible from the machine's state hash. A changed page set is `incomplete`/`world_changed` until `payload.refresh: true`.
+  - `vi_stats` E shows the switch, the translator and the states per day.
+- **Evidence (gate d1, docs/RESULT_LOGIC_GATE_D1.md):**
+  - The ported parser's goals for the 490 frozen Z13-2 test items are byte-identical to parser M's (sha256 9b87d15d…; RESULT_Z3F_Z13: 490/490 exact, 0 wrong).
+  - End to end over the frozen knowledge base: 486 right, 4 named `both` (contradicted pages, whose raw answer equals the reference), 0 wrong.
+
+### What is still missing
+
+- **Real questions are not template questions.** The parser matched 0 of the 7 type-cue questions among 226 logged searches (24.11–01.12.2026, production copy, counts only); each is `no_template_match`.
+- The Z13 production gate (PLAN_Z13_IN_VI §8a) is "not decided": 0 candidates in 67 checked searches over two days.
+- So the path stays off. It is not reached by `vi_recall`.
+- Free language through a model and learned relevance stay out: there is no positive evidence for either.
+
 ## 0.76.0 — 2026-12-02 — knowledge linked to the episode it was learned in; meaning search uses the current text
 
 ### What was fixed

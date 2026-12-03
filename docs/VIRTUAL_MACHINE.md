@@ -84,6 +84,37 @@ attempts. Saved machine rules are included during both checking and final execut
 answers, world, revision and execution receipt are retained. Generated code cannot write the world. Only explicit VIL instructions
 change it. A model call racing with a world change is refused at commit, rather than returning an answer under a different revision.
 
+## Ask the inventory: the VI logic path (off by default)
+
+```python
+vi_machine(action="execute", name="ops", instruction="ask.inventory How many guests does the Proxmox node node1 list?")
+# state: answered, value: 3, goal: goal(count_guests,"node1",none).,
+# why: [[guest, page id], …], cov_why: [[kind, …, page id], …], pin: {digest, pages}, translator: parser, caveat: …
+```
+
+With config `logic_path: on`, `ask.inventory QUESTION` runs the path PLAN_VI_LOGIC_PATH describes:
+
+1. A translator (`logic_translator`) writes one goal atom in Z13-2's grammar:
+   - `parser`, the default: the Z13-2 question templates;
+   - `large`: the server's model, unmeasured on production phrasing;
+   - `small`: refused by name.
+   Every translator's output is checked by `inventory_rules.parse_goal`. There is no fallback from one translator to another.
+2. `inventory_facts` builds the facts of the `label:kb-inventar` pages the asker may see.
+3. clingo applies `vi_mcp/rules/inventory.lp`, a fixed rule set that `def.rule` cannot change.
+4. The reply has exactly one state:
+   - `answered`, `incomplete`, `both`, `unknown_entity`, `ambiguous_entity`, `no_goal`, `invalid`, `translator_unavailable` or `off`;
+   - a value only when `answered`;
+   - a `reason` for every other state.
+   - An answer without its derivation is not returned.
+
+The page contents are not copied into the world: they would not fit a machine state. Instead the machine pins the page set with one
+digest over every visible (page id, content sha256) pair, and the pin is part of the state hash. A later question against a changed
+set is `incomplete` with reason `world_changed`; `payload: {"refresh": true}` pins the current set, like a repeated `import`.
+
+Gate d1 (docs/RESULT_LOGIC_GATE_D1.md): the ported parser reproduces parser M byte for byte on the 490 frozen Z13-2 test items, with
+490/490 exact goals and 0 wrong. Real questions are rarely template questions: 0 of 7 type-cue searches in a week of production
+searches matched, so the path stays off until the Z13 gate has passed.
+
 ## Teach the model to program the machine
 
 ```python
