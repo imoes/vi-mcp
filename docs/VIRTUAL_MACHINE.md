@@ -88,7 +88,7 @@ change it. A model call racing with a world change is refused at commit, rather 
 
 ```python
 vi_machine(action="execute", name="ops", instruction="ask.inventory How many guests does the Proxmox node node1 list?")
-# state: answered, value: 3, goal: goal(count_guests,"node1",none).,
+# state: answered, value: <the count>, goal: goal(count_guests,"node1",none).,
 # why: [[guest, page id], …], cov_why: [[kind, …, page id], …], pin: {digest, pages}, translator: parser, caveat: …
 ```
 
