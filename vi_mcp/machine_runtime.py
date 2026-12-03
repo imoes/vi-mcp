@@ -21,8 +21,12 @@ def defaults():
 
 def validate_world(world, max_objects):
     if not isinstance(world, dict) or not {"objects", "rules"}.issubset(world) or set(world) - {
-            "objects", "rules", "imports", "context", "context_dropped", "runtime", "loop"}:
+            "objects", "rules", "imports", "context", "context_dropped", "runtime", "loop", "inventory_pin"}:
         raise ValueError("invalid complete instance world")
+    pin = world.get("inventory_pin")  # the VI logic path's pinned inventory page set (inventory_logic.pin)
+    if pin is not None and (not isinstance(pin, dict) or set(pin) != {"digest", "pages"} or not isinstance(pin["digest"], str)
+                            or not isinstance(pin["pages"], int)):
+        raise ValueError("invalid inventory pin")
     world = copy.deepcopy(world)
     for key, value in defaults().items():
         world.setdefault(key, value)

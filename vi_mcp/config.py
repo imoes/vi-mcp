@@ -20,6 +20,8 @@ Path: $VI_MCP_CONFIG or ~/.config/vi-mcp/config.json. Content:
     "inventory_rules": "off",                              the inventory rule path beside vi_recall (Z13 stage A; off | shadow — shadow runs and logs it, the caller's answer stays the same)
     "inventory_rules_daily_max": 50,                       with shadow: at most this many model calls per UTC day and server (Z13 stage A)
     "inventory_rules_share": 1.0,                          with shadow: the share of candidate questions that are run while under the cap (Z13 stage A)
+    "logic_path": "off",                                   vi_machine ask.inventory: question → goal atom → facts → clingo → answer with its derivation (off | on; off until the Z13 gate)
+    "logic_translator": "parser",                          with logic_path on: parser (the Z13-2 templates, measured) | large (the server's model, unmeasured on production phrasing) | small (refused: no endpoint)
     "llm":   {"url": "https://host/qwen/v1/chat/completions", "token": "", "model": ""}  optional (stage 4, during sleep)
     "plugins": true,                                       serve the client integration under /plugins (0.71.0; false = 404)
     "public_url": "https://host/vi-mcp"                    optional: the URL clients see in front of /plugins and /mcp (0.71.0)
@@ -176,6 +178,8 @@ class Config:
     inventory_rules: str = "off"  # Z13 stage A: inventory_shadow.MODE — off | shadow
     inventory_rules_daily_max: int = 50  # Z13 stage A: inventory_shadow.DAILY_MAX — model calls per UTC day and server
     inventory_rules_share: float = 1.0  # Z13 stage A: inventory_shadow.SHARE — share of candidates run while under the cap
+    logic_path: str = "off"  # VI logic path: machine ask.inventory (inventory_logic.MODE) — off | on
+    logic_translator: str = "parser"  # VI logic path: inventory_translate name — parser | large | small (small is refused by name)
     archive_days: dict[str, int] = field(default_factory=dict)
     p2p: dict = field(default_factory=dict)
     reviewer_prompt: str | None = None
@@ -266,6 +270,10 @@ def load(p: Path | None = None) -> Config:
         k.inventory_rules_share = min(1.0, max(0.0, float(raw.get("inventory_rules_share", 1.0))))
     except (TypeError, ValueError):
         k.inventory_rules_share = 1.0
+    # VI logic path: on only when asked for by name; the translator is kept as written (an unknown one is refused by name at use, not
+    # replaced silently by another)
+    k.logic_path = "on" if str(raw.get("logic_path", "off")).strip().lower() == "on" else "off"
+    k.logic_translator = str(raw.get("logic_translator", "parser")).strip().lower() or "parser"
     k.p2p = raw.get("p2p") or {}
     k.reviewer_prompt = raw.get("reviewer_prompt")
     k.archive_days = {a: int(t) for a, t in (raw.get("archive_days") or {}).items()}

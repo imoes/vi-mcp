@@ -182,12 +182,51 @@ def _receipt(o, instruction, result):
     return rid
 
 
+INVENTORY_ACT = re.compile(r"\s*ask\.inventory\b", re.I)
+
+
+def _ask_inventory(owner: str, name: str, args: dict) -> dict:
+    """VI logic path (inventory_logic): ask.inventory QUESTION. The pages are read and a model (translator large) is called outside
+    g.lock; the receipt commits only if the machine's revision is unchanged, like `answer`."""
+    from . import inventory_logic
+    payload = args.get("payload") or {}
+    if not isinstance(payload, dict) or set(payload) - {"refresh", "question"}:
+        raise ValueError("ask.inventory accepts payload.refresh and payload.question only")
+    instruction = str(args.get("instruction") or "")
+    q = (instruction[INVENTORY_ACT.match(instruction).end():].strip() or str(payload.get("question") or "")).strip()
+    if not q or len(q) > 2000:
+        raise ValueError("ask.inventory needs a question of 1–2000 characters")
+    with g.lock:
+        o = _load(owner, name)
+        if args.get("expected_revision") is not None and args["expected_revision"] != o.data["revision"]:
+            raise ValueError("stale revision")
+        revision, pinned = o.data["revision"], o.data["state"].get("inventory_pin")
+    model = None
+    if inventory_logic.TRANSLATOR == "large":
+        from . import inventory_shadow
+        cfg = inventory_shadow.server_model()
+        model = inventory_shadow.model_client(cfg) if cfg else None
+    result, new_pin = inventory_logic.ask(owner, q, pinned, refresh=bool(payload.get("refresh")), call=model)
+    with g.lock:
+        o = _load(owner, name)
+        if o.data["revision"] != revision:
+            raise ValueError("machine changed while the question was answered; retry")
+        state = o.data["state"]
+        if new_pin is not None:
+            state["inventory_pin"] = new_pin
+        rid = _receipt(o, "ask.inventory " + q, result)
+        _save(o, "VIL ask.inventory")
+        return {**result, "receipt": rid, "revision": o.data["revision"], "state_hash": state_hash(state), "contract": CONTRACT}
+
+
 def call(owner: str, args: dict) -> dict:
     """Atomic machine transition. expected_revision prevents stale writers; all named states are private to the owner."""
     if not owner or owner == g.OPEN_INSTANCE:
         raise ValueError("a machine needs an authenticated instance")
     name = _name(args.get("name") or "default")
     action = args.get("action") or "status"
+    if action == "execute" and INVENTORY_ACT.match(str(args.get("instruction") or "")):
+        return _ask_inventory(owner, name, args)
     with g.lock:
         if action == "create":
             payload = args.get("payload") or {}

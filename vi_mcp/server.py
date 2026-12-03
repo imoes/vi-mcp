@@ -515,6 +515,9 @@ def build(k: config.Config) -> list[Server]:
     inventory_shadow.MODE, inventory_shadow.DAILY_MAX, inventory_shadow.SHARE = (k.inventory_rules, k.inventory_rules_daily_max,
                                                                                  k.inventory_rules_share)
     log(inventory_shadow.line().strip())
+    from . import inventory_logic  # VI logic path: vi_machine ask.inventory, off until the Z13 gate
+    inventory_logic.MODE, inventory_logic.TRANSLATOR = k.logic_path, k.logic_translator
+    log(inventory_logic.line().strip())
     anchor.record_mode()
     log(anchor.line().strip())  # the switch and its gate at every start: "gate passed, switch still off" is not forgotten
     guard = intuition.order_guard()  # Z7g: a tripped guardrail keeps the shuffle off across restarts, and says so
