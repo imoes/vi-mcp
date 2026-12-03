@@ -11,28 +11,25 @@ The templates are 18bf5d1a…. Only counts and hashes are reported here.
   same as parser M's `test_M.jsonl` (RESULT_Z3F_Z13 §1).
 - So the port reproduces parser M: 490/490 exact, 0 wrong goals.
 
-## End to end (descriptive): 486 right, 4 `both`, 0 wrong — the expected 490 is not reached, and why
+## End to end (descriptive): expectation NOT MET as written
 
-Expectation, fixed before the run: 490 right. Source: RESULT_Z13_2P.md:24 and DIARY_Z13_2.md:108.
+**The end-to-end expectation is NOT MET as written: 486 answered = reference, 4 returned as `both`, 0 wrong.**
+The expectation (490, fixed in the gate script before the run; RESULT_Z13_2P.md:24, DIARY_Z13_2.md:108) and the scorer stay unchanged.
 
 | outcome | n |
 |---|---|
-| right (answer and coverage equal to the reference) | 486 |
+| answered, equal to the reference (answer and coverage) | 486 |
 | `both` (named state, no value) | 4 |
 | wrong | 0 |
 
-What the 4 are (counts by type and reason; computed after the run, descriptive):
-- 2 × `agree`: raw state `answered`; the research's raw answer equals the reference. The package names them `both` with the reason
-  "the guest's own page and a node table name different nodes".
-- 2 × `node_os`: raw state `answered`; the raw answer equals the reference. The package names them `both` with the reason
-  "a host running the image is placed on two nodes".
+**Post hoc** (computed after the run, descriptive; it changes neither the expectation nor the scorer):
+- All 4 are contradictory pages:
+  - 2 × `agree`: "the guest's own page and a node table name different nodes";
+  - 2 × `node_os`: "a host running the image is placed on two nodes".
+- In all 4 the raw run state is `answered` and the raw value equals the reference.
+- The package returns the named `both`, the intended four-valued answer for contradicted pages (PLAN_Z13_IN_VI §4, since 0.75.0).
+- The research scorer (z13_2_solve.score) counted the raw value.
 
-Reading:
-- The research's score() counts an answered run whose answer matches as right, even when the pages contradict each other.
-- The package, by PLAN_Z13_IN_VI §4 since 0.75.0, never returns a value from contradicted pages. It names the state `both`.
-- So the gap of 4 comes from that deliberate named-state rule, not from wrong answers. No answer of the path disagrees with a reference.
-
-Named difference of this run (written in the gate script before the run):
-- Arm O fetched pages by mention from a production copy's page texts.
-- This gate has no page texts, because a new production copy needs the user's OK. It starts from all pages of the frozen knowledge base.
-- Hypothesis, not tested: with O's narrower page set, some of the 4 contradictions may not be seen.
+**Hypothesis, unmeasured:** arm O fetched pages by mention from a production copy's texts, while this gate starts from all pages of the
+frozen knowledge base, because it has no page texts and a new production copy needs the user's OK. O's narrower page set may not have
+seen some of these contradictions.
