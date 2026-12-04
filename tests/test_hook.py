@@ -253,3 +253,39 @@ def test_signal_feedback_asked_only_for_the_own_session_and_korrektur_still_huma
     assert post(other, {"art": "feedback_asked", "mcp_session_id": sid, "before_ids": ["0123"]}) == 404  # not its session
     assert post(tok, {"art": "feedback_asked", "mcp_session_id": sid, "before_ids": []}) == 400
     assert post(tok, {"art": "korrektur", "mcp_session_id": sid}) == 403  # the laptop instance is no human instance
+
+
+def test_calls_without_a_post_event_are_counted_by_class_and_reach_vi_stats(h, tmp_path):
+    """Z7 C0 (04.12.2026): the hook counts every before entry — consumed by its Post event, open at a Stop, late, never — with the
+    arm, tool class and hint kind, and classifies a never-consumed call from the session's own transcript (a CLASS only). At
+    SessionEnd the counts (never text) reach the server through vi_context and appear in vi_stats."""
+    from vi_mcp import hook_diag
+    for tid, cmd in (("t1", "ls"), ("t2", "rm -rf /tmp/x"), ("t3", "sleep 999")):
+        h.process(ev("PreToolUse", session="cc-d", tool_name="Bash", tool_input={"command": cmd}, tool_use_id=tid))
+    h.process(ev("PostToolUse", session="cc-d", tool_name="Bash", tool_input={"command": "ls"}, tool_use_id="t1", tool_response="a"))
+    h.process(ev("Stop", session="cc-d", stop_hook_active=True))  # t2 and t3 are open at this Stop
+    h.process(ev("PostToolUse", session="cc-d", tool_name="Bash", tool_input={"command": "sleep 999"}, tool_use_id="t3",
+                 tool_response="done"))  # late
+    transcript = tmp_path / "t.jsonl"
+    transcript.write_text(json.dumps({"message": {"role": "user", "content": [
+        {"type": "tool_result", "tool_use_id": "t2", "is_error": True,
+         "content": "Permission for this command was denied by the user. SECRET-PATH /home/x"}]}}) + "\n")
+    h.process(ev("SessionEnd", session="cc-d", transcript_path=str(transcript), reason="other"))
+    c = hook_diag.counts(1)
+    keys = list(c)
+    assert sum(n for k, n in c.items() if k.startswith("consumed|")) == 1
+    assert sum(n for k, n in c.items() if k.startswith("late|")) == 1
+    assert sum(n for k, n in c.items() if k.startswith("open_at_stop|")) == 2
+    never = [k for k in keys if k.startswith("never|")]
+    assert len(never) == 1 and never[0].endswith("|denied_permission") and "|shell|" in never[0]
+    assert not any("SECRET" in k or "/home" in k or "rm -rf" in k for k in keys)  # counts and classes only
+    assert not list((tmp_path / "hook" / "vorher").glob("*.json"))  # nothing left behind for this session
+    line = hook_diag.line(1)
+    assert "consumed 1, late 1, never 1" in line and "denied_permission 1" in line and "open at a Stop 2" in line
+
+
+def test_a_diag_that_is_not_counts_is_refused(gd):
+    from vi_mcp import hook_diag
+    assert hook_diag.store("a", {"schema": "x", "counts": {}}).startswith("diag refused")
+    assert hook_diag.store("a", {"schema": "hook-diag-v1", "counts": {"free text|x": 3, "never|a|b|c|d|e|f": "many"}}).startswith(
+        "diag stored: 0")

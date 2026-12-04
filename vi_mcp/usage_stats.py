@@ -98,6 +98,8 @@ def cleanup() -> int:
     with g.lock:
         n = g.db().execute("DELETE FROM usage WHERE ts < ?", (bound,)).rowcount
         g.db().commit()
+    from . import hook_diag  # the hook diagnostic's counts follow the usage log's retention
+    hook_diag.cleanup(bound)
     return n
 
 
@@ -354,6 +356,8 @@ def report(days: float = 7) -> str:
     z.append("    " + metrics.coverage_line(metrics.outcome_coverage(24 * max(days, 30))))  # 0.74.0: what the effects never see
     z.append("    " + metrics.declared_line(metrics.declared_shapes(24 * days)))  # 0.74.0: declarations by shape, per instance
     z.append("    " + _pairing_line(days))  # 0.76.0: agent knowledge linked to the hook conversation it was learned in
+    from . import hook_diag  # Z7 C0: tool calls whose Post event never came, per arm and tool class, with the reason class
+    z.append("    " + hook_diag.line(days))
     oe = metrics.order_effect(24 * max(days, 30))  # Z7g
     guard = intuition.order_guard()
     z.append(f"    {oe['verdict']} · share now {intuition.ORDER_SHUFFLE:g}" + (f" — STOPPED by the guardrail {str(guard.get('at'))[:16]}" if guard else ""))

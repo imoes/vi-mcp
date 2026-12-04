@@ -465,6 +465,115 @@ def finish(claude_session: str) -> None:
     remove_entry("rueckmeldung", claude_session)
 
 
+# ── Diagnostic: tool calls without a Post event (Z7 C0, 04.12.2026) ───────────
+# Held-back shell actions ended without an outcome (ok:unknown) more often than shown ones. Claude Code fires no PostToolUse/Failure
+# for a call denied by a permission prompt, a deny rule or another PreToolUse hook, nor for a running tool cancelled with Esc
+# (hooks reference, code.claude.com/docs/en/hooks.md: PostToolUseFailure "Permission denials fire PreToolUse but not this event";
+# "Cancelling a running tool does not fire this hook"). So every before entry is counted: consumed by its Post event, still open at a
+# Stop (flagged; a later Post counts as late) or never (left at SessionEnd). What became of a never-consumed call is read from the
+# session's own transcript on this machine — its tool_result for that tool_use_id, as a CLASS only (the transcript format is not a
+# documented interface: an unreadable one is its own class). Only counts leave this machine, through vi_context.
+SHELL_TOOLS = ("Bash", "PowerShell")
+DIAG_AGE = ((10, "<10s"), (60, "<60s"), (600, "<10min"))
+
+
+def _bucket(x: float | None, cuts) -> str:
+    if x is None:
+        return "?"
+    return next((name for lim, name in cuts if x < lim), "≥" + cuts[-1][1].lstrip("<"))
+
+
+def _diag_fields(e: dict, name: str, v: dict, t_call: float) -> dict:
+    z = v.get("zugriff") or {}
+    held = z.get("zurueckgehalten", z.get("held_back"))
+    return {"session": e.get("session_id"), "t_pre": t_call, "tool_class": "shell" if name in SHELL_TOOLS else "other",
+            "arm": "not_eligible" if held is None else ("held_back" if held else "shown"),
+            "hold_p": z.get("haltewahrscheinlichkeit", z.get("hold_probability")),
+            "hint_kind": "deny_from_memory" if v.get("antwort") is not None else ("context" if v.get("hinweise") else "none"),
+            "before_s": round(time.time() - t_call, 3)}
+
+
+def _key(v: dict, outcome: str, cls: str = "") -> str:
+    """One class combination, joined — counts are kept per combination (84's spec: a–g)."""
+    return "|".join([outcome, v.get("arm") or "?", v.get("tool_class") or "?", v.get("hint_kind") or "?",
+                     _bucket(v.get("before_s"), ((0.5, "<0.5s"), (2, "<2s"))), v.get("before_failed") or "before_ok", cls])
+
+
+def diag_count(claude_session: str, v: dict, outcome: str, cls: str = "") -> None:
+    st = read("diag", claude_session) or {}
+    k = _key(v, outcome, cls)
+    st[k] = st.get(k, 0) + 1
+    write("diag", claude_session, st)
+
+
+def _open_entries(claude_session: str) -> list[tuple[str, dict]]:
+    d = STATE / "vorher"
+    out = []
+    for f in (d.glob("*.json") if d.exists() else []):
+        try:
+            v = json.loads(f.read_text())
+        except (OSError, json.JSONDecodeError):
+            continue
+        if v.get("session") == claude_session:
+            out.append((f.stem, v))
+    return out
+
+
+def diag_stop(e: dict) -> None:
+    """Stop: an entry still open now is flagged and counted once as open at a Stop (its age bucketed); a later Post counts it late."""
+    for tid, v in _open_entries(e["session_id"]):
+        if not v.get("open_at_stop"):
+            diag_count(e["session_id"], v, "open_at_stop", _bucket(time.time() - (v.get("t_pre") or time.time()), DIAG_AGE))
+            write("vorher", tid, {**v, "open_at_stop": time.time()})
+
+
+def _transcript_classes(path: str | None, ids: set) -> dict:
+    """tool_use_id → class of its tool_result in the session transcript (counts leave, text never does)."""
+    if not ids:
+        return {}
+    found: dict[str, str] = {}
+    try:
+        with open(path or "", encoding="utf-8", errors="replace") as f:
+            for line in f:
+                if "tool_result" not in line or not any(i in line for i in ids):
+                    continue
+                try:
+                    r = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                for b in ((r.get("message") or {}).get("content") or []) if isinstance(r.get("message"), dict) else []:
+                    if not (isinstance(b, dict) and b.get("type") == "tool_result" and b.get("tool_use_id") in ids):
+                        continue
+                    t = b.get("content")
+                    t = (t if isinstance(t, str) else json.dumps(t, ensure_ascii=False)).lower()
+                    found[b["tool_use_id"]] = (
+                        "result_ok_no_post" if not b.get("is_error") else
+                        "denied_permission" if ("permission" in t and "denied" in t) or "doesn't want to proceed" in t else
+                        "denied_hook" if "hook" in t and ("denied" in t or "blocked" in t) else
+                        "interrupted" if "interrupt" in t else
+                        "timeout" if "timed out" in t else
+                        "tool_use_error" if t.startswith("<tool_use_error>") else "error_other")
+    except OSError:
+        return {i: "transcript_unreadable" for i in ids}
+    return {i: found.get(i, "no_result") for i in ids}
+
+
+def diag_session_end(e: dict) -> None:
+    """SessionEnd: entries never consumed are counted (with their transcript class) and removed; all counts of the session go to the
+    server in one vi_context call (counts only) — SessionEnd has little time, so the call is short and its failure only logged."""
+    entries = _open_entries(e["session_id"])
+    classes = _transcript_classes(e.get("transcript_path"), {tid for tid, _v in entries})
+    for tid, v in entries:
+        diag_count(e["session_id"], v, "never", classes.get(tid, "no_result"))
+        remove_entry("vorher", tid)
+    counts = read("diag", e["session_id"]) or {}
+    remove_entry("diag", e["session_id"])
+    if counts:
+        global TIMEOUT
+        TIMEOUT = min(TIMEOUT, 1.0)
+        call_tool(e["session_id"], e.get("cwd"), "vi_context", {"diag": {"schema": "hook-diag-v1", "counts": counts}}, raw=True)
+
+
 # ── Events ────────────────────────────────────────────────────────────────────
 
 def _result_text(answer) -> str:
@@ -481,11 +590,17 @@ def before_tool(e: dict) -> dict | None:
     read_only = read_only_hint(tool_name)
     if read_only is not None:
         notify["read_only"] = read_only
-    v = call_tool(e["session_id"], e.get("cwd"), "vi_before", notify)
+    t_call = time.time()
+    try:
+        v = call_tool(e["session_id"], e.get("cwd"), "vi_before", notify)
+    except Outage as ex:
+        if e.get("tool_use_id"):  # diagnostic (Z7 C0): an entry whose vi_before failed, named as such, then the outage as before
+            write("vorher", e["tool_use_id"], {**_diag_fields(e, name, {}, t_call), "before_failed": "timeout" if "timed out" in str(ex).lower() else "error"})
+        raise
     shown = shown_ids(v) if v.get("hinweise") and (v.get("zugriff") or {}).get("nudge") != "off" else []  # 0.71.0
     if e.get("tool_use_id"):
         write("vorher", e["tool_use_id"], {"vorher_id": v.get("vorher_id"), "t0": time.time(), "tool": name, "args": v.get("args", args),
-                                           "shown": shown})
+                                           "shown": shown, **_diag_fields(e, name, v, t_call)})
     if v.get("antwort") is not None:
         reason = (f"[VI memory] The same request was answered {v.get('antwort_alter_s')} s ago (valid for "
                  f"{v.get('antwort_ttl_s')} s); here is the remembered answer instead of a new call. Force a fresh call: "
@@ -504,6 +619,8 @@ def after_tool(e: dict, ok: bool) -> dict | None:
     name, server = tool_parts(tool_name)
     v = read("vorher", e.get("tool_use_id") or "") or {}
     remove_entry("vorher", e.get("tool_use_id") or "")
+    if v.get("session"):
+        diag_count(v["session"], v, "late" if v.get("open_at_stop") else "consumed")
     # duration: measured by Claude Code (duration_ms, without permission prompts and PreToolUse hooks), else own timing
     duration = e.get("duration_ms")
     notify = {"tool": name, "args": v.get("args", sanitize(e.get("tool_input") or {}, MAX_ARG_MCP if server else MAX_ARG_BUILTIN)), "ok": ok,
@@ -616,11 +733,19 @@ def process(e: dict) -> dict | None:
             log_output(f"UserPromptSubmit signal: {ex}")
         return {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": ctx}} if ctx else None
     if event == "SessionEnd":
+        try:
+            diag_session_end(e)
+        except Exception as ex:  # noqa: BLE001 — the diagnostic must never cost the session's end
+            log_output(f"diag at SessionEnd: {type(ex).__name__}: {ex}")
         finish(e["session_id"])
         return None
     if event == "SessionStart":
         return session_start(e)
     if event == "Stop":  # 0.70.12: one block carries both duties (a second block would never come: stop_hook_active)
+        try:
+            diag_stop(e)
+        except Exception as ex:  # noqa: BLE001 — never costs the round
+            log_output(f"diag at Stop: {type(ex).__name__}: {ex}")
         duty, feedback = status_duty(e), feedback_request(e)
         reasons = [r for r in (duty, feedback and feedback["reason"]) if r]
         return {"decision": "block", "reason": "\n".join(reasons)} if reasons else None

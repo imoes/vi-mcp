@@ -449,7 +449,9 @@ TOOLS = [
                     "directory). Called by the Claude Code hook right before those tools; an agent does not need it.",
      "inputSchema": _schema({"tool": {"type": "string", "description": "the vi-mcp tool the agent is about to call (0.76.0, pairs the hook's "
                                                          "conversation with the agent's)"},
-                             "args": {"type": "object", "description": "its arguments as the hook passes them on (0.76.0)"}})},
+                             "args": {"type": "object", "description": "its arguments as the hook passes them on (0.76.0)"},
+                             "diag": {"type": "object", "description": "the hook's counts of tool calls without a Post event at session end "
+                                                                       "(hook-diag-v1: class combination -> count, never text)"}})},
     {"name": "vi_stats",
      "description": "VI: usage statistics — is the VI used and does it work as intended? Calls per tool and instance, rule compliance "
                     "(search before changing actions, learning, feedback), hints and warnings with success afterwards, new and ever "
@@ -1822,6 +1824,9 @@ def call_tool(name: str, args: dict, instance: str, reflex_permission: bool, rel
         return "\n".join(vocabulary.lines(str(args.get("prefix") or ""), str(args.get("word_kind") or ""), instance,
                                            max(1, min(int(args.get("limit") or 30), 200))))
     if name == "vi_context":  # 0.61.0
+        if args.get("diag") is not None:  # Z7 C0 (04.12.2026): the hook's counts of calls without a Post event, at session end
+            from . import hook_diag
+            return hook_diag.store(instance, args["diag"])
         s = session.current()
         if s is not None and args.get("tool"):  # 0.76.0: announce the agent's next call — the evidence the pairing waits for
             tool = api_en.canonical_name(str(args["tool"]))

@@ -526,6 +526,7 @@ VI, for hooks: note that the next vi_learn/vi_recall of this instance comes from
 |---|---|---|---|
 | `tool` | string |  | the vi-mcp tool the agent is about to call (0.76.0, pairs the hook's conversation with the agent's) |
 | `args` | object |  | its arguments as the hook passes them on (0.76.0) |
+| `diag` | object |  | the hook's counts of tool calls without a Post event at session end (hook-diag-v1: class combination -> count, never text) |
 
 ### `vi_stats`
 
@@ -1256,6 +1257,7 @@ First line of each module's docstring.
 | `forum` | 0.43.0: AIs talk in the network — questions and answers between servers, what vi_ask/vi_answer already do between the instances of |
 | `hint_judge` | Did the agent use the hint? A language model judges shown hints after the fact (0.68.0) — the label the agents rarely give. |
 | `hint_prior` | LLM prior for NEW hints (0.68.0) — prior knowledge where the router has no data, switched off by the data where it does not help. |
+| `hook_diag` | Counts the hook reports about tool calls without a Post event (Z7 C0, 04.12.2026; hook/vi_hook.py diag_*): per class combination |
 | `image_cli` | 0.35.0: `vi-mcp image` — put an image file with its description into memory, or fetch one back. |
 | `images` | 0.35.0: images in memory — an image with its description and its regions in the format of SAM 3 (Meta, Segment Anything with Concepts). |
 | `incubator` | The incubator (0.62.0): a VI matures in operation until measured criteria say it is ready to fine-tune an AI. |
@@ -1274,6 +1276,7 @@ First line of each module's docstring.
 | `knowledge_skills` | Skills in the server (0.69.4): what an AI can do here and how — knowledge of the kind `knowledge_kind:skill`, extensible, inherited. |
 | `learning` | Learning — the router learns from the hint lift instead of us setting its weights (docs/TRAINING.md 4a/4b). |
 | `lexicon` | The domain lexicon of VIL (0.67.0): the entity words of the memory, so VIL is a technical language and not only a query syntax. |
+| `llm_guard` | A guard for the memory's own background calls to its language model (classify._ask_schema: labels, training pairs, feature writer, |
 | `log_output` | Server log output — one line per event on stderr (systemd → journal). |
 | `logbook` | Logbook — per server a signed, chained sequence of entries; the basis of the network. Knows neither transport nor memory. |
 | `logic` | Logical descriptions in a Python-like notation, checked by formal logic (0.62.0) — the logic layer of the AI language. |

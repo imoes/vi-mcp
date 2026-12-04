@@ -31,6 +31,30 @@ Linked from [README.md](README.md).
   it reads every experience of the window from the database. Found by the Z7 strand (C1, 04.12.2026). Test:
   `test_the_error_hint_effect_reads_every_experience_not_a_ranked_cut`, which fails on the old code.
 
+### What is new
+
+- **The hook counts tool calls whose Post event never came, and why** (the Z7 strand's C0, 04.12.2026).
+  - Background: held-back shell actions of the coding agent ended without an outcome more often than shown ones (+6.69 points
+    [+3.35, +10.03], reproduced by the coordinator).
+  - Claude Code fires no Post event for a call denied by a permission prompt, a deny rule or another PreToolUse hook, nor for a
+    running tool cancelled with Esc (hooks reference, code.claude.com/docs/en/hooks.md).
+  - The hook now counts each call as one of:
+    - consumed by its Post event;
+    - open at a Stop;
+    - late, when its Post event came after that Stop;
+    - never.
+  - Each count carries the hold-back arm, the tool class (shell or other), the hint kind (context, a remembered answer or none),
+    the vi_before latency and whether vi_before failed.
+  - A never-consumed call is classified from the session's own transcript on the client machine: permission denied, hook deny,
+    interrupted, timeout, tool error, result present without a Post event, or no result.
+    - Only the class is kept.
+    - The transcript format is not a documented interface; an unreadable one is its own class.
+  - At session end the counts reach the server through `vi_context`. It stores them in table `hook_diag` with the usage log's
+    retention, and `vi_stats` C shows them per arm and tool class.
+  - It needs the hook of this release.
+  - Tests: three shell calls (consumed, denied, consumed late), a Stop, a transcript and a session end give the expected counts and
+    classes, and no text reaches the server.
+
 ### What has changed
 
 - **The error-hint effect is now measured as the Z7 strand specified (C2, 04.12.2026).**
