@@ -26,7 +26,10 @@ Linked from [README.md](README.md).
       shadow and says so in the start-up log and in `vi_stats` C.
   - `vi_stats` C shows the stage and the stage-S aggregate. `gate.as_json` gives the same aggregate: per τ in {0.02, 0.05, 0.10,
     0.15, 0.20}, shown pairs, would-remove pairs and declared use kept vs removed; the quantiles of `lower80`; the share of shown
-    pairs without a verdict; the ε pick's pairs apart (never gated, never in the τ counts). Counts only, never ids.
+    pairs without a verdict; the ε pick's pairs apart (never gated, never in the τ counts); per tool class (shell / other) the
+    pairs, the G1 passes per matched kind and the G3 count. Counts only, never ids.
+  - The hold-back coin is drawn on the ungated hint list, so it stays the same in both arms (PREREG_Z7H §2.3). A fully gated action of
+    the gate arm draws it like its control twin, with nothing to hold. Off and shadow are unchanged.
   - Switching it on is the user's decision.
 
 - **`vi_after` records whether the client received the `vi_before` answer** (`before_received`: yes, timeout or error).

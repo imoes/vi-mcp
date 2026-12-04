@@ -281,3 +281,39 @@ def test_the_order_shuffle_permutes_the_gated_list(gd, monkeypatch):
     assert z["order"]["ranked"] == z["gate"]["shown_ids"] and sorted(z["order"]["ranked"]) == sorted(z["shown"])
     assert not set(z["gate"]["gated_ids"]) & set(z["order"]["ranked"])
     assert {h.id for h in hs} >= set(z["shown"])
+
+
+def test_summary_counts_g1_kinds_and_g3_per_tool_class(gd):
+    """PREREG_Z7H §2.10 (b)/(c), 84: per tool class the pairs, G1 passes per matched kind and the G3 count — counts only."""
+    def unit(tc, cand):
+        d = {"before": {"shown": [v["id"] for v in cand], "gate": {"rule": "gate-v1", "stage": "shadow", "arm": "control", "tau": None,
+                                                                   "tool_class": tc, "cand": cand, "shown_ids": [], "gated_ids": None}},
+             "before_received": "yes"}
+        g.new_object("experience", "x", ["tool:Bash", "ok:yes"], d, instance="a")
+    unit("shell", [{"id": "insight:a", "g1": ["host", "program"], "lower80": 0.1, "g3": True},
+                   {"id": "insight:b", "g1": [], "lower80": 0.1, "g3": False}])
+    unit("other", [{"id": "insight:c", "g1": ["context", "skill"], "lower80": 0.1, "g3": False},
+                   {"id": "insight:d", "g1": ["error"], "lower80": 0.1, "g3": True}])
+    tc = gate.summary(1)["tool_class"]
+    assert tc["shell"] == {"pairs": 2, "g1_any": 1, "g1": {"host": 1, "error": 0, "program": 1, "context": 0, "other": 0}, "g3": 1}
+    assert tc["other"] == {"pairs": 2, "g1_any": 2, "g1": {"host": 0, "error": 1, "program": 0, "context": 1, "other": 1}, "g3": 1}
+    assert tc["unknown"]["pairs"] == 0
+
+
+def test_the_hold_back_coin_is_drawn_on_the_ungated_eligibility(gd, monkeypatch):
+    """PREREG_Z7H §2.3: the hold-back coin stays as it is in both arms — a fully gated action of the gate arm draws it too."""
+    _k("web1 has a reverse proxy", ["host:web1.example"])  # G1 only, no evidence → gated at τ 0.5
+    monkeypatch.setattr(gate, "STAGE", "randomised")
+    monkeypatch.setattr(gate, "TAU", 0.5)
+    monkeypatch.setattr(gate, "arm", lambda conv, stage: "gate")
+    monkeypatch.setattr(intuition, "HOLD_BACK", 0.2)
+    import vi_mcp.learning as learning
+    monkeypatch.setattr(learning, "EPSILON", 0.0)
+    draws = []
+    real = random.random
+    monkeypatch.setattr(random, "random", lambda: draws.append(1) or 0.99)
+    z = _before("ssh web1.example uptime", "c-hold")["zugriff"]
+    monkeypatch.setattr(random, "random", real)
+    assert z["shown"] == [] and z["gate"]["gated_ids"] and z["gate"]["shown_ids"] == []
+    assert draws and z["hold_probability"] == 0.2 and z["held_back"] == []  # the coin was drawn; nothing was there to hold
+    assert z["gate"]["tool_class"] == "shell"

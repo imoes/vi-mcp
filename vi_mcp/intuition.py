@@ -424,7 +424,10 @@ def before(tool: str, args: dict, instance: str | None = None, is_read_only: boo
     # this coin flip makes "with hints" against "without" causal: hints appear on hard actions, so comparing actions with and without
     # them mixes the effect with the difficulty (matched lift −1 point, 12.11.2026, not interpretable). The answer does not say it —
     # the agent would act differently; the experience records what was held back (vorher.zurueckgehalten).
-    eligible = bool(shown_obj)
+    # Z7i (L2): the coin is drawn on the UNGATED eligibility — PREREG_Z7H §2.3 "the action hold-back and its coin stay as they are in
+    # both arms": a fully gated action of the gate arm draws it like its control twin (held: nothing). Off/shadow: unchanged, since
+    # there the places are the ungated ones
+    eligible = bool(regular[:HINT_BUDGET]) or exploration
     held: list[str] = []
     if eligible and HOLD_BACK > 0 and _random.random() < HOLD_BACK:
         held, shown_obj, exploration = [o.id for o in shown_obj], [], False

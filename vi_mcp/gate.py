@@ -17,7 +17,8 @@ hints shown are exactly those without the gate, and no random number is drawn); 
 "gate|<conversation>" < gate_share puts it in the arm "gate", else "control"; an action without a conversation is not gated (arm
 "no_conversation", counted). randomised needs gate_tau: without it the stage falls back to shadow, named in the log and in vi_stats.
 
-Logged on the action (data.before.gate): {rule, stage, arm, tau, cand: [{id, g1, lower80, g3}], shown_ids, gated_ids}
+Logged on the action (data.before.gate): {rule, stage, arm, tau, tool_class, cand: [{id, g1, lower80, g3}], shown_ids, gated_ids}
+  tool_class shell (intuition.SHELL_TOOLS) | other
   cand     the ungated places plus an ε pick (marked "pick": "epsilon"), so every shown hint has its verdict; g1 = the kinds of the
            matched specific triggers (host, error, program, context, …), [] when G1 fails
   shown_ids  the places the display is built from after the gate (control/shadow: the ungated places; gate: the kept ones)
@@ -27,7 +28,8 @@ vi_after records data.before_received = yes | timeout | error (the hook: did it 
 
 The shadow aggregate (`summary`, vi_stats C, `as_json`): counts and quantiles only, from actions with before_received == yes and a gate
 record of the asked stage; the ε pick's pairs apart (epsilon_pairs, epsilon_used), never in what follows; per τ in TAU_GRID: shown pairs, would-remove pairs, and among the pairs of declared actions (data.declared
-present) how many were declared used, kept vs removed; the quantiles QUANTILES of lower80 over shown pairs; the null share = shown pairs
+present) how many were declared used, kept vs removed; per tool class (shell / other) the pairs, the G1 passes per matched kind
+(host, error, program, context, other) and the G3 count; the quantiles QUANTILES of lower80 over shown pairs; the null share = shown pairs
 without a verdict (no cand entry or no lower80). Declared-used = hint ∈ data.declared.used ∩ before.shown — data.declared is written by
 vi_after(used=…) and by vi_feedback(before_id, used=…); an action without it is "not declared", and its pairs count as shown, never as
 "not used"."""
@@ -52,6 +54,8 @@ TAU_GRID = (0.02, 0.05, 0.10, 0.15, 0.20)
 QUANTILES = (0.10, 0.25, 0.50, 0.75, 0.90)
 LOWER_Q = 0.20
 RECEIVED = ("yes", "timeout", "error")
+#: the kinds of a G1 match counted in the aggregate; any other kind (e.g. skill) is counted as "other"
+G1_KINDS = ("host", "error", "program", "context", "other")
 
 
 def effective_stage() -> tuple[str, str | None]:
@@ -199,8 +203,9 @@ def decide(places: list, triggers: list[str], tool: str, conversation: str | Non
     tau = TAU  # set in randomised (effective_stage); in shadow it may be set or None
     would_remove = [v["id"] for v in cand if not passes(v, tau)] if tau is not None else None
     kept = [o for o, v in zip(places, cand) if a != "gate" or passes(v, tau)]
-    rec = {"rule": RULE, "stage": stage, "arm": a, "tau": tau, "cand": cand, "shown_ids": [o.id for o in kept],
-           "gated_ids": would_remove}
+    from . import intuition
+    rec = {"rule": RULE, "stage": stage, "arm": a, "tau": tau, "tool_class": "shell" if tool in intuition.SHELL_TOOLS else "other",
+           "cand": cand, "shown_ids": [o.id for o in kept], "gated_ids": would_remove}
     return kept, rec
 
 
@@ -233,6 +238,8 @@ def summary(days: float = 7.0, stage: str = "shadow") -> dict:
     received = {k: 0 for k in RECEIVED + ("missing", "invalid")}
     other_stage = units = declared_actions = shown_pairs = null_pairs = epsilon_pairs = epsilon_used = 0
     lows: list[float] = []
+    #: per tool class (PREREG_Z7H §2.10 b/c, 84): pairs with a verdict, G1 passes per matched kind, G3 count
+    classes = {c: {"pairs": 0, "g1_any": 0, "g1": {k: 0 for k in G1_KINDS}, "g3": 0} for c in ("shell", "other", "unknown")}
     per = {t: {"shown_pairs": 0, "would_remove": 0, "declared_pairs": 0, "declared_removed": 0, "used_kept": 0, "used_removed": 0}
            for t in TAU_GRID}
     for (data,) in rows:
@@ -266,6 +273,13 @@ def summary(days: float = 7.0, stage: str = "shadow") -> dict:
                 null_pairs += 1
                 continue
             lows.append(float(v["lower80"]))
+            tc = classes[rec.get("tool_class") if rec.get("tool_class") in ("shell", "other") else "unknown"]
+            tc["pairs"] += 1
+            kinds = v.get("g1") if isinstance(v.get("g1"), list) else []
+            tc["g1_any"] += bool(kinds)
+            for k in {k if k in G1_KINDS else "other" for k in kinds}:
+                tc["g1"][k] += 1
+            tc["g3"] += bool(v.get("g3"))
             for t in TAU_GRID:
                 removed = not passes({"g1": bool(v.get("g1")), "lower80": float(v["lower80"]), "g3": bool(v.get("g3"))}, t)
                 p = per[t]
@@ -279,7 +293,7 @@ def summary(days: float = 7.0, stage: str = "shadow") -> dict:
             "declared_actions": declared_actions, "shown_pairs": shown_pairs, "null_pairs": null_pairs,
             "epsilon_pairs": epsilon_pairs, "epsilon_used": epsilon_used,
             "null_share": round(null_pairs / shown_pairs, 4) if shown_pairs else None, "lower80": _quantiles(lows),
-            "tau": {f"{t:.2f}": p for t, p in per.items()}}
+            "tau": {f"{t:.2f}": p for t, p in per.items()}, "tool_class": classes}
 
 
 def as_json(days: float = 7.0, stage: str = "shadow") -> str:
