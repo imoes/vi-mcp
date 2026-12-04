@@ -83,10 +83,14 @@ def parse_goal(reply: str):
 
 def mentioned(text: str, gazetteer) -> list[str]:
     """Gazetteer entries (units, images) that occur in the question as a whole word, longest first; a hyphen may follow the entry
-    (German compounds "{image}-Container")."""
+    (German compounds "{image}-Container"). An entry "name:tag" also matches when the question writes spaces or tabs instead of its
+    LAST colon ("nginx alpine" for nginx:alpine): in Z13-4, 5 of 600 questions wrote the tag so, and the tagged image was never
+    offered (Z13 LVc reading, 04.12.2026). Every other character of the entry must match as before."""
     out = []
     for e in sorted(gazetteer, key=len, reverse=True):
-        if re.search(r"(?<![A-Za-z0-9_-])" + re.escape(e) + r"(?![A-Za-z0-9_])", text, re.I):
+        name, colon, tag = e.rpartition(":")
+        body = re.escape(name) + r"(?::|[ \t]+)" + re.escape(tag) if colon and name and tag else re.escape(e)
+        if re.search(r"(?<![A-Za-z0-9_-])" + body + r"(?![A-Za-z0-9_])", text, re.I):
             out.append(e)
     return out
 

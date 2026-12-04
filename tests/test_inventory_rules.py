@@ -232,6 +232,22 @@ def test_2_goal_parse_grammar_and_gazetteer(kb):
     assert R.parse_goal("Three guests.")[1] == "parse_error" and R.parse_goal("goal(none).") == (None, None)
     assert R.mentioned("Which VMs on node1 run nginx:1?", kb.known_images()) == ["nginx:1"]
     assert R.mentioned("Welches OS nutzen die Hosts mit einem nginx:1-Container?", kb.known_images()) == ["nginx:1"]
+    # a "name:tag" entry also matches with whitespace for its last colon (Z13 LVc reading, 04.12.2026); everything else unchanged
+    gz = ["nginx", "nginx:alpine", "nginx:latest", "nginx:1.27-alpine", "haproxy", "haproxy:latest", "reg.example:443/app:v2",
+          "user@44200"]
+    assert R.mentioned("vms on node1 with nginx alpine container", gz) == ["nginx:alpine", "nginx"]
+    assert R.mentioned("node1 vms mit container haproxy latest", gz) == ["haproxy:latest", "haproxy"]
+    assert R.mentioned("node1 guests running nginx 1.27-alpine", gz) == ["nginx:1.27-alpine", "nginx"]
+    assert R.mentioned("node1 vms mit nginx alpine-Container", gz) == ["nginx:alpine", "nginx"]
+    assert R.mentioned("vms with nginx:alpine", gz) == ["nginx:alpine", "nginx"]  # the colon form as before
+    assert R.mentioned("vms running reg.example:443/app v2", gz) == ["reg.example:443/app:v2"]  # only the LAST colon may be a space
+    # negatives: a bare name offers what it did before; the space form needs the whole tag as a word
+    assert R.mentioned("which vms on node1 run nginx", gz) == ["nginx"]
+    assert R.mentioned("vms with nginx and alpine linux", gz) == ["nginx"]
+    assert R.mentioned("vms with nginx alpinex", gz) == ["nginx"]
+    assert R.mentioned("vms with nginx\nalpine", gz) == ["nginx"]
+    assert R.mentioned("vms running reg.example 443/app v2", gz) == []
+    assert R.mentioned("node1 vms mit dienst user@44200", gz) == ["user@44200"]
     gr = R.gbnf(["node1"], [], ["nginx:1"])
     assert '"with_image," ent "," img' in gr and "absent_unit" not in gr and 'img ::= "\\"nginx:1\\""' in gr
     assert R.gbnf([], [], []) == 'root ::= "goal(none)."'
