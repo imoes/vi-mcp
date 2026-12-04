@@ -316,8 +316,11 @@ def shuffle_order(shown: list, share: float, rnd) -> tuple[list, dict]:
     return shown, {"arm": "ranked", "probability": share}
 
 
+CLIENT_ID = __import__("re").compile(r"[0-9a-f]{16}")
+
+
 def before(tool: str, args: dict, instance: str | None = None, is_read_only: bool | None = None,
-           context: list[str] | None = None) -> dict:
+           context: list[str] | None = None, client_before_id: str | None = None) -> dict:
     args, hints = reflexes.before(tool, dict(args or {}))
     from . import questions, self_model, session  # late: they use memory like we do
     hints += questions.deliver(instance)
@@ -472,7 +475,10 @@ def before(tool: str, args: dict, instance: str | None = None, is_read_only: boo
         remaining += len(from_memory) - HINT_BUDGET
         from_memory = from_memory[:HINT_BUDGET]
     nudge = None
-    before_id = secrets.token_hex(8)  # Z7: created before the hint lines, so the feedback request can name this very action
+    # Z7: created before the hint lines, so the feedback request can name this very action. Z7 C0 (04.12.2026): a hook may bring its
+    # own id (16 hex characters) — when its vi_before times out, its vi_after still carries the id and links; before, the after came
+    # without one, and the open before was closed an hour later as ok:unknown (84's finding: 98 % of those unlinked)
+    before_id = client_before_id if isinstance(client_before_id, str) and CLIENT_ID.fullmatch(client_before_id) else secrets.token_hex(8)
     if shown_obj and any(not h.startswith("Learned search") for h in from_memory):  # 0.49.0: ask for feedback where it costs least
         nudge = nudge_arm(g.current_conversation.get())  # 0.68.0: the request itself is A/B-tested per conversation
         if nudge != "off":
@@ -748,6 +754,8 @@ def after(tool: str, args: dict, ok: bool, duration_ms: int, error: str | None, 
         open_ = _open.pop(before_id, None) if before_id else None
     access = open_[3] if open_ else names.data_keys({"reize": triggers(tool, args or {}), "gefunden": [], "suchen": [],
                                                       "from_memory": False, "without_before": True})
+    # Z7 C0: how this after found its before — linked, an id whose before is not open (never arrived, or closed already), or no id
+    access = {**access, "link": "linked" if open_ else ("id_not_open" if before_id else "no_id")}
     if before_id:  # 0.50.1: the experience knows its vi_before — vi_feedback(before_id=…) books exactly here, not on a parallel neighbour
         access = {**access, "id": before_id}
     o = experience(tool, args or {}, ok, duration_ms, error, result, access, instance, is_read_only)

@@ -18,6 +18,7 @@ VI hook for clients, BEFORE an action: report tool + arguments. Answer (JSON): a
 | `args` | object |  | the tool's arguments as an object |
 | `read_only` | boolean |  | true if the tool only reads (then a fresh remembered answer may come back) (German: `lesend`) |
 | `context_hashtags` | array of string |  | hashtags of what you are working on (e.g. host:web1, topic:oom) — they select the hints (German: `kontext_hashtags`) |
+| `before_id` | string |  | optional: the client's own id for this action (16 hex characters); vi_after links by it even when this call timed out at the client (German: `vorher_id`) |
 
 ### `vi_after`
 

@@ -289,3 +289,22 @@ def test_a_diag_that_is_not_counts_is_refused(gd):
     assert hook_diag.store("a", {"schema": "x", "counts": {}}).startswith("diag refused")
     assert hook_diag.store("a", {"schema": "hook-diag-v1", "counts": {"free text|x": 3, "never|a|b|c|d|e|f": "many"}}).startswith(
         "diag stored: 0")
+
+
+def test_a_timed_out_vi_before_still_links_its_vi_after(h, monkeypatch):
+    """Z7 C0: the hook sends its own before_id. When vi_before reaches the server but times out at the hook, the hook keeps its id and
+    vi_after links by it — before, the after came without an id and the open before became ok:unknown an hour later."""
+    real = h.call_tool
+
+    def slow(session, cwd, name, args, raw=False):
+        out = real(session, cwd, name, args, raw)
+        if name == "vi_before":
+            raise h.Outage("vi_before: timed out")  # the server has the before; the hook gave up waiting
+        return out
+    monkeypatch.setattr(h, "call_tool", slow)
+    with pytest.raises(h.Outage):
+        h.process(ev("PreToolUse", session="cc-t", tool_name="Bash", tool_input={"command": "make"}, tool_use_id="tt1"))
+    monkeypatch.setattr(h, "call_tool", real)
+    h.process(ev("PostToolUse", session="cc-t", tool_name="Bash", tool_input={"command": "make"}, tool_use_id="tt1", tool_response="ok"))
+    exps = [o for _, o, _g in g.recall("kind:experience tool:Bash", limit=10)]
+    assert exps and exps[0].data["before"]["link"] == "linked" and not exps[0].data["before"].get("without_before")

@@ -586,7 +586,9 @@ def before_tool(e: dict) -> dict | None:
     tool_name = e.get("tool_name") or ""
     name, server = tool_parts(tool_name)
     args = sanitize(e.get("tool_input") or {}, MAX_ARG_MCP if server else MAX_ARG_BUILTIN)
-    notify = {"tool": name, "args": args}
+    import secrets
+    own_id = secrets.token_hex(8)  # Z7 C0 (04.12.2026): the hook's own before_id — a timed-out vi_before no longer loses the link
+    notify = {"tool": name, "args": args, "before_id": own_id}
     read_only = read_only_hint(tool_name)
     if read_only is not None:
         notify["read_only"] = read_only
@@ -595,11 +597,13 @@ def before_tool(e: dict) -> dict | None:
         v = call_tool(e["session_id"], e.get("cwd"), "vi_before", notify)
     except Outage as ex:
         if e.get("tool_use_id"):  # diagnostic (Z7 C0): an entry whose vi_before failed, named as such, then the outage as before
-            write("vorher", e["tool_use_id"], {**_diag_fields(e, name, {}, t_call), "before_failed": "timeout" if "timed out" in str(ex).lower() else "error"})
+            write("vorher", e["tool_use_id"], {"vorher_id": own_id, "t0": time.time(), "tool": name, "args": args, "shown": [],
+                                               **_diag_fields(e, name, {}, t_call),
+                                               "before_failed": "timeout" if "timed out" in str(ex).lower() else "error"})
         raise
     shown = shown_ids(v) if v.get("hinweise") and (v.get("zugriff") or {}).get("nudge") != "off" else []  # 0.71.0
     if e.get("tool_use_id"):
-        write("vorher", e["tool_use_id"], {"vorher_id": v.get("vorher_id"), "t0": time.time(), "tool": name, "args": v.get("args", args),
+        write("vorher", e["tool_use_id"], {"vorher_id": v.get("vorher_id") or own_id, "t0": time.time(), "tool": name, "args": v.get("args", args),
                                            "shown": shown, **_diag_fields(e, name, v, t_call)})
     if v.get("antwort") is not None:
         reason = (f"[VI memory] The same request was answered {v.get('antwort_alter_s')} s ago (valid for "

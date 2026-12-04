@@ -25,6 +25,18 @@ Linked from [README.md](README.md).
   - Test: a fake endpoint that answers only 503 gets exactly 3 requests in a training-pairs run (8 before the change), none in the
     next run while the breaker is open, and none in a labels run. The pause sequence is checked up to its cap.
 
+- **A slow `vi_before` no longer loses its outcome** (the Z7 strand's C0 mechanism, 04.12.2026).
+  - Before: when the hook's `vi_before` ran into its 3 s timeout, the hook had no `before_id`. Its `vi_after` arrived unlinked, and
+    the open before was closed an hour later as `ok:unknown`.
+  - The strand's finding (prereg 8dd8b28c): 98 % of those unlinked afters carry no id, and relinked, the imbalance
+    between hold-back arms is gone.
+  - Now the hook generates the id itself and sends it with `vi_before` (`before_id`, 16 hex characters). The server adopts a valid
+    one, so the `vi_after` links even when `vi_before` timed out at the hook.
+  - Every `vi_after` records how it found its before (`link`: linked / id_not_open / no_id), and `vi_stats` C counts them. "no id"
+    falling to about 0 is the check of the fix.
+  - It needs the hook of this release. An older server ignores the extra argument.
+  - Tests: a client id links; a malformed one is replaced; the three link classes are counted; a hook whose `vi_before` timed out
+    after the server had it still links (on the old hook: `no_id`).
 - **The error-hint effect (`vi_stats` C, "after an error") read a ranked cut, not the whole window.** It took
   `recall("kind:experience", limit=50000)`, ranked by relevance, recency and importance. Over 30 days production holds more
   experiences than that, so the effect was computed on a subset without saying so. The other effects were fixed the same way in 0.74.0. Now

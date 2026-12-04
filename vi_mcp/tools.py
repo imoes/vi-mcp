@@ -80,7 +80,10 @@ TOOLS = [
                     "from other instances), args (possibly changed by an active reflex), vorher_id (pass back to vi_after). read_only: "
                     "optional, overrides the name pattern. context_hashtags: optional, what the client is working on (e.g. host:web1 "
                     "topic:oom) — more triggers, better hits.",
-     "inputSchema": _schema({"tool": _S, "args": _O, "read_only": {"type": "boolean"}, "context_hashtags": _TAGS}, ["tool"])},
+     "inputSchema": _schema({"tool": _S, "args": _O, "read_only": {"type": "boolean"}, "context_hashtags": _TAGS,
+                             "before_id": {"type": "string", "description": "optional: the client's own id for this action (16 hex "
+                                                                             "characters); vi_after links by it even when this call "
+                                                                             "timed out at the client"}}, ["tool"])},
     {"name": "vi_after",
      "description": "VI hook for clients, AFTER an action: report the result → experience, remembered answer (if read-only), "
                     "after-reflexes. ok=false with error; result only when ok. used = ids of the hints shown before this action that "
@@ -1258,7 +1261,7 @@ def call_tool(name: str, args: dict, instance: str, reflex_permission: bool, rel
         if not (args.get("tool") or "").strip():
             raise Rejected("tool is required")
         return json.dumps(intuition.before(args["tool"].strip(), args.get("args") or {}, instance, args.get("read_only"),
-                                           args.get("context_hashtags") or []), ensure_ascii=False)
+                                           args.get("context_hashtags") or [], args.get("before_id")), ensure_ascii=False)
     if name == "vi_ask":
         to = names.canonical_target((args.get("to") or "").strip())  # 0.67.0: alle/netz/netz:<n> of older clients
         try:

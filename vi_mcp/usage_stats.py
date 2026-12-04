@@ -103,6 +103,22 @@ def cleanup() -> int:
     return n
 
 
+def _link_line(days: float) -> str:
+    """Z7 C0 (04.12.2026): how each vi_after found its vi_before — linked, an id whose before was not open (it never arrived, or was
+    closed already), or no id. With the hook's own before_id (next release) "no id" should fall to about 0: the check of that fix."""
+    since = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat(timespec="seconds")
+    out = {}
+    with g.reading() as con:
+        for cls in ("linked", "id_not_open", "no_id"):
+            out[cls] = con.execute("SELECT COUNT(*) FROM object WHERE kind = 'experience' AND ts >= ? AND data LIKE ?",
+                                   (since, f'%"link": "{cls}"%')).fetchone()[0]
+    total = sum(out.values())
+    if not total:
+        return "before/after links (Z7 C0): no vi_after recorded with its link class yet (since the release that records it)"
+    return (f"before/after links (Z7 C0): {total} vi_after — linked {out['linked']}, id not open {out['id_not_open']}, "
+            f"no id {out['no_id']} ({100 * out['no_id'] / total:.1f} % without an id)")
+
+
 def _pct(a: float, b: float) -> str:
     return f"{round(100 * a / b)} %" if b else "—"
 
@@ -358,6 +374,7 @@ def report(days: float = 7) -> str:
     z.append("    " + _pairing_line(days))  # 0.76.0: agent knowledge linked to the hook conversation it was learned in
     from . import hook_diag  # Z7 C0: tool calls whose Post event never came, per arm and tool class, with the reason class
     z.append("    " + hook_diag.line(days))
+    z.append("    " + _link_line(days))
     oe = metrics.order_effect(24 * max(days, 30))  # Z7g
     guard = intuition.order_guard()
     z.append(f"    {oe['verdict']} · share now {intuition.ORDER_SHUFFLE:g}" + (f" — STOPPED by the guardrail {str(guard.get('at'))[:16]}" if guard else ""))
