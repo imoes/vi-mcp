@@ -155,9 +155,10 @@ class CapReached(Exception):
     """The caller's daily cap of model calls stopped a translation before its next round (counted by the caller)."""
 
 
-def translate(kb: Kb, pages: Pages, cands, question: str, call, allow=lambda: True) -> tuple[list[dict], dict]:
+def translate(kb: Kb, pages: Pages, cands, question: str, call, allow=lambda: True, check=None) -> tuple[list[dict], dict]:
     """The goal atom in at most ROUNDS model calls; a repair round only after a parse or type error. `allow()` is asked before
-    every call (the daily cap) and raises CapReached through it when it says no. Returns (rounds, sizes)."""
+    every call (the daily cap) and raises CapReached through it when it says no. Returns (rounds, sizes). `check`: the pages the
+    type check of a goal runs over (default: `cands`, as stage A; the Z13-4 arm passes every page while offering no candidates)."""
     names = names_for(kb, cands, question)
     units, images = mentioned(question, kb.known_units()), mentioned(question, kb.known_images())
     grammar = gbnf(names, units, images)
@@ -171,7 +172,7 @@ def translate(kb: Kb, pages: Pages, cands, question: str, call, allow=lambda: Tr
         r = call(msgs, grammar)
         goal, err = parse_goal(r.get("text") or "")
         if err is None and goal is not None:
-            te = run(kb, pages, cands, goal, cap=0).get("type_error") or []
+            te = run(kb, pages, cands if check is None else check, goal, cap=0).get("type_error") or []
             err = te[0] if te else None
         rounds.append({"goal": goal, "error": err, "s": r.get("s"), "prompt_tokens": r.get("prompt_tokens"),
                        "finish": r.get("finish"), "grammar": r.get("grammar", True)})
