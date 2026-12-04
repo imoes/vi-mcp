@@ -2,7 +2,8 @@
 
 *Working paper, vi-mcp project. First version 16.11.2026; consolidated 29.11.2026 after an external examiner's report
 ([DISPUTATION_P2.md](DISPUTATION_P2.md)); updated 01.12.2026 (kit 39 in §5.37, the locked evaluation kit 40 in §5.38, the Z11
-build decision in §5.33) and 02.12.2026 (kit 40 scored, §5.38; the post-hoc follow-up C1–C3 in §5.38). Companion to [PAPER.md](PAPER.md) section 6 and the guide [FINETUNING.md](FINETUNING.md).
+build decision in §5.33), 02.12.2026 (kit 40 scored, §5.38; the post-hoc follow-up C1–C3 in §5.38) and 04.12.2026 (the
+follow-up candidates C4–C10, §5.39). Companion to [PAPER.md](PAPER.md) section 6 and the guide [FINETUNING.md](FINETUNING.md).
 Every number below was measured in this project unless it carries a reference; every reference was read for this work. What is
 not measured is marked as hypothesis or estimate. The dated history of changes and the earlier abstracts are in Part II, §A0.*
 
@@ -36,6 +37,16 @@ evaluation sets, mostly with one training seed and bundled changes, so these num
   - Reading-plus-solver is not more accurate than the model alone: "not decided" for both renderings. Out of distribution it is
     worse in one seed.
   - It is cheaper in all five seeds: about 0.23 of the tokens and 0.24–0.27 of the latency.
+- **Follow-up candidates after kit 40 (§5.39; each pre-registered, the readings named below are post hoc).**
+  - On two blind literal sets with new wordings, all five kit 40 adapters fail at reading: exact fact lists 22–32 of 160.
+    Post hoc, ten negative verbs that training never used as evidence are misread in 3,069 of 3,220 sentences, mostly as support.
+    Every negative fact sentence of the training reader rows contains "against", and no positive one does; whether the model
+    reads polarity from that word is a hypothesis.
+  - A forced block with a changed atom is followed in 305 of 320 answers, one with a removed author in 6 of 80 (post hoc). The
+    pre-registered comparison of the two renderings is "not decided".
+  - A mechanical clause splitter removes the ledger family's omissions in all five seeds (exploratory, in-sample).
+  - A training arm with counterfactual Facts blocks is being trained (two of three seeds done, nothing scored). Three more tests
+    are frozen and wait for the GPU.
 
 **The contribution is bounded policy approximation and a set of tests that locate its failures.** It is not a semantic reading of
 English, nor a demonstration of learned training-data selection, which remains the project's goal. §1b lists each finding with its
@@ -87,8 +98,13 @@ Each finding carries one status:
 - **exploratory**: chosen or analysed after seeing data, including every recipe-development comparison on the reused evaluation
   sets.
 
-The locked test of the final recipe on an independent world sampler is kit 40 (§5.38, scored 02.12.2026, F10). The findings
-F1–F9 were made before it; F10 states what kit 40 adds to them.
+The locked test of the final recipe on an independent world sampler is kit 40 (§5.38, scored 02.12.2026, F11). The findings
+F1–F10 were made before it; F11 states what kit 40 adds to them. F12–F14 come from the follow-up candidates after kit 40
+(§5.39).
+
+*Correction (04.12.2026).* The change of 02.12.2026 gave kit 40's finding the number F10, which the development finding (output
+format, last row) already had. Kit 40's finding is now F11; the development finding keeps F10. The change entries of 02.12.2026 in
+§A0 say "F10" for kit 40's finding and are left as written.
 
 | # | Finding | Evidence | Status | Bound |
 |---|---|---|---|---|
@@ -101,10 +117,13 @@ F1–F9 were made before it; F10 states what kit 40 adds to them.
 | F6 | Reading with the model and deriving with the solver beats deriving in the weights wherever the reading holds | I3′: 315 vs 245 of 321 (§4a); kit 37: R 25→40 and 26→40, B1 +6/+14, B2 0 either way, B5 −5/−2 (§5.36) | exploratory (post hoc); **not replicated** by kit 40 | kit 40, pre-registered (§5.38): "not decided" on L and H over five seeds; on H one seed is significantly worse with the solver (140 vs 128, Holm p 0.015); pooled discordant pairs L 1:11, H 44:25 (descriptive). Cheaper in 5 of 5 seeds (tokens about 0.23, latency 0.24–0.27) |
 | F7 | On real-provenance worlds the model misses its registered criterion | I3′: 245/321 = 76.3 % against ≥ 80 %, far above both shortcuts (§4a) | confirmatory | provenance mapped into the seed's facts, not end to end; one training seed |
 | F8 | Near-synonym training rows teach copying the prompt's name, except in P7 | SYN-HO 42 vs 32 of 64, 13:3, one-sided p 0.011; P7 5/8 (§5.30) | confirmatory | one training seed |
-| F10 | On an independent sampler's worlds, the literal reading of the final recipe holds for most training seeds, not all | kit 40: literal world_exact 139, 158, 159, 119, 159 of 160 (threshold 136); five-seed mean 146.8, SD 17.7; family F2 worse than literal in 3 of 5 seeds, F1/F3/F4 in at most 1 (§5.38) | confirmatory (PREREG_kit40: A1 "seed-dependent", A2 F2 "seed-dependent") | worlds within the training generator's bounds; our frame; hardware confounded with seed |
+| F11 | On an independent sampler's worlds, the literal reading of the final recipe holds for most training seeds, not all | kit 40: literal world_exact 139, 158, 159, 119, 159 of 160 (threshold 136); five-seed mean 146.8, SD 17.7; family F2 worse than literal in 3 of 5 seeds, F1/F3/F4 in at most 1 (§5.38) | confirmatory (PREREG_kit40: A1 "seed-dependent", A2 F2 "seed-dependent") | worlds within the training generator's bounds; our frame; hardware confounded with seed |
 | F9 | Document knowledge in a token store is about as good as in LoRA weights, and both are far below retrieval | Z11: 44 vs 42 vs 161 of 297; forgetting is local (§5.33) | confirmatory | internal documents: not reproducible outside the project |
 | F9b | A symbolic provenance check of the VI's free-text answers is not worth building | I4M: wrong answers caught 6/14, against 7/14 for string match and 2/14 for an LLM self-check; false alarms on correct answers 28/65, 27/65 and 2/65. Decision as registered: do not build (§5.33) | confirmatory | 14 wrong answers; one model family wrote, answered and judged; internal data |
 | F10 | Output format, enumeration, sentence alignment, trained lengths and recitation targets carried the development | §3, §5.6–§5.19 | exploratory; mostly bundled changes, one training seed | adaptive evaluation; shares of the bundled changes not separated |
+| F12 | A forced block with a changed atom is followed; one with a removed author is not | kit 40 C4: changed atoms followed in 305 of 320 pooled answers, a removed author in 6 of 80 (stay 47, other 27). Pre-registered H1 (L vs H) "not decided" in 5 of 5 (1–5 discordant worlds of 40) (§5.39) | the split is exploratory (post hoc); H1 confirmatory, "not decided" | 8 drop:author worlds, one atom type; its own test (C9) is built, not run |
+| F13 | The kit 40 readers misread negative evidence verbs they never met as evidence | kit 41 C8: facts_exact 22–30 of 160 on blind set V and 27–32 on T for all five seeds (bar 136, all rejected); post hoc, ten such verbs wrong in 3,069 of 3,220 sentences, the two "against" phrasings in 1 of 725 (§5.39) | the rejection is confirmatory, its reading was added after the result; the verb split is exploratory | one sampler run; "never met" counted in the training text, not in pretraining; cue word vs vocabulary not separated (C10 built, not run) |
+| F14 | Splitting multi-fact sentences mechanically before reading removes the omissions of the ledger family | kit 40 C5: reader+solver on F2 from 12–28 to 40 of 40 in 5 of 5 seeds, omissions to 0; no family significantly worse (Holm); one split-induced reading error in 155 changed F1/F3 answers (§5.39) | exploratory, in-sample (the splitter was designed after F2 was seen) | reader mode only; the out-of-sample test is C7 on the sealed family M |
 
 ## 2 Setup
 
@@ -169,7 +188,7 @@ include training-run variation, and items that share templates are not independe
 This section reports the final evidence by question. Numbers are cited with the Part II section that holds their full record. The
 status labels (confirmatory or exploratory) are those of §1b.
 
-### R1 Can a 0.6B model approximate the policy on its own distribution? (F1, F10)
+### R1 Can a 0.6B model approximate the policy on its own distribution? (F1, F10, F11)
 
 **Yes, within that distribution, after a development path that is exploratory.**
 - On the current recipe (kit35, two training seeds, §4a), exact verdicts are:
@@ -197,6 +216,12 @@ These are the recipe's history. They do not isolate the share of each component.
 - when one verdict-relevant sentence is removed, the verdict changes in 85–88 % of worlds, but it is right against the reduced gold
   in only 25–26 of 40 (§5.36).
 
+The follow-up candidates after kit 40 add two descriptive results (§5.39):
+- On blind literal sets with new wordings (C8), every kit 40 seed reads 22–32 of 160 fact lists exactly. Negative verbs that
+  training never used as evidence are misread in 3,069 of 3,220 sentences, the two "against" phrasings in 1 of 725 (F13).
+- Several facts in one sentence are the other weak point: a mechanical clause splitter brings the ledger family to 40/40 for every
+  seed (C5, exploratory, F14).
+
 ### R3 What does the verdict depend on? (F3–F5)
 
 Kit 38 forces the model's Facts block and holds the prompt fixed (§5.36).
@@ -211,6 +236,10 @@ Kit 38 forces the model's Facts block and holds the prompt fixed (§5.36).
     (descriptive).
 - These are counterfactual edits only. Whether the model's own blocks mediate its verdicts in general is not shown. Kit 37 has cases
   in both directions (§5.36).
+- **Changing an atom and removing one are not the same** (kit 40 C4, §5.39, post hoc). The verdict follows a block with a changed
+  atom in 305 of 320 pooled answers, and a block with a removed author in 6 of 80. In all 80 the duty step names an author anyway,
+  in 47 the removed one. No subject of the stage-B judge rows lacks an author (0 of 9,858), while 1,512 lack `closed`. Whether
+  that coverage gap is the cause is the question of C9, which is built and not run.
 
 ### R4 Should the model read and the solver derive? (F6, exploratory)
 
@@ -361,6 +390,17 @@ Added: F10; the kit 40 results in §5.38; R4's conclusion; the five-seed spread 
 **Change of 02.12.2026, later the same day.** The post-hoc follow-up C1–C3 is added to §5.38. It is marked exploratory, as its
 prereg says (PREREG_kit40_posthoc 885aa05f, RESULTS_kit40_posthoc 1ad918a8, output sha256 1a944e24…, recounted by the
 coordinator). Open point 15 now names what it narrowed. F10, F6 and every frozen kit 40 decision are unchanged.
+
+**Change of 04.12.2026.** The follow-up candidates C4–C10 are added as §5.39, with their sources on the symbolic-regression branch:
+RESULTS_kit40_c4 (626b0ede), RESEARCH_kit40_c4 (4c72e135), RESULTS_kit40_c5 (a01e2cb6, addendum 764336b4), RESULTS_kit41_c8
+(27996716, corrected 112e58b4), RESEARCH_kit41_c8 (4c8f2fa3), and the C6/C7/C9/C10 preregs named in §5.39. C6's training state is
+from the 3060 channel (vi-ft-kits 2830bd7, 2235fde, 689e433).
+- Added: F12–F14 in §1b; a bullet in the abstract; a paragraph in R2 and a bullet in R3; open point 16; the C6 adapter observation
+  in §7; references 102–105.
+- **Correction.** The change of 02.12.2026 gave kit 40's finding the number F10, which the development finding already had. Kit
+  40's finding is now F11 in §1b and in R1's heading. The entries of 02.12.2026 above are left as written.
+- Unchanged: every frozen decision of kit 40 and C1–C3, the content of F1–F11, and the Z11 sections (§5.33, F9, F9b, R8, open point 14). Z11 has
+  no new result since I4M (25.11.2026).
 
 
 ## 3 The runs
@@ -1557,6 +1597,153 @@ What follows for the remaining candidates:
 - A seed-selection rule (candidate 8) would need a literal validation set with *unseen* verbs of negation. A set built from the
   training render table would pass s45.
 
+### 5.39 The follow-up candidates C4–C10 (pre-registered one by one; state on 04.12.2026)
+
+After kit 40 the open questions of §5.38 became candidates C4–C10. The user approved each candidate and their order. Each has its own
+prereg on the symbolic-regression branch, frozen before any of its answers existed. Every scorer ran twice in separate processes with
+byte-identical output, and the coordinator recounted it in another environment. The answers come from the RTX 3060.
+
+| Candidate | Question | Prereg (symbolic-regression) | State on 04.12.2026 |
+|---|---|---|---|
+| C4 | Does the verdict follow a forced Facts block on the new families (H) as on literal prose (L)? | PREREG_kit40_c4 d628a4ed, amendment 1 b7308dd0 | scored: H1 "not decided" in 5 of 5 |
+| C5 | Does a mechanical clause splitter before reading fix the ledger family F2? | PREREG_kit40_c5 f7865ef5 (exploratory, in-sample) | scored: holds in 5 of 5, no harm |
+| C8 | Does a seed-selection rule on a blind literal validation set (V) carry over to a blind test set (T)? | PREREG_kit41_c8 2de141ce | scored: all five seeds rejected |
+| C6 | Do training rows with a counterfactual Facts block make the verdict follow the block? | PREREG_kit41_c6 c7a5d9c6, amendment 1 93668215, KIT note 285c748c | training: two of three seeds done; nothing scored |
+| C7 | Do multi-fact render rows carry over to a blind multi-fact family M? | PREREG_kit41_c7 cf1db8f8 | frozen; not trained; M sealed |
+| C9 | Is a removed author followed less than a removed `closed`? | PREREG_kit41_c9 3e02db59, items d2099195 | items built and checked; no answer |
+| C10 | Does the reader take polarity from the word "against"? | PREREG_kit41_c10 e2861d49, items 2540c0c2 | items built and checked; no answer |
+
+Queue on the RTX 3060: C6 (running) → C7 → C9 → C10. The family M stays sealed: no M item is answered, scored or read before C7 runs.
+
+**C4 — forced block on H and L (RESULTS_kit40_c4, scorer output 7f5742d5…, recount PASS).**
+- Design: 40 of kit 40's worlds, 10 per H family, four items each (L and H, gold block and changed block). The kit38
+  forced-prefix script writes the rest of the answer after the forced block. The adapters are the five kit 40 seeds.
+- **H1, the verdict follows a changed block less on H than on L: "not decided" in 5 of 5.** The renderings disagree in 1–5 of 40
+  worlds per seed, and the rule needs 10. This is not evidence that L and H are equal.
+- Descriptive (H2, registered as such): with the gold block forced, H verdicts are right in 39–40 of 40 worlds, against 30–35 with the
+  model's own block. No world was right only with the model's own block.
+- **Post hoc: the kind of change matters.** Pooled over five seeds and both renderings:
+  - a flipped polarity or a swapped author is followed in 305 of 320 answers;
+  - a removed author atom is followed in 6 of 80. The world's own verdict is kept in 47, and a third verdict is given in 27.
+- **Post hoc: why** (RESEARCH_kit40_c4, 4c72e135; the scripts ran twice with byte-identical output):
+  - No subject of the kit35 stage-B judge rows lacks an author (0 of 9,858). 1,512 lack `closed`, which the value check covers
+    with a trained line "closed no".
+  - In all 80 removed-author answers the duty step still names an author: the removed one in 47 (exactly the 47 answers that keep
+    the verdict), another name in 18, a block instance in 12, the statement itself in 3.
+  - In the 6 removed-author worlds where the statement still has evidence lines, 58 of 60 answers write those lines as
+    "counted". That is the trained count step. The seed counts none of them, because it counts a line only for a statement that
+    has an author.
+  - **Hypothesis, not tested:** the trace has no trained form for a statement without an author, and the model fills the slot
+    from the prompt. C9 tests this on worlds C4 did not use.
+- Literature. Lanham et al. [87] intervene on a chain of thought by adding mistakes or cutting it. Their interventions do not
+  separate a changed step from a missing one. AbsenceBench [102] finds omissions hard to detect even for large models: in its
+  abstract, Claude-3.7-Sonnet reaches 69.6 % F1 at an average context of 5K tokens.
+- The gold-block misses (four seeds, both renderings) are all one world: a counting error ("support 1" for two verified sources)
+  that is already in the same seeds' kit 40 answers.
+
+**C5 — clause splitter (RESULTS_kit40_c5, output 55496ddd…, recount PASS; exploratory and in-sample).**
+- The splitter was designed after F2 was seen, so this shows only that it works where it was aimed.
+- Reader+solver on F2, unsplit → split: run 35 21 → 40, 35-S43 21 → 40, s44 12 → 40, s45 17 → 40, s46 28 → 40 of 40 (exact
+  McNemar p from 4.9e-4 to 7.5e-9). Omissions go to 0 in every seed.
+- No-harm on F1, F3, F4 (Holm over three families) holds. No family is significantly worse in any seed.
+- The cost, post hoc:
+  - On sentences that state one fact but contain ", and", the model writes the same atom twice. Exact fact lists drop on F1 and
+    F3, and the verdict does not, because the solver reads a set.
+  - One of the 155 changed F1/F3 answers has a real reading error caused by the split.
+- Not shown: multi-fact constructions the splitter was not designed for (that is C7 on family M), and the full answer (arm 1) on
+  split prompts.
+- Correction in the record: a first count sent to the coordinator said "F1 26/40 in all five seeds"; run 35-S43 has 25. The
+  coordinator found it.
+
+**C8 — a seed-selection rule on blind literal sets (RESULTS_kit41_c8, output 73acfc9e…, recount PASS).**
+- An independent sampler wrote 320 literal worlds from a written specification. Its spec asked for at least six wordings per
+  predicate, and for at least five supporting and five opposing wordings for `line` and `source`, including rare verbs. V and T have
+  160 items each.
+- **The rule rejected all five seeds.** facts_exact on V is 22–30 of 160, against a bar of 136. On T it is 27–32.
+  - The registered verdict field reads "confirmed", because no seed is off the diagonal. That is trivial: a rule that rejects
+    everything cannot be wrong on the diagonal.
+  - The prereg had not stated this case. Its reading, "no seed separated on V (all rejected)", was added after the result.
+  - So C8 does not test the selection rule. Whether such a rule catches a seed like s45 stays open.
+- **Post hoc: the errors sit in negative polarity** (`diag_c8_wordings.py`, output 24c95e66…, run twice):
+  - ten negative verbs whose rarest word never occurs in the training text ("disputes", "gainsays", "rebuts", …) are wrong in
+    3,069 of 3,220 pooled sentences;
+  - the two negative wordings with "against" ("tells against", "speaks against") are wrong in 1 of 725;
+  - untrained positive verbs are mostly right: 324 errors in 3,850 positive sentences;
+  - "denies" does occur in training, 325 times, but only for an author or for a peer's lack of knowledge, never as evidence.
+    (Correction in the record: the first version said "only for the author". It rested on a truncated frequency list, and the
+    coordinator found it.)
+- **A count in the training data** (RESEARCH_kit41_c8, ecf73a7f, 4c8f2fa3): in the kit35 reader rows, every negative fact sentence
+  contains "against" (9,385 sentences, 585 templates), and no positive one does (27,711 sentences, 705 templates).
+- **Two explanations fit C8, and C8 cannot separate them:**
+  - A, a cue word: the reader reads polarity from "against" and defaults to support without it. This would be a shortcut in
+    Geirhos' sense [89]. In NLI, a hypothesis-only classifier labels about 67 % of SNLI correctly from such surface features [103].
+  - B, vocabulary: the reader reads the verb and has met too few negative verbs.
+  - C10 separates them with minimal pairs in McCoy's sense [104]: a test where the heuristic and the right answer disagree.
+- kit 40 found the same direction for one verb ("opposes", §5.38 C3). C8 supplies ten such verbs, and no seed reads them.
+
+**C6 — counterfactual-block training rows (in training).**
+- **The gap.** Every kit35 judge row pairs the world's own Facts block with the verdict on it. Training never rewards following the
+  block when the block and the prompt disagree.
+- **The change.** 750 rows are added to stage B. Each is a copy of a kit35 judge row whose prompt still states the original facts,
+  while its Facts block carries one changed atom. That block is a masked assistant prefix; the rest of the answer, the trace from
+  the count step to the verdict for the changed block, is trained. This follows FRODO's counterfactual loss
+  −log P(y_l | x, r_l) (Paul et al. [105], §3.2): the changed reasoning r_l is conditioned on, not trained.
+  - The changed atom is chosen by C4's rule: it must change the solver's verdict and keep the subject set (line or source flip,
+    removed `closed`, `verified` or author, author swap).
+  - The rows teach, on purpose, that the verdict follows the block over the situation text. Its named risk is that the model
+    learns to discount the situation; the no-harm test is where that would show.
+  - Six drop:author rows that the trace builder refuses were skipped and named before any build (amendment 1).
+- **The test, frozen.** C4's items, answered by C6's three seeds (44–46) against the kit 40 adapters of the same seeds on the same
+  GPU, plus kit 40's full items as a no-harm check.
+  - Over three seeds the reading is "holds" if at least two hold and none reverses.
+  - "Seed-dependent" and "not decided" get **no** pre-stated reading. A first version of the scorer read them as "does not hold";
+    the coordinator rejected that before any answer existed, because absence of evidence is not a negative result.
+- **State on 04.12.2026** (vi-ft-kits 2830bd7, 2235fde, STATUS 689e433):
+  - Seeds 44 and 45 trained, exit 0.
+  - The logic stage audit equals the prereg's expectation in both: 6,122 rows, 750 masked-prefix turns (323,046 tokens),
+    12,244 optimizer steps, nothing rejected. The sft stage audit equals the control's: 11,264 rows, 886,949 target tokens. The
+    author read these from the 3060's report files, and the coordinator recounted them.
+  - Times per seed: sft 2 h 06–07 min, logic 6 h 55–57 min.
+  - Seed 46 is training. No C6 answer exists and nothing is scored.
+- **Observation, pre-registered as "not a decision".** The sft stage was retrained with the same data, seed, recipe and GPU as the
+  control, and its adapter bytes differ from the control's in both seeds: s44 e039ba2c… against a958cf43…, s45 c88a1cb2… against
+  36ae5ef2…. The prereg named GPU nondeterminism as a possible cause; that it is the cause is a hypothesis.
+  - **Consequence for the reading:** a C6-versus-control difference contains the run-to-run variation of the sft stage as well as
+    the 750 rows. The frozen rule is not changed; this is a named bound of its result.
+
+**C7 — multi-fact render rows.** Frozen on 02.12.2026 (cf1db8f8). The rows render several facts per sentence in five constructions.
+The primary test is reader+solver on the blind family M, which the C8 sampler wrote and which stays sealed. Nothing is trained yet.
+
+**C9 — a removed author against a removed `closed`** (frozen 3e02db59, items d2099195).
+- **Design.** 34 kit 40 worlds that C4 did not use, four items each on the literal prompt: the gold block, a removed author, a removed
+  `closed` and a swapped author.
+  - The approved ten worlds per family could not be met: F1 10, F2 6, F3 8, F4 10. The 16 skipped worlds are named; each lacks a
+    `closed` drop that changes the verdict.
+  - With 34 worlds and ten discordant worlds needed, "not decided" is more likely. That is a named limit.
+- **Checks.** The items were built twice with byte-identical output. A blind agent in an empty directory checked 12 sampled items
+  and found 12 of 12 correct.
+- **Confound, at title level.** A removed author touches two steps: the mis-trained count step and the untrained duty step. A
+  removed `closed` touches one step that has a trained form for absence. So H9 cannot isolate absence from coverage.
+- **Gate before any answer:**
+  - the swap test fails → C4's split does not replicate, stop;
+  - both hold → coverage; the next candidate is training rows for authorless statements;
+  - the swap test holds and H9 does not → absence in general, which goes back to the user;
+  - anything else → report and stop.
+
+**C10 — "against" in a non-polar role** (frozen e2861d49, items 2540c0c2).
+- **Arm P.** Each positive fact sentence is rewritten with an untrained positive verb that C8's adapters read well ("bolsters",
+  "buttresses", "seconds", "affirms", "endorses").
+- **Arm Q.** The same sentence, prefixed with "Against expectations, ". Nothing else differs.
+- **Predictions.** If the reader takes polarity from the word, Q is read as negative or skipped. If it reads the verb, Q is read as
+  positive. The prefix is the author's own manipulation, as HANS' templates were McCoy's [104].
+- **Items and checks.** 40 worlds, 80 items, 119 rewritten sentences, built twice with byte-identical output. A blind agent passed
+  10 of 10 sampled pairs, and its own reading of the prefix was "same fact" in all 10.
+- **Named before any answer.** Three rewritten sentences have an opposite-polarity twin in kit 40's own world (worlds 21, 35, 137).
+  H10 is decided on all 40 worlds, and the result without those three worlds is reported as descriptive only.
+
+**What this section does not claim.** No effect of C6, C7, C9 or C10 exists yet. F12 and F13 are post hoc readings of C4 and C8;
+their causes are the hypotheses that C9 and C10 test.
+
 ## 6 Open points
 
 1. **Reading unseen phrasings** — solved for this seed's test phrasings by run 19 (§5.11). Still open: the held-out phrasings come from
@@ -1614,6 +1801,14 @@ What follows for the remaining candidates:
     - whether the Facts block's unfaithfulness on H can be trained away (candidate 6, counterfactual-block rows, not run).
 
     F6 did not become a pre-registered result. A scorer that refuses to run without its solver is on RESULTS_kit40's open list.
+16. **The follow-up candidates** (§5.39). C4, C5 and C8 are scored. Open:
+    - C6 (counterfactual-block rows): seed 46 is training; then the answers and the score. Its result will carry the sft stage's
+      run-to-run variation as a named bound.
+    - C7 (multi-fact render rows on the sealed family M), C9 (removed author against removed `closed`) and C10 ("against" as a cue
+      word) are frozen and wait for the GPU, in this order.
+    - Whether a seed-selection rule can catch a seed like s45: C8 could not test it, because every seed failed its blind set.
+    - The two review findings on the masked-prefix runtime change (an ignored prefix on an empty turn, a wrong reason name) are
+      fixed after C6, each with a test, and reviewed again. Neither can occur in C6's rows.
 
 ## 7 Threats to validity
 
@@ -1643,6 +1838,10 @@ Measured by kit 40 (§5.38, five training seeds of the final recipe, 160 worlds 
 - One seed of five falls far below the others. The 1–5-point estimate above is therefore too small for this recipe out of the
   package's own sets, and single-seed results in §4a and §5 carry at least this spread.
 - Hardware is confounded with seed there: two seeds trained on RTX 3070s, three on the RTX 3060.
+
+Measured by C6 (§5.39): the same seed, data, recipe and GPU do not give the same adapter. The sft stage retrained for C6 differs
+byte for byte from the control's in seeds 44 and 45. A comparison of two training runs "with the same seed" therefore still contains
+run-to-run variation. How large it is in answers is not measured yet.
 
 One policy package (`kollektiv` 1.2.0) and one model family; mostly one training seed per configuration (above); the round trip of runs 8–15 was done by the author,
 who knows the seed (mitigated by counterfactual programs and literal translation rules, not removed); runs 12 and 16 ran on different
@@ -1760,3 +1959,7 @@ verbatim and are not quoted.*
 99. Ghorbani, Zou. Data Shapley: Equitable Valuation of Data for Machine Learning (ICML 2019; the venue is not stated on the arXiv page). https://arxiv.org/abs/1904.02868 *(arXiv HTML read 29.11.2026; title from the abstract page)*
 100. Xie, Pham, Dong, Du, Liu, Lu, Liang, Le, Ma, Yu. DoReMi: Optimizing Data Mixtures Speeds Up Language Model Pretraining (NeurIPS 2023). https://arxiv.org/abs/2305.10429 *(arXiv HTML read 29.11.2026: abstract, §1–3.2)*
 101. Olsson, Elhage, Nanda, Joseph, DasSarma, Henighan, Mann, Askell, Bai, Chen, Conerly, Drain, Ganguli, Hatfield-Dodds, Hernandez, Johnston, Jones, Kernion, Lovitt, Ndousse, Amodei, Brown, Clark, Kaplan, McCandlish, Olah. In-context Learning and Induction Heads (2022). https://arxiv.org/abs/2209.11895 *(abstract page read 29.11.2026; abstract level only)*
+102. Fu, Shrivastava, Moore, West, Tan, Holtzman. AbsenceBench: Language Models Can't Tell What's Missing (2025; listed in the NeurIPS 2025 Datasets and Benchmarks Track proceedings as "Absence Bench: Language Models Can't See What's Missing"). https://arxiv.org/abs/2506.11440 *(abstract page read 04.12.2026, the 69.6 % sentence checked verbatim; arXiv HTML v1 read to about §4.2 and the proceedings page read 02.12.2026 for RESEARCH_kit40_c4)*
+103. Gururangan, Swayamdipta, Levy, Schwartz, Bowman, Smith. Annotation Artifacts in Natural Language Inference Data (NAACL 2018, per the arXiv comment field). https://arxiv.org/abs/1803.02324 *(abstract page read 04.12.2026; abstract level only)*
+104. McCoy, Pavlick, Linzen. Right for the Wrong Reasons: Diagnosing Syntactic Heuristics in Natural Language Inference (ACL 2019, per the arXiv comment field). https://arxiv.org/abs/1902.01007 *(abstract page read 04.12.2026; abstract level only)*
+105. Paul, West, Bosselut, Faltings. Making Reasoning Matter: Measuring and Improving Faithfulness of Chain-of-Thought Reasoning (EMNLP Findings, per the arXiv comment field; the year is not stated there). https://arxiv.org/abs/2402.13950 *(abstract page and arXiv HTML v4 §3.2 read 04.12.2026: Eq. 3, the counterfactual loss −log P(y_l | x, r_l))*
