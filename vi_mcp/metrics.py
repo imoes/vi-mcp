@@ -206,19 +206,22 @@ def _randomized(hours: float, viewer: str | None, infra: bool = False):
 OUTCOME_LIMIT = 50000
 
 
-def _outcomes(since: str, viewer: str | None):
+def _outcomes(since: str, viewer: str | None, outcome_only: bool = True):
     """The outcome-tagged experiences since `since`. 0.74.0: without a viewer straight from the database, no limit — before, the
     effects read g.recall(..., limit=50000), ranked by relevance, recency and importance: over 30 days a production copy had 59,724
     (01.12.2026), so the effects were computed on a ranked subset without saying so. With a viewer the ranked search remains, its cut
     named by outcome_coverage."""
     if viewer is not None:
-        for _, o, _g in g.recall("kind:experience (ok:yes OR ok:no)", limit=OUTCOME_LIMIT, viewer=viewer):
+        for _, o, _g in g.recall("kind:experience (ok:yes OR ok:no)" if outcome_only else "kind:experience", limit=OUTCOME_LIMIT,
+                                 viewer=viewer):
             yield o
         return
+    # outcome_only=False (error_hint_effect): every experience of the window — an action without an outcome tag still counts for the
+    # window of the next actions (RECOVER_WINDOW)
+    tag_sql = ("AND EXISTS (SELECT 1 FROM tag t WHERE t.object_id = o.id AND t.tag IN ('ok:yes', 'ok:no')) " if outcome_only else "")
     with g.reading() as con:
-        ids = [r[0] for r in con.execute("SELECT o.id FROM object o WHERE o.kind = 'experience' AND o.mode = 'active' AND o.ts >= ? AND "
-                                         "EXISTS (SELECT 1 FROM tag t WHERE t.object_id = o.id AND t.tag IN ('ok:yes', 'ok:no')) ORDER BY o.ts",
-                                         (since,))]
+        ids = [r[0] for r in con.execute("SELECT o.id FROM object o WHERE o.kind = 'experience' AND o.mode = 'active' AND o.ts >= ? "
+                                         + tag_sql + "ORDER BY o.ts", (since,))]
     for i in range(0, len(ids), g.VISIBLE_CHUNK):
         got = g.load_many(ids[i:i + g.VISIBLE_CHUNK])
         for oid in ids[i:i + g.VISIBLE_CHUNK]:
@@ -531,7 +534,10 @@ def error_hint_effect(hours: float = 24 * 30, viewer: str | None = None) -> dict
     is counted as "no retry", not as either. Mantel-Haenszel within (instance, tool). Causal, because holding back is random."""
     since = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat(timespec="seconds")
     convs: dict[str, list] = {}
-    for _, o, _g in g.recall("kind:experience", limit=50000, viewer=viewer):
+    # 84's finding C1 (04.12.2026): this read a ranked cut g.recall("kind:experience", limit=50000) — over 30 days production holds
+    # more experiences than that, so the effect was computed on a relevance-ranked subset without saying so (as the other effects
+    # before 4cd08499). Now every experience of the window, from the database (with a viewer: the ranked search, as _outcomes)
+    for o in _outcomes(since, viewer, outcome_only=False):
         if o.ts >= since and o.conversation:
             convs.setdefault(o.conversation, []).append(o)
     strata: dict[tuple, dict] = {}

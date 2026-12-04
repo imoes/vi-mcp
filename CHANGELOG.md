@@ -25,6 +25,12 @@ Linked from [README.md](README.md).
   - Test: a fake endpoint that answers only 503 gets exactly 3 requests in a training-pairs run (8 before the change), none in the
     next run while the breaker is open, and none in a labels run. The pause sequence is checked up to its cap.
 
+- **The error-hint effect (`vi_stats` C, "after an error") read a ranked cut, not the whole window.** It took
+  `recall("kind:experience", limit=50000)`, ranked by relevance, recency and importance. Over 30 days production holds more
+  experiences than that, so the effect was computed on a subset without saying so. The other effects were fixed the same way in 0.74.0. Now
+  it reads every experience of the window from the database. Found by the Z7 strand (C1, 04.12.2026). Test:
+  `test_the_error_hint_effect_reads_every_experience_not_a_ranked_cut`, which fails on the old code.
+
 ## 0.77.0 — 2026-12-04 — the VI logic path: an inventory question answered by rules inside vi_machine (off by default)
 
 ### What is new

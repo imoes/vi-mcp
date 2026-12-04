@@ -49,3 +49,24 @@ def test_recovery_is_compared_between_shown_and_held_back(gd, monkeypatch):
         _fail_then_retry(session.begin("a", f"k{i}"), rnd.random() < 0.4)
     r = metrics.error_hint_effect()
     assert r["zustand"] == "gemessen" and r["zurueckgehalten"] == 40 and r["differenz"] > 0.2 and "raise recovery" in r["urteil"]
+
+
+def test_the_error_hint_effect_reads_every_experience_not_a_ranked_cut(gd, monkeypatch):
+    """84's finding C1 (04.12.2026): error_hint_effect read g.recall("kind:experience", limit=50000), a ranked cut; production holds more
+    experiences than that in 30 days. Without a viewer it now reads every experience of the window from the database — the ranked search
+    is not called at all, and the result is the same as before on a memory below the old cut."""
+    _known_error()
+    rnd = random.Random(5)
+    monkeypatch.setattr(intuition, "HOLD_BACK", 0.0)
+    for i in range(35):
+        _fail_then_retry(session.begin("a", f"s{i}"), rnd.random() < 0.9)
+    monkeypatch.setattr(intuition, "HOLD_BACK", 1.0)
+    for i in range(35):
+        _fail_then_retry(session.begin("a", f"h{i}"), rnd.random() < 0.4)
+    before = metrics.error_hint_effect()
+
+    def no_ranked_cut(*a, **k):
+        raise AssertionError("error_hint_effect must not read a ranked cut without a viewer")
+    monkeypatch.setattr(g, "recall", no_ranked_cut)
+    after = metrics.error_hint_effect()
+    assert after == before and after["zurueckgehalten"] == 35
