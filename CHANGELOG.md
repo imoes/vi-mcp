@@ -3,6 +3,28 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
+## Unreleased — background model calls stop when the model is down, and say so
+
+### What was fixed
+
+- **A model outage no longer meets a stream of retries from the memory's own background steps.**
+  - Before: when the memory's language model failed, the sleep steps went on to the next object at once.
+    - Affected: labels and training pairs; the feature writer, search questions, hint judge, hint prior and relevance use the same call.
+    - Only the time budget ended the loop (training pairs: up to 200 objects in 30 minutes).
+    - Nothing reached the log. Each failure was kept only on its object.
+  - Seen during the 27B outage of 04.12.2026, 08:20–08:40 UTC: a client on the model host sent 312 failing requests, and the
+    vi-mcp journal had no line. That this client was vi-mcp is a hypothesis.
+  - Now every background call goes through `llm_guard`, one breaker per model endpoint:
+    - after 3 consecutive failures it opens, and the steps stop with the named state `model_unavailable`;
+    - while it is open, a call sends no request;
+    - after the pause one call is let through as a probe; success closes the breaker, failure doubles the pause (10 min, 20 min, …,
+      at most 6 h).
+    - Failures are counted per step and class (`http_503`, `http_502`, `timeout`, `connection`, `bad_answer`, never a message).
+    - Every labels and pairs run writes one log line with its counts.
+    - `vi_stats` F shows the calls by step and class and every breaker's state.
+  - Test: a fake endpoint that answers only 503 gets exactly 3 requests in a training-pairs run (8 before the change), none in the
+    next run while the breaker is open, and none in a labels run. The pause sequence is checked up to its cap.
+
 ## 0.77.0 — 2026-12-04 — the VI logic path: an inventory question answered by rules inside vi_machine (off by default)
 
 ### What is new

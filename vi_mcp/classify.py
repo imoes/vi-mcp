@@ -138,7 +138,9 @@ def _ask_schema(system: str, user: str, schema: dict, name: str) -> str:
         body["model"] = cfg["model"]
     from clingo_object.agent import chat_post  # 0.63.3: retries once without llama.cpp fields if the provider refuses them
     header = {"Authorization": f"Bearer {cfg['token']}"} if cfg.get("token") else {}
-    return chat_post(cfg["url"], body, header, 600, urllib.request.build_opener(urllib.request.ProxyHandler({})))["choices"][0]["message"]["content"]
+    from . import llm_guard  # 04.12.2026: counted per step and class; a breaker per endpoint stops a stream of failing calls
+    return llm_guard.call(cfg["url"], name, lambda: chat_post(cfg["url"], body, header, 600, urllib.request.build_opener(
+        urllib.request.ProxyHandler({})))["choices"][0]["message"]["content"])
 
 
 def valid(answer: dict) -> str | None:
@@ -279,8 +281,16 @@ def run(limit: int = 20, who: str = "sleep") -> dict:
     """Label up to `limit` pending objects (sleep step 8f, or `vi-mcp classify`). Counts per state."""
     if not available():
         return {"zustand": "uebersprungen", "grund": "no language model for classification (config classify or llm)"}
+    from . import llm_guard
+    url = _config().get("url")
+    if url and llm_guard.is_open(url):
+        return {"zustand": "pausiert", "grund": "model_unavailable: the model's breaker is open (llm_guard)"}
     out = {"einig": 0, "uneinig": 0, "fehler": 0, "gruende": {}}
+    token = llm_guard.begin("labels")
     for oid in pending(limit):
+        if url and llm_guard.is_open(url):
+            out["stopped"] = "model_unavailable"
+            break
         o = g.load(oid)
         if o is None:
             continue
@@ -289,6 +299,7 @@ def run(limit: int = 20, who: str = "sleep") -> dict:
         if lab["zustand"] == "fehler":
             out["gruende"][lab["grund"][:80]] = out["gruende"].get(lab["grund"][:80], 0) + 1
         apply(o, lab, who)
+    llm_guard.end(token, url)
     return out
 
 
@@ -450,6 +461,9 @@ def run_with_student(limit: int = 20, who: str = "sleep", rng=None) -> dict:
     labels — agreement is counted on the student, so its drift is visible."""
     import random
     rng = rng or random.Random()
+    from . import llm_guard
+    url = _config().get("url")
+    token = llm_guard.begin("labels")
     out = {"schueler": 0, "einig": 0, "uneinig": 0, "fehler": 0, "geprueft": 0, "gleich": 0, "gruende": {}}
     asked = 0
     for oid in pending(limit * 20):
@@ -462,6 +476,9 @@ def run_with_student(limit: int = 20, who: str = "sleep", rng=None) -> dict:
             out["schueler"] += 1
             continue
         if not available() or asked >= limit:
+            continue
+        if url and llm_guard.is_open(url):  # 04.12.2026: the student goes on; no LLM call while the model's breaker is open
+            out["model_unavailable"] = out.get("model_unavailable", 0) + 1
             continue
         asked += 1
         llm = label(o)
@@ -477,6 +494,7 @@ def run_with_student(limit: int = 20, who: str = "sleep", rng=None) -> dict:
         p = m.data.get("pruefung", {"geprueft": 0, "gleich": 0})
         m.data = {**m.data, "pruefung": {"geprueft": p["geprueft"] + out["geprueft"], "gleich": p["gleich"] + out["gleich"]}}
         g.save(m)
+    llm_guard.end(token, url)
     return out
 
 
@@ -743,6 +761,11 @@ def run_pairs(limit: int = 20, who: str = "sleep", workers: int = 1, stale: bool
     t0 = _time.monotonic()
     if not available():
         return {"zustand": "uebersprungen", "grund": "no language model for training pairs (config classify or llm)"}
+    from . import llm_guard
+    url = _config().get("url")
+    if url and llm_guard.is_open(url):
+        return {"zustand": "pausiert", "grund": "model_unavailable: the model's breaker is open (llm_guard)"}
+    token = llm_guard.begin("pairs")
     out = {"ok": 0, "empty": 0, "error": 0, "pairs": 0, "probes": 0, "changed_meanwhile": 0, "truncated": 0, "rejected": {}, "reasons": {}}
     objs = [o for o in (g.load(i) for i in pairs_pending(limit, stale, sample)) if o is not None]
     w = max(1, int(workers))
@@ -752,6 +775,9 @@ def run_pairs(limit: int = 20, who: str = "sleep", workers: int = 1, stale: bool
         for k in range(0, len(objs), w):  # in rounds of `workers`: a time budget ends between rounds, each round is stored at once
             if budget_s is not None and _time.monotonic() - t0 > budget_s:
                 out["stopped"] = f"time budget {int(budget_s)} s after {n_done} objects"
+                break
+            if url and llm_guard.is_open(url):  # 04.12.2026: no further object once the model's breaker opened
+                out["stopped"] = f"model_unavailable after {n_done} objects"
                 break
             chunk = objs[k:k + w]
             for o, res in zip(chunk, pool.map(make_pairs, chunk)):  # model calls in parallel, database writes here, one at a time
@@ -770,6 +796,7 @@ def run_pairs(limit: int = 20, who: str = "sleep", workers: int = 1, stale: bool
                     out["rejected"][kk] = out["rejected"].get(kk, 0) + v
                 if res["state"] == "error":
                     out["reasons"][res["reason"][:80]] = out["reasons"].get(res["reason"][:80], 0) + 1
+    llm_guard.end(token, url)
     return out
 
 

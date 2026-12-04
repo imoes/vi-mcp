@@ -410,6 +410,8 @@ def report(days: float = 7) -> str:
              + (f" [{m.data['kennzahlen']}]" if m and m.data.get("auc_holdout") is not None and isinstance(m.data.get("kennzahlen"), str) else "")
              + (f", calibration error (ECE) {m.data['ece_holdout']}" if m and m.data.get("ece_holdout") is not None else "")
              + f" · semantic edges {a['semantische_kanten']}")
+    from . import llm_guard  # 04.12.2026: background model calls by step and class, the breaker per endpoint
+    z.append(llm_guard.line().rstrip("\n"))
     z += measurement_lines()
     z += network_lines(days)
     return "\n".join(z)
