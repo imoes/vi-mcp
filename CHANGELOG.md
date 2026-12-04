@@ -31,6 +31,18 @@ Linked from [README.md](README.md).
   it reads every experience of the window from the database. Found by the Z7 strand (C1, 04.12.2026). Test:
   `test_the_error_hint_effect_reads_every_experience_not_a_ranked_cut`, which fails on the old code.
 
+### What has changed
+
+- **The error-hint effect is now measured as the Z7 strand specified (C2, 04.12.2026).**
+  - Strata: (instance, tool, error hold probability), as for the other randomized effects. Failures held back with different
+    probabilities are no longer compared with each other.
+  - The standard error is clustered by conversation, because several failures often share one. It decides the verdict; the
+    independent SE is kept as `standardfehler_unabhaengig`.
+  - A second, unconditional outcome is reported next to recovery among retries: a failure without a retry counts as not recovered.
+  - Per arm: the retry share, and how often the next action has no outcome.
+  - Tests: one probability per stratum, the unconditional outcome, and the clustered SE wider than the independent one when
+    failures share conversations.
+
 ## 0.77.0 — 2026-12-04 — the VI logic path: an inventory question answered by rules inside vi_machine (off by default)
 
 ### What is new

@@ -540,9 +540,11 @@ def error_hint_effect(hours: float = 24 * 30, viewer: str | None = None) -> dict
     for o in _outcomes(since, viewer, outcome_only=False):
         if o.ts >= since and o.conversation:
             convs.setdefault(o.conversation, []).append(o)
-    strata: dict[tuple, dict] = {}
-    no_retry = 0
-    for acts in convs.values():
+    # 84's C2 (04.12.2026): strata are (instance, tool, error_hold_probability), as order_effect and holdback_effect; the standard error
+    # is clustered by conversation (several failures share one); next to the outcome among retries ("recovery") an unconditional one:
+    # recovered_all = 1 when a same-tool action among the next RECOVER_WINDOW non-memory actions succeeds, else 0 (no retry counts 0)
+    units = []  # (stratum, shown, conversation, y_retry or None, y_all, next_without_outcome)
+    for conv, acts in convs.items():
         acts.sort(key=lambda x: x.ts)
         for i, o in enumerate(acts):
             if "error_hints" not in o.data or "error_hold_probability" not in o.data:
@@ -550,36 +552,71 @@ def error_hint_effect(hours: float = 24 * 30, viewer: str | None = None) -> dict
             t = next((x for x in o.hashtags if x.startswith("tool:")), "tool:?")
             later = [a for a in acts[i + 1:] if not (a.data.get("before") or {}).get("from_memory")][:RECOVER_WINDOW]  # answered from memory: no action
             nxt = next((a for a in later if t in a.hashtags and ("ok:yes" in a.hashtags or "ok:no" in a.hashtags)), None)
-            if nxt is None:
-                no_retry += 1
+            unknown = bool(later) and not ("ok:yes" in later[0].hashtags or "ok:no" in later[0].hashtags)
+            try:
+                prob = round(float(o.data.get("error_hold_probability")), 4)
+            except (TypeError, ValueError):
+                prob = None
+            y = None if nxt is None else int("ok:yes" in nxt.hashtags)
+            units.append(((o.instance or "?", t, prob), not o.data.get("error_held_back"), conv, y, int(y == 1), unknown))
+    no_retry = sum(1 for u in units if u[3] is None)
+
+    def mh(rows):
+        """Mantel-Haenszel risk difference over strata with both arms; SE independent and clustered by conversation."""
+        st: dict[tuple, dict] = {}
+        for key, shown, conv, y in rows:
+            st.setdefault(key, {True: [], False: []})[shown].append((conv, y))
+        num = den = var = 0.0
+        n1t = n0t = used = 0
+        contrib: dict[str, float] = {}
+        for c in st.values():
+            a1, a0 = c[True], c[False]
+            if not a1 or not a0:
                 continue
-            c = strata.setdefault((o.instance or "?", t), {True: [0, 0], False: [0, 0]})[not o.data.get("error_held_back")]
-            c[0] += "ok:yes" in nxt.hashtags
-            c[1] += 1
-    num = den = var = 0.0
-    n_s = n_h = used = 0
-    for c in strata.values():
-        (a, n1), (b, n0) = c[True], c[False]
-        if not n1 or not n0:
-            continue
-        w = n1 * n0 / (n1 + n0)
-        p1, p0 = a / n1, b / n0
-        num += w * (p1 - p0)
-        den += w
-        var += w * w * (p1 * (1 - p1) / n1 + p0 * (1 - p0) / n0)
-        n_s, n_h, used = n_s + n1, n_h + n0, used + 1
-    shown_total = sum(c[True][1] for c in strata.values())
-    if not den or n_h < 30:
-        return {"zustand": "zu_wenig", "zurueckgehalten": n_h, "gezeigt": shown_total, "ohne_wiederholung": no_retry,
+            n1, n0 = len(a1), len(a0)
+            p1, p0 = sum(y for _c, y in a1) / n1, sum(y for _c, y in a0) / n0
+            w = n1 * n0 / (n1 + n0)
+            num, den = num + w * (p1 - p0), den + w
+            var += w * w * (p1 * (1 - p1) / n1 + p0 * (1 - p0) / n0)
+            for cv, y in a1:  # linearised contribution of each failure, summed per conversation
+                contrib[cv] = contrib.get(cv, 0.0) + w * (y - p1) / n1
+            for cv, y in a0:
+                contrib[cv] = contrib.get(cv, 0.0) - w * (y - p0) / n0
+            n1t, n0t, used = n1t + n1, n0t + n0, used + 1
+        if not den:
+            return None
+        k = len(contrib)
+        vc = sum(v * v for v in contrib.values()) * (k / (k - 1) if k > 1 else 1.0)
+        return {"d": num / den, "se": math.sqrt(var) / den, "se_cluster": math.sqrt(vc) / den, "n1": n1t, "n0": n0t, "strata": used,
+                "clusters": k}
+
+    cond = mh([(u[0], u[1], u[2], u[3]) for u in units if u[3] is not None])
+    allr = mh([(u[0], u[1], u[2], u[4]) for u in units])
+    arms = {}
+    for name, flag in (("shown", True), ("held_back", False)):
+        us = [u for u in units if u[1] is flag]
+        arms[name] = {"failures": len(us), "retry_share": round(sum(1 for u in us if u[3] is not None) / len(us), 4) if us else None,
+                      "next_without_outcome": sum(1 for u in us if u[5])}
+    n_h = cond["n0"] if cond else 0
+    shown_total = cond["n1"] if cond else sum(1 for u in units if u[1] and u[3] is not None)
+    if cond is None or n_h < 30:
+        return {"zustand": "zu_wenig", "zurueckgehalten": n_h, "gezeigt": shown_total, "ohne_wiederholung": no_retry, "arms": arms,
                 "urteil": f"{n_h} failures with error hints held back in comparable strata — at least 30 needed ({shown_total} shown, "
                           f"{no_retry} without a retry of the same tool)"}
-    d, se = num / den, math.sqrt(var) / den
+    d, se = cond["d"], cond["se_cluster"]
     verdict = ("error hints raise recovery" if d > 2 * se else "error hints lower recovery" if d < -2 * se
                else "no difference beyond 2 standard errors")
-    return {"zustand": "gemessen", "differenz": round(d, 4), "standardfehler": round(se, 4), "gezeigt": n_s, "zurueckgehalten": n_h,
-            "ohne_wiederholung": no_retry, "schichten": used,
-            "urteil": f"recovery shown − held back {d * 100:+.1f} ± {se * 100:.1f} points ({n_s} vs {n_h} failures, {used} strata, "
-                      f"{no_retry} without a retry): {verdict}"}
+    un = {"differenz": round(allr["d"], 4), "standardfehler": round(allr["se_cluster"], 4), "gezeigt": allr["n1"],
+          "zurueckgehalten": allr["n0"]} if allr else None
+    return {"zustand": "gemessen", "differenz": round(d, 4), "standardfehler": round(se, 4),
+            "standardfehler_unabhaengig": round(cond["se"], 4), "gezeigt": cond["n1"], "zurueckgehalten": n_h,
+            "ohne_wiederholung": no_retry, "schichten": cond["strata"], "konversationen": cond["clusters"], "unbedingt": un, "arms": arms,
+            "urteil": f"recovery shown − held back {d * 100:+.1f} ± {se * 100:.1f} points (SE clustered by {cond['clusters']} conversations; "
+                      f"{cond['n1']} vs {n_h} failures, {cond['strata']} strata of instance, tool and hold probability, {no_retry} without a "
+                      f"retry): {verdict}"
+                      + (f" · unconditional (no retry = not recovered) {un['differenz'] * 100:+.1f} ± {un['standardfehler'] * 100:.1f}" if un else "")
+                      + f" · retry share shown {arms['shown']['retry_share']} / held back {arms['held_back']['retry_share']}, next action "
+                        f"without an outcome {arms['shown']['next_without_outcome']} / {arms['held_back']['next_without_outcome']}"}
 
 
 def nudge_effect(hours: float = 24 * 30, viewer: str | None = None) -> dict:
