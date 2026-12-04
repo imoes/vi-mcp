@@ -579,3 +579,27 @@ def test_every_package_ships_the_rules_file():
         text = (root / build).read_text()
         assert "vi_mcp/*.py" in text and "vi_mcp/rules/*.lp" in text, build
     assert 'Name="rules"' in (root / "deploy/windows/build.sh").read_text()  # its own MSI directory below vi_mcp
+
+
+def test_type_check_rejects_entities_the_inventory_does_not_know(kb, pages):
+    """Z13-6 O5 (05.12.2026): an unknown machine, unit or image is a type error of the goal step; known ones are unchanged, run()'s
+    output is unchanged (the research parity test above), and an ambiguous short name stays the named state ambiguous_entity."""
+    every = list(kb.by_page)
+    # unknown host / unit / image
+    assert R.type_check(kb, pages, every, ("count_guests", "v3", None)) == ["unknown_name"]
+    assert R.type_check(kb, pages, every, ("with_image", "v3", "nginx:1")) == ["unknown_name"]
+    assert R.type_check(kb, pages, every, ("absent_unit", "node1", "nosuchunit")) == ["unknown_unit"]
+    assert R.type_check(kb, pages, every, ("with_image", "node1", "nginx:2")) == ["unknown_image"]
+    assert R.type_check(kb, pages, every, ("node_os", "nosuch:1", None)) == ["unknown_image"]
+    assert R.type_check(kb, pages, every, ("absent_unit", "v3", "nosuchunit")) == ["unknown_name", "unknown_unit"]
+    # known ones: exactly the solver's verdict as before
+    for goal in (("count_guests", "node1", None), ("count_stopped", "node1", None), ("with_image", "node1", "nginx:1"),
+                 ("absent_unit", "node1", "ssh"), ("node_os", "nginx:1", None), ("agree", "vm1", None),
+                 ("absent_unit", "vm1", "ssh"), ("count_guests", "dup", None)):
+        assert R.type_check(kb, pages, every, goal) == sorted(R.run(kb, pages, every, goal, cap=0).get("type_error") or []), goal
+    assert R.type_check(kb, pages, every, ("absent_unit", "vm1", "ssh")) == ["count_of_a_non_node"]
+    assert R.type_check(kb, pages, every, None) == []
+    # run() itself does not report the entity check; the named state of an unknown entity stays
+    assert R.run(kb, pages, [], ("count_guests", "v3", None))["type_error"] == []
+    assert R.run(kb, pages, [], ("count_guests", "v3", None))["state"] == "unknown_entity"
+    assert "inventory knows no machine" in R.feedback("unknown_name")

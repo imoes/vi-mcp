@@ -152,6 +152,8 @@ def feedback(err) -> str:
         return "The TYPE or its arguments do not match the list. Write the goal atom again."
     if err == "count_of_a_non_node":
         return "The solver reports: the named machine is not a Proxmox node with a guest table. Check the name."
+    if err in ENTITY_ERRORS:
+        return f"The inventory knows no {ENTITY_ERRORS[err]} of that name. Check the name against the list."
     return "The solver reports an error. Write the goal atom again."
 
 
@@ -176,7 +178,7 @@ def translate(kb: Kb, pages: Pages, cands, question: str, call, allow=lambda: Tr
         r = call(msgs, grammar)
         goal, err = parse_goal(r.get("text") or "")
         if err is None and goal is not None:
-            te = run(kb, pages, cands if check is None else check, goal, cap=0).get("type_error") or []
+            te = type_check(kb, pages, cands if check is None else check, goal)
             err = te[0] if te else None
         rounds.append({"goal": goal, "error": err, "s": r.get("s"), "prompt_tokens": r.get("prompt_tokens"),
                        "finish": r.get("finish"), "grammar": r.get("grammar", True)})
@@ -253,6 +255,27 @@ def solve(facts, goal, timeout: float | None = None) -> dict:
                       "rules": int(ctl.statistics["problem"]["lp"]["rules"])}}
 
 
+ENTITY_ERRORS = {"unknown_name": "machine", "unknown_unit": "systemd unit", "unknown_image": "image"}
+
+
+def entity_errors(kb: Kb, goal) -> list[str]:
+    """Type check of the goal's arguments against the inventory (Z13-6 O5, 05.12.2026): a machine name, unit or image that the kb
+    does not know is a type error, so the goal step repairs or abstains instead of answering about an entity that does not exist (Z13
+    offer-fix regression: the tag token "v3" of "traefik v3.7" was offered as a host-like name and accepted). An ambiguous short name
+    counts as known here: its own named state (ambiguous_entity) stays with run()."""
+    if goal is None:
+        return []
+    t, a, b = goal
+    if t == "node_os":
+        return [] if a in kb.known_images() else ["unknown_image"]
+    errs = [] if a in kb.known_names() else ["unknown_name"]
+    if t == "absent_unit" and b not in kb.known_units():
+        errs.append("unknown_unit")
+    if t == "with_image" and b not in kb.known_images():
+        errs.append("unknown_image")
+    return errs
+
+
 def run(kb: Kb, pages: Pages, cands, goal, cap: int | None = None) -> dict:
     """The fetch loop: solve over the pages at hand; the rules name what they miss (a title or a mention); the fetcher gets it
     without a model and reports what it found as facts (no_page, ambiguous, searched, truncated); at most `cap` rounds (CAP)."""
@@ -285,6 +308,13 @@ def run(kb: Kb, pages: Pages, cands, goal, cap: int | None = None) -> dict:
         have += new
     res.update({"rounds": rounds, "fetched": fetched, "pages": have})
     return res
+
+
+def type_check(kb: Kb, pages: Pages, check, goal) -> list[str]:
+    """The goal step's type check: the solver's type errors over the pages `check` (run with cap 0, as before) plus the entity check
+    of entity_errors(). run() itself is unchanged (its output stays equal to the research run's)."""
+    te = run(kb, pages, check, goal, cap=0).get("type_error") or []
+    return sorted(set(te) | set(entity_errors(kb, goal)))
 
 
 def state(res: dict) -> tuple[str, str]:
