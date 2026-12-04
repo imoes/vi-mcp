@@ -525,6 +525,9 @@ def build(k: config.Config) -> list[Server]:
     intuition.NUDGE_OFF = k.feedback_nudge_off  # 0.68.0
     from . import use_rate
     use_rate.SHARE = k.use_rate_share  # Z7
+    from . import gate  # Z7i (L2): the abstention gate, off by default
+    gate.STAGE, gate.SHARE, gate.TAU = k.gate_stage, k.gate_share, k.gate_tau
+    log(gate.head())
     reflection.config = k.llm
     handler = type("KHandler", (Handler,), {"k": k})
     srvs = [Server((addr, k.port), handler) for addr in k.bind]

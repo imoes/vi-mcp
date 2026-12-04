@@ -22,6 +22,9 @@ Path: $VI_MCP_CONFIG or ~/.config/vi-mcp/config.json. Content:
     "inventory_rules_share": 1.0,                          with shadow: the share of candidate questions that are run while under the cap (Z13 stage A)
     "logic_path": "off",                                   vi_machine ask.inventory: question → goal atom → facts → clingo → answer with its derivation (off | on; off until the Z13 gate)
     "logic_translator": "parser",                          with logic_path on: parser (the Z13-2 templates, measured) | large (the server's model, unmeasured on production phrasing) | small (refused: no endpoint)
+    "gate_stage": "off",                                   the abstention gate on hints (Z7i, gate-v1): off | shadow (logs the verdict, shows the same hints) | randomised (per conversation, needs gate_tau)
+    "gate_share": 0.5,                                     with randomised: the share of conversations in the arm "gate" (at most 0.5)
+    "gate_tau": null,                                      with randomised: τ, set from the stage-S aggregate by the pre-registered rule (0 < τ < 1)
     "llm":   {"url": "https://host/qwen/v1/chat/completions", "token": "", "model": ""}  optional (stage 4, during sleep)
     "plugins": true,                                       serve the client integration under /plugins (0.71.0; false = 404)
     "public_url": "https://host/vi-mcp"                    optional: the URL clients see in front of /plugins and /mcp (0.71.0)
@@ -180,6 +183,9 @@ class Config:
     inventory_rules_share: float = 1.0  # Z13 stage A: inventory_shadow.SHARE — share of candidates run while under the cap
     logic_path: str = "off"  # VI logic path: machine ask.inventory (inventory_logic.MODE) — off | on
     logic_translator: str = "parser"  # VI logic path: inventory_translate name — parser | large | small (small is refused by name)
+    gate_stage: str = "off"  # Z7i (L2): gate.STAGE — off | shadow | randomised
+    gate_share: float = 0.5  # Z7i: gate.SHARE — conversations in the arm "gate" while randomised
+    gate_tau: float | None = None  # Z7i: gate.TAU — None until set from the stage-S aggregate
     archive_days: dict[str, int] = field(default_factory=dict)
     p2p: dict = field(default_factory=dict)
     reviewer_prompt: str | None = None
@@ -274,6 +280,18 @@ def load(p: Path | None = None) -> Config:
     # replaced silently by another)
     k.logic_path = "on" if str(raw.get("logic_path", "off")).strip().lower() == "on" else "off"
     k.logic_translator = str(raw.get("logic_translator", "parser")).strip().lower() or "parser"
+    # Z7i (L2): a stage only when it is named; an unknown value is off, never on by accident
+    stage = str(raw.get("gate_stage", "off")).strip().lower()
+    k.gate_stage = stage if stage in ("off", "shadow", "randomised") else "off"
+    try:
+        k.gate_share = min(0.5, max(0.0, float(raw.get("gate_share", 0.5))))
+    except (TypeError, ValueError):
+        k.gate_share = 0.5
+    try:
+        tau = raw.get("gate_tau")
+        k.gate_tau = float(tau) if tau is not None and 0.0 < float(tau) < 1.0 else None
+    except (TypeError, ValueError):
+        k.gate_tau = None
     k.p2p = raw.get("p2p") or {}
     k.reviewer_prompt = raw.get("reviewer_prompt")
     k.archive_days = {a: int(t) for a, t in (raw.get("archive_days") or {}).items()}

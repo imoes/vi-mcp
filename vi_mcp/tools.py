@@ -88,7 +88,8 @@ TOOLS = [
      "description": "VI hook for clients, AFTER an action: report the result → experience, remembered answer (if read-only), "
                     "after-reflexes. ok=false with error; result only when ok. used = ids of the hints shown before this action that "
                     "you used ([] = none of them) — it is how the VI learns which hint helps, at no extra call.",
-     "inputSchema": _schema({"tool": _S, "args": _O, "ok": {"type": "boolean"}, "duration_ms": {"type": "integer"}, "error": _S, "result": _S, "before_id": _S, "read_only": {"type": "boolean"}, "used": _TAGS}, ["tool", "ok"])},
+     "inputSchema": _schema({"tool": _S, "args": _O, "ok": {"type": "boolean"}, "duration_ms": {"type": "integer"}, "error": _S, "result": _S, "before_id": _S, "read_only": {"type": "boolean"}, "used": _TAGS,
+                             "before_received": {"type": "string", "enum": ["yes", "timeout", "error"], "description": "optional (Z7i): whether the client received the vi_before answer for this action"}}, ["tool", "ok"])},
     {"name": "vi_ask",
      "description": "VI collective: ask another instance (or all). The question appears to the target instance at its next action "
                     "(vi_before); the answer arrives at your next action or via vi_questions. to = instance name, 'all', your own instance "
@@ -1332,7 +1333,8 @@ def call_tool(name: str, args: dict, instance: str, reflex_permission: bool, rel
             raise Rejected("tool and ok (true/false) are required")
         return json.dumps(intuition.after(args["tool"].strip(), args.get("args") or {}, args["ok"], int(args.get("duration_ms") or 0),
                                             args.get("error"), args.get("result"), args.get("before_id"), instance,
-                                            args.get("read_only"), used=_used_arg(args.get("used"))), ensure_ascii=False)
+                                            args.get("read_only"), used=_used_arg(args.get("used")),
+                                            before_received=args.get("before_received")), ensure_ascii=False)
     if name == "vi_self":
         k = self_model.core()
         z = [k.data.get("erzaehlung") or "", f"Version {k.data.get('version')} · actual state computed: {k.data.get('ist', {}).get('berechnet', '— (no sleep yet)')}"]

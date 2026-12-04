@@ -631,6 +631,8 @@ def after_tool(e: dict, ok: bool) -> dict | None:
              "duration_ms": int(duration) if isinstance(duration, (int, float)) else int((time.time() - v["t0"]) * 1000) if v.get("t0") else 0}
     if v.get("vorher_id"):
         notify["before_id"] = v["vorher_id"]
+        # Z7i (L2): did this hook receive the vi_before answer? yes, or the failure class the entry recorded (timeout / error)
+        notify["before_received"] = v.get("before_failed") if v.get("before_failed") in ("timeout", "error") else "yes"
     read_only = read_only_hint(tool_name)
     if read_only is not None:
         notify["read_only"] = read_only

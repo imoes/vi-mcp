@@ -407,7 +407,10 @@ def before(tool: str, args: dict, instance: str | None = None, is_read_only: boo
     surplus = {o.id for o in [o for o in cand if any(t in o.hashtags for t in LOOKUP)][LOOKUP_MAX:]}
     surplus |= {o.id for o in cand if any(t in o.hashtags for t in LOOKUP_EXPLORE_ONLY)}
     regular = [o for o in cand if o.id not in surplus]
-    shown_obj = regular[:HINT_BUDGET]
+    # Z7i (L2, gate.py): the abstention gate on the ungated places — off by default; in shadow it only logs; a removed place stays empty
+    from . import gate
+    places, gate_rec = gate.decide(regular[:HINT_BUDGET], search_triggers, tool, g.current_conversation.get(), context or ())
+    shown_obj = list(places)
     exploration = False
     rest = regular[HINT_BUDGET:] + [o for o in cand if o.id in surplus]
     if rest and _random.random() < learning.EPSILON:  # ε-exploration: one slot for a random candidate from further back
@@ -415,7 +418,8 @@ def before(tool: str, args: dict, instance: str | None = None, is_read_only: boo
         # hint could be replaced by a random documentation paragraph)
         shown_obj = (shown_obj[:-1] if len(shown_obj) >= HINT_BUDGET else shown_obj) + [_random.choice(rest)]
         exploration = True
-    offer = propensities([o.id for o in regular[:HINT_BUDGET]], [o.id for o in rest], learning.EPSILON, full=len(regular) >= HINT_BUDGET)
+        gate.add_pick(gate_rec, shown_obj[-1], search_triggers, tool, context or ())
+    offer = propensities([o.id for o in places], [o.id for o in rest], learning.EPSILON, full=len(places) >= HINT_BUDGET)
     # 0.61.0: the total effect of hints — with probability HOLD_BACK the hints of this action are held back (the risk warning stays). Only
     # this coin flip makes "with hints" against "without" causal: hints appear on hard actions, so comparing actions with and without
     # them mixes the effect with the difficulty (matched lift −1 point, 12.11.2026, not interpretable). The answer does not say it —
@@ -522,7 +526,7 @@ def before(tool: str, args: dict, instance: str | None = None, is_read_only: boo
                   "idx_priority_off": sum(1 for o in shown_obj if o.idx == project_idx and o.data.get("priority_off"))} if project_idx else {}),
                **({"code_datei": code_file} if code_file else {}),
                "repeat_suppressed": [o.id for o in repeated], **({"nudge": nudge} if nudge else {}),
-               **({"archive_shown": archive_shown} if archive_shown else {}),
+               **({"archive_shown": archive_shown} if archive_shown else {}), **({"gate": gate_rec} if gate_rec else {}),
                **({"order": order} if order and answer is None else {}), **({"exploration_id": exploration_id} if exploration_id else {})})
     if answer is not None:
         experience(tool, args, True, 0, None, answer, access, instance, is_read_only)
@@ -749,7 +753,7 @@ def declare_used(o: g.MemoryObject, used: list, ok: bool, label: bool = True) ->
 
 def after(tool: str, args: dict, ok: bool, duration_ms: int, error: str | None, result: str | None,
             before_id: str | None = None, instance: str | None = None, is_read_only: bool | None = None,
-            used: list | None = None) -> dict:
+            used: list | None = None, before_received: str | None = None) -> dict:
     with _open_lock:
         open_ = _open.pop(before_id, None) if before_id else None
     access = open_[3] if open_ else names.data_keys({"reize": triggers(tool, args or {}), "gefunden": [], "suchen": [],
@@ -759,6 +763,12 @@ def after(tool: str, args: dict, ok: bool, duration_ms: int, error: str | None, 
     if before_id:  # 0.50.1: the experience knows its vi_before — vi_feedback(before_id=…) books exactly here, not on a parallel neighbour
         access = {**access, "id": before_id}
     o = experience(tool, args or {}, ok, duration_ms, error, result, access, instance, is_read_only)
+    if before_received is not None:  # Z7i (L2): did the client receive the vi_before answer? Only "yes" actions are units of L2
+        from .gate import RECEIVED
+        value = before_received if before_received in RECEIVED else "invalid"  # named, never dropped
+        g.update_data(o.id, lambda d: d.__setitem__("before_received", value))
+        with g.lock:
+            g.db().commit()
     declared = declare_used(o, used, ok) if used is not None else None
     from . import bandit
     rated = bandit.book_entry(access.get("shown", []), ok, tool, o.instance)  # counter pair per shown hint (stage 2)

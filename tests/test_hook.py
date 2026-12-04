@@ -308,3 +308,26 @@ def test_a_timed_out_vi_before_still_links_its_vi_after(h, monkeypatch):
     h.process(ev("PostToolUse", session="cc-t", tool_name="Bash", tool_input={"command": "make"}, tool_use_id="tt1", tool_response="ok"))
     exps = [o for _, o, _g in g.recall("kind:experience tool:Bash", limit=10)]
     assert exps and exps[0].data["before"]["link"] == "linked" and not exps[0].data["before"].get("without_before")
+
+
+def test_vi_after_carries_whether_the_hook_received_the_vi_before_answer(h, monkeypatch):
+    """Z7i (L2): before_received = yes when the hook got the vi_before answer, the failure class (timeout / error) when it did not —
+    only "yes" actions are units of the gate experiment."""
+    h.process(ev("PreToolUse", session="cc-r", tool_name="Bash", tool_input={"command": "make"}, tool_use_id="r1"))
+    h.process(ev("PostToolUse", session="cc-r", tool_name="Bash", tool_input={"command": "make"}, tool_use_id="r1", tool_response="ok"))
+    real = h.call_tool
+
+    def slow(session, cwd, name, args, raw=False):
+        out = real(session, cwd, name, args, raw)
+        if name == "vi_before":
+            raise h.Outage("vi_before: timed out")
+        return out
+    monkeypatch.setattr(h, "call_tool", slow)
+    with pytest.raises(h.Outage):
+        h.process(ev("PreToolUse", session="cc-r", tool_name="Bash", tool_input={"command": "make install"}, tool_use_id="r2"))
+    monkeypatch.setattr(h, "call_tool", real)
+    h.process(ev("PostToolUse", session="cc-r", tool_name="Bash", tool_input={"command": "make install"}, tool_use_id="r2",
+                 tool_response="ok"))
+    got = {o.data.get("args", {}).get("command") if isinstance(o.data.get("args"), dict) else o.text: o.data.get("before_received")
+           for _, o, _g in g.recall("kind:experience tool:Bash", limit=10)}
+    assert sorted(got.values()) == ["timeout", "yes"], got

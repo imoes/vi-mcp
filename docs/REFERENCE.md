@@ -35,6 +35,7 @@ VI hook for clients, AFTER an action: report the result → experience, remember
 | `before_id` | string |  | the vorher_id vi_before returned for this action (German: `vorher_id`) |
 | `read_only` | boolean |  | true if the tool only reads (then a fresh remembered answer may come back) (German: `lesend`) |
 | `used` | array of string |  | ids of the hints shown before this action that you used; [] = none used; leave out if you cannot say |
+| `before_received` | string (yes, timeout, error) |  | optional (Z7i): whether the client received the vi_before answer for this action |
 
 ### `vi_ask`
 
@@ -1080,6 +1081,9 @@ options:
 | `inventory_rules_share` | 1.0 | With `inventory_rules: shadow`, the share of candidate questions that are run while under the cap (Z13 stage A, 0 to 1); the others are recorded as `skipped_sample`. |
 | `logic_path` | "off" | `off` \| `on` (VI logic path): `vi_machine` instruction `ask.inventory QUESTION` — the question becomes one goal atom (`logic_translator`), clingo answers over the facts of the `label:kb-inventar` pages the asker may see (`vi_mcp/rules/inventory.lp`), and the reply carries exactly one named state, a value only when `answered`, and the derivation (pages per answer element). The page set is pinned by one digest in the machine; a changed set is `incomplete`/`world_changed` until `payload.refresh: true`. Default off until the Z13 gate (PLAN_Z13_IN_VI §8a) has passed; when on, every reply says it is unvalidated on production phrasing. Unknown values are `off`. |
 | `logic_translator` | "parser" | With `logic_path: on`: `parser` (the Z13-2 question templates, `vi_mcp/rules/inventory_templates.json`; 490/490 exact and 0 wrong on the frozen Z13-2 test items — only template phrasings parse, anything else is `no_goal`/`no_template_match`) \| `large` (the server's own model under a grammar; unmeasured on production phrasing, said in every reply) \| `small` (refused as `translator_unavailable`: RESULT_Z3F_Z13 CANNOT REPLACE). Never a fallback from one translator to another. |
+| `gate_stage` | `"off"` | `off` \| `shadow` \| `randomised` (Z7i, `gate.py`, gate-v1): the abstention gate on the hints before an action — a place of the ungated hint list is shown iff (G1 specific ∧ G2 lower80 ≥ τ) ∨ G3 strong match, and a removed place stays empty. `shadow`: every conversation is control, the verdict is only logged (`before.gate`), the hints shown are those without the gate and no random number is drawn. `randomised`: per conversation by a stable hash, needs `gate_tau` (without it the stage runs as shadow and says so). `vi_stats` C shows the stage and the stage-S aggregate per τ. Switching it on is the user's decision. |
+| `gate_share` | 0.5 | With `gate_stage: randomised`, the share of conversations in the arm `gate` (at most 0.5 = 1:1). |
+| `gate_tau` | `null` | With `gate_stage: randomised`, τ of G2 (0 < τ < 1), set from the stage-S aggregate by the pre-registered rule (PREREG_Z7H §2.10); `null` = not set. |
 | `search_anchor_share` | 0.0 | With `search_anchor: ab`, the share of conversations that get the anchor (0.72.0, at most 0.5), by a hash of the conversation serial — one conversation keeps one arm; the search kind is `hybrid+anchor` (or `hybrid+rerank+anchor`) where it was applied. |
 | `local_models` | — | `auto`/`off` (0.60.0): whether the packages set up the own embedding service and reranker (`vi-mcp embed auto`); configure question `local_models`. |
 | `llm` | — | Language model `{url, token, model}` [`modell`]: OpenAI-compatible chat endpoint for sleep, scorer and reviewer. |
@@ -1256,6 +1260,7 @@ First line of each module's docstring.
 | `finetune_embed` | Embedding fine-tuning kit (0.68.0): train the embedding model on this VI's own (situation, hint) pairs, so the router's similarity |
 | `finetune_skill` | The fine-tuning skill (0.68.0): a step-by-step runbook any AI on vi-mcp can follow to fine-tune ANY open model — written for small models. |
 | `forum` | 0.43.0: AIs talk in the network — questions and answers between servers, what vi_ask/vi_answer already do between the instances of |
+| `gate` | Z7i (L2): an abstention gate on the hints before an action — gate-v1, as pre-registered in docs/PREREG_Z7H_ERROR_HINTS_AND_GATE.md |
 | `hint_judge` | Did the agent use the hint? A language model judges shown hints after the fact (0.68.0) — the label the agents rarely give. |
 | `hint_prior` | LLM prior for NEW hints (0.68.0) — prior knowledge where the router has no data, switched off by the data where it does not help. |
 | `hook_diag` | Counts the hook reports about tool calls without a Post event (Z7 C0, 04.12.2026; hook/vi_hook.py diag_*): per class combination |

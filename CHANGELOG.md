@@ -3,6 +3,45 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
+## Unreleased (next-release)
+
+### What is new
+
+- **An abstention gate for the hints before an action — gate-v1, off by default** (Z7i, the L2 experiment of
+  `docs/PREREG_Z7H_ERROR_HINTS_AND_GATE.md` §2.2/§2.10).
+  - The rule: a place of the ungated hint list is shown iff (G1 ∧ G2) ∨ G3.
+    - G1, specific: the hint shares a host, a program, an `error:` tag or a context hashtag with the action — never only the tool or a
+      common word (the 0.49.0 shell rule, now for every tool).
+    - G2, evidence of use: `lower80` ≥ τ, the 20th percentile of Beta(m·5 + used, (1−m)·5 + shown − used) over the hint's declared
+      use; m is its kind's rate. Pure Python, checked against closed forms and scipy values.
+    - G3, strong match: the action's `error:` tag, or its host and its program.
+    - A removed place stays empty; the ε slot and its propensities are unchanged. The order shuffle permutes the gated list.
+    - Each candidate's G1 is logged as the kinds it matched (host, program, error, context, …), so a client whose broad context
+      tags carry G1 is visible.
+  - Stages (config `gate_stage`):
+    - `off`: nothing is computed.
+    - `shadow`: the verdict is logged on every action (`before.gate`), and the agent sees exactly the hints it would see without the
+      gate. Test: the same seed gives the same shown hints and propensities as `off`, and the gate draws no random number.
+    - `randomised`: per conversation by a stable hash (`gate_share`, at most 1:1). It needs `gate_tau`; without it the stage runs as
+      shadow and says so in the start-up log and in `vi_stats` C.
+  - `vi_stats` C shows the stage and the stage-S aggregate. `gate.as_json` gives the same aggregate: per τ in {0.02, 0.05, 0.10,
+    0.15, 0.20}, shown pairs, would-remove pairs and declared use kept vs removed; the quantiles of `lower80`; the share of shown
+    pairs without a verdict; the ε pick's pairs apart (never gated, never in the τ counts). Counts only, never ids.
+  - Switching it on is the user's decision.
+
+- **`vi_after` records whether the client received the `vi_before` answer** (`before_received`: yes, timeout or error).
+  - The hook sends it: `yes` when its `vi_before` answered, otherwise the failure class it recorded.
+  - Only `yes` actions are units of the gate experiment. An older client sends nothing, and that is counted as `missing`; an
+    unknown value is stored as `invalid`, never dropped.
+  - An older server ignores the new argument, so the new hook is safe against 0.78.0. That comes from the code: tool schemas do not
+    reject extra arguments (`tools._schema`).
+
+### What is missing
+
+- The analysis script of L2 and the freeze of PREREG_Z7H §2.10 are the strand's own (84's). This release only builds what they
+  measure.
+- τ is not set; it comes from the stage-S aggregate after at least 7 days of `shadow`.
+
 ## 0.78.0 — 2026-12-04 — background model calls stop when the model is down; outcomes no longer lost to a slow vi_before; the error-hint effect measured as specified
 
 ### What was fixed
