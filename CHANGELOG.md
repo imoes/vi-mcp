@@ -3,7 +3,7 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
-## Unreleased — background model calls stop when the model is down, and say so
+## 0.78.0 — 2026-12-04 — background model calls stop when the model is down; outcomes no longer lost to a slow vi_before; the error-hint effect measured as specified
 
 ### What was fixed
 
