@@ -3,7 +3,7 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
-## Unreleased — the VI logic path: an inventory question answered by rules inside vi_machine (off by default)
+## 0.77.0 — 2026-12-04 — the VI logic path: an inventory question answered by rules inside vi_machine (off by default)
 
 ### What is new
 
@@ -22,11 +22,22 @@ Linked from [README.md](README.md).
   - The ported parser's goals for the 490 frozen Z13-2 test items are byte-identical to parser M's (sha256 9b87d15d…; RESULT_Z3F_Z13: 490/490 exact, 0 wrong).
   - End to end over the frozen knowledge base: 486 right, 4 named `both` (contradicted pages, whose raw answer equals the reference), 0 wrong.
 
+### Tools and tests
+
+- `scripts/z13_4_arm.py`: the arm runner of the Z13-4 gate. The parser and the large translator run over a pinned knowledge base,
+  one flushed JSON line per item with its rounds; the endpoint's `/slots` is read before and after every model request, and the
+  meta lines carry the commit, the file hashes and the model. `inventory_rules.translate` takes `check=`, the pages the type check
+  runs over (default unchanged).
+- The docs index lists every document again: `DISPUTATION_P2.md` had come in without a row, so
+  `test_every_document_is_listed_in_the_index` failed on 0.76.0's main.
+
 ### What is still missing
 
 - **Real questions are not template questions.** The parser matched 0 of the 7 type-cue questions among 226 logged searches (24.11–01.12.2026, production copy, counts only); each is `no_template_match`.
 - The Z13 production gate (PLAN_Z13_IN_VI §8a) is "not decided": 0 candidates in 67 checked searches over two days.
-- So the path stays off. It is not reached by `vi_recall`.
+- So the path stays off. It is not reached by `vi_recall`. The live gate PLAN_Z13_IN_VI §8a is replaced by an offline gate on a
+  fresh set of real-phrasing questions (PREREG_Z13_4, the user's decision 03.12.2026), with the large translator on the 35B
+  model as one arm. Switching the path on waits for that result.
 - Free language through a model and learned relevance stay out: there is no positive evidence for either.
 
 ## 0.76.0 — 2026-12-02 — knowledge linked to the episode it was learned in; meaning search uses the current text
