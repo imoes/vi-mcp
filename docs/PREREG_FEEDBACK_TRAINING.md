@@ -33,34 +33,64 @@ amendment with date and reason, written before the data it concerns is read.
 
 ### 1.1 Unit and exposure
 
-The unit is a pair (action, hint) where the hint's showing was decided by a coin. Two cases count:
+Revised 2026-12-05 after the coordinator's review (faults 1 and 2, additions 3–7).
 
-- **(a) An ε offer:** the hint is in `before.offer` with 0 < p < 1. Shown iff it is in `before.shown`. Propensity of showing p,
-  of not showing 1 − p.
-- **(b) A hold-back draw:** the action has `before.hold_probability` = q > 0 and the hint was on the would-be-shown list. That list
-  is `before.shown` when not held, `before.held_back` when held. Propensity of showing 1 − q, of not showing q.
-- A hint that is in both (a) and (b) for one action is counted once, as (b). The hold-back coin is drawn after the ε pick, on the
-  whole list.
+**One unit per (action, hint ∈ `before.offer`), with the JOINT propensity of being shown:**
+- π = p_offer · (1 − q).
+  - p_offer is the hint's entry in `before.offer`: 1 for a certain place, 1 − ε for the last place of a full budget, ε/|rest| for a
+    candidate further back.
+  - q is `before.hold_probability` (0 when the action was not eligible).
+  - The hold-back coin is drawn after the ε pick, over the whole list (intuition.py:416-433), and the two coins are independent.
+    So the joint probability is the product.
+- Shown iff the hint is in `before.shown`. Not shown has probability 1 − π.
+- The unit is kept iff 0 < π < 1.
+  - Certain places therefore enter only through the hold-back coin (π = 1 − q).
+  - ε candidates enter with p·(1 − q).
+
+**What each contrast estimates (named, not assumed):**
+- Through the hold-back coin: the total effect of the whole list (h together with its co-shown hints, against nothing).
+- Through the ε slot on a full budget: a substitution effect (h instead of the displaced last place).
+- Through the ε slot on a free budget: h added to the list.
+- None of these is by itself "the effect of h". §1.2 separates them.
 
 Left out, each counted with its reason:
 - `from_memory` answers;
 - `ok` unknown;
 - infrastructure failures of the excluded classes (`infra_labels`);
 - `before_received` ≠ `yes` where it is recorded (0.79 on);
-- experiences of instance `vi`.
+- experiences of instance `vi`;
+- **error hints** shown by vi_after after a failure. They have their own hold-back coin (`error_hint_hold_probability`,
+  `error_held_back`, intuition.py:792-795) and their outcome is recovery, not the action's success. They are excluded from step 1 by
+  name, with their count, and logged with their own coin in step 2.
+- **Actions of the gate arm** while `gate_stage` is `randomised` (Z7i). The gate changes which places exist before both coins.
+  Excluded with their count. Shadow-stage actions are kept: there the gate changes nothing that is shown.
 
-### 1.2 The label (per hint, over a window W)
+### 1.2 The label (per hint, over a window W) — fixed before any data
 
-- `lift_W(h)` = SNIPS(success | shown) − SNIPS(success | not shown).
-  - Weights 1/p for shown and 1/(1 − p) for not shown, per §1.1.
+**Estimator: a per-action linear IPS regression over all hints on the list**, so that co-exposure is separated:
+- `ok_a = α_s(a) + Σ_h β_h · shown_{a,h} + e_a` over the kept units of W.
   - Success = `ok:yes`.
-- Uncertainty: a cluster bootstrap over conversations, B = 2000, seed 20261205. It gives the 80 % interval [lo, hi].
+  - s = stratum (instance, tool), a fixed effect.
+  - Weighted least squares. An action's weight is 1 / P(the list it actually showed), stabilised by dividing by the mean:
+    - P = q when held (nothing shown, whatever the ε coin did);
+    - P = (1 − q)·(1 − ε) when not held and without an ε pick;
+    - P = (1 − q)·ε/|rest| when not held with an ε pick;
+    - the ε factor is 1 when the action had no candidate further back.
+  - Not a product of the per-unit π: the hold-back coin acts on all units together, and the ε pick is one draw among the rest, so the
+    units are not independent.
+- β_h is the label's lift.
+- Uncertainty: a cluster bootstrap over conversations, B = 2000, seed 20261205. It gives the **90 %** interval [lo, hi]. It was 80 % in
+  the draft; it is raised because of multiplicity, see §1.4.
+- **Identification rule (the leave-one-co-hint-out check):** h gets a row only if it has ≥ 5 *separating* units for every co-hint g
+  that is co-shown in ≥ 50 % of h's shown units.
+  - A separating unit is one where exactly one of h and g is shown.
+  - Without them β_h cannot be told apart from β_g, and the row is named "not separable from <g>".
 - Desirable if lo > 0; undesirable if hi < 0; otherwise no row (named "undecided").
-- At least 5 shown and 5 not-shown randomised exposures, else no row (named "too few").
+- At least 5 shown and 5 not-shown kept units of h, else no row (named "too few").
 - **KTO row:**
   - the same prompt and completion as today;
   - `meta.validation = "randomized"`;
-  - `meta.lift`, `meta.interval_80`, `meta.exposures {shown, not_shown}`;
+  - `meta.lift`, `meta.interval_90`, `meta.exposures {shown, not_shown, separating}`;
   - `meta.ips_weight_sum`, the summed inverse propensities, recorded for a trainer that can weight rows. TRL's KTO and DPO trainers take
     no per-row weight, and that gap is named in the datasheet.
 - **DPO pair:** per trigger, two hints that both have a randomised label with opposite signs (lo > 0 against hi < 0). Marked
@@ -73,9 +103,9 @@ Left out, each counted with its reason:
 - This applies only after §1.5 decides "adopt". Before that, the export writes the randomized rows with `validation:
   "randomized_unadopted"`, which is withheld like observational ones.
 
-### 1.4 The trap test (a fixture, before any data)
+### 1.4 The fixtures (before any data)
 
-A synthetic memory with:
+**Trap fixture.** A synthetic memory with:
 - a content-less skill shown before Bash in both arms, success 95 % either way;
 - a real hint that raises success from 70 % to 85 %, randomised by ε and by hold-back.
 
@@ -83,6 +113,17 @@ Required:
 - the content-less skill gets no randomized row (undecided);
 - the real hint gets a desirable row;
 - the old counter path's label for the content-less skill is reported next to it, whatever it is.
+
+**Co-exposure fixture** (the trap moved from selection to co-exposure). The content-less skill is co-shown with the real hint in 90 %
+of actions, and it varies alone only through ε. Required: the content-less skill gets no desirable row; either undecided or "not
+separable". The real hint is still desirable.
+
+**Null fixture (multiplicity).** 200 hints with no effect, exposure as in production (ε 0.1, hold-back 0.05, four places), fixed seed
+20261205.
+- The false-label rate (desirable or undesirable) is reported.
+- Expected at a 90 % interval: about 10 % (5 % per sign) among the hints that pass the exposure rules.
+- The datasheet states the measured rate.
+- The counter-test gates adoption; it does not remove this rate.
 
 ### 1.5 The counter-test (decides adoption; fixed now, before any data is read)
 
@@ -93,8 +134,10 @@ Required:
   - **O, observational:** today's rule, the advantage-over-base-rate Beta counters, recomputed from T1 exposures. Desirable ≥ 0.6,
     undesirable ≤ 0.4, n ≥ 5.
   - **R, randomized:** §1.2 on T1.
-- **Target on T2:** per hint, `lift_T2(h)` by the same §1.2 estimator. This is a causal effect of showing it in T2, and it is
-  independent of both label sources.
+- **Target on T2:** per hint, `lift_T2(h)` = β_h by the same §1.2 regression on T2. This is a causal effect of showing it in T2,
+  and it is independent of both label sources.
+  - Only hints with ≥ 5 shown and ≥ 5 not-shown kept T2 units enter Δ; otherwise the T2 noise dominates.
+  - Hints whose `content_sha256` changed between T1 and T2 are excluded from the target, with their count.
 - **Metric, per source S:** Δ_S = (mean `lift_T2` of the S-desirable hints) − (mean `lift_T2` of the S-undesirable hints).
   - Hints are weighted equally among those with a T2 estimate.
   - 95 % interval by a cluster bootstrap over T2 conversations, B = 2000, seed 20261205.
@@ -108,7 +151,9 @@ Required:
 - **Named limits:**
   - Success is `ok:yes`, the tool outcome, not the task outcome.
   - Most hints have few randomised exposures (ε and hold-back are 5–20 %), so few labels are expected. This is a hypothesis until the
-    feasibility count.
+    feasibility count. The identification rule (§1.2) removes further hints that are mostly co-shown.
+  - Multiplicity: a hint without effect gets a label with a probability of about 10 % at the 90 % interval. The null fixture's measured
+    rate is reported in the datasheet.
   - The scorer's later re-booking (`bandit.rebook`) changes counters but not experiences; the test reads experiences.
 
 ### 1.6 What changes for training (CHANGELOG material)
@@ -127,8 +172,13 @@ Required:
   triggers (the situation, already masked hashtags, never raw arguments), hint id, and `content_sha256` of the hint's text and
   content at that moment.
 - **Events:**
-  - `offered`: per candidate in `before.offer`, at vi_after time. Fields: shown 0/1, propensity, position, `held` 0/1,
-    `hold_probability`, ε pick 0/1, order arm, gate arm (when on). The outcome `ok` goes on the same row; vi_after is when it is known.
+  - `offered`: per candidate in `before.offer`, at vi_after time. Fields:
+    - shown 0/1;
+    - p_offer, q (`hold_probability`), and the JOINT π = p_offer · (1 − q) of §1.1, so the log does not repeat the draft's fault;
+    - position, `held` 0/1, ε pick 0/1, order arm, gate arm and stage (when on).
+    - The outcome `ok` goes on the same row; vi_after is when it is known.
+  - `error_offered`: per error hint after a failure. Fields: shown 0/1, its own coin q_e (`error_hint_hold_probability`),
+    π_e = 1 − q_e, and the recovery outcome when the next action of the same tool is known (a later event, `error_outcome`).
   - `declared`: per hint in `data.declared`, with used/unused/ignored and its source (vi_after `used=` or vi_feedback).
   - `feedback`: vi_feedback helped/wrong, and vi_confirm/vi_refute booked on an action, with value ±1.
   - `rebook`: the scorer turns a success into a failure. The affected hint ids and the new outcome.
