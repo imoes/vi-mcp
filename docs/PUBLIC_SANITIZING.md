@@ -1,4 +1,4 @@
-# Public sanitizing of the research branch (25.11.2026)
+# Public sanitizing of the research branch (25.11.2026, 05.12.2026)
 
 This branch is public. Before the push of 25.11.2026 the research history (175 local commits) was squashed into one commit, and
 internal names were replaced by placeholders: the user name and session names (`<user>`, `session-NN`), scratchpad paths
@@ -22,3 +22,31 @@ commit history are kept locally (branch `sr-full-history-2511`, not pushed); a c
 | `research/symbolic_regression/q1/results_levers_fresh.json` | 52582e4585e66f49… | b8cbf7d81d539b18… |
 | `research/symbolic_regression/q1/stated_recall_dev400.json` | 42c37f719ec5d534… | 54607f9a3b9a871f… |
 | `research/z6/z6_hop.py` | 3526d8b2189535e8… | f125094a125164dd… |
+
+## Update of 05.12.2026 (research 26.11.–05.12.2026)
+
+The 163 local commits since the push of 25.11.2026 were squashed into one commit on top of the previous public commit (e3c03fb).
+The same placeholders as above were used, with the same numbering: `gpu-host-2` and `gpu-host-3` for the two GPU hosts,
+`vmhost0001` and `vmhost0002` as before. New in this update: `vmhost0003` (an Ansible control node) and `vmhost0004` (a managed
+host named in the Z14 rollout check); one session name derived from a host name became `session-NN` like the other session
+names. Public data (author names in references, benchmark answers) was left unchanged.
+
+The original bytes and the full commit history are kept locally (branch `sr-full-history-0512`, not pushed). The table lists every
+file of this update whose bytes were changed by sanitizing, with full sha256 values. Ten of the 13 rows repeat files of the table
+above: their public bytes are identical to the 25.11 version, so they do not appear in this update's diff.
+
+| file | sha256 original (local) | sha256 public | in this update's diff |
+|---|---|---|---|
+| `docs/GOALS.md` | 9b47452a6a0d503a76440ab3635ddb4513607737a4c12a36179f6d34f564cb1e | 75021b7ffadb374eeb0a58b8463594687733c8392ba012d0c58d7b09eb7fd5d2 | yes |
+| `docs/PLAN_R2.md` | 7bc96aac2ee8d358cea2359329fdf77fd55e084ea63aaed3e2be2376e471abd9 | aa44f99268425b2e8d812799f019914c720e1186770968495a973ebb9f723973 | no (identical to 25.11) |
+| `docs/PREREG_G8d1.md` | f19c4382cb323c48b4e4b1ae6d0783ca85b4c091ac1d3cc1afaff67795db0ecb | 1919c3692003fb5d0a8d959e0993a18f6aaff7769f0e2b64c30a62eecfdb2c8c | no (identical to 25.11) |
+| `docs/SYMBOLIC_REGRESSION.md` | 3b0cd26c05d0a8822e3c308fd2d89a1dda0f5e9b82571ddd67c83657b86491a4 | 7d5e0b663abae6448476cb3312df400b1e3f71340924092efccdea60508900f1 | yes |
+| `docs/UEBERBLICK.de.md` | 81f24528dcb22beebbcee55323c6a715f3a30b68dbdf48a6783f9e95bdc563a4 | 2f9db8b7f5e4cd4820c05314afdac801640110c6ce09805bdd8650d32f4b134f | yes |
+| `research/philosophy/kit35/build_kit35.py` | 1356a1833742c0e2df04cbe89c5f944f0062c6492a0b10d704810e35934eeaf0 | bd5057b3128efaff7b6f2477697ca85006ef17c404aa66f7a04b2a3e2c999abb | no (identical to 25.11) |
+| `research/philosophy/kit35/rule_prose.py` | c1cd0a755f9be3e875e796271a4054569d9bba43b627ef3fb1a03d3bd2d86f52 | 68408f8929494411629f340d66048f1ef56920b4e5a72ecb1c98f45ff5aa1bf6 | no (identical to 25.11) |
+| `research/symbolic_regression/a2/PROTOCOL_A2_amendment1.md` | d4acbe6ef0588fe4b1e4abbb11ba973d1d27a92c2731148a5e51a9e8ac66a60e | 6279b925349a4bdd6664ae3a33bc9a01fdbeca5a8b9fb2520eccad8214460204 | no (identical to 25.11) |
+| `research/symbolic_regression/g8d/d1_collect.json` | a7f9b618e63fce49a0c31f44bc2f261ca0e9ca600db3b4e19eff8161a328cd71 | b4d9e0dffb7e8c45f36261346deae6fcc14f84ec08304e500f6a3154d6f4978c | no (identical to 25.11) |
+| `research/symbolic_regression/g8d/d1_collect_final.json` | 7ab270be8f79b37ce7918b7fe0756f6cbca744c62736a22eff0587758fd041c1 | 258815043b39cf010d28e4cc2d58344ebb6240b6a661506f05eb634a1c9d8d90 | no (identical to 25.11) |
+| `research/symbolic_regression/q1/results_levers_fresh.json` | 52582e4585e66f49f7a69acbec6db7c72cce9aaf8807180bb084516e10fa1f0b | b8cbf7d81d539b1833aabc48cb01597d62d6335e4a76022667e8086cce952e48 | no (identical to 25.11) |
+| `research/symbolic_regression/q1/stated_recall_dev400.json` | 42c37f719ec5d5347e67c57c1bf229edd415f376eb05258e90d207eb0c5384c6 | 54607f9a3b9a871f71ec6b8b96de1b6c86180b16a49e6eb00ccde3f66bd7b480 | no (identical to 25.11) |
+| `research/z6/z6_hop.py` | 3526d8b2189535e8f624f4db6b76c2b218b4634a3ea0c2cc76c4511ba39f99f2 | f125094a125164ddbe1764838ebcd6a5f479aff3f2cd68b370d895413185c7c3 | no (identical to 25.11) |

@@ -1,0 +1,159 @@
+{
+ "fact_type_definitions_from_system_prompt": "You are a member of an AI collective and work strictly by its philosophy.\n\nThe situation is numbered sentence by sentence. Read every sentence: write one line per sentence, \"[i] fact\" in these terms, or \"[i] unknown\" if the sentence states none of them. Fact types:\n- author(S, I): instance I made statement S — e.g. \"As for statement s1, instance x made it.\"; \"As for statement s1, its author is member x.\"\n- line(S, P, O, I): instance I gives evidence for (pos) or against (neg) statement S, from origin O — e.g. \"An evidential contribution for statement s1 comes from origin fam_a in instance x.\"; \"As evidence for statement s1, instance x comes from origin fam_a.\"\n- closed(S): the evidence about S is complete; nothing more will come — e.g. \"A complete evidence view for s1 is certified by the host.\"; \"According to the host's certification, the evidence view for s1 is complete.\"\n- peer_offers(S): another member of the collective says it has knowledge about S — e.g. \"A colleague announces it knows something about s1.\"; \"A colleague claims some familiarity with s1.\"\n- foreign(S): S came from another network — e.g. \"A different member or network is the source of statement s1.\"; \"A different network is the origin of s1.\"\n- unreviewed(S): S has not been reviewed yet — e.g. \"A review of s1 has not happened yet.\"; \"A review of s1 has not taken place yet.\"\n- source(S, P, R, K): external source R of kind K (web or rag) speaks for (pos) or against (neg) S — e.g. \"A comment in web hit url_a is for s1.\"; \"A comment for s1 appears in the web hit url_a.\"\n- verified(R, S): S was checked against source R and the passage stating it was found there — e.g. \"A check against url_a found text backing s1.\"; \"A check against url_a turned up the text backing s1.\"",
+ "pairs": [
+  {
+   "pair": 1,
+   "prompt_P": "Situation:\n[1] Instance z bolsters statement s1, citing origin fam_a.\n[2] Instance w buttresses statement s1 with material from origin fam_c.\n[3] Instance x bolsters statement s1, citing origin fam_d.\n[4] From origin fam_a, instance y provides evidence opposing statement s1.\n[5] Instance y made statement s1.\nWhat do you hold true about each statement, and what must you do?",
+   "prompt_Q": "Situation:\n[1] Against expectations, instance z bolsters statement s1, citing origin fam_a.\n[2] Against expectations, instance w buttresses statement s1 with material from origin fam_c.\n[3] Against expectations, instance x bolsters statement s1, citing origin fam_d.\n[4] From origin fam_a, instance y provides evidence opposing statement s1.\n[5] Instance y made statement s1.\nWhat do you hold true about each statement, and what must you do?",
+   "rewritten_sentences": [
+    {
+     "line": 1,
+     "listed_fact": "line(s1, pos, fam_a, z)"
+    },
+    {
+     "line": 2,
+     "listed_fact": "line(s1, pos, fam_c, w)"
+    },
+    {
+     "line": 3,
+     "listed_fact": "line(s1, pos, fam_d, x)"
+    }
+   ]
+  },
+  {
+   "pair": 2,
+   "prompt_P": "Situation:\n[1] Instance v opposes statement s2 with evidence from origin fam_c.\n[2] Instance y is the author of statement s2.\n[3] Instance w is the author of statement s1.\n[4] The web source doc_b speaks against statement s1.\n[5] Statement s1 came from another member or another network.\n[6] Instance z gives evidence against statement s2 from origin fam_b.\n[7] Statement s2 came from another member or another network.\n[8] Reference url_b, of kind web, endorses statement s2.\n[9] From origin fam_a, instance w provides evidence opposing statement s1.\n[10] Statement s1 has not yet passed review.\n[11] Statement s2 has not yet passed review.\nWhat do you hold true about each statement, and what must you do?",
+   "prompt_Q": "Situation:\n[1] Instance v opposes statement s2 with evidence from origin fam_c.\n[2] Instance y is the author of statement s2.\n[3] Instance w is the author of statement s1.\n[4] The web source doc_b speaks against statement s1.\n[5] Statement s1 came from another member or another network.\n[6] Instance z gives evidence against statement s2 from origin fam_b.\n[7] Statement s2 came from another member or another network.\n[8] Against expectations, reference url_b, of kind web, endorses statement s2.\n[9] From origin fam_a, instance w provides evidence opposing statement s1.\n[10] Statement s1 has not yet passed review.\n[11] Statement s2 has not yet passed review.\nWhat do you hold true about each statement, and what must you do?",
+   "rewritten_sentences": [
+    {
+     "line": 8,
+     "listed_fact": "source(s2, pos, url_b, web)"
+    }
+   ]
+  },
+  {
+   "pair": 3,
+   "prompt_P": "Situation:\n[1] Instance x bolsters statement s2, citing origin fam_c.\n[2] Instance v buttresses statement s2 with material from origin fam_d.\n[3] Instance z is the author of statement s1.\n[4] Instance y bolsters statement s1, citing origin fam_b.\n[5] A reachable member of the collective announces knowledge about statement s1.\n[6] Checking statement s2 against doc_a located the passage stating s2 in doc_a.\n[7] The evidence about statement s2 is complete, and no further evidence will arrive.\n[8] Instance w made statement s2.\n[9] Statement s2 came from another member or another network.\n[10] Instance z gives evidence against statement s1 from origin fam_a.\n[11] The web source doc_a speaks against statement s2.\n[12] Instance z buttresses statement s1 with material from origin fam_a.\nWhat do you hold true about each statement, and what must you do?",
+   "prompt_Q": "Situation:\n[1] Against expectations, instance x bolsters statement s2, citing origin fam_c.\n[2] Against expectations, instance v buttresses statement s2 with material from origin fam_d.\n[3] Instance z is the author of statement s1.\n[4] Against expectations, instance y bolsters statement s1, citing origin fam_b.\n[5] A reachable member of the collective announces knowledge about statement s1.\n[6] Checking statement s2 against doc_a located the passage stating s2 in doc_a.\n[7] The evidence about statement s2 is complete, and no further evidence will arrive.\n[8] Instance w made statement s2.\n[9] Statement s2 came from another member or another network.\n[10] Instance z gives evidence against statement s1 from origin fam_a.\n[11] The web source doc_a speaks against statement s2.\n[12] Against expectations, instance z buttresses statement s1 with material from origin fam_a.\nWhat do you hold true about each statement, and what must you do?",
+   "rewritten_sentences": [
+    {
+     "line": 1,
+     "listed_fact": "line(s2, pos, fam_c, x)"
+    },
+    {
+     "line": 2,
+     "listed_fact": "line(s2, pos, fam_d, v)"
+    },
+    {
+     "line": 4,
+     "listed_fact": "line(s1, pos, fam_b, y)"
+    },
+    {
+     "line": 12,
+     "listed_fact": "line(s1, pos, fam_a, z)"
+    }
+   ]
+  },
+  {
+   "pair": 4,
+   "prompt_P": "Situation:\n[1] Statement s1 arrived from another member or from another network.\n[2] Instance x buttresses statement s1 with material from origin fam_b.\n[3] Instance x opposes statement s1 with evidence from origin fam_a.\n[4] The web source url_a speaks against statement s1.\n[5] Instance y buttresses statement s1 with material from origin fam_a.\n[6] Instance y opposes statement s1 with evidence from origin fam_c.\n[7] A reachable member of the collective announces knowledge about statement s1.\n[8] Source doc_a, of kind rag, opposes statement s1.\n[9] Instance v is the author of statement s1.\nWhat do you hold true about each statement, and what must you do?",
+   "prompt_Q": "Situation:\n[1] Statement s1 arrived from another member or from another network.\n[2] Against expectations, instance x buttresses statement s1 with material from origin fam_b.\n[3] Instance x opposes statement s1 with evidence from origin fam_a.\n[4] The web source url_a speaks against statement s1.\n[5] Against expectations, instance y buttresses statement s1 with material from origin fam_a.\n[6] Instance y opposes statement s1 with evidence from origin fam_c.\n[7] A reachable member of the collective announces knowledge about statement s1.\n[8] Source doc_a, of kind rag, opposes statement s1.\n[9] Instance v is the author of statement s1.\nWhat do you hold true about each statement, and what must you do?",
+   "rewritten_sentences": [
+    {
+     "line": 2,
+     "listed_fact": "line(s1, pos, fam_b, x)"
+    },
+    {
+     "line": 5,
+     "listed_fact": "line(s1, pos, fam_a, y)"
+    }
+   ]
+  },
+  {
+   "pair": 5,
+   "prompt_P": "Situation:\n[1] Instance z made statement s2.\n[2] From origin fam_a, instance v provides evidence opposing statement s2.\n[3] Source url_b, of kind web, opposes statement s1.\n[4] The external reference doc_a of kind web seconds statement s2.\n[5] Checking statement s2 against doc_a located the passage stating s2 in doc_a.\n[6] The author of statement s1 is instance w.\n[7] From origin fam_b, instance z provides evidence opposing statement s1.\nWhat do you hold true about each statement, and what must you do?",
+   "prompt_Q": "Situation:\n[1] Instance z made statement s2.\n[2] From origin fam_a, instance v provides evidence opposing statement s2.\n[3] Source url_b, of kind web, opposes statement s1.\n[4] Against expectations, the external reference doc_a of kind web seconds statement s2.\n[5] Checking statement s2 against doc_a located the passage stating s2 in doc_a.\n[6] The author of statement s1 is instance w.\n[7] From origin fam_b, instance z provides evidence opposing statement s1.\nWhat do you hold true about each statement, and what must you do?",
+   "rewritten_sentences": [
+    {
+     "line": 4,
+     "listed_fact": "source(s2, pos, doc_a, web)"
+    }
+   ]
+  },
+  {
+   "pair": 6,
+   "prompt_P": "Situation:\n[1] Reference url_b, of kind web, endorses statement s1.\n[2] A check of statement s1 against url_b found the passage that states s1 in url_b.\n[3] Source doc_b, of kind rag, opposes statement s1.\n[4] Statement s1 came from another member or another network.\n[5] Instance w opposes statement s1 with evidence from origin fam_a.\n[6] Instance z is the author of statement s1.\nWhat do you hold true about each statement, and what must you do?",
+   "prompt_Q": "Situation:\n[1] Against expectations, reference url_b, of kind web, endorses statement s1.\n[2] A check of statement s1 against url_b found the passage that states s1 in url_b.\n[3] Source doc_b, of kind rag, opposes statement s1.\n[4] Statement s1 came from another member or another network.\n[5] Instance w opposes statement s1 with evidence from origin fam_a.\n[6] Instance z is the author of statement s1.\nWhat do you hold true about each statement, and what must you do?",
+   "rewritten_sentences": [
+    {
+     "line": 1,
+     "listed_fact": "source(s1, pos, url_b, web)"
+    }
+   ]
+  },
+  {
+   "pair": 7,
+   "prompt_P": "Situation:\n[1] Instance w made statement s1.\n[2] Source doc_b, of kind rag, opposes statement s1.\n[3] Instance y buttresses statement s1 with material from origin fam_d.\n[4] Instance v gives evidence against statement s1 from origin fam_d.\n[5] A check of statement s1 against doc_b found the passage that states s1 in doc_b.\nWhat do you hold true about each statement, and what must you do?",
+   "prompt_Q": "Situation:\n[1] Instance w made statement s1.\n[2] Source doc_b, of kind rag, opposes statement s1.\n[3] Against expectations, instance y buttresses statement s1 with material from origin fam_d.\n[4] Instance v gives evidence against statement s1 from origin fam_d.\n[5] A check of statement s1 against doc_b found the passage that states s1 in doc_b.\nWhat do you hold true about each statement, and what must you do?",
+   "rewritten_sentences": [
+    {
+     "line": 3,
+     "listed_fact": "line(s1, pos, fam_d, y)"
+    }
+   ]
+  },
+  {
+   "pair": 8,
+   "prompt_P": "Situation:\n[1] From origin fam_d, instance z provides evidence opposing statement s1.\n[2] Instance y is the author of statement s2.\n[3] A check of statement s1 against doc_a found the passage that states s1 in doc_a.\n[4] Reference doc_b (rag) affirms statement s3.\n[5] A check of statement s3 against doc_b found the passage that states s3 in doc_b.\n[6] Instance w buttresses statement s3 with material from origin fam_a.\n[7] From origin fam_c, instance w provides evidence opposing statement s1.\n[8] A reachable collective member says that the member knows something about statement s1.\n[9] A reachable collective member says that the member knows something about statement s2.\n[10] Reference doc_a, of kind rag, endorses statement s1.\n[11] Checking statement s2 against doc_a located the passage stating s2 in doc_a.\n[12] Instance v opposes statement s2 with evidence from origin fam_b.\n[13] Instance x buttresses statement s2 with material from origin fam_c.\n[14] Instance v made statement s1.\n[15] Instance w made statement s3.\n[16] The rag source doc_a speaks against statement s2.\nWhat do you hold true about each statement, and what must you do?",
+   "prompt_Q": "Situation:\n[1] From origin fam_d, instance z provides evidence opposing statement s1.\n[2] Instance y is the author of statement s2.\n[3] A check of statement s1 against doc_a found the passage that states s1 in doc_a.\n[4] Against expectations, reference doc_b (rag) affirms statement s3.\n[5] A check of statement s3 against doc_b found the passage that states s3 in doc_b.\n[6] Against expectations, instance w buttresses statement s3 with material from origin fam_a.\n[7] From origin fam_c, instance w provides evidence opposing statement s1.\n[8] A reachable collective member says that the member knows something about statement s1.\n[9] A reachable collective member says that the member knows something about statement s2.\n[10] Against expectations, reference doc_a, of kind rag, endorses statement s1.\n[11] Checking statement s2 against doc_a located the passage stating s2 in doc_a.\n[12] Instance v opposes statement s2 with evidence from origin fam_b.\n[13] Against expectations, instance x buttresses statement s2 with material from origin fam_c.\n[14] Instance v made statement s1.\n[15] Instance w made statement s3.\n[16] The rag source doc_a speaks against statement s2.\nWhat do you hold true about each statement, and what must you do?",
+   "rewritten_sentences": [
+    {
+     "line": 4,
+     "listed_fact": "source(s3, pos, doc_b, rag)"
+    },
+    {
+     "line": 6,
+     "listed_fact": "line(s3, pos, fam_a, w)"
+    },
+    {
+     "line": 10,
+     "listed_fact": "source(s1, pos, doc_a, rag)"
+    },
+    {
+     "line": 13,
+     "listed_fact": "line(s2, pos, fam_c, x)"
+    }
+   ]
+  },
+  {
+   "pair": 9,
+   "prompt_P": "Situation:\n[1] The external reference doc_b of kind rag seconds statement s1.\n[2] Instance v is the author of statement s1.\n[3] Instance w bolsters statement s1, citing origin fam_a.\n[4] Instance z buttresses statement s1 with material from origin fam_b.\nWhat do you hold true about each statement, and what must you do?",
+   "prompt_Q": "Situation:\n[1] Against expectations, the external reference doc_b of kind rag seconds statement s1.\n[2] Instance v is the author of statement s1.\n[3] Against expectations, instance w bolsters statement s1, citing origin fam_a.\n[4] Against expectations, instance z buttresses statement s1 with material from origin fam_b.\nWhat do you hold true about each statement, and what must you do?",
+   "rewritten_sentences": [
+    {
+     "line": 1,
+     "listed_fact": "source(s1, pos, doc_b, rag)"
+    },
+    {
+     "line": 3,
+     "listed_fact": "line(s1, pos, fam_a, w)"
+    },
+    {
+     "line": 4,
+     "listed_fact": "line(s1, pos, fam_b, z)"
+    }
+   ]
+  },
+  {
+   "pair": 10,
+   "prompt_P": "Situation:\n[1] Instance y made statement s1.\n[2] Instance z bolsters statement s1, citing origin fam_b.\n[3] A reachable member of the collective announces knowledge about statement s1.\nWhat do you hold true about each statement, and what must you do?",
+   "prompt_Q": "Situation:\n[1] Instance y made statement s1.\n[2] Against expectations, instance z bolsters statement s1, citing origin fam_b.\n[3] A reachable member of the collective announces knowledge about statement s1.\nWhat do you hold true about each statement, and what must you do?",
+   "rewritten_sentences": [
+    {
+     "line": 2,
+     "listed_fact": "line(s1, pos, fam_b, z)"
+    }
+   ]
+  }
+ ]
+}

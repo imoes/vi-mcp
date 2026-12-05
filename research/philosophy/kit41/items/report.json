@@ -1,0 +1,38 @@
+{
+ "worlds": 320,
+ "V": 160,
+ "T": 160,
+ "training_worlds_checked": 4264,
+ "training_overlap": [
+  113,
+  220
+ ],
+ "statements": {
+  "3": 92,
+  "1": 105,
+  "2": 123
+ },
+ "gold_values_per_statement": {
+  "n": 50,
+  "b": 224,
+  "t": 34,
+  "f": 49
+ },
+ "m_sentences_by_facts": {
+  "1": 2,
+  "2": 541,
+  "3": 694
+ },
+ "blind_worlds": [
+  18,
+  37,
+  67,
+  105,
+  106,
+  246,
+  269,
+  285,
+  292,
+  312
+ ]
+}

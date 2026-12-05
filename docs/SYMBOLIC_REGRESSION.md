@@ -1229,3 +1229,187 @@ evidence on the spent sets fresh3/fresh4; files in research/symbolic_regression/
   probe OK 12:27:17. **Gain 10 of 98, harm 1 of 100, extrapolated net +6.98 per 400 (threshold +12 → NO-GO); coverage of unread
   stated gold facts 9/42 = 21.4 % (< 30 % → teacher path proposed).** K = 8 batched costs 3.47 s per paragraph, about one greedy
   read. Next (needs a go): step 0b, a ≤ 9B teacher reads the same 462 paragraphs to measure its coverage of the 42 facts.
+- **Step 0b (PLAN_Z1_step0b.md frozen 12:36:38 UTC; RESULT_Z1_step0b.md):** Qwen3-8B Q4_K_M teacher (BabyLM bound ≤ 9B), greedy,
+  the 0.6B reader's prompt, the same 198 questions / 462 paragraphs. 3070 slot 18:31:36–18:53:10 UTC; vision probe OK 18:53:10.
+  **Coverage 16/42 = 38.1 % (< 50 % → NO-GO, teacher path closed at this size).** T-FIRST gain 29/98, harm 5/100 (> 3, fails too),
+  extrapolated net +13.9/400; M3 +1.98; T-ALONE −14.3 (harm 15/100). No distillation is proposed.
+
+### 25.11.2026 — T1 done and scored (19:21:25 UTC "all done", scored 19:22:54 UTC, by date -u; sr-binder docs/SR_T1.md)
+- Resumed 17:54:11 UTC on the coordinator's word. /qwen27b was now served by llama.cpp b12726, not Strata. Amendment 7 records
+  that, amendment 8 discloses a look at 5 rows (not counted), and amendment 9 counts truncation before scoring: 0 of 1,179 Strata
+  responses were cut. All amendments were written before any outcome was counted.
+- 1,280/1,280 rows: 1,179 Strata 0.1.47, 101 llama.cpp. Of the 96 retried requests, 2 failed again (HTTP 504), and neither is one
+  of the 9 M1 tasks. 0 truncated.
+- **M1 = 2 of 9 (arm N)**: plumbing_dry_taps 6/8, trapped_room 5/8. Strata rows alone also give 2. A separate script re-checked the
+  11 programs, and all were verified again.
+- By the decision rule, step 2 (distillation) is pre-registered and put to the user; M1 is exactly at the threshold.
+- Arm N solves 64/80 tasks, arm D 74/80 and 5/9. Train-exact but wrong on held-out worlds: 9.6 % in N, 0.8 % in D.
+- Hypothese: the shape the engines miss is an invented recursive predicate that is then negated.
+- Paper §2.10 updated.
+
+### 25.11.2026 — L1 stage S pre-registered (user's go received 20:28:20 UTC; frozen 20:37:34 UTC, by date -u)
+- User decision (relayed by the coordinator): L1 distillation is a GO, small model first. A from-scratch model with 10 seeds comes
+  before any Qwen3-0.6B run, and teacher rows enter only if the solver verified them on all check worlds.
+- Primary sources were read before the design: sr-binder docs/L1_SOURCES.md, 19 papers on distillation and neural-guided program
+  synthesis. The common limit: no source tests distillation into a 1–10 M model trained from scratch.
+- **sr-binder docs/PREREG_L1.md** (commit f19c557, sha256 b692f764…).
+  - Model: a 4.8 M GPT from scratch with a compact closed vocabulary and random renaming.
+  - Arms at an equal row count: S (synthetic only), R (+ 160 dev references) and T (+ distinct verified teacher programs).
+  - **H-T: T > R** on g8g, exact sign-flip over 10 seed pairs. Z2 count against the engines on g8g.
+  - A pilot sets the epochs; decision classes for setup and transfer failure are fixed in advance.
+- Compute (Schätzung from 5,450 tok/s measured on the CPU host): no GPU; about 1.5–3.5 days wall time on CPU.
+- Next: l1/small.py with tests on dev tasks, committed and hashed before the first row is built.
+- **Later the same evening (date -u):**
+  - Amendment 1 (20:44:56 UTC): the dev sets hold 153 references, not 160; G8b-1 has 33 tasks.
+  - The code was committed with hashes at 20:55:46 UTC (sr-binder 40aef97). 8 tests passed; they found and fixed a non-idempotent
+    canonical form.
+  - Data built 20:55:54–21:20:42 UTC: N_ROWS 44,288 per arm; 125 distinct verified teacher programs over 76 tasks.
+  - Amendment 2 (4f20b65, 21:22 UTC), with these points:
+    - 11/200 held-out and 6/100 pilot tasks repeated a training program and are excluded;
+    - hp_gen.py is not reproducible across processes because of the hash seed, while row building is deterministic;
+    - the launcher's exit 2 came after "data done", because the script was edited while it ran; nothing is affected.
+  - The pilot started at 21:22:37 UTC (6 epochs, about 10 h).
+  - binder-G2 on g8g: the first start failed in 30 s because the venv python could not import clingo. All 651 jobs failed and no
+    result file was written. The failed directory was set aside, and the restart at 21:23:22 UTC runs with /usr/bin/python3.12 and the
+    clingo PYTHONPATH, 2 workers.
+
+### 26.11.2026 — L1 pilot: SETUP FAILURE by the frozen rule (pilot loops done 09:24:32 UTC, by date -u)
+- **gp2 U on g8g** (coordinator, option b): the frozen G8d-1 code was copied from the GPU host. `sha256sum -c d1.sha256` passed 9/9
+  (06:33:27 UTC).
+  - The CPU host needed its own python 3.12 venv: the frozen scratchpad paths are missing there, and the vi-mcp venv's python now
+    resolves to 3.14.
+  - Plumbing check: bank_fraud U seed 0 gives 174 / 266, equal to the stored G8b-1 run.
+  - Amendment 3 (sr-binder 1e58da5). gp2 U started 07:09:51 UTC, after binder-G2 had finished: 396 of 400 exit 0; 4 runs hit the
+    14,400 s cap twice and count as unsolved.
+- **Pilot loop crash:** KeyError 'w9'. Counterexample worlds pushed the shown worlds past the 8 world tokens. Amendment 4
+  (c73a899) caps the prompt at 8 worlds, using fit_prompt's existing drop rule. Rows are unchanged (0 rows with w9+), a new test
+  passes 9/9, and the partial output was set aside unread.
+- **New CPU host limit** (user, 26.11): at most 8 heavy processes over all sessions; L1 gets 5. Amendment 5 (7cb161a) adds
+  train_queue.sh. The awk load check needed LC_ALL=C because of the German decimal comma.
+- **Pilot result** (sr-binder docs/PREREG_L1_pilot.md, ba3ec51): solved of 94 counted tasks: e2 0, e4 0, e6 1.
+  - The best share is 1.1 %, below 10 %, so this is a **setup failure** under §5/§9.1. No main runs start, and the decision goes to
+    the user.
+  - Descriptive diagnosis:
+    - 98.5 % of proposals parse and run but are wrong.
+    - generate() agrees with the training forward pass in 120/120 rows, so there is no plumbing bug.
+    - Teacher-forced token accuracy on the model's own training rows is only 82 % for direct and relabel rows (97 % for repair,
+      which is mostly copying).
+    - 0/120 training targets come out exactly in greedy generation.
+  - **Hypothese:** the 4.8 M from-scratch model underfits program synthesis at this budget.
+- **Corrections (explicit):**
+  - The header of amendment 5 says "~08:55 UTC", but the file was committed at 08:48:41 UTC.
+  - The pilot note's header says "written 09:27–09:35 UTC", but it was committed at 09:28:01 UTC.
+  - Both header times were estimates, which is against the rule; only the commit times count.
+
+### 26.11.2026 — L1S2: research, retry pre-registered, teacher probe (by date -u and commit times)
+- **User decisions (via the coordinator):**
+  - "Recherchieren und nochmal versuchen";
+  - "Dann soll qwen 3.8 als distiller das Modell trainieren";
+  - correction: "nein, es geht doch um von scratch" (the student is the from-scratch model);
+  - the L1 material counts as synthetic;
+  - Popper as a test only;
+  - The Stack v1 dedup (Prolog) for syntax pre-training, with the user accepting the gate personally.
+- **Research** (sr-binder docs/L1_RETRY_SOURCES.md): 46 primary sources in three parts.
+  - Spot checks: Nogueira App. E/Tab. 4, Lee Tab. 3 (the reading was corrected), PCCoder Tab. 6, CodeIt Tab. 2, TinyGSM 12.3M,
+    Li & Ellis 10k.
+  - Ranked causes of the stage-S failure:
+    1. 3–5 orders of magnitude too little data for a from-scratch writer;
+    2. a global output order, so the model under-fits (82 % on its own rows);
+    3. 50 % copy-like repair rows;
+    4. no pretraining.
+- **PREREG_L1S2** (9455843, frozen 10:08:13 UTC):
+  - qwen3.8 authors or solves tasks, and only execution-valid programs enter;
+  - arms D / G / V at 200k rows; format pilot P0 (W vs R); gate after night 2;
+  - H-D: D > G and H-V: V > G on 153 dev + 40 g8g tasks, 10 seeds.
+- **Amendments:**
+  - 1 (609d7ca): hp_gen `--keep-no-helper`, needed because the generator never produced helper-free programs; W/R details.
+  - 2 (DRAFT, last 3c54282): public data. LLASP has no data licence; the Pile has no provenance; GSM8K-Prolog fits 4/7,473;
+    Stack v2 gives IDs only (bulk agreement + AWS); Stack v1 dedup Prolog has contents and is permissive only (revision
+    17cad72); Popper (MIT, 25/51 fit) is a test only; arm DP.
+  - 3 (7e8ad63): probe result and fixes.
+- **Probe** (10:17–10:44 UTC): A 20/75 valid (90.6 per latency-hour), S 0/25, so the main mode is A.
+  - A prompts are about 300 tokens. S prompts averaged 571, more than the targeted ~500.
+  - The teacher rarely writes recursion (1 of 20). 8 of 75 equal a dev reference.
+  - Yield (Schätzung): about 800 valid programs per night.
+- **P0:** 14,751 generator units (242 overlap-dropped); 100k rows per format by 10:50 UTC; training W and R running.
+- **Night 1** is scheduled for 21:00:30 UTC (systemd timer). gp2 U on g8g has run since 07:09:51 UTC.
+
+### 01.12.2026 — Z1 resumed; research part 2 and the step 1 plan draft (11:37 UTC by date -u before writing)
+- **User decision** about 11:30 UTC, relayed by the coordinator: "Z1 mache weiter". Z1 had been parked since 25.11 until S1, and
+  S1 failed its gate.
+- **Research (LITERATURE_Z1_part2.md, 11 papers in full text):** on Wikipedia/Wikidata relations the prompt moves extraction more
+  than model size.
+  - REPLM Table 5: 8B → 70B adds +22.0 F1 with poor demonstrations and +6.8 with good ones.
+  - GoLLIE Tables 3–4: guidelines +13.0, 7B → 34B +1.9.
+  - Filtered teacher triples raise recall on new facts without loss on old ones (DocGNRE Table 3).
+- **Step 1 plan (PLAN_Z1_step1.md, a draft before any data):** a 2 × 2 of {Qwen3-8B, the large reader model} × {the 0.6B prompt,
+  a guideline teacher prompt}, on a new disjoint set fresh5.
+  - Primary measure: coverage of the stated facts the small readers miss.
+  - Merges: T-FIRST and T-FIRST with a value-in-text filter.
+  - The gates of step 0b are kept: coverage ≥ 50 %, estimated EM ≥ 80 %, harm ≤ 3 per 100.
+  - An 8B pass is BabyLM-valid; an L-only pass is a diagnostic only.
+  - Not run yet: the coordinator checks resources, then the code is written and the plan frozen.
+
+### 01.12.2026 — Z1 step 1: the 3070 part is done (8B cells scored 13:56 UTC, by date -u); the L cells are pending
+- Plan frozen at 605d9940 (11:47:36 UTC). fresh5: 400 questions, sha256 5bc118d4…, 0 overlap with the 2,000 ids used so far.
+- 0.6B reference reads on the 3070:
+  - R3r 11:48:11–12:17:09 UTC, base 12:17:09–13:11:58 UTC, 400/400 each. Vision server probe OK at 13:12:13.
+  - **PREF on fresh5: 287/400 = 71.75 %** (fresh4: 75.5 %). The gap to 80 % is +33 questions.
+  - S = 113 PREF-wrong + 100 PREF-right questions.
+- 8B cells (Qwen3-8B Q4_K_M, 3070):
+  - 8-P0 ran 13:13:52–13:35:34 UTC, 8-P1 ran 13:35:34–13:53:57 UTC, 213/213 questions each. Vision server probe OK at 13:54:13.
+  - The P1 smoke test on 2 TRAIN paragraphs gave 3 and 6 triples.
+
+| cell | coverage of unread stated facts | T-FIRST gain / kept | T-FIRST-F gain / kept | best merge, estimated EM | harm / 100 | gate |
+|---|---|---|---|---|---|---|
+| 8-P0 | 19/58 = 32.8 % | 33/113, 99/100 | 31/113, 99/100 | T-FIRST, 79.28 % | 1 | FAIL (coverage < 50 %, EM < 80 %) |
+| 8-P1 | 18/58 = 31.0 % | 27/113, 98/100 | 27/113, 98/100 | T-FIRST-F, 77.06 % | 2 | FAIL |
+
+- So **no 8B cell passes**, and outcome 1 of the plan (GO, BabyLM-valid) is excluded. The final outcome waits for cells L-P0 and L-P1
+  tonight (`eval_step1.py decide`).
+- Descriptive:
+  - At 8B, the guideline prompt P1 did not raise coverage (18 vs 19 facts) and gained fewer questions (27 vs 33).
+  - The first prediction ("prompt effect ≥ size effect") cannot be judged before L.
+  - Of the 8-P0 teacher triples, 422 are in the gold, 4,105 are stated but not in the gold, and 570 are not stated (8-P1: 419,
+    3,565, 451).
+
+### 02.12.2026 — Z1 step 1 complete: NO-GO by the frozen rule; post hoc, the coverage measure is mostly an artefact (01:44 UTC by date -u)
+- L cells (the large reader model, 176.9 B parameters reported) ran 01.12 23:02:34 – 02.12 01:39:10 UTC, after the vi-bench F3 STOP,
+  213/213 questions each, 0 skipped. The server's `/slots` was checked before every request; L-P0 waited at 829 of 1,323 checks
+  because production was busy, and was never sent alongside it.
+- `decide`: **outcome 4, NO-GO "reading gap not closed by size or prompt"**. Coverage 32.8 / 31.0 / 32.8 / 32.8 % (8-P0, 8-P1,
+  L-P0, L-P1); best estimated EM 79.28 % (8-P0), below 80 % in every cell. RESULT_Z1_step1.md.
+- Size made the teacher more precise (not-stated triples 570 → 131 at P0), not more complete (gold triples 422 → 418).
+- Predictions: prompt ≥ size not supported (both within 1 fact); 8-P0 near 38 %: 32.8 %; T-FIRST-F less harm: wrong (equal).
+- **Post hoc audit** (audit_coverage_step1.py, one annotator, after the outcome): of the 58 base-set facts, 21 stated, 9 lightly
+  inferable, 28 not stated (object string present, relation absent). On stated + inferable facts every cell covers 60–63 %; of
+  the 28 not stated, the cells cover 0–1. Reading corrected: the binding limit is conversion (outcome 3 in substance), not reading;
+  the frozen outcome stands. Step 0b's 16/42 used the same definition and is marked questionable there.
+- Proposals for the coordinator and the user: a blind second annotation; a corrected coverage definition; a no-GPU diagnosis of
+  why 79–80 of 113 PREF-wrong questions stay wrong with the teacher's reads merged in.
+
+### 02.12.2026 — Z1 blind second annotation: the coverage audit is confirmed; step 0b's "closed at this size" is corrected (10:45 UTC by date -u)
+- User decision 02.12.2026 ~10:37 UTC (via the coordinator): all three Z1 proposals, in order — blind annotation, corrected
+  coverage definition, no-GPU conversion diagnosis.
+- PROTOCOL_Z1_blind.md frozen in 7557abd6 with the item builder and this session's labels. Then one fresh opus annotator labelled
+  the 100 base-set facts (58 step 1, 42 step 0b) from subject, relation, object and paragraph only.
+- Binary κ (stated or inferable vs not stated): 0.897 step 1, 0.951 step 0b, 0.920 pooled. Audit confirmed by the fixed rule.
+- Coverage on the facts both annotators call stated or inferable: step 1 cells 60.7–64.3 % (28 facts); step 0b teacher 62.5 %
+  (24 facts). Both steps stay NO-GO. Both now read "teacher reads, pipeline does not convert": in step 1 the estimated EM is below
+  80 %; in step 0b harm is 5 per 100. Step 0b's "teacher path closed at this size" is withdrawn as a reading (RESULT_Z1_step0b.md
+  correction note).
+- Next, as decided: the corrected coverage definition, then the conversion diagnosis on the existing reads (no GPU).
+
+### 02.12.2026 — Z1 coverage v2 and the conversion diagnosis (no GPU; 10:47–10:53 UTC by date -u)
+- COVERAGE_Z1_v2.md (5ad33270): the base set takes facts both annotators call stated or inferable, labelled before any teacher
+  reads. Applied to the finished steps: 62.5 % (step 0b) and 60.7–64.3 % (step 1).
+- PLAN_Z1_diag.md (1bbf0881) before the run, then RESULT_Z1_diag.md.
+  - Gold facts answer 101 of the 113 PREF-wrong questions.
+  - With the L-P0 merge, only 3 questions remain lost to a true reader miss (PREF: 17).
+  - Post hoc: most "not stated" questions are a name mismatch between the gold subject and the paragraph title.
+  - Corrected split of the 79 still wrong: conversion about 41 (name binding 15, a hypothesis; conflict 8; read but wrong 13;
+    merge loss 5); not stated 25; pipeline ceiling 9; reader miss 3.
+- Predictions: P1 wrong (gold_wrong is not the largest class); P2 and P3 supported.
+- Proposals (not started): title-alias binding, conflict resolution, merge-loss fix, a hand read of read_ok — each offline on the
+  existing reads first.
+

@@ -7,24 +7,29 @@ search. Outcome: (a) a better VI, (b) a BabyLM paper. Every experiment serves on
 
 | # | goal | measure | baseline (source) | target | test set | owner |
 |---|---|---|---|---|---|---|
-| Z1 | reading: text → clingo facts | official alias EM, 2Wiki Q1 | primary-first merge 75.5 % on fresh4 (PREREG_R3m, 47a6c14, 22.11) | ≥ 80 % (gold-fact ceiling 94 %) | a new unseen set each time | session-60 (continues, user 25.11) |
+| Z1 | reading: text → clingo facts | official alias EM, 2Wiki Q1 | primary-first merge 75.5 % on fresh4 (PREREG_R3m, 47a6c14, 22.11) | ≥ 80 % (gold-fact ceiling 94 %) | a new unseen set each time | session-60 (corrected 01.12.2026: parked 25.11 until S1, insight:8eb2332a; S1 failed 26.11; resumed by the user 01.12, step-1 plan frozen 605d9940) |
 | Z2 | finding rules (symbolic regression) | tasks solved, clingo calls / evaluations | g8f portfolio P2 18/7/15 vs gp2, Holm p 0.0094, depends on the prereg CENSOR wording (3977b57, fb414bb); binder-G ended; VBS 21/40 | ≥ 35/40 blind tasks, fewer evaluations than gp2 (not reachable with gp2+binder) | new blind sets (g8g reserved for L1) | session-57 (T1 teacher, L1 proposer) |
-| Z3 | rules into the model (user decision 20.11.) | recall of library rules AND reading a given rule in one model | Z3-3 qb60 testI 0.916 / testCFN 0.726 (a564398); Z3-G a constrained decoding 0.7273 vs 0.7270, p 0.125 (93fd66c) | both ≥ 85 % | unseen rules and names | PAUSED 25.11 (user): rule reading goes to clingo, tested in Z12 arm G; session-57 |
-| Z4 | philosophy seed in the model | catalogue of 15.11. + P6/P7 8/8 | run 35 (kit35): H-K1 holds, no harm; pressure facts 29 → 23 watch item | all targets in one run | held-out worlds, synonym test set | session-7a (research + next kit, user 25.11) |
+| Z3 | rules into the model (user decision 20.11.) | recall of library rules AND reading a given rule in one model | Z3-3 qb60 testI 0.916 / testCFN 0.726 (a564398); Z3-G a constrained decoding 0.7273 vs 0.7270, p 0.125 (93fd66c) | both ≥ 85 % | unseen rules and names | paused 25.11 (user): rule reading goes to clingo, tested in Z12 arm G; RESUMED 01.12 (user): Z3-F, the model writes clingo programs, PREREG_Z3F frozen 2fa313a7, 3070; session-57 |
+| Z4 | philosophy seed in the model | catalogue of 15.11. + P6/P7 8/8 | I5 free-prose reader gate FAILED 26.11: reader+solver 45/600 (P), 293/300 (H), 292/300 (T), coordinator-recounted (vi-mcp-z11i 9f56163); free-text path off; I6 A1 prose-only 5.9 % (upper 6.48 %) → decision waits for A2 | all targets in one run | held-out worlds, synonym test set | session-7a (research + next kit, user 25.11) |
 | Z5 | the VI answers fact questions better than AIKB | blind judge score | CLOSED 24.11: no content gain, findability shown, fact block not adopted (vi-facts 1add168, SUMMARY_Z5) | VI better on fact questions, no extra false refusal | — | closed |
-| Z6 | VI two-hop retrieval | recall@4 on questions joining two objects | MET 22.11: both@4 81.1 % vs 6.4 % (PREREG_Z6 2e846bb) | +10 points vs today's hybrid | new two-hop set | coordinating session (application into vi_recall, pending user go) |
+| Z6 | VI two-hop retrieval | recall@4 on questions joining two objects | MET 22.11: both@4 81.1 % vs 6.4 % (PREREG_Z6 2e846bb) | +10 points vs today's hybrid | new two-hop set | vi-mcp-86 (0.72.0, `search_anchor = auto` by user decision 25.11: on exactly when the shipped offline gate passed — both@4 and hit@1 on recall not lower). **Open until done:** gate → release → deploy → start-up line shows "auto → on" → watch hint use 7 days (VI open:z6-switch-on) |
 | Z7 | VI hints (prediction-error learning) | hint-label AUC on a temporal holdout, single-labeller label with both classes, AND stratified hold-back lift (revised with the user 22.11.2026 11:13 UTC: outcome AUC measures situation difficulty, not hint value) | outcome AUC 0.55; no valid hint label yet — the 0.84 within-action result (z7-router 114fdd4) used the heuristic adoption label, which failed its pre-registered placebo check (CORRECTED 11:37 UTC); hold-back lift −0.1 ± 1.1 pts | AUC ≥ 0.65 on DECLARED labels (open: labels come from the new feedback hook) AND positive hold-back lift (online A/B, pending) | within-action used labels; randomised hold-back | session-84 (router; AUC-jump analysis pending a production copy) |
 | Z8 | own RAG | EM with own retrieval vs gold paragraphs | 65.75 vs 70.75 % (RAG-1) | gap ≤ 2 points | fresh2 / RAG-1c | coordinating session |
-| Z9 | words as symbols (WG) | per PREREG_WG | MET: H-WG1–3 hold; WG2 H-WG2-4 not confirmed (rendering effect, WG2-X); WG3 running | per prereg | — | session-40 |
+| Z9 | words as symbols (WG) | per PREREG_WG | MET: H-WG1–3 hold; WG2 H-WG2-4 not confirmed (rendering effect, WG2-X); WG3 ended 25.11 by user decision at 1,493 of 2,000 records (corrected 01.12; it said "running") | per prereg | — | session-40 |
 | Z11 | virtualised LLM | knowledge-probe correct + edit test | CLOSED 24.11: RAG stays the knowledge path; provenance readable 110/117; forget local after the cache fix (SUMMARY_Z11, main 4a0edfe) | kNN-LM ≥ LoRA on the probe AND edits take effect without training | — | session-7a (integrate Z1 + Z4 findings, user 25.11) |
 | Z10 | BabyLM paper | submittable, confirmed results only | DIVISION_OF_LABOUR_PAPER.md (symbolic-regression branch), sections per goal | ready for the next edition | — | coordinating session |
-| Z12 | thinking in clingo (user decision 25.11) | share of fresh family-D items solved in arm C1 (clingo loop ≤ 3 calls), greedy, budget 1,536; plus the prose arm at equal training | S0 untrained Qwen3-0.6B: C1 5/100, Pcot 16/100 (3 vs 14, p 0.0127; clingo-think b278cf7) | C1 ≥ 0.80 AND C1 > prose arm (exact McNemar) AND ≥ 0.70 at depth 5–7 | new CT items generated after the S1 prereg freeze | session-af |
+| Z12 | thinking in clingo (user decision 25.11) | share of fresh family-D items solved in arm C1 (clingo loop ≤ 3 calls), greedy, budget 1,536; plus the prose arm at equal training. **Fresh items include phrasings never seen in training (user decision 04.12.2026)** | CT-S1B (part B, Qwen3-0.6B) 27.11: H1B/H2B hold (testD7 G 524 vs D 300 of 600), G only transliterated. CT-S2 (seeds 0–2, recounted 01.12): H1 NOT held (seed 0 22 vs 106), H4 held; GR with ≤ 3 calls 600/599/599 of 600 at depth 7 in trained phrasings (testT7) but 358/354/318 in the held-out phrasing (testD7); there the inverse link is copied unswapped in 204 of 207 clauses (exploratory, clingo-think 78ed1325, recounted 04.12) | C1 ≥ 0.80 AND C1 > prose arm (exact McNemar) AND ≥ 0.70 at depth 5–7, also on items in phrasings unseen in training | new CT items generated after the S1 prereg freeze, including a phrasing family held out of training | session-af; **not met** (04.12: unseen phrasings fail); levers 1–3 of RESEARCH_Z12_2026-12-04.md in preparation, none started |
+| Z13 | model reads, ASP reasons over VI objects (user decision 26.11) | share of Z6 two-host questions answered right: retrieval selects candidates, their tags/edges become clingo facts mechanically, the model only turns the question into a goal atom, clingo derives the answer with a justification | test 27.11 PASSED (H1 691=691, H2 0/844 wrong, H3 0 unexplained; coordinator-recounted); paper §5.10 (vi-mcp z13-paper 8c1f27c); Z13-2 dev: rules 193/193, 27B reader on same pages 142/193 (H1 dev +26.4 points); small-model arm 28.11 | to be fixed in the prereg before data; at least not worse than the Z6 anchor (both@4 82.0 % on the copy), paired | Z6 questions not used for rule design (dev/test split fixed first) | session-40 |
+| Z14 | clingo rollout check (user decision 26.11) | share of past rollouts where the rules flag every forbidden target, with a reason, before execution | measured 27.11: 12/51 past rollouts flagged; H1/H2 hold (found vmhost0004 changed on 07.11 by vmhost0003 filebeat apply), H3 (84.9 % false alarms, mostly R12) and H4 (95.8 % misses, ssh-refusing hosts) fail; 5 rule decisions with the user (corrected 01.12 from 4, per session-18; nothing changed since 27.11) | to be fixed in the prereg: no false negative on the confirmed rules, false alarms named | past rollouts not used for rule design | CLOSED 02.12.2026 by the user: H1/H2 held, H3/H4 failed (27.11); what-if with history warning S4 (z14 1310a23, same data): misses 69→14, false alarms 118 (R12 kept); user chose no playbook/NetBox changes (c738556) |
+| Z15 | clingo inventory reconciliation (user decision 26.11) | mismatches between inventories found by rules, each with its reason, checked by hand on a sample | 3 rounds: precision 73/101 → 82/91 → 82/88 (R5, R7, R16 repaired; R6 not); integrated into CentralStation (/inventar, pushed 24a368cf); credentials and Ansible feed pending with the user | to be fixed in the prereg: precision on the hand-checked sample | sample drawn after the rules are frozen | CLOSED 02.12.2026 by the user: precision 73/101 → 82/91 → 82/88 over 3 rounds; integrated in CentralStation /inventar as is; Proxmox read-only user, vCenter account and Ansible feed not pursued (playbook 23cff0c written and tested locally, never planned or applied) |
+| Z16 | clingo incident candidates (user decision 26.11) | share of past incidents where the documented root cause is among the rule-derived candidates, with a derivation | Z16-1 27.11: not testable — 0 checkable root causes (12 documented incidents have no CheckMK alarms; 30 labelled incidents 0 'sicher'); cause field built in CentralStation (pushed 24a368cf); Z16-2 when ≥ 15 recorded causes | to be fixed in the prereg; candidates are hypotheses, never causes from adjacency alone | past incidents not used for rule design | centralstation-90 |
 
 Rules: every goal has a main test on unseen data, pre-registered before the run; an approach that fails twice in a
 pre-registration ends (like G8d); this page shows the state of every goal and is updated after each result.
 Priority: Z5 and Z4 first.
 
 ## Status log
+- Z12 (04.12.2026 08:49Z receipt, user decision via the coordinator): "fresh family-D items" includes new phrasings, so Z12 is not met until unseen phrasings work. Prepare all three levers of RESEARCH_Z12_2026-12-04.md (clingo-think): (1) phrasing-diverse training with solver-verified paraphrases, seed-0 gate first; (2) vote vs repair at ≤ 3 calls, sampling accepted for that arm; (3) Qwen3-1.7B with precision/host options. Order: (2) and the gate of (1) first; nothing runs before the coordinator's check and freeze.
 - Z3 (25.11.2026, coordinator; recount of RESULT_Z3G_a.json 93fd66c): Z3-G stage a fails — fact-constrained decoding 0.7273 vs 0.7270 on qb60 testCFN (p 0.125), qbwide unchanged; "fact not given" 757 → 0 but "not an instance" 64 → 818: the 0.6B model picks the wrong target entity before writing the step. User decision: **Z3 paused**, reading a given rule is delegated to clingo (Z12 arm G).
 - Consolidation day (25.11.2026, coordinator): user decisions — results into the right existing paper (new paper only if none); Z1 continues; Z3 continues with a new approach after research; Z4 research and continue; Z6 application to be clarified; Z10 continues; "thinking in clingo" becomes Z12; Z11 integrates the Z1 and Z4 findings. Z5 and Z11 closed 24.11; Z3-3 (last registration) scored 25.11, goal missed (VI insight:3ac1021a).
 - Z5 (11:33 UTC, session-af, vi-facts commit 517fdd6, docs/RESULT_Z5.md, pre-registered PREREG_Z5 3ca0af0): **H1 not shown** — VI + NetBox
@@ -137,3 +142,74 @@ Priority: Z5 and Z4 first.
   4 vs 15,100) and loses every kind-a task to gp2's start phase; 3 tasks binder 0/10 where gp2 solves. **Second failed pre-registration
   of binder-G → binder-G ends under the goal rule** (PREREG_binder_g8e l.147). gp2 stays the rule finder. Next per prereg: reference
   reading of the qualifying tasks, classification (i)–(ix), docs/SR_BINDER_G8E.md.
+- **2026-11-30 08:32 UTC (corrected: this line first said "~06:30 UTC", an estimate without date -u; the commit time is 08:32:10Z), coordinator (state across goals; numbers recounted by the coordinator unless marked):**
+  - Z4: kit38 scored, all three adapters (scores_kit38.json 01c77367…, byte-identical recount). kit39 (copy or prior for an
+    authorless statement): H_copy "runs disagree": run 35 copies (13:2, p 0.0074), run 34 at ceiling (40/40 without a source),
+    scores_kit39.json 5fb1f6f8…. kit40, the locked evaluation with an independent sampler over five seeds plus the reader+solver
+    arm, frozen 5777576a / items 75c758d1; seed 44 training on the 3060.
+  - Z7: infrastructure failures are excluded from the router labels (owner decision 29.11; implementation and release pending).
+    Z7f (the selection experiment) waits for the Z7c gate and the owner's approvals.
+  - Z12 / logic core: CT-S2 seeds 1–2 running on the 3070 since 06:00:07Z. LC step 2 (the from-scratch translator) frozen
+    0c1e2daa, data DATA_LC2 a29a40c5…, 3060 night from 20:00Z. LC step 3 (rule induction) frozen 08f32634, running on workstation
+    (n = 1,425; deviations D1, D2 named).
+  - Z13: Z13-3 frozen 780e1303, scorer 466c54d5. The test runs A_sql on 30.11 and A_page on 01.12 (cap 6,000 calls).
+  - Codex review: the VI chapter fails (Z7f missing), division of labour passed with rite (round 6), fine-tuning passed with rite
+    (round 3). Rulings are in ~/Dev/data/reviews/codex-thesis-20261129/.
+- **2026-12-01 12:26:16 UTC (date -u), coordinator session-1f (since 30.11, user decision); numbers recounted by the coordinator unless marked:**
+  - Z13: Z13-3 complete and scored once (vi-mcp-z13 c8fab8de, score_z13_3.json fd24afd1…). C1 S_T − A_sql +28.37 [23.49, 33.26],
+    139:0; C2 S_T − A_page +26.82 [20.80, 33.20], 129:0; both "beats". "Right" means agreement with the one parser. Paper §5.10
+    (vibench-paper 89963f42). Production copy vi-prodcopy-2311 deleted 11:07:52Z after content-free Z7 rows were kept (c7c378da).
+  - Z12 / logic core: CT-S2 seeds 0–2 analysed (analysis_seeds012.json 3bbf8ba8…, byte-identical rerun): H1 NOT HELD (seed 0
+    reversed, 22 vs 106; seeds 1–2 174 vs 51 and 229 vs 29, descriptive only), H4 HELD, H2/H3 not tested (AMEND1). G:0
+    template-3 observation (drops the asked unary, 503/600) is a hypothesis. LC step 2 (analysis_lc2.json c821e733…,
+    byte-identical rerun): all four arms FAIL the feasibility gate; natural benefit not shown; no next-step pattern. LC step 3:
+    Q-N N 236 vs S 326, d −0.0632, family bootstrap [−0.0838, −0.0428], adopt false; Q-R no effect. Exploration: in all 120
+    n ≥ s tasks a needed predicate lay outside N's stage-0 top-3. Follow-up PREREG_STEP3_TIMECAP (df1859f4, amendment 1
+    f78251bc, pilot 2 passed 20/20) is generating its locked set. P3 updated (clingo-think 7c424f81; sr-binder 6177faf3, 626f41fd).
+  - Z2: L1S3 H-1 fails (fewer 0, more 2, tie 78, p 0.910; result.json 4efe6206…); L1S2 not re-gated. Research 5a493735; user
+    approved PREREG_Z2_HY (frozen 4b82cb1e): teacher nights on the shared server from 02.12 23:00Z after Z1; CPU arms running.
+  - Z3: resumed by the user 01.12; PREREG_Z3F frozen 2fa313a7; 3070 after Z1.
+  - Z1: resumed by the user 01.12 (it was parked 25.11; the "continues" in the table was out of date, corrected); plan
+    605d9940 frozen before fresh5 data; 2×2 {8B, large} × {P0, guideline prompt}.
+  - Z4: kit40 seeds 44–46 trained (vi-ft-kits e4529af, 923132c); answer passes running on the 3060 since 11:08:56Z.
+    FINETUNING_PAPER updated with kit39 and Z11 (9c270bfc).
+  - Z7: infrastructure-failure exclusion from router labels decided 29.11 but NOT implemented (no commit on any branch since
+    28.11; vi-mcp-86 silent since 29.11); 84's review cannot run; no release or deploy possible. Rows 14 and 25 of the
+    examiner artifact are reproducible (1bbe930f…).
+  - vi-bench B10 (VI chapter, no Z block): LoCoMo memory − full context −0.0941 [−0.1127, −0.0757]; LongMemEval 53 vs 54;
+    full context sends ~35× the memory's tokens, computes ~1.05× with the prompt cache.
+  - Coordinator errors named: the reranker night window 30.11/01.12 lapsed because a relay waited behind a user question
+    (re-approved for 01./02.12); several estimated times in VI status titles, corrected there.
+- **2026-12-02 00:40:24 UTC (date -u), coordinator session-1f; numbers recounted by the coordinator unless marked:**
+  - Z4: kit40 complete. All 10 answer passes on the 3060 exit 0 (vi-ft-kits dc9e5404, SHA256SUMS 4a91b06a…, 23/23).
+    Scored with the frozen score_k40.py (4573f6cc…); record run 1 deedb728…. Coordinator recount aa7a1785…: only the 20
+    timing leaves differ. A1 literal **seed-dependent** (4 of 5 ≥ 136/160: 139, 158, 159, 119, 159). A2: F2 seed-dependent
+    (3/5); F1, F3, F4 show no effect. B1 not decided on L and H; on H one seed is worse with the solver (35-S43 140 vs 128,
+    Holm p 0.015). B2 reader+solver cheaper in 5 of 5 (tokens 0.225–0.229, latency 0.235–0.273). RESULTS_kit40 bbb28d0f;
+    FINETUNING_PAPER §5.38 / F10 (vi-mcp-router built-for 84654342); UEBERBLICK §7k 31fce4c9. Validity check:
+    solver_error = 0 in every cell. Without clingo the scorer exits 0 and scores arm 2 0/160. A refusal in the next scorer
+    version is on the open list. Post-result research (RESEARCH_kit40_after) is running. Adapter upload and push wait for
+    the user.
+  - Z2: CPU arms done. gp2 U: 398 result files, 312 solved, 14.85 h. TB: 399, 328 solved, 6.59 h. Three censored cells as
+    reported (exit 137 / 124). Teacher nights from 02.12 23:00Z after strand 60's release.
+  - Z3: Z3-F f:2 exit 0 (7,163.8 s); f:3 running since 20:55:26Z.
+  - Z1: L cells on /qwen27b since 23:02:34Z, stop 05:30Z.
+  - vi-bench B10 (VI chapter): the F3 reranker load test shows load-dependent order changes. Alone: 0/50. Under 2 load loops:
+    50/50, top-10 set 25/50. Baseline: 1/5. vi-bench 7eb6e4f. Batch invariance is a hypothesis, not tested for llama.cpp.
+    Three follow-up proposals wait for the user.
+  - Z13 / sep-guard: arm V attempt 4 on the vector-hash fix 434ee189 PASSED; 0.76.0 with vector-hash waits for the user's
+    release OK in the vi-mcp session.
+- **2026-12-02 01:47:11 UTC (date -u), coordinator session-1f; recounted by the coordinator:**
+  - Z1 step 1: L cells STOP 01:39:10Z, 213/213 each, 0 errors; slot checks busy 829 of 1,323 (L-P0) and 19 of 513 (L-P1).
+    Frozen rule: **NO-GO, outcome 4** ("reading gap not closed by size or prompt"): coverage 32.8 / 31.0 / 32.8 / 32.8 %, best
+    estimated EM 79.28 % (8-P0) < 80 %. Recount: teacher and result shas match, `eval_step1.py decide` at d7f660cd gives the
+    same outcome. Post hoc (one annotator, after the outcome): 28 of the 58 base-set facts are not stated in the text;
+    on stated + inferable facts every cell covers 60–63 %, so in substance outcome 3 (conversion, not reading) — the frozen
+    outcome stands; step 0b's 16/42 is marked questionable. RESULT_Z1_step1 d7f660cd (symbolic-regression). Three proposals
+    (blind second annotation, corrected coverage definition, no-GPU conversion diagnosis) wait for the user.
+  - Z3: **Z3-F complete, goal Z3 met** with programs as output. All 5 seeds exit 0 (f:4 STOP 01:35:16Z). H-F1 testCFN 1.0 on
+    5/5 vs qb60 0.726, MWU U 25, p 0.0040; H-F2 testI 0.9997 vs 0.916, CI [0.045, 0.148]. Per-seed minima testI 0.9983,
+    testCFN 1.0. Coordinator rerun of analyze_z3f.py: sha 72fc18fc… = both peer runs. Limit (hypothesis): the model
+    transcribes rule clauses, clingo derives; testD (depth 4–5) weakest, 0.920–0.997. RESULT_Z3F 19ca72b5 (sr-binder).
+    Post-result research asked of strand 57.
+  - Z2: teacher nights start only after strand 60's direct "B11 done", inside 23:00–05:30Z, one request in flight.

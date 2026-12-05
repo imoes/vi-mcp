@@ -1,0 +1,466 @@
+[
+{
+"k": 0,
+"id": "00199e40098211ebbdb0ac1f6bf848b6",
+"s": "NoBody's Perfect",
+"p": "country of origin",
+"o": "German",
+"label": "N"
+},
+{
+"k": 1,
+"id": "08bb14940bdc11eba7f7acde48001122",
+"s": "Bogislaw IV, Duke of Pomerania",
+"p": "place of burial",
+"o": "Szczecin",
+"label": "N"
+},
+{
+"k": 2,
+"id": "0a9f880a0bda11eba7f7acde48001122",
+"s": "Paul Bern",
+"p": "spouse",
+"o": "Jean Harlow",
+"label": "Y"
+},
+{
+"k": 3,
+"id": "16a549d40bb011ebab90acde48001122",
+"s": "Charles, Duke of Vendôme",
+"p": "father",
+"o": "Francis",
+"label": "N"
+},
+{
+"k": 4,
+"id": "19813bf40bb011ebab90acde48001122",
+"s": "Ole Paus",
+"p": "sibling",
+"o": "Hedevig Christine Paus",
+"label": "Y"
+},
+{
+"k": 5,
+"id": "1c62a55a0bde11eba7f7acde48001122",
+"s": "Archduke Karl Salvator of Austria",
+"p": "country of citizenship",
+"o": "Italian",
+"label": "N"
+},
+{
+"k": 6,
+"id": "230770d60bdc11eba7f7acde48001122",
+"s": "George Vane-Tempest, 5th Marquess of Londonderry",
+"p": "father",
+"o": "Charles William Vane",
+"label": "N"
+},
+{
+"k": 7,
+"id": "26d8d0ba085311ebbd58ac1f6bf848b6",
+"s": "Monty Banks",
+"p": "country of citizenship",
+"o": "US",
+"label": "N"
+},
+{
+"k": 8,
+"id": "27e7dfa40bb011ebab90acde48001122",
+"s": "Takelot II",
+"p": "child",
+"o": "Shoshenq III",
+"label": "N"
+},
+{
+"k": 9,
+"id": "284da54a08a511ebbd7dac1f6bf848b6",
+"s": "Marc Sorkin",
+"p": "country of citizenship",
+"o": "United States",
+"label": "N"
+},
+{
+"k": 10,
+"id": "3b5e453a096611ebbdafac1f6bf848b6",
+"s": "Chorion (company)",
+"p": "country",
+"o": "British",
+"label": "I"
+},
+{
+"k": 11,
+"id": "48a24b7008e611ebbda5ac1f6bf848b6",
+"s": "The Indian Fighter",
+"p": "producer",
+"o": "Kirk Douglas",
+"label": "I"
+},
+{
+"k": 12,
+"id": "4a9c5bde0baf11ebab90acde48001122",
+"s": "Ernest Louis, Landgrave of Hesse-Darmstadt",
+"p": "mother",
+"o": "Elisabeth Dorothea of Saxe-Gotha-Altenburg",
+"label": "Y"
+},
+{
+"k": 13,
+"id": "4b07f85a0bda11eba7f7acde48001122",
+"s": "Abu Sufyan ibn Harb",
+"p": "place of birth",
+"o": "Mecca",
+"label": "I"
+},
+{
+"k": 14,
+"id": "4f7ae3820bdc11eba7f7acde48001122",
+"s": "Mithoon",
+"p": "award received",
+"o": "Filmfare Award",
+"label": "Y"
+},
+{
+"k": 15,
+"id": "53a8974a0bde11eba7f7acde48001122",
+"s": "William Randolph",
+"p": "place of death",
+"o": "Colony of Virginia",
+"label": "N"
+},
+{
+"k": 16,
+"id": "6593c9a60bda11eba7f7acde48001122",
+"s": "Thomas Lincoln",
+"p": "place of burial",
+"o": "Illinois",
+"label": "N"
+},
+{
+"k": 17,
+"id": "703bb4500bd911eba7f7acde48001122",
+"s": "Georges Lautner",
+"p": "mother",
+"o": "Renée Saint-Cyr",
+"label": "Y"
+},
+{
+"k": 18,
+"id": "73cd7c960bdb11eba7f7acde48001122",
+"s": "Willi Forst",
+"p": "place of death",
+"o": "Viennese",
+"label": "N"
+},
+{
+"k": 19,
+"id": "751b77b8087711ebbd67ac1f6bf848b6",
+"s": "Oh, Kay! (film)",
+"p": "director",
+"o": "Mervyn LeRoy",
+"label": "Y"
+},
+{
+"k": 20,
+"id": "75c64fb00bda11eba7f7acde48001122",
+"s": "Aphex Twin",
+"p": "award received",
+"o": "Grammy Award for Best Dance/Electronic Album",
+"label": "Y"
+},
+{
+"k": 21,
+"id": "76b1ab3e088a11ebbd6fac1f6bf848b6",
+"s": "Khoa Do",
+"p": "country of citizenship",
+"o": "Australian",
+"label": "I"
+},
+{
+"k": 22,
+"id": "7beb4fec0baf11ebab90acde48001122",
+"s": "Caroline Kennedy",
+"p": "spouse",
+"o": "Edwin Schlossberg",
+"label": "Y"
+},
+{
+"k": 23,
+"id": "7c292ecc0bda11eba7f7acde48001122",
+"s": "Millard Webb",
+"p": "spouse",
+"o": "Mary Eaton",
+"label": "Y"
+},
+{
+"k": 24,
+"id": "86ae8b920baf11ebab90acde48001122",
+"s": "Grand Duchess Xenia Alexandrovna of Russia",
+"p": "father",
+"o": "Alexander III of Russia",
+"label": "Y"
+},
+{
+"k": 25,
+"id": "8d9bf1c80bb011ebab90acde48001122",
+"s": "Duke Georg Alexander of Mecklenburg-Strelitz",
+"p": "mother",
+"o": "Grand Duchess Catherine Mikhailovna of Russia",
+"label": "Y"
+},
+{
+"k": 26,
+"id": "90306af40bdd11eba7f7acde48001122",
+"s": "Abraham",
+"p": "place of burial",
+"o": "Cave of the Patriarchs",
+"label": "I"
+},
+{
+"k": 27,
+"id": "92c34bba0bdd11eba7f7acde48001122",
+"s": "William Morgan",
+"p": "country of citizenship",
+"o": "England",
+"label": "N"
+},
+{
+"k": 28,
+"id": "92d162220bdd11eba7f7acde48001122",
+"s": "Paul Vincent Carroll",
+"p": "educated at",
+"o": "St Patrick's College",
+"label": "Y"
+},
+{
+"k": 29,
+"id": "93b5fedc0bdd11eba7f7acde48001122",
+"s": "John Tufton, 2nd Earl of Thanet",
+"p": "place of death",
+"o": "English",
+"label": "N"
+},
+{
+"k": 30,
+"id": "9cb70ed60bdd11eba7f7acde48001122",
+"s": "Sonni Ali",
+"p": "country of citizenship",
+"o": "Niger",
+"label": "N"
+},
+{
+"k": 31,
+"id": "9f1384220bdb11eba7f7acde48001122",
+"s": "Fons Rademakers",
+"p": "cause of death",
+"o": "emphysema",
+"label": "Y"
+},
+{
+"k": 32,
+"id": "a0ae26f60baf11ebab90acde48001122",
+"s": "Adam Coleman Howard",
+"p": "mother",
+"o": "Margo Howard",
+"label": "Y"
+},
+{
+"k": 33,
+"id": "a1b59b780bdd11eba7f7acde48001122",
+"s": "Batu Khan",
+"p": "place of burial",
+"o": "Mongol",
+"label": "N"
+},
+{
+"k": 34,
+"id": "a871a22c0bdd11eba7f7acde48001122",
+"s": "UBM plc",
+"p": "country",
+"o": "British",
+"label": "I"
+},
+{
+"k": 35,
+"id": "a91307160bdd11eba7f7acde48001122",
+"s": "Arthur Lee",
+"p": "place of death",
+"o": "Memphis, Tennessee",
+"label": "N"
+},
+{
+"k": 36,
+"id": "b45f11560bdc11eba7f7acde48001122",
+"s": "Cezaria Jędrzejewiczowa",
+"p": "father",
+"o": "Baudouin de Courtenay",
+"label": "I"
+},
+{
+"k": 37,
+"id": "b61306dc0bdd11eba7f7acde48001122",
+"s": "K. B. Sundarambal",
+"p": "place of birth",
+"o": "Kodumudi",
+"label": "N"
+},
+{
+"k": 38,
+"id": "ba3380fe0bdb11eba7f7acde48001122",
+"s": "Zhang Yang",
+"p": "educated at",
+"o": "Central Academy of Drama",
+"label": "Y"
+},
+{
+"k": 39,
+"id": "ba7bbf3a0baf11ebab90acde48001122",
+"s": "Shah Jahan",
+"p": "father",
+"o": "Jahangir",
+"label": "Y"
+},
+{
+"k": 40,
+"id": "beb3605c0bdd11eba7f7acde48001122",
+"s": "Pilar del Río",
+"p": "spouse",
+"o": "José Saramago",
+"label": "N"
+},
+{
+"k": 41,
+"id": "beb3605c0bdd11eba7f7acde48001122",
+"s": "José Saramago",
+"p": "place of death",
+"o": "Lanzarote",
+"label": "Y"
+},
+{
+"k": 42,
+"id": "c2d8bc6f084911ebbd55ac1f6bf848b6",
+"s": "Kim Polese",
+"p": "country of citizenship",
+"o": "America",
+"label": "N"
+},
+{
+"k": 43,
+"id": "c494b5c00bdd11eba7f7acde48001122",
+"s": "Arindam Chaudhuri",
+"p": "educated at",
+"o": "IIPM",
+"label": "N"
+},
+{
+"k": 44,
+"id": "d4ae7b5e0bdc11eba7f7acde48001122",
+"s": "Maha Chakkraphat",
+"p": "place of death",
+"o": "Ayutthaya",
+"label": "N"
+},
+{
+"k": 45,
+"id": "db760b4a0bdd11eba7f7acde48001122",
+"s": "Abdülaziz",
+"p": "place of death",
+"o": "Constantinople",
+"label": "N"
+},
+{
+"k": 46,
+"id": "de26abaa095411ebbdaeac1f6bf848b6",
+"s": "The Christmas Candle",
+"p": "country of origin",
+"o": "British",
+"label": "Y"
+},
+{
+"k": 47,
+"id": "de60de160bdd11eba7f7acde48001122",
+"s": "Mehmed V",
+"p": "place of death",
+"o": "Constantinople",
+"label": "N"
+},
+{
+"k": 48,
+"id": "df13ddf40bdd11eba7f7acde48001122",
+"s": "Sher Shah Suri",
+"p": "place of birth",
+"o": "Sasaram",
+"label": "N"
+},
+{
+"k": 49,
+"id": "eb66e5900bda11eba7f7acde48001122",
+"s": "Billy Joel",
+"p": "spouse",
+"o": "Alexis Roderick",
+"label": "Y"
+},
+{
+"k": 50,
+"id": "f3394a7c099311ebbdb0ac1f6bf848b6",
+"s": "Turbaza \"Katun\"",
+"p": "country",
+"o": "Russia",
+"label": "Y"
+},
+{
+"k": 51,
+"id": "f6e2b9280bdd11eba7f7acde48001122",
+"s": "Zhu Chen",
+"p": "country of citizenship",
+"o": "China",
+"label": "I"
+},
+{
+"k": 52,
+"id": "f7c2a5380bdd11eba7f7acde48001122",
+"s": "Richard Brinsley Sheridan",
+"p": "place of death",
+"o": "London",
+"label": "N"
+},
+{
+"k": 53,
+"id": "fb95c0000bdd11eba7f7acde48001122",
+"s": "Maximilian Schell",
+"p": "place of birth",
+"o": "Vienna",
+"label": "N"
+},
+{
+"k": 54,
+"id": "fdbc20e00bdd11eba7f7acde48001122",
+"s": "Edmund Piątkowski",
+"p": "place of death",
+"o": "Warsaw",
+"label": "N"
+},
+{
+"k": 55,
+"id": "5e1d7ec208a311ebbd7bac1f6bf848b6",
+"s": "Lesley Selander",
+"p": "country of citizenship",
+"o": "America",
+"label": "I"
+},
+{
+"k": 56,
+"id": "b25687fa090011ebbdadac1f6bf848b6",
+"s": "Taxi zum Klo",
+"p": "publication date",
+"o": "1980",
+"label": "N"
+},
+{
+"k": 57,
+"id": "eee7b87b09a211ebbdb0ac1f6bf848b6",
+"s": "I Left My Heart in San Francisco",
+"p": "publication date",
+"o": "1962",
+"label": "Y"
+}
+]

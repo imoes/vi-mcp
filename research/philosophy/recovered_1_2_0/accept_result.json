@@ -1,0 +1,21 @@
+{
+ "clingo_object": "<recovery-dir>/src066/clingo_object",
+ "package": [
+  "kollektiv",
+  "1.2.0"
+ ],
+ "by_system_text": {
+  "kollektiv": {
+   "rows": 1513,
+   "reproduced": 1513
+  },
+  "messung": {
+   "rows": 213,
+   "reproduced": 213
+  }
+ },
+ "judge_rows": 1726,
+ "reproduced": 1726,
+ "first_misses": [],
+ "verdict": "PASS"
+}
