@@ -59,7 +59,7 @@ Left out, each counted with its reason:
 - infrastructure failures of the excluded classes (`infra_labels`);
 - `before_received` ≠ `yes` where it is recorded (0.79 on);
 - experiences of instance `vi`;
-- **error hints** shown by vi_after after a failure. They have their own hold-back coin (`error_hint_hold_probability`,
+- **error hints** shown by vi_after after a failure. They have their own hold-back coin (`error_hold_probability`,
   `error_held_back`, intuition.py:792-795) and their outcome is recovery, not the action's success. They are excluded from step 1 by
   name, with their count, and logged with their own coin in step 2.
 - **Actions of the gate arm** while `gate_stage` is `randomised` (Z7i). The gate changes which places exist before both coins.
@@ -177,7 +177,7 @@ separable". The real hint is still desirable.
     - p_offer, q (`hold_probability`), and the JOINT π = p_offer · (1 − q) of §1.1, so the log does not repeat the draft's fault;
     - position, `held` 0/1, ε pick 0/1, order arm, gate arm and stage (when on).
     - The outcome `ok` goes on the same row; vi_after is when it is known.
-  - `error_offered`: per error hint after a failure. Fields: shown 0/1, its own coin q_e (`error_hint_hold_probability`),
+  - `error_offered`: per error hint after a failure. Fields: shown 0/1, its own coin q_e (`error_hold_probability`),
     π_e = 1 − q_e, and the recovery outcome when the next action of the same tool is known (a later event, `error_outcome`).
   - `declared`: per hint in `data.declared`, with used/unused/ignored and its source (vi_after `used=` or vi_feedback).
   - `feedback`: vi_feedback helped/wrong, and vi_confirm/vi_refute booked on an action, with value ±1.
