@@ -40,6 +40,7 @@ STORED_VALUES: dict[str, dict[str, str]] = {
     "knowledge_kind": {"company-docs": "company-docs", "external-docs": "external-docs", "manual": "manual"},  # 0.69.0 vi_doc_sync
     "answers": {v: v for v in ("how", "why", "what", "who", "where", "rule")},  # 0.69.3 vi_qualify
     "certainty": {v: v for v in ("low", "medium", "high")},  # 0.69.3 vi_rate
+    "before_received": {v: v for v in ("yes", "timeout", "error")},  # Z7i vi_after: stored as sent (English)
     "memory": {v: v for v in ("fact", "procedure", "episode", "rule")},
     "scope": {v: v for v in ("all", "named", "external")},  # 0.70.4: vi_indexes search scope
     "area": {"values": "values", "goals": "goals", "style": "style", "limits": "limits",
