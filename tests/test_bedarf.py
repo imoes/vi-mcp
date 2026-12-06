@@ -14,6 +14,10 @@ def fake(gd, monkeypatch):
     monkeypatch.setattr(vector, "embed_fn", fake_embed)
     monkeypatch.setattr(vector, "config", {"modell": "fake"})
     on_demand.progress.update({"laeufe": 0, "angestossen": 0, "vektoren_seit_kmeans": 0})
+    # module state of an earlier test (its nudges' reasons and the set event) must not reach this one: the background thread of
+    # test_background_thread_runs_after_nudge picked it up before the test's own nudge — a race, 2 of 5 runs on PostgreSQL (06.12.2026)
+    on_demand._reasons.clear()
+    on_demand._event.clear()
     yield
     monkeypatch.setattr(vector, "embed_fn", None)
 
