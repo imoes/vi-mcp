@@ -3,7 +3,7 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
-## Unreleased (feedback-train)
+## 0.80.0 — 2026-12-06 — feedback stored training-ready: randomized hint labels, the append-only feedback log, the teacher's grades
 
 ### What is new
 
