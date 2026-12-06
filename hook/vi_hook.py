@@ -341,13 +341,23 @@ def shown_ids(v: dict) -> list[str]:
     return [str(x) for x in (ids or []) if x]
 
 
-def note_action(claude_session: str, before_id: str | None, tool: str, shown: list[str]) -> None:
+def ungated_places(v: dict, shown: list[str]) -> int:
+    """The number of hint places BEFORE the abstention gate (Z7i) — arm-neutral (84's PREREG §2.13, 06.12.2026): the gate record's
+    candidates without the ε pick; without a gate record (gate off) the shown hints, which are then the ungated ones."""
+    gate = ((v.get("zugriff") or {}).get("gate") or {})
+    cand = gate.get("cand") if isinstance(gate, dict) else None
+    if isinstance(cand, list) and cand:
+        return sum(1 for c in cand if isinstance(c, dict) and c.get("pick") != "epsilon")
+    return len(shown)
+
+
+def note_action(claude_session: str, before_id: str | None, tool: str, shown: list[str], places: int | None = None) -> None:
     """After an action whose hints were shown: it waits for the agent's label at the end of the round."""
     if not before_id or not shown:
         return
     st = read("rueckmeldung", claude_session) or {}
     pending = [p for p in (st.get("pending") or []) if p.get("before_id") != before_id]
-    pending.append({"before_id": before_id, "tool": tool, "shown": shown[:12]})
+    pending.append({"before_id": before_id, "tool": tool, "shown": shown[:12], "places": len(shown) if places is None else places})
     write("rueckmeldung", claude_session, {**st, "pending": pending[-FEEDBACK_PENDING:]})
 
 
@@ -389,9 +399,11 @@ def feedback_request(e: dict) -> dict | None:
     report_asked(e["session_id"], [p["before_id"] for p in ask])
     lines = [f"- {p['tool']} · before_id {p['before_id']} · shown: {' '.join(p['shown'])}" for p in ask]
     first = ask[-1]["before_id"]
-    # PREREG_FEEDBACK_DISTILLATION §1/§6: the teacher grades only where ≥ 2 hints were shown (a distribution needs two); opt-out
+    # PREREG_FEEDBACK_DISTILLATION §1/§6: the teacher grades where ≥ 2 hint places existed (a distribution needs two); opt-out
     # VI_MCP_GRADE_NUDGE=0
-    graded = [p for p in ask if len(p.get("shown") or []) >= 2] if os.environ.get("VI_MCP_GRADE_NUDGE", "1") != "0" else []
+    # arm-neutral (84's PREREG §2.13): the condition reads the UNGATED places, so a gate-arm action and its control twin get the same request
+    graded = ([p for p in ask if int(p.get("places", len(p.get("shown") or []))) >= 2]
+              if os.environ.get("VI_MCP_GRADE_NUDGE", "1") != "0" else [])
     grade_text = ("\nFor the actions with two or more shown hints, add in the same call grades={id: 0-3} for each shown id (0 not useful, "
                   "1 related, 2 useful, 3 decisive) and, if you needed knowledge you did not see, missing=[ids or vi_recall filters]. "
                   "Optional reasons as clingo facts: useful(\"<id>\", host_match|program_match|error_match|procedure|fact|decision) or "
@@ -612,7 +624,7 @@ def before_tool(e: dict) -> dict | None:
     shown = shown_ids(v) if v.get("hinweise") and (v.get("zugriff") or {}).get("nudge") != "off" else []  # 0.71.0
     if e.get("tool_use_id"):
         write("vorher", e["tool_use_id"], {"vorher_id": v.get("vorher_id") or own_id, "t0": time.time(), "tool": name, "args": v.get("args", args),
-                                           "shown": shown, **_diag_fields(e, name, v, t_call)})
+                                           "shown": shown, "places": ungated_places(v, shown), **_diag_fields(e, name, v, t_call)})
     if v.get("antwort") is not None:
         reason = (f"[VI memory] The same request was answered {v.get('antwort_alter_s')} s ago (valid for "
                  f"{v.get('antwort_ttl_s')} s); here is the remembered answer instead of a new call. Force a fresh call: "
@@ -654,7 +666,7 @@ def after_tool(e: dict, ok: bool) -> dict | None:
         error = mask(error) if isinstance(error, str) else error
         notify["error"] = ("[abgebrochen] " if e.get("is_interrupt") else "") + _result_text(error)[:2000]
     n = call_tool(e["session_id"], e.get("cwd"), "vi_after", notify)
-    note_action(e["session_id"], v.get("vorher_id"), name, v.get("shown") or [])  # 0.71.0: waits for its label at the end of the round
+    note_action(e["session_id"], v.get("vorher_id"), name, v.get("shown") or [], v.get("places"))  # 0.71.0: waits for its label at the end of the round
     hints = n.get("hinweise") or []
     if hints:
         return {"hookSpecificOutput": {"hookEventName": e.get("hook_event_name", "PostToolUse"),

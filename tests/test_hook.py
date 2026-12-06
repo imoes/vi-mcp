@@ -362,3 +362,18 @@ def test_feedback_request_asks_for_grades_only_with_two_or_more_shown_hints(h, m
     monkeypatch.delenv("VI_MCP_GRADE_NUDGE")
     r_on = h.process(ev("Stop", "g2"))
     assert "grades={id: 0-3}" in r_on["reason"] and "Grade only what you saw" in r_on["reason"]
+
+
+def test_the_grading_request_is_arm_neutral_under_the_gate(h):
+    """84's PREREG §2.13: the condition reads the ungated places (gate.cand without the ε pick), so a gate-arm action whose gate cut it
+    to one shown hint and its control twin with four get the same request."""
+    gate_arm = {"zugriff": {"gate": {"arm": "gate", "cand": [{"id": f"insight:{i}"} for i in range(4)]}}}
+    control = {"zugriff": {"gate": {"arm": "control", "cand": [{"id": f"insight:{i}"} for i in range(4)] + [{"id": "insight:e", "pick": "epsilon"}]}}}
+    assert h.ungated_places(gate_arm, ["insight:0"]) == 4 == h.ungated_places(control, ["insight:0", "insight:1", "insight:2", "insight:e"])
+    assert h.ungated_places({"zugriff": {}}, ["insight:0"]) == 1  # gate off: the shown hints are the ungated ones
+    for sess, shown in (("gA", ["insight:0"]), ("gC", ["insight:0", "insight:1", "insight:2", "insight:3"])):
+        h.note_action(sess, "b" * 16, "Bash", shown, 4)
+        r = h.feedback_request(ev("Stop", sess))
+        assert "grades={id: 0-3}" in r["reason"], sess
+    h.note_action("gD", "c" * 16, "Bash", ["insight:0"], 1)  # one place before the gate: no grading request in either arm
+    assert "grades=" not in h.feedback_request(ev("Stop", "gD"))["reason"]

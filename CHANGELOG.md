@@ -71,8 +71,10 @@ Linked from [README.md](README.md).
   - The pre-registered estimator fixture fails before any data: with today's exploration the logged slates are linearly
     independent, wPI equals list IPS, and coverage is 167/200 < 180.
   - The frozen remedy is more randomised exploration in production, a user decision and a new pre-registration.
-  - The hook's feedback request at Stop asks for grades only on actions with two or more shown hints (opt-out
-    `VI_MCP_GRADE_NUDGE=0`). Tested in `tests/test_hook.py`.
+  - The hook's feedback request at Stop asks for grades only on actions with two or more hint places before the abstention gate.
+    - It is arm-neutral for Z7i: a gate-arm action and its control twin get the same request (PREREG_Z7H §2.13).
+    - Opt-out: `VI_MCP_GRADE_NUDGE=0`.
+    - Tested in `tests/test_hook.py`, the twin test included.
 - The log's cost on production (§2.4: rows and bytes per day) and the copy equivalence (§2.3) are measured only after a deploy.
 
 ## 0.79.0 — 2026-12-06 — an abstention gate for hints (Z7i gate-v1, off by default) and whether vi_after's client received its vi_before
