@@ -397,14 +397,18 @@ def feedback_request(e: dict) -> dict | None:
     ask = pending[-FEEDBACK_ACTIONS:]
     write("rueckmeldung", e["session_id"], {**st, "pending": [], "asked": int(st.get("asked") or 0) + len(ask)})
     report_asked(e["session_id"], [p["before_id"] for p in ask])
-    lines = [f"- {p['tool']} · before_id {p['before_id']} · shown: {' '.join(p['shown'])}" for p in ask]
     first = ask[-1]["before_id"]
     # PREREG_FEEDBACK_DISTILLATION §1/§6: the teacher grades where ≥ 2 hint places existed (a distribution needs two); opt-out
     # VI_MCP_GRADE_NUDGE=0
     # arm-neutral (84's PREREG §2.13): the condition reads the UNGATED places, so a gate-arm action and its control twin get the same request
     graded = ([p for p in ask if int(p.get("places", len(p.get("shown") or []))) >= 2]
               if os.environ.get("VI_MCP_GRADE_NUDGE", "1") != "0" else [])
-    grade_text = ("\nFor the actions with two or more shown hints, add in the same call grades={id: 0-3} for each shown id (0 not useful, "
+    # 84 (PREREG §2.13): the text refers to a MARK, never to a count of shown hints — a gate-arm action cut to one shown hint is marked
+    # like its control twin, and the agent grades the hints it saw
+    marked = {p["before_id"] for p in graded}
+    lines = [f"- {p['tool']} · before_id {p['before_id']} · shown: {' '.join(p['shown'])}" + (" · grade" if p["before_id"] in marked else "")
+             for p in ask]
+    grade_text = ("\nFor the actions marked 'grade', add in the same call grades={id: 0-3} for each shown id (0 not useful, "
                   "1 related, 2 useful, 3 decisive) and, if you needed knowledge you did not see, missing=[ids or vi_recall filters]. "
                   "Optional reasons as clingo facts: useful(\"<id>\", host_match|program_match|error_match|procedure|fact|decision) or "
                   "not_useful(\"<id>\", wrong_host|wrong_program|outdated|generic|duplicate|misleading). Grade only what you saw."

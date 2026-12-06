@@ -361,7 +361,7 @@ def test_feedback_request_asks_for_grades_only_with_two_or_more_shown_hints(h, m
     h.write("rueckmeldung", "g2", st)  # the same round again, with the switch on
     monkeypatch.delenv("VI_MCP_GRADE_NUDGE")
     r_on = h.process(ev("Stop", "g2"))
-    assert "grades={id: 0-3}" in r_on["reason"] and "Grade only what you saw" in r_on["reason"]
+    assert "grades={id: 0-3}" in r_on["reason"] and "Grade only what you saw" in r_on["reason"] and " · grade" in r_on["reason"]
 
 
 def test_the_grading_request_is_arm_neutral_under_the_gate(h):
@@ -371,9 +371,14 @@ def test_the_grading_request_is_arm_neutral_under_the_gate(h):
     control = {"zugriff": {"gate": {"arm": "control", "cand": [{"id": f"insight:{i}"} for i in range(4)] + [{"id": "insight:e", "pick": "epsilon"}]}}}
     assert h.ungated_places(gate_arm, ["insight:0"]) == 4 == h.ungated_places(control, ["insight:0", "insight:1", "insight:2", "insight:e"])
     assert h.ungated_places({"zugriff": {}}, ["insight:0"]) == 1  # gate off: the shown hints are the ungated ones
+    texts = {}
     for sess, shown in (("gA", ["insight:0"]), ("gC", ["insight:0", "insight:1", "insight:2", "insight:3"])):
         h.note_action(sess, "b" * 16, "Bash", shown, 4)
         r = h.feedback_request(ev("Stop", sess))
-        assert "grades={id: 0-3}" in r["reason"], sess
+        line = next(x for x in r["reason"].splitlines() if "before_id " + "b" * 16 in x)
+        assert line.endswith(" · grade") and "For the actions marked 'grade'" in r["reason"], sess
+        texts[sess] = r["reason"].split("\n- ")[0]  # the instruction text, without the action lines
+    assert texts["gA"] == texts["gC"]  # the same instruction in both arms (84: never a count of shown hints in the text)
+    assert "two or more shown" not in texts["gA"]
     h.note_action("gD", "c" * 16, "Bash", ["insight:0"], 1)  # one place before the gate: no grading request in either arm
     assert "grades=" not in h.feedback_request(ev("Stop", "gD"))["reason"]
