@@ -44,6 +44,10 @@ Linked from [README.md](README.md).
 
 ### Evidence
 
+- Full suites on a03e3a21 (06.12.2026): SQLite 1683 passed, 8 skipped, 1 xfailed (the estimator finding); PostgreSQL 1680 passed,
+  11 skipped, 1 xfailed. The first PostgreSQL run lost 19 tests to a crash of the test container (/dev/shm full, not the code);
+  the rerun after a restart is the one above.
+
 - `tests/test_randomized_labels.py`, the fixtures of §1.4 on a simulator of the production coins:
   - trap: the real hint is desirable, the content-less skill gets no row;
   - co-exposure: no desirable row;
