@@ -151,3 +151,62 @@ def test_a1_a_hint_estimable_only_through_hold_back_is_accepted():
     assert lab["solo"]["state"] == "desirable" and lab["solo"]["residual"] < rl.ESTIMABLE_TOL, lab["solo"]
     sens = rl.sensitivity(lab)
     assert sens["decides"] == 1e-4 and sens["0.001"] >= sens["0.0001"] >= sens["1e-05"] and sens["checked"] >= 1
+
+
+def test_export_rows_are_marked_and_the_kit_withholds_all_but_adopted_randomized(gd, tmp_path, monkeypatch):
+    """§1.3/§1.6: counter KTO rows are observational; randomized rows are randomized_unadopted until the counter-test adopts them; the
+    kit's split trains only adopted randomized rows of the preference stages."""
+    import json
+    from collections import Counter
+    from vi_mcp import dataset, finetune
+    from vi_mcp import memory as g
+    good = g.new_object("insight", "nginx -t before a reload on web1", ["tool:Bash", "host:web1.example"], {"source": "t"}, instance="b")
+    bad = g.new_object("insight", "restart everything on web1", ["tool:Bash", "host:web1.example"], {"source": "t"}, instance="b")
+    res = {"schema": rl.SCHEMA, "state": "ok", "since": "2026-11-01", "until": "2026-11-21", "labels": {
+        good.id: {"state": "desirable", "lift": 0.12, "interval_90": [0.05, 0.2], "exposures": {"shown": 40, "not_shown": 12}},
+        bad.id: {"state": "undesirable", "lift": -0.1, "interval_90": [-0.2, -0.03], "exposures": {"shown": 30, "not_shown": 9}},
+        "insight:gone": {"state": "desirable", "lift": 0.1, "interval_90": [0.01, 0.2], "exposures": {"shown": 9, "not_shown": 9}},
+        "insight:x": {"state": "not_identified", "lift": 0.0, "exposures": {"shown": 9, "not_shown": 9}}}}
+    kto, dpo, skipped = dataset.randomized_rows(res, Counter())
+    assert sorted((r["meta"]["id"], r["label"]) for r in kto) == sorted([(good.id, True), (bad.id, False)])
+    assert all(r["meta"]["validation"] == "randomized_unadopted" for r in kto + dpo)
+    assert dpo and {(p["meta"]["chosen"], p["meta"]["rejected"]) for p in dpo} == {(good.id, bad.id)}
+    assert skipped["randomized label not_identified"] == 1 and skipped["randomized label of a missing, inactive or private hint"] == 1
+    # the kit's split: only adopted randomized rows train
+    d = tmp_path / "ds"
+    d.mkdir()
+    rows = [{"prompt": "p", "completion": "c", "label": True, "meta": {"id": f"insight:{v}", "validation": v}}
+            for v in ("observational", "randomized_unadopted", "randomized")]
+    (d / "qa.jsonl").write_text("")
+    (d / "kto.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    out = tmp_path / "split"
+    c = finetune._split(d / "qa.jsonl", out, share=0.0)["stages"]["kto"]
+    assert c["withheld_by_validation"] == {"observational": 1, "randomized_unadopted": 1}
+    sides = [json.loads(x)["meta"]["validation"] for f in ("kto.train.jsonl", "kto.test.jsonl")
+             for x in (out / f).read_text().splitlines() if x.strip()]
+    assert "randomized" in sides and "observational" not in [json.loads(x)["meta"]["validation"]
+                                                            for x in (out / "kto.train.jsonl").read_text().splitlines() if x.strip()]
+    monkeypatch.setattr(rl, "ADOPTED", True)
+    kto2, _d, _s = dataset.randomized_rows(res, Counter())
+    assert all(r["meta"]["validation"] == "randomized" for r in kto2)
+
+
+def test_counter_test_runs_and_applies_the_bar_on_a_synthetic_two_period_memory():
+    """§1.5 machinery on a simulator: 40 hints with effects ±0.12 in random places (so ε and hold-back randomise them), T1 and T2 from
+    the same world. R must find the signs and Δ_R must be positive; the result names Δ_O, the paired difference and the bar. B = 50 here."""
+    rnd = random.Random(11)
+    hints = [f"h{j}" for j in range(40)]
+    eff = {h: (0.12 if j % 2 else -0.12) for j, h in enumerate(hints)}
+
+    def cands(i, r):
+        return r.sample(hints, 12), "t", 0.6
+    t1 = simulate(30000, eff, cands, seed=21)
+    t2 = simulate(15000, eff, cands, seed=22)
+    for a in t2:
+        a.id = "t2" + a.id
+        a.conversation = "t2" + a.conversation
+    res = rl.counter_test(t1, t2, changed={"h0"}, b=50)
+    assert res["state"] == "ok", res
+    assert res["R"]["delta"] > 0.1 and res["R"]["interval_95"][0] > 0
+    assert "R_minus_O" in res and isinstance(res["adopt"], bool) and res["excluded_content_changed"] == 1
+    assert rnd  # seeded world, no randomness in the assertions

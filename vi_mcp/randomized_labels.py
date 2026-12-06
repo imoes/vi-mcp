@@ -38,6 +38,9 @@ MIN_UNITS = 5
 MIN_SEPARATING = 5
 HEAVY_SHARE = 0.5
 MAX_EXCLUDED_SHARE = 0.10
+#: §1.3: randomized rows are admitted to default training only after the counter-test (§1.5) adopts them. Until then the export marks
+#: them "randomized_unadopted" and the kit withholds them. Changing this is a release after the counter-test, never a default.
+ADOPTED = False
 
 
 @dataclass
@@ -255,7 +258,7 @@ def estimable(X, col: int) -> tuple[bool, float]:
     return res < ESTIMABLE_TOL, res
 
 
-def labels(actions: list[Action], b: int = B, seed: int = SEED, use_gamma: bool = True) -> dict:
+def labels(actions: list[Action], b: int = B, seed: int = SEED, use_gamma: bool = True, with_draws: bool = False) -> dict:
     """The randomized label of every hint (states: desirable, undesirable, undecided, too_few, not_separable), with lift, the 90 %
     interval and the exposures. b and seed are the pre-registered B and seed unless a test passes smaller ones (named in its report).
     use_gamma=False exists only for the easy-action fixture (§1.4), which must show that the estimator without γ fails."""
@@ -294,6 +297,8 @@ def labels(actions: list[Action], b: int = B, seed: int = SEED, use_gamma: bool 
             rec["interval_90"] = [round(lo, 6), round(hi, 6)]
             rec["state"] = "desirable" if lo > 0 else "undesirable" if hi < 0 else "undecided"
         out[h] = rec
+    if with_draws:
+        return {"labels": out, "hints": hints, "draws": D, "beta": beta}
     return out
 
 
@@ -324,3 +329,83 @@ def run(since: str, until: str | None = None, b: int = B, seed: int = SEED) -> d
 
 def as_json(res: dict) -> str:
     return json.dumps(res, ensure_ascii=False, sort_keys=True)
+
+
+# ---- the counter-test (§1.5, fixed before data) ----------------------------------------------------------------------------------------
+
+GOOD, BAD, MIN_RATINGS = 0.6, 0.4, 5  # the observational rule of dataset.py, recomputed on T1 only
+MIN_HINTS, MIN_PER_SIGN = 20, 10
+
+
+def observational_labels(actions: list[Action]) -> dict:
+    """O: today's counter rule on T1 only — per shown hint the advantage over the T1 base rate of its (instance, tool) stratum, Beta mean
+    (1 + yes)/(2 + yes + no), desirable ≥ 0.6, undesirable ≤ 0.4, at least 5 ratings (bandit.book_entry's booking, recomputed)."""
+    rate: dict[tuple, list[int]] = defaultdict(lambda: [0, 0])
+    for a in actions:
+        rate[a.stratum][0] += a.ok
+        rate[a.stratum][1] += 1
+    cnt: dict[str, list[float]] = defaultdict(lambda: [0.0, 0.0])
+    for a in actions:
+        k, n = rate[a.stratum]
+        p = (k + 1) / (n + 2)
+        for h in a.shown:
+            if a.ok:
+                cnt[h][0] += 1 - p
+            else:
+                cnt[h][1] += p
+    out = {}
+    for h, (y, n_) in cnt.items():
+        if y + n_ >= MIN_RATINGS:
+            w = (1 + y) / (2 + y + n_)
+            if w >= GOOD:
+                out[h] = "desirable"
+            elif w <= BAD:
+                out[h] = "undesirable"
+    return out
+
+
+def counter_test(t1: list[Action], t2: list[Action], changed: set | None = None, b: int = B, seed: int = SEED) -> dict:
+    """§1.5: Δ_S = mean T2 lift of the S-desirable hints − mean T2 lift of the S-undesirable hints, for S = O and R, with a 95 % cluster
+    bootstrap over T2 conversations and the paired Δ_R − Δ_O from the same resamples. The T2 target is β_h of the §1.2 regression on T2
+    for hints with ≥ 5 shown and ≥ 5 not-shown kept T2 units that are estimable (A1); hints whose content changed between T1 and T2 are
+    excluded (counted). Bar: lower95(Δ_R) > 0 and lower95(Δ_R − Δ_O) > 0. Not evaluable: < 20 R-labelled hints with a T2 estimate or
+    < 10 per sign."""
+    import numpy as np
+    changed = set(changed or ())
+    r1 = labels(t1, b=b, seed=seed)
+    rlab = {h: r["state"] for h, r in r1.items() if r["state"] in ("desirable", "undesirable")}
+    olab = observational_labels(t1)
+    t2res = labels(t2, b=b, seed=seed + 1, with_draws=True)
+    target = {h for h, r in t2res["labels"].items() if r["state"] in ("desirable", "undesirable", "undecided") and h not in changed}
+    excluded_changed = sum(1 for h in t2res["labels"] if h in changed)
+    col = {h: i for i, h in enumerate(t2res["hints"])}
+    beta, D = t2res["beta"], t2res["draws"]
+    nh = len(t2res["hints"])
+    # beta and the draws hold only the β block (the last nh entries of the solution)
+
+    def delta(vec, lab):
+        des = [vec[col[h]] for h, st in lab.items() if st == "desirable" and h in target]
+        und = [vec[col[h]] for h, st in lab.items() if st == "undesirable" and h in target]
+        return (float(np.mean(des)) - float(np.mean(und))) if des and und else float("nan"), len(des), len(und)
+
+    dR, nRd, nRu = delta(beta, rlab)
+    dO, nOd, nOu = delta(beta, olab)
+    bootR = np.array([delta(D[i], rlab)[0] for i in range(len(D))])
+    bootO = np.array([delta(D[i], olab)[0] for i in range(len(D))])
+    res = {"schema": SCHEMA + "/counter-test", "b": b, "seed": seed, "t1_actions": len(t1), "t2_actions": len(t2),
+           "excluded_content_changed": excluded_changed, "target_hints": len(target), "nh": nh,
+           "R": {"desirable": nRd, "undesirable": nRu, "delta": dR}, "O": {"desirable": nOd, "undesirable": nOu, "delta": dO}}
+    if nRd + nRu < MIN_HINTS or nRd < MIN_PER_SIGN or nRu < MIN_PER_SIGN:
+        res["state"] = "not_evaluable"
+        return res
+
+    def ci(x):
+        x = x[~np.isnan(x)]
+        return [float(np.quantile(x, 0.025)), float(np.quantile(x, 0.975))] if len(x) else [float("nan")] * 2
+    res["R"]["interval_95"] = ci(bootR)
+    res["O"]["interval_95"] = ci(bootO)
+    paired = bootR - bootO
+    res["R_minus_O"] = {"delta": dR - dO, "interval_95": ci(paired)}
+    res["adopt"] = bool(res["R"]["interval_95"][0] > 0 and res["R_minus_O"]["interval_95"][0] > 0)
+    res["state"] = "ok"
+    return res

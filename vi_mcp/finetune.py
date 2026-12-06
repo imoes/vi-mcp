@@ -28,6 +28,8 @@ from . import memory as g
 GUIDE_VERSION = "2026-11-15d"
 TEST_SHARE = 0.15
 STRATIFY_MIN = 5  # a stage with at least this many groups always gets held-out groups
+#: preference and program rows the kit withholds from default training (PREREG_FEEDBACK_TRAINING §1.3/§1.6)
+WITHHELD_VALIDATION = ("solver_only", "observational", "randomized_unadopted")
 
 GUIDE = """# Fine-tuning an AI with the knowledge of a VI
 
@@ -90,7 +92,8 @@ Keep the adapter separate: `python convert_lora_to_gguf.py ADAPTER_DIR --base HF
    Use `--stage logic --from-adapter out/agentic` to continue the agentic stage, or `--stage dpo --from-adapter out/logic`
    to continue the logic stage; without this flag each later stage starts from out/sft. `--stage logic --from-base` explicitly starts
    program training directly on a fresh adapter without a prior QA stage. Solver-only examples and
-   observational hint pairs are withheld from default program/DPO training. Checked machine examples are published explicitly with vi_machine teach.
+   observational hint rows (KTO from the counters, DPO pairs) and randomized rows the counter-test has not adopted are withheld
+   from default program/KTO/DPO training. Checked machine examples are published explicitly with vi_machine teach.
    A philosophy: `vi-mcp finetune kit DIR --philosophy NAME` also writes the seed path, in the order "first clingo, then the seed":
    `--stage language` (clingo-object both ways, from the base), `--stage philosophy` (the seed's judge, formalize and pressure examples,
    half with the seed's rules shown; no principle prose anywhere), `--stage grpo` (the seed as reward, continues out/philosophy), and
@@ -626,8 +629,10 @@ def _split(qa_path: Path, out_dir: Path, share: float = TEST_SHARE, seed: int = 
     out_dir.mkdir(exist_ok=True)
     counts = {}
     for stage, rows in data.items():
+        # PREREG_FEEDBACK_TRAINING §1.3/§1.6: observational preference rows (counter KTO rows included) and randomized rows the
+        # counter-test has not adopted are withheld; adopted randomized rows train
         train = [r for r in rows if root(keys(r)[0]) not in test_groups
-                 and not (stage in ("logic", "dpo") and (r.get("meta") or {}).get("validation") in ("solver_only", "observational"))]
+                 and not (stage in ("logic", "dpo", "kto") and (r.get("meta") or {}).get("validation") in WITHHELD_VALIDATION)]
         test = [r for r in rows if root(keys(r)[0]) in test_groups]
         for side, part in (("train", train), ("test", test)):
             path = out_dir / (f"{side}.jsonl" if stage == "qa" else f"{stage}.{side}.jsonl")
@@ -635,7 +640,10 @@ def _split(qa_path: Path, out_dir: Path, share: float = TEST_SHARE, seed: int = 
         counts[stage] = {"train": len(train), "test": len(test), "withheld": len(rows) - len(train) - len(test),
                          "groups": len({root(keys(r)[0]) for r in rows}), "test_groups": len({root(keys(r)[0]) for r in test})}
         if counts[stage]["withheld"]:
-            counts[stage]["reason"] = "solver-only program demonstration or observational preference; no independent task verification"
+            counts[stage]["reason"] = ("solver-only program demonstration, observational preference or randomized rows not yet adopted by "
+                                       "the counter-test; no independent task verification")
+            counts[stage]["withheld_by_validation"] = dict(Counter((r.get("meta") or {}).get("validation") for r in rows
+                                                                   if (r.get("meta") or {}).get("validation") in WITHHELD_VALIDATION))
     # 0.65.0 knowledge probe: one stored pair per object, never trained (dataset/probe.jsonl from the server, probe_synth.jsonl from
     # synth_qa.py). Kept only for objects whose QA rows are on the TRAIN side — it asks whether training taught that object; a probe of a
     # test-side object would measure generalisation to unseen knowledge, which fine-tuning does not give (14.11.2026, run 2 and 3).

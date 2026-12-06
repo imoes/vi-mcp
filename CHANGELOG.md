@@ -3,6 +3,52 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
+## Unreleased (feedback-train)
+
+### What is new
+
+- **Hint labels from the coins, not from proximity** (`randomized_labels.py`, step 1 of `docs/PREREG_FEEDBACK_TRAINING.md`, frozen
+  2026-12-06, with amendment A1).
+  - Units: every (action, offered hint) whose showing was decided by the ε slot or the hold-back coin, with the joint propensity
+    π = p_offer · (1 − q).
+  - The label of a hint is β of an IPS-weighted linear regression over all hints of the list. It has offer indicators per hint, so
+    only coin variation among actions that offered it counts. A 90 % cluster-bootstrap interval decides desirable or undesirable.
+  - Rules before a label:
+    - a propensity check per logged q and ε;
+    - at least 5 shown and 5 not-shown units;
+    - the pairwise separability rule;
+    - estimability (A1): a hint always shown with the same number of co-hints is `not_identified`, never given a confident artefact.
+  - `vi-mcp dataset randomized OUT --since … [--until …]` writes the labels.
+  - `vi-mcp dataset export DIR --randomized OUT` adds them as KTO rows and DPO pairs.
+  - `vi-mcp dataset counter-test OUT --since --split --until` runs the pre-registered test (§1.5) on a read-only copy.
+
+### What has changed
+
+- **KTO hint rows from the counters are now marked `observational` and withheld from default training**, like the observational
+  DPO pairs before them.
+  - Before, they were trained although no coin decided them. A content-less skill once "helped 226 times" by proximity (bandit.py).
+  - Randomized rows are `randomized_unadopted` and withheld too, until the counter-test adopts them. `finetune` reports the withheld
+    counts per validation.
+
+### Evidence
+
+- `tests/test_randomized_labels.py`, the fixtures of §1.4 on a simulator of the production coins:
+  - trap: the real hint is desirable, the content-less skill gets no row;
+  - co-exposure: no desirable row;
+  - easy-action: no desirable row with γ, desirable without γ, as required;
+  - null: 16 false labels of 200 decided hints = 0.080 at B 200;
+  - A1: not_identified;
+  - hold-back-only identification: the hint is accepted;
+  - the export marks rows and the kit withholds them;
+  - the counter-test machinery.
+- Feasibility on production (read only, exposures only, user-approved 2026-12-06): 2,294 hints with joint-π units, 302 with ≥ 5/5,
+  242 passing the pairwise rule. The propensity check passes: q 0.05 → 0.0547 held of 1,134; q 0.2 → 0.2001 of 18,346.
+
+### What is missing
+
+- The counter-test itself needs a user-approved 30-day production copy. Until it adopts the randomized rows, none of them trains.
+- Step 2 (the append-only feedback log) and the distillation (`docs/PREREG_FEEDBACK_DISTILLATION.md`, frozen) are not built yet.
+
 ## 0.79.0 — 2026-12-06 — an abstention gate for hints (Z7i gate-v1, off by default) and whether vi_after's client received its vi_before
 
 ### What is new

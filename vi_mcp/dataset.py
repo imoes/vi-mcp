@@ -78,7 +78,7 @@ def _answer(o: g.MemoryObject, audit: Counter) -> str:
     return _clean(text, audit, "answer")
 
 
-def build(index: str | None = None, agentic: bool = True) -> dict:
+def build(index: str | None = None, agentic: bool = True, randomized: dict | None = None) -> dict:
     """All examples and the bookkeeping, in memory (export writes them). agentic=False skips the trajectories — they run two searches
     per object (up to AGENTIC_MAX), which a status check must not pay: found on a copy of production (40,861 objects), where
     vi_incubator ran for more than 10 minutes."""
@@ -156,7 +156,7 @@ def build(index: str | None = None, agentic: bool = True) -> dict:
     for o, w, n in rated:
         if w >= GOOD or w <= BAD:
             kto.append({"prompt": _situation(o), "completion": _clean(o.text, audit, "hint"), "label": w >= GOOD,
-                        "meta": {"id": o.id, "weight": w, "ratings": n}})
+                        "meta": {"id": o.id, "weight": w, "ratings": n, "validation": "observational", "source": "counters"}})
     by_trigger: dict[str, list] = {}
     for o, w, n in rated:
         for t in o.hashtags:
@@ -172,6 +172,11 @@ def build(index: str | None = None, agentic: bool = True) -> dict:
                         "rejected": _clean(worst[0].text, audit, "hint"),
                         "meta": {"trigger": t, "chosen": best[0].id, "rejected": worst[0].id, "weights": [best[1], worst[1]],
                                  "validation": "observational"}})
+    if randomized is not None:  # PREREG_FEEDBACK_TRAINING step 1: rows from the coins, IPS-labelled (randomized_labels.run)
+        r_kto, r_dpo, r_skipped = randomized_rows(randomized, audit)
+        kto += r_kto
+        dpo += r_dpo
+        skipped.update(r_skipped)
     agentic_rows, agentic_skipped = agentic_examples(qa_objects, eval_qs, audit) if agentic else ([], Counter())
     skipped.update(agentic_skipped)
     logic_sft, logic_kto, logic_skipped = logic_examples(index, audit, targets, eval_qs, eval_groups) if agentic else ([], [], Counter())
@@ -182,6 +187,60 @@ def build(index: str | None = None, agentic: bool = True) -> dict:
     dpo += machine_dpo
     return {"qa": qa, "kto": kto + logic_kto, "dpo": dpo, "agentic": agentic_rows, "logic": logic_sft, "documents": documents,
             "probe": probes, "pair_states": dict(pair_states), "skipped": dict(skipped), "scrubbed": dict(audit), "held_out": len(targets)}
+
+
+def content_changed(since: str, until: str) -> set[str]:
+    """§1.5: hints whose text changed inside the window — a vi_learn with the same key keeps the earlier text in the history and logs
+    "earlier text in the history". They are excluded from the counter-test's target, counted."""
+    with g.reading() as con:
+        rows = con.execute("SELECT id, changes FROM object WHERE last_at >= ? AND changes LIKE ?", (since, "%earlier text in the history%")).fetchall()
+    out = set()
+    for oid, ch in rows:
+        for c in json.loads(ch or "[]"):
+            if since <= str(c.get("ts", "")) < until and "earlier text in the history" in str(c.get("what", "")):
+                out.add(oid)
+    return out
+
+
+def randomized_rows(res: dict, audit: Counter) -> tuple[list[dict], list[dict], Counter]:
+    """KTO rows and DPO pairs from a randomized_labels.run result (PREREG_FEEDBACK_TRAINING §1.2/§1.3). Before the counter-test adopts
+    them (randomized_labels.ADOPTED), they are marked "randomized_unadopted" and the kit withholds them like observational rows."""
+    from . import randomized_labels as rl
+    skipped: Counter = Counter()
+    if res.get("schema") != rl.SCHEMA or res.get("state") != "ok":
+        skipped[f"randomized labels not usable: {res.get('state') or res.get('schema')}"] += 1
+        return [], [], skipped
+    validation = "randomized" if rl.ADOPTED else "randomized_unadopted"
+    labs = res.get("labels") or {}
+    objs = g.load_many(sorted(h for h, r in labs.items() if r.get("state") in ("desirable", "undesirable")))
+    kto, by_trigger = [], {}
+    for h, r in sorted(labs.items()):
+        st = r.get("state")
+        if st not in ("desirable", "undesirable"):
+            skipped[f"randomized label {st}"] += 1
+            continue
+        o = objs.get(h)
+        if o is None or o.mode != "active" or o.visibility == "private":
+            skipped["randomized label of a missing, inactive or private hint"] += 1
+            continue
+        meta = {"id": h, "validation": validation, "lift": r["lift"], "interval_90": r["interval_90"], "exposures": r["exposures"],
+                "source": "randomized", "schema": rl.SCHEMA, "window": [res.get("since"), res.get("until")]}
+        kto.append({"prompt": _situation(o), "completion": _clean(o.text, audit, "hint"), "label": st == "desirable", "meta": meta})
+        for t in o.hashtags:
+            if t.startswith(("tool:", "host:", "topic:", "error:")):
+                by_trigger.setdefault(t, {"desirable": [], "undesirable": []})[st].append((r["lift"], o))
+    dpo, seen = [], set()
+    for t, grp in sorted(by_trigger.items()):
+        if grp["desirable"] and grp["undesirable"]:
+            best = max(grp["desirable"], key=lambda x: x[0])[1]
+            worst = min(grp["undesirable"], key=lambda x: x[0])[1]
+            if (best.id, worst.id) in seen:
+                continue
+            seen.add((best.id, worst.id))
+            dpo.append({"prompt": f"Situation: {t}. Which piece of knowledge helps?", "chosen": _clean(best.text, audit, "hint"),
+                        "rejected": _clean(worst.text, audit, "hint"),
+                        "meta": {"trigger": t, "chosen": best.id, "rejected": worst.id, "validation": validation, "source": "randomized"}})
+    return kto, dpo, skipped
 
 
 def stored_pairs(o: g.MemoryObject, document: str) -> tuple[dict | None, str]:
@@ -522,20 +581,23 @@ Credentials are removed at save time; this export ran the scrubber again — cha
 """
 
 
-def export(directory: str | Path, index: str | None = None) -> dict:
-    """Write the files (0600) into `directory` (created 0700). Returns the manifest."""
+def export(directory: str | Path, index: str | None = None, randomized: str | Path | None = None) -> dict:
+    """Write the files (0600) into `directory` (created 0700). Returns the manifest. randomized: a JSON file written by
+    `vi-mcp dataset randomized` (randomized_labels.run) — its rows join kto/dpo, marked by their validation."""
     from . import indexes
     idx = indexes.normalize(index) if index else None
     d = Path(directory)
     d.mkdir(parents=True, exist_ok=True)
     os.chmod(d, 0o700)
-    data = build(idx)
+    data = build(idx, randomized=json.loads(Path(randomized).read_text(encoding="utf-8")) if randomized else None)
     manifest = {"index": idx, "counts": {k: len(data[k]) for k in ("qa", "kto", "dpo", "agentic", "logic", "documents", "probe")}, "skipped": data["skipped"],
                 "scrubbed": data["scrubbed"], "held_out": data["held_out"], "versions": _versions(),
                 "quality": {"qa_question_sources": dict(Counter(r["meta"]["question_source"] for r in data["qa"])),
                             "stored_pairs": data["pair_states"],
                             "qa_evidence": dict(Counter(r["meta"]["evidence"] for r in data["qa"])),
-                            "program_validation": dict(Counter(r["meta"].get("validation", "unknown") for r in data["logic"]))}}
+                            "program_validation": dict(Counter(r["meta"].get("validation", "unknown") for r in data["logic"])),
+                            "preference_validation": {k: dict(Counter((r.get("meta") or {}).get("validation", "unknown") for r in data[k]))
+                                                      for k in ("kto", "dpo")}}}
     for name in ("qa", "kto", "dpo", "agentic", "logic", "documents", "probe"):
         _write(d / f"{name}.jsonl", "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in data[name]))
     _write(d / "manifest.json", json.dumps(manifest, indent=2, ensure_ascii=False))
@@ -557,10 +619,39 @@ def main(argv: list[str]) -> int:
     ex = u.add_parser("export", help="write qa/kto/dpo .jsonl, manifest.json and DATASHEET.md into a directory")
     ex.add_argument("directory")
     ex.add_argument("--index")
+    ex.add_argument("--randomized", help="a randomized-labels JSON written by `vi-mcp dataset randomized` (PREREG_FEEDBACK_TRAINING)")
+    rz = u.add_parser("randomized", help="randomized hint labels from the coins (IPS regression, B 2000 bootstrap) into a JSON file")
+    rz.add_argument("out")
+    rz.add_argument("--since", required=True, help="ISO time, start of the window")
+    rz.add_argument("--until", help="ISO time, end of the window (exclusive)")
+    ct = u.add_parser("counter-test", help="PREREG_FEEDBACK_TRAINING §1.5: O against R, labels on T1, target on T2 (a read-only copy)")
+    ct.add_argument("out")
+    ct.add_argument("--since", required=True, help="start of T1 (ISO)")
+    ct.add_argument("--split", required=True, help="end of T1 = start of T2 (ISO)")
+    ct.add_argument("--until", required=True, help="end of T2 (ISO)")
     o = a.parse_args(argv)
     g.open_db(config.load().db)
     try:
-        print(json.dumps(export(o.directory, o.index), indent=2, ensure_ascii=False))
+        if o.cmd == "counter-test":
+            from . import randomized_labels as rl
+            t1, s1 = rl.collect(o.since, o.split)
+            t2, s2 = rl.collect(o.split, o.until)
+            chk = rl.propensity_check(t1 + t2)
+            if not chk["evaluable"]:
+                res = {"state": "not_evaluable", "propensity": chk}
+            else:
+                res = rl.counter_test(t1, t2, changed=content_changed(o.since, o.until))
+                res["propensity"] = chk
+            res.update(skipped_t1=dict(s1), skipped_t2=dict(s2), window=[o.since, o.split, o.until])
+            _write(Path(o.out), json.dumps(res, ensure_ascii=False, sort_keys=True, default=str))
+            print(json.dumps({k: res.get(k) for k in ("state", "R", "O", "R_minus_O", "adopt")}, indent=2, default=str))
+        elif o.cmd == "randomized":
+            from . import randomized_labels as rl
+            res = rl.run(o.since, o.until)
+            _write(Path(o.out), rl.as_json(res))
+            print(json.dumps({k: res.get(k) for k in ("state", "actions", "skipped", "states", "estimable_sensitivity")}, indent=2))
+        else:
+            print(json.dumps(export(o.directory, o.index, o.randomized), indent=2, ensure_ascii=False))
     finally:
         g.close_db()
     return 0
