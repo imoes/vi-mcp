@@ -389,12 +389,20 @@ def feedback_request(e: dict) -> dict | None:
     report_asked(e["session_id"], [p["before_id"] for p in ask])
     lines = [f"- {p['tool']} · before_id {p['before_id']} · shown: {' '.join(p['shown'])}" for p in ask]
     first = ask[-1]["before_id"]
+    # PREREG_FEEDBACK_DISTILLATION §1/§6: the teacher grades only where ≥ 2 hints were shown (a distribution needs two); opt-out
+    # VI_MCP_GRADE_NUDGE=0
+    graded = [p for p in ask if len(p.get("shown") or []) >= 2] if os.environ.get("VI_MCP_GRADE_NUDGE", "1") != "0" else []
+    grade_text = ("\nFor the actions with two or more shown hints, add in the same call grades={id: 0-3} for each shown id (0 not useful, "
+                  "1 related, 2 useful, 3 decisive) and, if you needed knowledge you did not see, missing=[ids or vi_recall filters]. "
+                  "Optional reasons as clingo facts: useful(\"<id>\", host_match|program_match|error_match|procedure|fact|decision) or "
+                  "not_useful(\"<id>\", wrong_host|wrong_program|outdated|generic|duplicate|misleading). Grade only what you saw."
+                  if graded else "")
     return {"decision": "block", "reason": (
         "Before you finish: label the VI hints of this round, one call per action below. used = the shown ids you actually followed or "
         "cited; [] = none of them (that is a valid answer); wrong = ids that misled you. Shown ids you do not name count as not used — "
         f"do not list ids you did not use. Example: vi_feedback(before_id=\"{first}\", used=[], wrong=[]). If your vi_feedback has no "
         "`used` parameter, your connection to vi-mcp predates 0.71.0: reconnect the vi-mcp server (e.g. /mcp → reconnect) and call it "
-        "then; do not put used ids into helped.\n" + "\n".join(lines))}
+        "then; do not put used ids into helped." + grade_text + "\n" + "\n".join(lines))}
 
 
 # 0.70.12 (user decision 20.11.2026): the hints above are passive — after a context compaction the agent forgot to SEARCH the

@@ -331,3 +331,34 @@ def test_vi_after_carries_whether_the_hook_received_the_vi_before_answer(h, monk
     got = {o.data.get("args", {}).get("command") if isinstance(o.data.get("args"), dict) else o.text: o.data.get("before_received")
            for _, o, _g in g.recall("kind:experience tool:Bash", limit=10)}
     assert sorted(got.values()) == ["timeout", "yes"], got
+
+
+def test_feedback_request_asks_for_grades_only_with_two_or_more_shown_hints(h, monkeypatch):
+    """PREREG_FEEDBACK_DISTILLATION §1/§6: the grading request appears only for actions with ≥ 2 shown hints; VI_MCP_GRADE_NUDGE=0
+    switches it off."""
+    from vi_mcp import intuition
+    monkeypatch.setattr(intuition, "NUDGE_OFF", 0.0)
+    monkeypatch.setattr(intuition, "HOLD_BACK", 0.0)
+    monkeypatch.delenv("VI_MCP_FEEDBACK_NUDGE", raising=False)
+    monkeypatch.delenv("VI_MCP_GRADE_NUDGE", raising=False)
+    g.new_object("insight", "web8 proxy note", ["tool:Bash", "host:web8.example"], {"source": "Test"}, reason="T")
+    h.process(ev("PreToolUse", "g1", tool_name="Bash", tool_input={"command": "ssh web8.example uptime"}, tool_use_id="gr1"))
+    h.process(ev("PostToolUse", "g1", tool_name="Bash", tool_input={"command": "ssh web8.example uptime"}, tool_use_id="gr1",
+                 tool_response="x"))
+    r = h.process(ev("Stop", "g1"))
+    assert r["decision"] == "block" and "grades=" not in r["reason"]  # one shown hint: no grading request
+    g.new_object("insight", "web9 proxy note", ["tool:Bash", "host:web9.example"], {"source": "Test"}, reason="T")
+    g.new_object("insight", "web9 disk note", ["tool:Bash", "host:web9.example"], {"source": "Test"}, reason="T")
+    h.process(ev("PreToolUse", "g2", tool_name="Bash", tool_input={"command": "ssh web9.example uptime"}, tool_use_id="gr2"))
+    h.process(ev("PostToolUse", "g2", tool_name="Bash", tool_input={"command": "ssh web9.example uptime"}, tool_use_id="gr2",
+                 tool_response="x"))
+    shown = h.read("rueckmeldung", "g2")["pending"][-1]["shown"]
+    assert len(shown) >= 2
+    monkeypatch.setenv("VI_MCP_GRADE_NUDGE", "0")
+    st = h.read("rueckmeldung", "g2")
+    r_off = h.process(ev("Stop", "g2"))
+    assert "grades=" not in r_off["reason"]
+    h.write("rueckmeldung", "g2", st)  # the same round again, with the switch on
+    monkeypatch.delenv("VI_MCP_GRADE_NUDGE")
+    r_on = h.process(ev("Stop", "g2"))
+    assert "grades={id: 0-3}" in r_on["reason"] and "Grade only what you saw" in r_on["reason"]
