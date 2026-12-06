@@ -1,4 +1,4 @@
-# Pre-registration: feedback as distillation — the acting model grades, the router learns by KL — DRAFT 2, not frozen
+# Pre-registration: feedback as distillation — the acting model grades, the router learns by KL — FROZEN 2026-12-06
 
 Written 2026-12-06 (date -u) on branch `feedback-train`, after PREREG_FEEDBACK_TRAINING was frozen (9a248c1a). This is the separate,
 later pre-registration that the frozen plan's §4 requires for the arms (c) and (d).
@@ -9,6 +9,8 @@ later pre-registration that the frozen plan's §4 requires for the arms (c) and 
   clingo exists as code. **The model only grades.** Validation, storage, labels, the loss, the router fit and every check are code.
 
 Nothing here is built before this file is frozen.
+
+**Frozen 2026-12-06** after the coordinator's checks of drafts 1 and 2. The sha256 is in `docs/PREREG_FEEDBACK_DISTILLATION.sha256`.
 - The vi_feedback interface change is a release, so it needs the user.
 - The effect is judged only by the randomised counter-test of §5. The data it needs exists only after that release.
 
@@ -152,6 +154,8 @@ changes. It is fit offline on T1 and never deployed by this pre-registration.
   - The supported share is reported per arm.
   - If it is below 50 % for any compared arm, the comparison is "not evaluable": the logging policy did not explore the candidates
     that arm prefers.
+  - If the support check makes the test not evaluable (supported share < 50 %), the only remedy is more randomised exploration (a
+    higher ε or hold-back in production). That is a user decision and a new pre-registration, never a change of this one.
 - **Uncertainty:** a cluster bootstrap over T2 conversations, B = 2000, seed 20261206.
 
 **Hypotheses (one primary, then a Holm family; fixed before data):**
