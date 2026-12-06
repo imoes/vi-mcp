@@ -1,4 +1,4 @@
-# Pre-registration: the distilled router in an online A/B per conversation — DRAFT, not frozen
+# Pre-registration: the distilled router in an online A/B per conversation — FROZEN 2026-12-06
 
 Written 2026-12-06 (date -u) after the user's decision (relayed by the coordinator, 2026-12-06): measure the distilled router by an
 online per-conversation A/B. A small share of conversations gets the distilled ranker at random, the rest today's ranking. The outcome
@@ -44,21 +44,30 @@ Nothing here starts without the user: the release, the switch-on and the share a
 - **Hint-use guardrail:** stop if the declared-used share in the distilled arm is below control by more than 3 points (one-sided
   97.5 % bound). Agents that ignore the distilled ranker's hints would make the primary uninformative.
 
-## 4. Sample size (estimate, to be fixed before the freeze)
+## 4. Sample size (computed by `scripts/power_distilled_ab.py`; inputs replaced before the switch-on)
 
-- Inputs, from production `vi_stats` (read through MCP, 2026-12-04/06), estimates only:
-  - ~4,500 actions with hints a day (vi_stats A: 1,293 vi_after in ~7 h on 04.12; the hinted share is not separated there);
-  - success of hinted coding-agent actions ~97 % (vi_stats C hint lift line);
-  - the instances differ strongly. CentralStation's `analyse` has 25 % success (vi_stats self line), so the per-instance MH strata
-    matter.
-- Two-sample difference d at p ≈ 0.95 (mixed): n per arm ≈ 2(z_α/2 + z_β)² p(1 − p) / d², times a design effect for clustering by
-  conversation.
-  - Taken from Z7's L2 power script for action-level shares: 1.25–1.74.
-- For d = 1 point, 80 % power, α = 0.05 two-sided: ≈ 7,500 actions per arm × 1.5 ≈ 11,200 in the smaller arm. At a 10 % share of
-  ~4,500 a day, that is about 25 days.
-- For d = 0.5 point it is about 100 days. The cap is 60 days. After it, the result is reported as it stands.
-- **Before the freeze:** with the user's permission, a read-only pre-period count (actions with ≥ 1 candidate, success per
-  instance and tool, conversations, design effect) replaces these estimates. The resulting n and duration are written here.
+- **Unequal allocation** (coordinator's fix, 2026-12-06): with a share s in the distilled arm, k = (1 − s)/s controls per distilled
+  action, the distilled arm needs n₁ = (z_{0.975} + z_{0.80})² · (p₁(1 − p₁) + p₀(1 − p₀)/k) / d² actions before clustering, times
+  a design effect DE. The equal-allocation figure in draft 1 (7,457 per arm) was wrong for 10 % / 90 %.
+- **Inputs**, estimates from production `vi_stats` (read through MCP, 2026-12-04/06):
+  - p₀ = 0.95 (mixed instances; hinted coding-agent actions ~97 %, vi_stats C);
+  - DE = 1.5 (Z7 L2's 1.25–1.74 for action-level shares);
+  - ~4,500 vi_after a day (vi_stats A: 1,293 in ~7 h on 04.12). The hinted share is not separated there, so the days are a
+    lower bound.
+- **Result** for s = 0.10, α = 0.05 two-sided, power 0.80:
+
+| target | p₀ | d | n₁ raw | n₁ × DE | n₀ × DE | days |
+|---|---|---|---|---|---|---|
+| benefit 1 point | 0.95 | +0.01 | 3,429 | 5,143 | 46,287 | 11.4 |
+| harm 1 point | 0.95 | −0.01 | 4,842 | 7,262 | 65,358 | 16.1 |
+| benefit 0.5 point | 0.95 | +0.005 | 15,150 | 22,724 | 204,516 | 50.5 |
+
+- **Planned:** the run lasts until the distilled arm has the larger of the two 1-point figures, 7,262 actions (≈ 16 days at the
+  assumed rate), and at most 60 days.
+- **Before the switch-on (amendment A1, pre-period data only, never experiment data):** with the user's permission, a read-only
+  pre-period count replaces p₀, DE and the hinted actions per day.
+  It counts actions with ≥ 1 candidate, success per (instance, tool), conversations, and the design effect by conversation. The
+  table is recomputed with the same script and written here.
 
 ## 5. Not contaminating Z7 (L1 frozen, L2 frozen)
 
@@ -72,14 +81,21 @@ Nothing here starts without the user: the release, the switch-on and the share a
 
 ## 6. Named limits
 
-- Success is the tool outcome, not task success. It has almost no room for coding agents (~97 %), so the primary may stay
-  uninformative for them. The per-instance strata keep CentralStation's room visible.
+- **The ceiling (measurement weakness, stated before data):** success is the tool outcome, not task success.
+  - Coding-agent actions succeed ~97 % of the time, so a 1-point effect is near the ceiling there.
+  - The primary is reported per stratum (instance, tool) beside the MH estimate.
+  - **A null result in the high-success strata (control success ≥ 95 %) says little** and is reported as "not measurable there",
+    never as "no effect".
+  - The low-success strata (e.g. CentralStation's `analyse`, ~25 %) carry most of the information.
 - The distilled ranker learns from self-reported grades. Only this online test can show whether that helps.
 - Unchanged in both arms: the ε slot and the hold-back coin keep exploring, so the randomized labels of the feedback plan continue.
 
-## 7. What must exist before the freeze
+## 7. What must exist before the switch-on
 
-1. The pre-period count of §4, with the user's OK.
+Frozen 2026-12-06 after the coordinator's checks of drafts 1 and 2. The sha256 is in `docs/PREREG_DISTILLED_ROUTER_AB.sha256`, with that of
+`scripts/power_distilled_ab.py`.
+
+1. The pre-period count of §4 (amendment A1), with the user's OK.
 2. ≥ 1,000 graded actions after the interface release, then the frozen model and its sha.
 3. Z7's notes of §5.
-4. The coordinator's check.
+4. The user's approval of the release and of the switch-on (share, start).
