@@ -100,6 +100,8 @@ def cleanup() -> int:
         g.db().commit()
     from . import hook_diag  # the hook diagnostic's counts follow the usage log's retention
     hook_diag.cleanup(bound)
+    from . import feedback_log  # whole days beyond its own retention (feedback_log.DAYS), counted
+    feedback_log.cleanup()
     return n
 
 
@@ -377,6 +379,8 @@ def report(days: float = 7) -> str:
     z.append("    " + _link_line(days))
     from . import gate  # Z7i (L2): the abstention gate's stage and its stage-S aggregate
     z.append("    " + gate.line(days))
+    from . import feedback_log  # PREREG_FEEDBACK_TRAINING step 2
+    z.append("    " + feedback_log.line(days))
     oe = metrics.order_effect(24 * max(days, 30))  # Z7g
     guard = intuition.order_guard()
     z.append(f"    {oe['verdict']} · share now {intuition.ORDER_SHUFFLE:g}" + (f" — STOPPED by the guardrail {str(guard.get('at'))[:16]}" if guard else ""))

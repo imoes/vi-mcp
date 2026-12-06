@@ -528,6 +528,11 @@ def build(k: config.Config) -> list[Server]:
     from . import gate  # Z7i (L2): the abstention gate, off by default
     gate.STAGE, gate.SHARE, gate.TAU = k.gate_stage, k.gate_share, k.gate_tau
     log(gate.head())
+    from . import feedback_log  # PREREG_FEEDBACK_TRAINING step 2: the append-only training form, on by default
+    feedback_log.DAYS = k.feedback_log_days
+    if k.feedback_log == "on":
+        feedback_log.enable()
+    log(f"feedback log ({feedback_log.SCHEMA}): {k.feedback_log}, retention {feedback_log.DAYS} d")
     reflection.config = k.llm
     handler = type("KHandler", (Handler,), {"k": k})
     srvs = [Server((addr, k.port), handler) for addr in k.bind]

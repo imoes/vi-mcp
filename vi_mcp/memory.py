@@ -671,6 +671,21 @@ def _keep_built_for(o: MemoryObject, tags) -> None:
 _INDEX_KINDS = frozenset(("insight", "rule", "skill", "image"))
 
 
+#: PREREG_FEEDBACK_TRAINING step 2 (2026-12-06): called with (oid, kind, old data or None, new data, object or None) after every write of
+#: an experience's or a rating's data, inside the lock and before the commit — feedback_log appends the training form. None = off.
+#: It never raises into the write (feedback_log counts its own failures).
+DATA_HOOK = None
+_HOOK_KINDS = ("experience", "rating")
+
+
+def _hook(oid: str, kind: str, old, new, o=None) -> None:
+    if DATA_HOOK is not None and kind in _HOOK_KINDS:
+        try:
+            DATA_HOOK(oid, kind, old, new, o)
+        except Exception:  # noqa: BLE001 — a log must never break a write; feedback_log counts its failures itself
+            pass
+
+
 def save(o: MemoryObject, *, commit: bool = True) -> MemoryObject:
     # 0.67.0: one form of stored data — the English keys of names.DATA_KEYS, whatever the caller wrote (and the history keys likewise);
     # the reports of sleep and model objects keep their keys until step 4b (names.REPORT_KINDS)
@@ -689,6 +704,7 @@ def save(o: MemoryObject, *, commit: bool = True) -> MemoryObject:
     with lock:
         if o.kind in BUILT_FOR_KINDS:
             _keep_built_for(o, tags)
+        old_row = db().execute("SELECT data FROM object WHERE id = ?", (o.id,)).fetchone() if (DATA_HOOK is not None and o.kind in _HOOK_KINDS) else None
         db().execute(f"INSERT OR REPLACE INTO object ({', '.join(COLUMNS)}) VALUES ({', '.join('?' * len(COLUMNS))})",
                      (o.id, o.kind, o.ts, o.last_at, o.text, _data_json(o), o.importance,
                       o.confirmed, o.refuted, o.accesses, o.mode, json.dumps(o.changes, ensure_ascii=False), o.conversation,
@@ -699,6 +715,9 @@ def save(o: MemoryObject, *, commit: bool = True) -> MemoryObject:
             db().execute("DELETE FROM object_fts WHERE id = ?", (o.id,))
             db().execute("INSERT INTO object_fts (id, text) VALUES (?, ?)", (o.id, (o.text + "\n" + str(o.data.get("content") or "")
                                                                                 + "".join("\n" + r.get("term", "") for r in o.data.get("regions") or []))[:300000]))
+        if DATA_HOOK is not None and o.kind in _HOOK_KINDS:
+            o.hashtags = tags
+            _hook(o.id, o.kind, json.loads(old_row[0] or "{}") if old_row else None, o.data, o)
         if commit:
             db().commit()
     o.hashtags = tags
@@ -720,13 +739,17 @@ def update_data(oid: str, change) -> int:
         if row is None:
             return 0
         d = json.loads(row[0] or "{}")
+        old = json.loads(row[0] or "{}") if (DATA_HOOK is not None and row[1] in _HOOK_KINDS) else None
         origin = d.get("built_for")
         change(d)
         if origin is not None:  # 0.70.3: the origin record is immutable
             d["built_for"] = origin
         if row[1] in names.DOMAIN_KINDS:  # 0.67.0: one form of stored data, as in save()
             names.data_keys(d)
-        return db().execute("UPDATE object SET data = ? WHERE id = ?", (json.dumps(d, ensure_ascii=False), oid)).rowcount
+        n = db().execute("UPDATE object SET data = ? WHERE id = ?", (json.dumps(d, ensure_ascii=False), oid)).rowcount
+        if old is not None:
+            _hook(oid, row[1], old, d)
+        return n
 
 
 def delete(oids: list[str]) -> int:

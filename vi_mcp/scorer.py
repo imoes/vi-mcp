@@ -282,12 +282,14 @@ CERTAINTY = {"low": 0.3, "medium": 0.6, "high": 1.0}
 UNCALIBRATED = 0.3
 
 
-def grade_details() -> dict[str, dict]:
+def grade_details(rows=None) -> dict[str, dict]:
     """{serial: {note, quelle, gewicht}} per conversation: a human grade (weight 3) beats a model grade (weight × certainty, × 0.3 while
-    the model is not calibrated against humans). The most recent grade of a source counts."""
-    with g.lock:
-        rows = g.db().execute("SELECT json_extract(data, '$.target'), CAST(json_extract(data, '$.note') AS REAL), json_extract(data, '$.scorer'), "
-                              "json_extract(data, '$.certainty') FROM object WHERE kind = 'rating' ORDER BY ts").fetchall()
+    the model is not calibrated against humans). The most recent grade of a source counts. rows: (target, note, scorer, certainty) in
+    time order — the feedback log passes its rating events; default: the rating objects."""
+    if rows is None:
+        with g.lock:
+            rows = g.db().execute("SELECT json_extract(data, '$.target'), CAST(json_extract(data, '$.note') AS REAL), json_extract(data, '$.scorer'), "
+                                  "json_extract(data, '$.certainty') FROM object WHERE kind = 'rating' ORDER BY ts").fetchall()
     calibrated = {"model": calibration()["geeicht"], "agent": calibration("agent")["geeicht"]}
     from .memory import SELF_WEIGHT
     out: dict[str, dict] = {}

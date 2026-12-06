@@ -78,7 +78,7 @@ def _answer(o: g.MemoryObject, audit: Counter) -> str:
     return _clean(text, audit, "answer")
 
 
-def build(index: str | None = None, agentic: bool = True, randomized: dict | None = None) -> dict:
+def build(index: str | None = None, agentic: bool = True, randomized: dict | None = None, from_log: bool = False) -> dict:
     """All examples and the bookkeeping, in memory (export writes them). agentic=False skips the trajectories — they run two searches
     per object (up to AGENTIC_MAX), which a status check must not pay: found on a copy of production (40,861 objects), where
     vi_incubator ran for more than 10 minutes."""
@@ -89,6 +89,10 @@ def build(index: str | None = None, agentic: bool = True, randomized: dict | Non
     eval_bodies = {_norm(str(o.data.get("content") or "")) for o in eval_objects.values() if o.data.get("content")}
     skipped, audit, pair_states = Counter(), Counter(), Counter()
     qa, rated, qa_objects, documents, probes = [], [], [], [], []
+    log_counters = None
+    if from_log:  # PREREG_FEEDBACK_TRAINING §2.2: the hint counters from the feedback log; a hint the log lacks falls back to its counters
+        from . import feedback_log
+        log_counters = feedback_log.counters()
     for o in _objects(index):
         if o.data.get("machine_example"):
             skipped["machine execution evidence belongs to checked program formats, not generic question-to-itself QA"] += 1
@@ -110,8 +114,12 @@ def build(index: str | None = None, agentic: bool = True, randomized: dict | Non
                 "content_hash": hashlib.sha256(_norm(str(o.data.get("content") or o.text)).encode()).hexdigest()}
         answer = _answer(o, audit)
         w, n = vil.weight_of(o)
+        source = "counters"
+        if log_counters is not None and o.id in log_counters:
+            c = log_counters[o.id]
+            w, n, source = round((1 + c["yes"]) / (2 + c["yes"] + c["no"]), 2), int(round(c["yes"] + c["no"])), "log"
         if n >= MIN_RATINGS:  # hint ratings (KTO/DPO) do not depend on a question
-            rated.append((o, w, n))
+            rated.append((o, w, n, source))
         # the source line goes into every answer: scrubbed like the answer itself (Codex's review 15.11.2026: a credential the scrubber
         # removed from the answer came back through the raw source line of pairs, probes and documents)
         source = _clean(str(o.data.get("source") or o.id), audit, "source")
@@ -153,12 +161,12 @@ def build(index: str | None = None, agentic: bool = True, randomized: dict | Non
             qa.append({"messages": [{"role": "user", "content": _clean(q, audit, "question")}, {"role": "assistant", "content": answer}],
                        "meta": meta})
     kto, dpo = [], []
-    for o, w, n in rated:
+    for o, w, n, source in rated:
         if w >= GOOD or w <= BAD:
             kto.append({"prompt": _situation(o), "completion": _clean(o.text, audit, "hint"), "label": w >= GOOD,
-                        "meta": {"id": o.id, "weight": w, "ratings": n, "validation": "observational", "source": "counters"}})
+                        "meta": {"id": o.id, "weight": w, "ratings": n, "validation": "observational", "source": source}})
     by_trigger: dict[str, list] = {}
-    for o, w, n in rated:
+    for o, w, n, _source in rated:
         for t in o.hashtags:
             if t.startswith(("tool:", "host:", "topic:", "error:")):
                 by_trigger.setdefault(t, []).append((o, w, n))
@@ -581,7 +589,7 @@ Credentials are removed at save time; this export ran the scrubber again — cha
 """
 
 
-def export(directory: str | Path, index: str | None = None, randomized: str | Path | None = None) -> dict:
+def export(directory: str | Path, index: str | None = None, randomized: str | Path | None = None, from_log: bool = False) -> dict:
     """Write the files (0600) into `directory` (created 0700). Returns the manifest. randomized: a JSON file written by
     `vi-mcp dataset randomized` (randomized_labels.run) — its rows join kto/dpo, marked by their validation."""
     from . import indexes
@@ -589,7 +597,7 @@ def export(directory: str | Path, index: str | None = None, randomized: str | Pa
     d = Path(directory)
     d.mkdir(parents=True, exist_ok=True)
     os.chmod(d, 0o700)
-    data = build(idx, randomized=json.loads(Path(randomized).read_text(encoding="utf-8")) if randomized else None)
+    data = build(idx, randomized=json.loads(Path(randomized).read_text(encoding="utf-8")) if randomized else None, from_log=from_log)
     manifest = {"index": idx, "counts": {k: len(data[k]) for k in ("qa", "kto", "dpo", "agentic", "logic", "documents", "probe")}, "skipped": data["skipped"],
                 "scrubbed": data["scrubbed"], "held_out": data["held_out"], "versions": _versions(),
                 "quality": {"qa_question_sources": dict(Counter(r["meta"]["question_source"] for r in data["qa"])),
@@ -620,10 +628,14 @@ def main(argv: list[str]) -> int:
     ex.add_argument("directory")
     ex.add_argument("--index")
     ex.add_argument("--randomized", help="a randomized-labels JSON written by `vi-mcp dataset randomized` (PREREG_FEEDBACK_TRAINING)")
+    ex.add_argument("--from-log", action="store_true", help="hint counters from the feedback log (PREREG_FEEDBACK_TRAINING §2.2)")
     rz = u.add_parser("randomized", help="randomized hint labels from the coins (IPS regression, B 2000 bootstrap) into a JSON file")
     rz.add_argument("out")
     rz.add_argument("--since", required=True, help="ISO time, start of the window")
     rz.add_argument("--until", help="ISO time, end of the window (exclusive)")
+    le = u.add_parser("log-equivalence", help="PREREG_FEEDBACK_TRAINING §2.3: the feedback log's counters against bandit's on the same actions")
+    le.add_argument("out")
+    le.add_argument("--since", required=True, help="the log's start (ISO)")
     ct = u.add_parser("counter-test", help="PREREG_FEEDBACK_TRAINING §1.5: O against R, labels on T1, target on T2 (a read-only copy)")
     ct.add_argument("out")
     ct.add_argument("--since", required=True, help="start of T1 (ISO)")
@@ -632,7 +644,12 @@ def main(argv: list[str]) -> int:
     o = a.parse_args(argv)
     g.open_db(config.load().db)
     try:
-        if o.cmd == "counter-test":
+        if o.cmd == "log-equivalence":
+            from . import feedback_log
+            res = feedback_log.equivalence(o.since)
+            _write(Path(o.out), json.dumps(res, ensure_ascii=False, sort_keys=True))
+            print(json.dumps(res, indent=2))
+        elif o.cmd == "counter-test":
             from . import randomized_labels as rl
             t1, s1 = rl.collect(o.since, o.split)
             t2, s2 = rl.collect(o.split, o.until)
@@ -651,7 +668,7 @@ def main(argv: list[str]) -> int:
             _write(Path(o.out), rl.as_json(res))
             print(json.dumps({k: res.get(k) for k in ("state", "actions", "skipped", "states", "estimable_sensitivity")}, indent=2))
         else:
-            print(json.dumps(export(o.directory, o.index, o.randomized), indent=2, ensure_ascii=False))
+            print(json.dumps(export(o.directory, o.index, o.randomized, o.from_log), indent=2, ensure_ascii=False))
     finally:
         g.close_db()
     return 0

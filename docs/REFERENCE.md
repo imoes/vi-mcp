@@ -1084,6 +1084,8 @@ options:
 | `gate_stage` | `"off"` | `off` \| `shadow` \| `randomised` (Z7i, `gate.py`, gate-v1): the abstention gate on the hints before an action — a place of the ungated hint list is shown iff (G1 specific ∧ G2 lower80 ≥ τ) ∨ G3 strong match, and a removed place stays empty. `shadow`: every conversation is control, the verdict is only logged (`before.gate`), the hints shown are those without the gate and no random number is drawn. `randomised`: per conversation by a stable hash, needs `gate_tau` (without it the stage runs as shadow and says so). `vi_stats` C shows the stage and the stage-S aggregate per τ. Switching it on is the user's decision. |
 | `gate_share` | 0.5 | With `gate_stage: randomised`, the share of conversations in the arm `gate` (at most 0.5 = 1:1). |
 | `gate_tau` | `null` | With `gate_stage: randomised`, τ of G2 (0 < τ < 1), set from the stage-S aggregate by the pre-registered rule (PREREG_Z7H §2.10); `null` = not set. |
+| `feedback_log` | `"on"` | `on` \| `off` (PREREG_FEEDBACK_TRAINING step 2, `feedback_log.py`): the append-only training form — every write of an experience's or a conversation grade's data appends events (outcome, offered with the joint propensity, error_offered, feedback, declared, judge, score, rating). Its counters equal `bandit.recompute`'s on the same actions (tested). A write failure never breaks the action and is counted (`vi_stats` C). |
+| `feedback_log_days` | 365 | Retention of the feedback log in days (at least 30); older whole days are deleted daily and counted in `vi_stats` C. |
 | `search_anchor_share` | 0.0 | With `search_anchor: ab`, the share of conversations that get the anchor (0.72.0, at most 0.5), by a hash of the conversation serial — one conversation keeps one arm; the search kind is `hybrid+anchor` (or `hybrid+rerank+anchor`) where it was applied. |
 | `local_models` | — | `auto`/`off` (0.60.0): whether the packages set up the own embedding service and reranker (`vi-mcp embed auto`); configure question `local_models`. |
 | `llm` | — | Language model `{url, token, model}` [`modell`]: OpenAI-compatible chat endpoint for sleep, scorer and reviewer. |
@@ -1256,6 +1258,7 @@ First line of each module's docstring.
 | `embed_service` | Own embedding service (0.28.0) and reranker (0.60.0): `vi-mcp embed setup\|auto\|compare\|status\|remove` — vectors without a foreign stack. |
 | `evaluation` | Evaluation (0.55.0) — a fixed measuring instrument for the search, so every change to it is measured before it stays. |
 | `feature_writer` | The feature writer (0.68.0) — weight-space programming turned around: the language model READS the router's weights and its errors and |
+| `feedback_log` | The feedback log — step 2 of docs/PREREG_FEEDBACK_TRAINING.md (frozen 2026-12-06) with amendment A2: the training form written when |
 | `finetune` | Fine-tuning an AI with what a VI learned (0.62.0) — the VI knows how, and an AI on vi-mcp is told "I want to fine-tune". |
 | `finetune_embed` | Embedding fine-tuning kit (0.68.0): train the embedding model on this VI's own (situation, hint) pairs, so the router's similarity |
 | `finetune_skill` | The fine-tuning skill (0.68.0): a step-by-step runbook any AI on vi-mcp can follow to fine-tune ANY open model — written for small models. |

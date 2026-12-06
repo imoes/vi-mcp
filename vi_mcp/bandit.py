@@ -60,30 +60,39 @@ def _observations_of(since: str | None = None):
                                 "FROM object o WHERE o.kind = 'experience' AND o.mode = 'active'" + (" AND o.ts >= ?" if since else ""), (since,) if since else ()).fetchall()
     for data, serial, inst, tags in lines:
         tags = (tags or "").split()
-        d = json.loads(data)
-        v = d.get("before") or {}
-        if v.get("from_memory"):
-            continue
         ok_tag = True if "ok:yes" in tags else False if "ok:no" in tags else None
-        lab = scorer.label(d, ok_tag, serial, grades)
         tool = next((t[5:] for t in tags if t.startswith("tool:")), None)
-        if lab is None or not tool:
-            continue
-        shown = [h for h in v.get("shown", []) if h.startswith(HINT_KINDS)]
-        # 17.11.2026: prompt and error hints count only where they got explicit feedback (vi_feedback) — no guessed labels
-        fb = d.get("feedback") or {}
-        shown += [h for h in (d.get("prompt_shown") or []) + (d.get("error_hints") or []) if h in fb and h not in shown and h.startswith(HINT_KINDS)]
-        per = {h: scorer.label(d, ok_tag, serial, grades, hint=h)[:2] for h in shown}
-        yield inst or "?", tool, bool(lab[0]), shown, per
+        ob = observation(json.loads(data), ok_tag, serial, inst, tool, grades)
+        if ob is not None:
+            yield ob
 
 
-def _base_rates() -> tuple[dict[str, float], float, dict[tuple[str, str], float]]:
+def observation(d: dict, ok_tag: bool | None, serial: str | None, inst: str | None, tool: str | None, grades: dict):
+    """One rated action as (instance, tool, ok, shown, per-hint labels), or None — from its label inputs. One definition for the
+    experiences (_observations_of) and the feedback log (feedback_log.observations, PREREG_FEEDBACK_TRAINING step 2)."""
+    from . import scorer
+    v = d.get("before") or {}
+    if v.get("from_memory"):
+        return None
+    lab = scorer.label(d, ok_tag, serial, grades)
+    if lab is None or not tool:
+        return None
+    shown = [h for h in v.get("shown", []) if h.startswith(HINT_KINDS)]
+    # 17.11.2026: prompt and error hints count only where they got explicit feedback (vi_feedback) — no guessed labels
+    fb = d.get("feedback") or {}
+    shown += [h for h in (d.get("prompt_shown") or []) + (d.get("error_hints") or []) if h in fb and h not in shown and h.startswith(HINT_KINDS)]
+    per = {h: scorer.label(d, ok_tag, serial, grades, hint=h)[:2] for h in shown}
+    return inst or "?", tool, bool(lab[0]), shown, per
+
+
+def _base_rates(observations=None) -> tuple[dict[str, float], float, dict[tuple[str, str], float]]:
     """Success rate per tool from actions without a shown hint; too few → all actions of the tool; none → over everything. Laplace-smoothed.
-    v2: also per (instance, tool) from actions without a hint, only with ≥ BASE_MIN of them (thinner strata fall back to the tool)."""
+    v2: also per (instance, tool) from actions without a hint, only with ≥ BASE_MIN of them (thinner strata fall back to the tool).
+    observations: the actions of the last BASE_DAYS (the feedback log passes its own); default: the experiences."""
     since = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(time.time() - BASE_DAYS * 86400))
     without, all_ = defaultdict(lambda: [0, 0]), defaultdict(lambda: [0, 0])
     without_inst: dict[tuple[str, str], list[int]] = defaultdict(lambda: [0, 0])
-    for inst, tool, ok, shown_flag, _per in _observations_of(since):
+    for inst, tool, ok, shown_flag, _per in (observations if observations is not None else _observations_of(since)):
         for d in ((all_,) if shown_flag else (all_, without)):
             d[tool][0] += ok
             d[tool][1] += 1
@@ -113,12 +122,12 @@ def base_rate(tool: str | None, instance: str | None = None) -> float:
     return _rate(_reason["je"], _reason["alle"], _reason["je_instanz"], tool, instance)
 
 
-def recompute() -> dict:
-    """Sleep: all hint counters from the experiences. Hints without a rated action lose old counters."""
-    per_tool_rate, all_, per_inst = _base_rates()
-    _reason.update(zeit=time.time(), je=per_tool_rate, alle=all_, je_instanz=per_inst)
+def counters_from(observations, rates) -> dict[str, list]:
+    """The hint counters [yes, no, shown, succeeded, expected] from rated actions and base rates — one definition for recompute and the
+    feedback log's export."""
+    per_tool_rate, all_, per_inst = rates
     sum_total: dict[str, list] = defaultdict(lambda: [0.0, 0.0, 0, 0, 0.0])  # yes, no, shown, succeeded, expected
-    for inst, tool, _ok, shown_flag, per in _observations_of():
+    for inst, tool, _ok, shown_flag, per in observations:
         p = _rate(per_tool_rate, all_, per_inst, tool, inst)
         for h in shown_flag:
             z = sum_total[h]
@@ -130,13 +139,26 @@ def recompute() -> dict:
             z[2] += 1
             z[3] += y
             z[4] += p
+    return dict(sum_total)
+
+
+def useful_value(z: list) -> dict:
+    a, b, n, k, e = z
+    return {"yes": round(a, 4), "no": round(b, 4), "n": n, "ok": k, "expected": round(e, 4), "method": METHOD_ID}
+
+
+def recompute() -> dict:
+    """Sleep: all hint counters from the experiences. Hints without a rated action lose old counters."""
+    per_tool_rate, all_, per_inst = _base_rates()
+    _reason.update(zeit=time.time(), je=per_tool_rate, alle=all_, je_instanz=per_inst)
+    sum_total = counters_from(_observations_of(), (per_tool_rate, all_, per_inst))
     with g.lock:
         old = [r[0] for r in g.db().execute("SELECT id FROM object WHERE json_extract(data, '$.useful') IS NOT NULL")]
         for i in old:
             if i not in sum_total:
                 g.update_data(i, lambda d: d.pop("useful", None))
-        for h, (a, b, n, k, e) in sum_total.items():
-            g.update_data(h, lambda d, v={"yes": round(a, 4), "no": round(b, 4), "n": n, "ok": k, "expected": round(e, 4), "method": METHOD_ID}: d.__setitem__("useful", v))
+        for h, z in sum_total.items():
+            g.update_data(h, lambda d, v=useful_value(z): d.__setitem__("useful", v))
         g.db().commit()
     return {"hinweise": len(sum_total), "zurueckgesetzt": len([i for i in old if i not in sum_total]), "grundraten": {t: round(p, 3) for t, p in sorted(per_tool_rate.items(), key=lambda x: -x[1])[:8]},
             "methode": METHOD_ID, "grundraten_instanz": len(per_inst)}

@@ -25,6 +25,8 @@ Path: $VI_MCP_CONFIG or ~/.config/vi-mcp/config.json. Content:
     "gate_stage": "off",                                   the abstention gate on hints (Z7i, gate-v1): off | shadow (logs the verdict, shows the same hints) | randomised (per conversation, needs gate_tau)
     "gate_share": 0.5,                                     with randomised: the share of conversations in the arm "gate" (at most 0.5)
     "gate_tau": null,                                      with randomised: τ, set from the stage-S aggregate by the pre-registered rule (0 < τ < 1)
+    "feedback_log": "on",                                  the append-only feedback log (PREREG_FEEDBACK_TRAINING step 2): on | off
+    "feedback_log_days": 365,                              its retention in days; older whole days are deleted and counted
     "llm":   {"url": "https://host/qwen/v1/chat/completions", "token": "", "model": ""}  optional (stage 4, during sleep)
     "plugins": true,                                       serve the client integration under /plugins (0.71.0; false = 404)
     "public_url": "https://host/vi-mcp"                    optional: the URL clients see in front of /plugins and /mcp (0.71.0)
@@ -186,6 +188,8 @@ class Config:
     gate_stage: str = "off"  # Z7i (L2): gate.STAGE — off | shadow | randomised
     gate_share: float = 0.5  # Z7i: gate.SHARE — conversations in the arm "gate" while randomised
     gate_tau: float | None = None  # Z7i: gate.TAU — None until set from the stage-S aggregate
+    feedback_log: str = "on"  # feedback_log: on | off (PREREG_FEEDBACK_TRAINING step 2)
+    feedback_log_days: int = 365  # feedback_log.DAYS
     archive_days: dict[str, int] = field(default_factory=dict)
     p2p: dict = field(default_factory=dict)
     reviewer_prompt: str | None = None
@@ -292,6 +296,11 @@ def load(p: Path | None = None) -> Config:
         k.gate_tau = float(tau) if tau is not None and 0.0 < float(tau) < 1.0 else None
     except (TypeError, ValueError):
         k.gate_tau = None
+    k.feedback_log = "off" if str(raw.get("feedback_log", "on")).strip().lower() == "off" else "on"
+    try:
+        k.feedback_log_days = max(30, int(raw.get("feedback_log_days", 365)))
+    except (TypeError, ValueError):
+        k.feedback_log_days = 365
     k.p2p = raw.get("p2p") or {}
     k.reviewer_prompt = raw.get("reviewer_prompt")
     k.archive_days = {a: int(t) for a, t in (raw.get("archive_days") or {}).items()}

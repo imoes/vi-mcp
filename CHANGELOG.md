@@ -22,6 +22,18 @@ Linked from [README.md](README.md).
   - `vi-mcp dataset export DIR --randomized OUT` adds them as KTO rows and DPO pairs.
   - `vi-mcp dataset counter-test OUT --since --split --until` runs the pre-registered test (§1.5) on a read-only copy.
 
+- **The feedback log: the training form written when it happens** (`feedback_log.py`, step 2 of the plan, with amendment A2).
+  - Every write of an experience's or a conversation grade's data appends events to `feedback_event` (append-only):
+    - `outcome`, and `offered` per candidate with p_offer, q and the joint π;
+    - `error_offered` with the error-hint coin;
+    - `feedback`, `declared`, `judge`, `score`;
+    - `rating`.
+  - One hook in `memory.save`/`memory.update_data` covers every writer.
+  - The hint counters rebuilt from the log equal `bandit.recompute`'s, row for row (tested, with four mutation checks).
+  - `vi-mcp dataset export --from-log` builds the hint rows from the log; `vi-mcp dataset log-equivalence` checks a copy.
+  - Config `feedback_log` (on) and `feedback_log_days` (365). Old whole days are deleted and counted. `vi_stats` C shows the events
+    and any write failure; a failure never breaks the action.
+
 ### What has changed
 
 - **KTO hint rows from the counters are now marked `observational` and withheld from default training**, like the observational
@@ -47,7 +59,8 @@ Linked from [README.md](README.md).
 ### What is missing
 
 - The counter-test itself needs a user-approved 30-day production copy. Until it adopts the randomized rows, none of them trains.
-- Step 2 (the append-only feedback log) and the distillation (`docs/PREREG_FEEDBACK_DISTILLATION.md`, frozen) are not built yet.
+- The distillation (`docs/PREREG_FEEDBACK_DISTILLATION.md`, frozen) is not built yet.
+- The log's cost on production (§2.4: rows and bytes per day) and the copy equivalence (§2.3) are measured only after a deploy.
 
 ## 0.79.0 — 2026-12-06 — an abstention gate for hints (Z7i gate-v1, off by default) and whether vi_after's client received its vi_before
 
