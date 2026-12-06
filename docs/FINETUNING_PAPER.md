@@ -121,7 +121,7 @@ format, last row) already had. Kit 40's finding is now F11; the development find
 | F9 | Document knowledge in a token store is about as good as in LoRA weights, and both are far below retrieval | Z11: 44 vs 42 vs 161 of 297; forgetting is local (§5.33) | confirmatory | internal documents: not reproducible outside the project |
 | F9b | A symbolic provenance check of the VI's free-text answers is not worth building | I4M: wrong answers caught 6/14, against 7/14 for string match and 2/14 for an LLM self-check; false alarms on correct answers 28/65, 27/65 and 2/65. Decision as registered: do not build (§5.33) | confirmatory | 14 wrong answers; one model family wrote, answered and judged; internal data |
 | F10 | Output format, enumeration, sentence alignment, trained lengths and recitation targets carried the development | §3, §5.6–§5.19 | exploratory; mostly bundled changes, one training seed | adaptive evaluation; shares of the bundled changes not separated |
-| F12 | A forced block with a changed atom is followed; one with a removed author is not | kit 40 C4: changed atoms followed in 305 of 320 pooled answers, a removed author in 6 of 80 (stay 47, other 27). Pre-registered H1 (L vs H) "not decided" in 5 of 5 (1–5 discordant worlds of 40) (§5.39) | the split is exploratory (post hoc); H1 confirmatory, "not decided" | 8 drop:author worlds, one atom type; its own test (C9) is built, not run |
+| F12 | A forced block with a changed atom is followed; one with a removed author is not | kit 40 C4: changed atoms followed in 305 of 320 pooled answers, a removed author in 6 of 80 (stay 47, other 27). Pre-registered H1 (L vs H) "not decided" in 5 of 5 (1–5 discordant worlds of 40) (§5.39) | the split is exploratory (post hoc); H1 confirmatory, "not decided" | 8 drop:author worlds, one atom type; its own test (C9) was dropped on 06.12 (a comparison arm under the project rule) |
 | F13 | The kit 40 readers misread negative evidence verbs they never met as evidence | kit 41 C8: facts_exact 22–30 of 160 on blind set V and 27–32 on T for all five seeds (bar 136, all rejected); post hoc, ten such verbs wrong in 3,069 of 3,220 sentences, the two "against" phrasings in 1 of 725 (§5.39) | the rejection is confirmatory, its reading was added after the result; the verb split is exploratory | one sampler run; "never met" counted in the training text, not in pretraining; cue word vs vocabulary not separated (C10 built, not run) |
 | F14 | Splitting multi-fact sentences mechanically before reading removes the omissions of the ledger family | kit 40 C5: reader+solver on F2 from 12–28 to 40 of 40 in 5 of 5 seeds, omissions to 0; no family significantly worse (Holm); one split-induced reading error in 155 changed F1/F3 answers (§5.39) | exploratory, in-sample (the splitter was designed after F2 was seen) | reader mode only; the out-of-sample test is C7 on the sealed family M |
 
@@ -239,7 +239,8 @@ Kit 38 forces the model's Facts block and holds the prompt fixed (§5.36).
 - **Changing an atom and removing one are not the same** (kit 40 C4, §5.39, post hoc). The verdict follows a block with a changed
   atom in 305 of 320 pooled answers, and a block with a removed author in 6 of 80. In all 80 the duty step names an author anyway,
   in 47 the removed one. No subject of the stage-B judge rows lacks an author (0 of 9,858), while 1,512 lack `closed`. Whether
-  that coverage gap is the cause is the question of C9, which is built and not run.
+  that coverage gap is the cause was C9's question. C9 was dropped on 06.12.2026: under the project rule, clingo derives the
+  verdict, so the model's own derivation is only a comparison arm (§5.39).
 
 ### R4 Should the model read and the solver derive? (F6, exploratory)
 
@@ -401,6 +402,21 @@ from the 3060 channel (vi-ft-kits 2830bd7, 2235fde, 689e433).
   40's finding is now F11 in §1b and in R1's heading. The entries of 02.12.2026 above are left as written.
 - Unchanged: every frozen decision of kit 40 and C1–C3, the content of F1–F11, and the Z11 sections (§5.33, F9, F9b, R8, open point 14). Z11 has
   no new result since I4M (25.11.2026).
+
+**Change of 06.12.2026.**
+- **C6 and C6R are scored.** Source: RESULTS_kit41_c6, symbolic-regression 883b7119, coordinator recount PASS on 05.12.2026.
+- **C9 is dropped by the user's decision.** Source: PREREG_kit41_c9_DROPPED, d98c8545.
+- **The candidates are read under the user's project rule of 06.12.2026** ("everything that can be written as a program exists as
+  code; the AI only evaluates", GOALS a4d7e6ad):
+  - C4, C6 and C9 are labelled comparison arms;
+  - C5, C7, C8 and C10 lie on the reader + clingo path.
+  
+  This is a reading label only, and no frozen verdict changes.
+- **The masked-prefix review findings are parked** (coordinator, 06.12.2026).
+- **Changed:**
+  - §5.39: the table, the queue, a new rule paragraph, the C6 result with C6R, the C7 state, the C9 drop, and "does not claim";
+  - F12's last column, R3's last bullet, and open point 16.
+- Unchanged: F1–F14 as findings, and every frozen decision.
 
 
 ## 3 The runs
@@ -1597,23 +1613,39 @@ What follows for the remaining candidates:
 - A seed-selection rule (candidate 8) would need a literal validation set with *unseen* verbs of negation. A set built from the
   training render table would pass s45.
 
-### 5.39 The follow-up candidates C4–C10 (pre-registered one by one; state on 04.12.2026)
+### 5.39 The follow-up candidates C4–C10 (pre-registered one by one; state on 06.12.2026)
 
 After kit 40 the open questions of §5.38 became candidates C4–C10. The user approved each candidate and their order. Each has its own
 prereg on the symbolic-regression branch, frozen before any of its answers existed. Every scorer ran twice in separate processes with
 byte-identical output, and the coordinator recounted it in another environment. The answers come from the RTX 3060.
 
-| Candidate | Question | Prereg (symbolic-regression) | State on 04.12.2026 |
+| Candidate | Question | Prereg (symbolic-regression) | State on 06.12.2026 |
 |---|---|---|---|
-| C4 | Does the verdict follow a forced Facts block on the new families (H) as on literal prose (L)? | PREREG_kit40_c4 d628a4ed, amendment 1 b7308dd0 | scored: H1 "not decided" in 5 of 5 |
+| C4 | Does the verdict follow a forced Facts block on the new families (H) as on literal prose (L)? | PREREG_kit40_c4 d628a4ed, amendment 1 b7308dd0 | scored: H1 "not decided" in 5 of 5; a comparison arm under the 06.12 rule |
 | C5 | Does a mechanical clause splitter before reading fix the ledger family F2? | PREREG_kit40_c5 f7865ef5 (exploratory, in-sample) | scored: holds in 5 of 5, no harm |
 | C8 | Does a seed-selection rule on a blind literal validation set (V) carry over to a blind test set (T)? | PREREG_kit41_c8 2de141ce | scored: all five seeds rejected |
-| C6 | Do training rows with a counterfactual Facts block make the verdict follow the block? | PREREG_kit41_c6 c7a5d9c6, amendment 1 93668215, KIT note 285c748c | training: two of three seeds done; nothing scored |
-| C7 | Do multi-fact render rows carry over to a blind multi-fact family M? | PREREG_kit41_c7 cf1db8f8 | frozen; not trained; M sealed |
-| C9 | Is a removed author followed less than a removed `closed`? | PREREG_kit41_c9 3e02db59, items d2099195 | items built and checked; no answer |
+| C6 | Do training rows with a counterfactual Facts block make the verdict follow the block? | PREREG_kit41_c6 c7a5d9c6, amendment 1 93668215, KIT note 285c748c | scored 05.12: H1 "seed-dependent", harm on rendering H, "no pre-stated reading"; a comparison arm under the 06.12 rule |
+| C6R | How far does one retrain of the unchanged kit 40 recipe move C6's measures (seed 44)? | PREREG_kit41_c6r 39f7a63c, amendment 1 2e28525e | scored 05.12: H1 "reverse" 1:11, no harm |
+| C7 | Do multi-fact render rows carry over to a blind multi-fact family M? | PREREG_kit41_c7 cf1db8f8, KIT note 21ddf6f9 | training on the RTX 3060 (TASK vi-ft-kits bf8802b); nothing scored |
+| C9 | Is a removed author followed less than a removed `closed`? | PREREG_kit41_c9 3e02db59, items d2099195 | **dropped 06.12 (user)**: it measures the model's own derivation; the frozen plan is kept as the archive record (PREREG_kit41_c9_DROPPED d98c8545) |
 | C10 | Does the reader take polarity from the word "against"? | PREREG_kit41_c10 e2861d49, items 2540c0c2 | items built and checked; no answer |
 
-Queue on the RTX 3060: C6 (running) → C7 → C9 → C10. The family M stays sealed: no M item is answered, scored or read before C7 runs.
+Queue on the RTX 3060, as of 06.12.2026: C7 (running) → C10. C9 was dropped. The family M is answered only inside C7's TASK. No M
+item is scored or read before C7's answers all exist.
+
+**Reading under the user's project rule of 06.12.2026.** The rule: everything that can be written as a program in Python or clingo
+exists as code, and the AI only evaluates (vi-mcp-sr GOALS.md a4d7e6ad). For this paper's question, that means:
+- the model reads the situation into facts;
+- clingo's `evaluate` derives the verdict;
+- the model's own derivation is no longer the path.
+
+The candidates fall on two sides:
+- **On the path:** C5, C7, C8 and C10 decide on reading. C5 and C7 use reader + solver (arm 2), C8 uses facts_exact, and C10
+  uses the reading class of each sentence.
+- **Comparison arms:** C4 and C6 (and the dropped C9) decide on whether the model's own trace follows a forced block (C4's
+  `follow`, C6's H1 and its arm-1 no-harm test).
+
+This is a reading label added afterwards. No frozen verdict changes.
 
 **C4 — forced block on H and L (RESULTS_kit40_c4, scorer output 7f5742d5…, recount PASS).**
 - Design: 40 of kit 40's worlds, 10 per H family, four items each (L and H, gold block and changed block). The kit38
@@ -1634,7 +1666,7 @@ Queue on the RTX 3060: C6 (running) → C7 → C9 → C10. The family M stays se
     "counted". That is the trained count step. The seed counts none of them, because it counts a line only for a statement that
     has an author.
   - **Hypothesis, not tested:** the trace has no trained form for a statement without an author, and the model fills the slot
-    from the prompt. C9 tests this on worlds C4 did not use.
+    from the prompt. C9 was built to test this on worlds C4 did not use, and was dropped on 06.12.2026 (below).
 - Literature. Lanham et al. [87] intervene on a chain of thought by adding mistakes or cutting it. Their interventions do not
   separate a changed step from a missing one. AbsenceBench [102] finds omissions hard to detect even for large models: in its
   abstract, Claude-3.7-Sonnet reaches 69.6 % F1 at an average context of 5K tokens.
@@ -1710,11 +1742,51 @@ Queue on the RTX 3060: C6 (running) → C7 → C9 → C10. The family M stays se
   36ae5ef2…. The prereg named GPU nondeterminism as a possible cause; that it is the cause is a hypothesis.
   - **Consequence for the reading:** a C6-versus-control difference contains the run-to-run variation of the sft stage as well as
     the 750 rows. The frozen rule is not changed; this is a named bound of its result.
+- **Result, scored 05.12.2026** (RESULTS_kit41_c6, symbolic-regression 883b7119; the scorer output e0596848…, byte-identical
+  twice; the coordinator recounted with their own McNemar and Holm, PASS).
+  - **Timing.** C6's answers existed from 04.12, 22:33 UTC. The coordinator held the scoring until C6R's answers existed too; it
+    ran 05.12 at 09:41 UTC. The three-seed decision does not use C6R.
+  - **H1 per seed** (C6 only : control only, on the 80 mut items):
+    - seed 44: 1:1, not decided;
+    - seed 45: 2:0, not decided;
+    - seed 46: 11:0, p 0.00098, holds.
+
+    Over the seeds: **"seed-dependent"**.
+  - **Dose check.** At seeds 45 and 46 the gold items do not rise (0:2, 0:1), so the seed-46 effect is "specific" to changed blocks.
+  - **No-harm (kit 40 arm 1, Holm over 6 tests):** harm on **rendering H at seed 46**, 4:25 with Holm p 0.00052. There is no
+    harm on L. At seed 45, C6 is 39:0 better on L, against a control at 119 of 160, the low end of kit 40's literal range.
+  - **Reading, the prereg's table:** "no pre-stated reading", because H1 is seed-dependent. Absence of evidence is not read as
+    a negative result.
+- **C6R, the run-to-run yardstick at seed 44** (PREREG_kit41_c6r; the user chose one seed). The unchanged kit 40 recipe was
+  retrained with seed 44 (r2s44) and scored against the kit 40 control with the same frozen scorer (output 30b27043…):
+  - H1 is **"reverse", 1:11** (p 0.0063), and the gold items move 0:11 as well;
+  - there is no harm (L 0:5, Holm 0.125; H 17:23, Holm 0.43);
+  - neither the sft adapter nor the logic adapter equals the control's.
+
+  The pre-stated sentence for C6's seed-44 result therefore applies: *"At seed 44 a retrain alone crosses the per-seed H1
+  threshold; C6's seed-44 H1 label is not separable from retraining."* No harm sentence applies.
+  - **Named observation, with no rule change.** One retrain's swing at seed 44 (1:11) is as large as C6's only "holds" (seed 46,
+    11:0). By the prereg this is not transferred to seed 46. Seed 46's label and its harm on H stand as scored.
+  - One retrain is one draw. It gives no variance and no interval.
+- **Under the 06.12 rule, C6 is a comparison arm** (above). Its result says nothing against the reader + clingo path.
 
 **C7 — multi-fact render rows.** Frozen on 02.12.2026 (cf1db8f8). The rows render several facts per sentence in five constructions.
-The primary test is reader+solver on the blind family M, which the C8 sampler wrote and which stays sealed. Nothing is trained yet.
+The primary test is reader+solver on the blind family M, which the C8 sampler wrote and which stays sealed.
 
-**C9 — a removed author against a removed `closed`** (frozen 3e02db59, items d2099195).
+**State on 06.12.2026.**
+- The kit and runner are recorded in PREREG_kit41_c7_KIT (21ddf6f9). The TASK went to the RTX 3060 on 05.12 (vi-ft-kits bf8802b).
+- The kit40 controls answer M first. Then the three C7 seeds train back to back, and then they answer M, T and the kit 40 F2/F4 H
+  items. Nothing is scored.
+- The overlap check of M against the five trained constructions was run by the coordinator, not by the author. Its class is
+  "shares a connective" (PREREG_kit41_c7_OVERLAP), so H1 and H2 test a held-out construction.
+- **Named gap under the 06.12 rule.** C7 decides on reading (arm 2), but its training rows are kit35's. Their targets still
+  include the derivation trace and the verdict after the Facts block. C7 is frozen, so this is not changed.
+
+**C9 — a removed author against a removed `closed`** (frozen 3e02db59, items d2099195). **Dropped on 06.12.2026 by the user**,
+before any TASK, kit or answer existed.
+- Reason: C9's H9 asks whether the model's own verdict follows a forced block. Under the project rule of 06.12, clingo derives the
+  verdict, so C9 would only be a comparison arm.
+- The frozen plan below is kept as the archive record (symbolic-regression PREREG_kit41_c9_DROPPED, d98c8545).
 - **Design.** 34 kit 40 worlds that C4 did not use, four items each on the literal prompt: the gold block, a removed author, a removed
   `closed` and a swapped author.
   - The approved ten worlds per family could not be met: F1 10, F2 6, F3 8, F4 10. The 16 skipped worlds are named; each lacks a
@@ -1741,8 +1813,14 @@ The primary test is reader+solver on the blind family M, which the C8 sampler wr
 - **Named before any answer.** Three rewritten sentences have an opposite-polarity twin in kit 40's own world (worlds 21, 35, 137).
   H10 is decided on all 40 worlds, and the result without those three worlds is reported as descriptive only.
 
-**What this section does not claim.** No effect of C6, C7, C9 or C10 exists yet. F12 and F13 are post hoc readings of C4 and C8;
-their causes are the hypotheses that C9 and C10 test.
+**What this section does not claim.**
+- No effect of C7 or C10 exists yet.
+- C6 does not show that counterfactual rows make the verdict follow the block. H1 is seed-dependent, and its one holding seed lies
+  within the swing of one retrain at another seed.
+- C6 does not show general harm either. The harm on H is one seed's.
+- F12 and F13 are post hoc readings of C4 and C8.
+  - F12's cause, the coverage hypothesis, stays untested, because C9 was dropped.
+  - F13's cause is what C10 tests.
 
 ## 6 Open points
 
@@ -1801,14 +1879,15 @@ their causes are the hypotheses that C9 and C10 test.
     - whether the Facts block's unfaithfulness on H can be trained away (candidate 6, counterfactual-block rows, not run).
 
     F6 did not become a pre-registered result. A scorer that refuses to run without its solver is on RESULTS_kit40's open list.
-16. **The follow-up candidates** (§5.39). C4, C5 and C8 are scored. Open:
-    - C6 (counterfactual-block rows): seed 46 is training; then the answers and the score. Its result will carry the sft stage's
-      run-to-run variation as a named bound.
-    - C7 (multi-fact render rows on the sealed family M), C9 (removed author against removed `closed`) and C10 ("against" as a cue
-      word) are frozen and wait for the GPU, in this order.
+16. **The follow-up candidates** (§5.39). C4, C5, C8, C6 and C6R are scored. C9 was dropped on 06.12.2026. Open:
+    - C7 (multi-fact render rows on the family M) is training on the RTX 3060. C10 ("against" as a cue word) is frozen and comes
+      next.
     - Whether a seed-selection rule can catch a seed like s45: C8 could not test it, because every seed failed its blind set.
     - The two review findings on the masked-prefix runtime change (an ignored prefix on an empty turn, a wrong reason name) are
-      fixed after C6, each with a test, and reviewed again. Neither can occur in C6's rows.
+      **parked** (coordinator, 06.12.2026). They are recorded as an open item in the VI and get fixed when a kit needs masked
+      prefixes again. Neither can occur in C6's rows.
+    - Under the project rule of 06.12.2026, the next kits train the reader only: situation → Facts. The verdict lines are copied
+      from clingo's `evaluate`, with several principles side by side. That is a prereg to be drafted; nothing is built.
 
 ## 7 Threats to validity
 
