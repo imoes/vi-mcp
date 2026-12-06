@@ -29,7 +29,7 @@ from . import memory as g
 
 SCHEMA = "fb-log-v1"
 DAYS = 365
-LABEL_KEYS = ("feedback", "declared", "judge", "score", "prompt_shown")
+LABEL_KEYS = ("feedback", "declared", "judge", "score", "prompt_shown", "distilled")  # distilled: PREREG_FEEDBACK_DISTILLATION §2
 FAILURES: Counter = Counter()
 _seq = itertools.count()
 _ready: dict = {"db": None}

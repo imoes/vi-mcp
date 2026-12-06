@@ -489,7 +489,17 @@ TOOLS = [
                     "vi_refute do that).",
      "inputSchema": _schema({"helped": _TAGS, "wrong": _TAGS, "used": _TAGS, "note": {"type": "string", "description": "optional"},
                              "before_id": {"type": "string", "description": "optional: the vorher_id vi_before returned for the action — books "
-                                           "exactly on it (needed when several agents share one instance in parallel, and for used)"}})},
+                                           "exactly on it (needed when several agents share one instance in parallel, and for used)"},
+                             "grades": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0, "maximum": 3},
+                                        "description": "optional, with before_id: how useful each hint SHOWN before that action was — 0 not useful, "
+                                                       "1 related, 2 useful, 3 decisive (a hint you did not see is rejected)"},
+                             "missing": {"type": "array", "items": {"type": "string"}, "maxItems": 5,
+                                         "description": "optional, with before_id: knowledge you needed and did not see — object ids or "
+                                                        "vi_recall filters (kind:value terms), at most 5"},
+                             "reasons": {"type": "array", "items": {"type": "string"},
+                                         "description": "optional, with before_id: clingo facts — useful(\"<id>\", host_match|program_match|"
+                                                        "error_match|procedure|fact|decision), not_useful(\"<id>\", wrong_host|wrong_program|"
+                                                        "outdated|generic|duplicate|misleading), missing(<index into missing>)"}})},
     {"name": "vi_confirm",
      "description": "VI: confirm an object (it becomes more important) — with a reason. Counts as feedback if it was just shown as a "
                     "hint. Weight comes from lines: each other instance counts 1, your own object counts half (a self-review, marked "
@@ -1860,8 +1870,26 @@ def call_tool(name: str, args: dict, instance: str, reflex_permission: bool, rel
         if used is not None and not isinstance(used, list):
             raise Rejected("used must be a list of hint ids ([] = none of them)")
         before_id = str(args.get("before_id") or "").strip() or None
-        if not helped and not wrong and used is None:
+        teacher = any(args.get(k) for k in ("grades", "missing", "reasons"))
+        if not helped and not wrong and used is None and not teacher:
             raise Rejected("give helped=[ids] and/or wrong=[ids] — the ids of the hint lines (or used=[ids] with before_id)")
+        distilled = None
+        if teacher:  # PREREG_FEEDBACK_DISTILLATION: the acting model grades; code validates and stores (distill.grade)
+            if not before_id:
+                raise Rejected("grades, missing and reasons need before_id — they belong to exactly one action")
+            if args.get("grades") is not None and not isinstance(args.get("grades"), dict):
+                raise Rejected("grades must be an object {hint id: 0..3}")
+            from . import distill
+            s_ = session.current()
+            distilled = distill.grade(instance, before_id, args.get("grades") or {}, args.get("missing") or [], args.get("reasons") or [],
+                                      client=s_.client if s_ else None)
+            if distilled["state"] == "no_action":
+                raise Rejected(f"no action {before_id} of {instance} in the last {intuition.BOUND_FEEDBACK_H} h — nothing recorded")
+            if not helped and not wrong and used is None:
+                return (f"grading of action {before_id}: {distilled['state']}"
+                        + (f" — {distilled['graded']} grade(s), {distilled['missing']} missing id(s), {distilled['reasons']} reason(s)"
+                           + (f"; rejected: {distilled['rejected']}" if distilled["rejected"] else "") if distilled["state"] == "stored" else
+                           " — the first grading counts; this one was counted, not merged"))
         declared = None
         if used is not None:
             if not before_id:

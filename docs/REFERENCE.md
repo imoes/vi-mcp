@@ -584,6 +584,9 @@ VI: tell the memory which of the hints shown to you helped and which misled you 
 | `used` | array of string |  | with before_id: ids of that action's shown hints you followed or cited ([] = none of them); the others count as not used |
 | `note` | string |  | optional |
 | `before_id` | string |  | optional: the vorher_id vi_before returned for the action — books exactly on it (needed when several agents share one instance in parallel, and for used) (German: `vorher_id`) |
+| `grades` | object |  | optional, with before_id: how useful each hint SHOWN before that action was — 0 not useful, 1 related, 2 useful, 3 decisive (a hint you did not see is rejected) |
+| `missing` | array of string |  | optional, with before_id: knowledge you needed and did not see — object ids or vi_recall filters (kind:value terms), at most 5 |
+| `reasons` | array of string |  | optional, with before_id: clingo facts — useful("<id>", host_match\|program_match\|error_match\|procedure\|fact\|decision), not_useful("<id>", wrong_host\|wrong_program\|outdated\|generic\|duplicate\|misleading), missing(<index into missing>) |
 
 ### `vi_confirm`
 
@@ -1252,6 +1255,7 @@ First line of each module's docstring.
 | `dataset` | Training data from the memory (0.62.0) — the goal: a VI that comes out of the incubator fine-tunes an AI. |
 | `db` | Database access: SQLite (default, standard library) or PostgreSQL (optional, psycopg 3). |
 | `db_migrate` | Move a SQLite database to PostgreSQL (0.50.0): `vi-mcp db migrate`, `vi-mcp db status`. |
+| `distill` | Feedback as distillation — docs/PREREG_FEEDBACK_DISTILLATION.md (FROZEN 2026-12-06, sha256 5266301d…). The acting model grades; |
 | `doc_formats` | Document formats for the documentation import (0.70.0): files → Markdown pages for `vi-mcp docs import`. |
 | `doc_import` | Documentation import (0.69.0): pages of an outside source (Confluence, a vendor manual, a knowledge base) into the memory — the |
 | `doc_triggers` | Triggers for documentation (0.26.0): imported documentation gets host: and topic: hashtags so it can appear before matching actions. |
