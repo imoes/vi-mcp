@@ -47,3 +47,13 @@ before (§2.5 of the plan). The frozen plan is unchanged; this file adds one rul
 - Fewer hints get a label than the 242 that passed the pairwise rule in §2.5. Hints always in a certain place of their situation
   become `not_identified`.
 - Their count is reported. It is the price of not reporting artefacts.
+
+## Additions after the coordinator's check (2026-12-06, still before any outcome data)
+
+- **Threshold sensitivity:** every labelling run reports, descriptively and computed with the same code, how many of the checked
+  hints are estimable at residual < 1e-3, < 1e-4 and < 1e-5 (`estimable_sensitivity`). **Only 1e-4 decides** the label. The other
+  two counts only show whether the threshold drives the label count.
+- **Hold-back-only fixture:** a hint that is the only candidate of its situation (no rest, so no ε variation) is identified by the
+  hold-back coin alone.
+  - `test_a1_a_hint_estimable_only_through_hold_back_is_accepted`: the rule accepts it (residual < 1e-4), and its effect +0.15 gives
+    `desirable`.

@@ -137,3 +137,17 @@ def test_null_fixture_false_label_rate():
     print(f"null fixture: {false} false labels of {len(decided)} decided hints = {rate:.3f} (B = {B_TEST})")
     assert len(decided) >= 50
     assert rate <= 0.25
+
+
+def test_a1_a_hint_estimable_only_through_hold_back_is_accepted():
+    """A1 addition: a hint that is the only candidate of its situation (no rest, so no ε variation) is identified by the hold-back coin
+    alone — the estimability rule must accept it, and its effect (+0.15) must be found."""
+    def cands(i, r):
+        if i % 2:
+            return ["solo"], "solo", 0.70
+        return [f"o{j}" for j in r.sample(range(30), 10)], "other", 0.70
+    acts = simulate(12000, {"solo": 0.15}, cands, seed=6)
+    lab = rl.labels(acts, b=B_TEST)
+    assert lab["solo"]["state"] == "desirable" and lab["solo"]["residual"] < rl.ESTIMABLE_TOL, lab["solo"]
+    sens = rl.sensitivity(lab)
+    assert sens["decides"] == 1e-4 and sens["0.001"] >= sens["0.0001"] >= sens["1e-05"] and sens["checked"] >= 1

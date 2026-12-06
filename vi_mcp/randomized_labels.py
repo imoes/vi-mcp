@@ -237,6 +237,9 @@ def _fit(X, y, w, ns, nh):
 
 
 ESTIMABLE_TOL = 1e-4
+#: A1 addition (coordinator, 2026-12-06): the count of estimable hints at these thresholds is reported, computed with the same code;
+#: only ESTIMABLE_TOL decides
+SENSITIVITY_TOLS = (1e-3, 1e-4, 1e-5)
 
 
 def estimable(X, col: int) -> tuple[bool, float]:
@@ -284,13 +287,21 @@ def labels(actions: list[Action], b: int = B, seed: int = SEED, use_gamma: bool 
             rec["from"] = blocked[h]
         elif not (est := estimable(X, ns + nh + j))[0]:
             rec["state"] = "not_identified"  # amendment A1: only the list effect is identified, not this hint's share of it
-            rec["residual"] = round(est[1], 6)
+            rec["residual"] = est[1]
         else:
+            rec["residual"] = est[1]
             lo, hi = (float(np.quantile(D[:, j], lo_q)), float(np.quantile(D[:, j], hi_q))) if len(D) else (float("nan"),) * 2
             rec["interval_90"] = [round(lo, 6), round(hi, 6)]
             rec["state"] = "desirable" if lo > 0 else "undesirable" if hi < 0 else "undecided"
         out[h] = rec
     return out
+
+
+def sensitivity(labs: dict) -> dict:
+    """A1 addition: how many of the hints that reached the estimability check would be estimable at each threshold (descriptive; only
+    ESTIMABLE_TOL decides the label)."""
+    res = [r["residual"] for r in labs.values() if "residual" in r]
+    return {"checked": len(res), "decides": ESTIMABLE_TOL, **{f"{t:g}": sum(1 for x in res if x < t) for t in SENSITIVITY_TOLS}}
 
 
 def run(since: str, until: str | None = None, b: int = B, seed: int = SEED) -> dict:
@@ -306,6 +317,7 @@ def run(since: str, until: str | None = None, b: int = B, seed: int = SEED) -> d
     kept = [a for a in actions if round(a.q, 4) not in bad_q and not (a.rest_n and round(a.eps, 4) in bad_e)]
     res["labels"] = labels(kept, b, seed)
     res["states"] = dict(Counter(r["state"] for r in res["labels"].values()))
+    res["estimable_sensitivity"] = sensitivity(res["labels"])
     res["state"] = "ok"
     return res
 
