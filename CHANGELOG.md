@@ -3,7 +3,7 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
-## Unreleased (next-release)
+## 0.79.0 — 2026-12-06 — an abstention gate for hints (Z7i gate-v1, off by default) and whether vi_after's client received its vi_before
 
 ### What is new
 
@@ -38,6 +38,15 @@ Linked from [README.md](README.md).
     unknown value is stored as `invalid`, never dropped.
   - An older server ignores the new argument, so the new hook is safe against 0.78.0. That comes from the code: tool schemas do not
     reject extra arguments (`tools._schema`).
+
+### Evidence
+
+- Tests (06.12.2026): `tests/test_gate.py` 24 tests — the Beta quantile against closed forms and scipy 1.18.1 values, the rule,
+  the stages, shadow shows exactly what off shows with the same seed and draws no random number, the gate arm leaves removed places
+  empty, the order shuffle permutes the gated list, the hold-back coin on the ungated eligibility, the stage-S aggregate per τ and per
+  tool class. `tests/test_hook.py`: the hook sends before_received yes and timeout.
+- Full suites on the release commit: see the release notes (SQLite and PostgreSQL).
+- The field names are frozen with the L2 analysis (PREREG_Z7H §2.10/§2.11, 84's script z7i_l2_gate.py).
 
 ### What is missing
 
