@@ -45,7 +45,10 @@ Linked from [README.md](README.md).
   the stages, shadow shows exactly what off shows with the same seed and draws no random number, the gate arm leaves removed places
   empty, the order shuffle permutes the gated list, the hold-back coin on the ungated eligibility, the stage-S aggregate per τ and per
   tool class. `tests/test_hook.py`: the hook sends before_received yes and timeout.
-- Full suites on the release commit: see the release notes (SQLite and PostgreSQL).
+- Full suites on db5ce490 (06.12.2026 13:27Z): SQLite 1653 passed, 8 skipped; PostgreSQL 1650 passed, 11 skipped; 0 failed.
+- Also fixed for this release: `origin/main` after the research update d606f9ca failed two tests. 53 new documents were missing
+  from the docs index; the 3.11 floor test now skips `research/`, which no package ships and whose scripts are frozen by sha256
+  in their pre-registrations. `test_bedarf` cleared a race in its fixture (2 of 5 PostgreSQL runs failed before, 10 of 10 pass).
 - The field names are frozen with the L2 analysis (PREREG_Z7H §2.10/§2.11, 84's script z7i_l2_gate.py).
 
 ### What is missing
