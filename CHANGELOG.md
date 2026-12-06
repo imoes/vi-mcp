@@ -59,7 +59,18 @@ Linked from [README.md](README.md).
 ### What is missing
 
 - The counter-test itself needs a user-approved 30-day production copy. Until it adopts the randomized rows, none of them trains.
-- The distillation (`docs/PREREG_FEEDBACK_DISTILLATION.md`, frozen) is not built yet.
+- **The distillation is built, but its counter-test cannot be powered yet**
+  (`distill.py`, `distill_eval.py`, `docs/RESULT_DISTILLATION_ESTIMATOR_FIXTURE.md`).
+  - vi_feedback takes `grades` (0–3 for shown hints), `missing` (ids or filters) and `reasons` (clingo facts from a closed
+    vocabulary).
+  - Code checks them at feedback time: only shown hints, reasons parsed by the server's notation, missing entries resolved and
+    classed, the first grading wins.
+  - They are stored training-ready (`distilled` in the feedback log).
+  - The labels and the four student arms (KL + RankNet, randomized override) are built; so are teacher validity, position bias and
+    the slate estimator wPI with exact Γ.
+  - The pre-registered estimator fixture fails before any data: with today's exploration the logged slates are linearly
+    independent, wPI equals list IPS, and coverage is 167/200 < 180.
+  - The frozen remedy is more randomised exploration in production, a user decision and a new pre-registration.
 - The log's cost on production (§2.4: rows and bytes per day) and the copy equivalence (§2.3) are measured only after a deploy.
 
 ## 0.79.0 — 2026-12-06 — an abstention gate for hints (Z7i gate-v1, off by default) and whether vi_after's client received its vi_before

@@ -1256,6 +1256,7 @@ First line of each module's docstring.
 | `db` | Database access: SQLite (default, standard library) or PostgreSQL (optional, psycopg 3). |
 | `db_migrate` | Move a SQLite database to PostgreSQL (0.50.0): `vi-mcp db migrate`, `vi-mcp db status`. |
 | `distill` | Feedback as distillation — docs/PREREG_FEEDBACK_DISTILLATION.md (FROZEN 2026-12-06, sha256 5266301d…). The acting model grades; |
+| `distill_eval` | The offline half of docs/PREREG_FEEDBACK_DISTILLATION.md (FROZEN 2026-12-06): labels (§3), the student arms (§4), the slate estimator |
 | `doc_formats` | Document formats for the documentation import (0.70.0): files → Markdown pages for `vi-mcp docs import`. |
 | `doc_import` | Documentation import (0.69.0): pages of an outside source (Confluence, a vendor manual, a knowledge base) into the memory — the |
 | `doc_triggers` | Triggers for documentation (0.26.0): imported documentation gets host: and topic: hashtags so it can appear before matching actions. |
