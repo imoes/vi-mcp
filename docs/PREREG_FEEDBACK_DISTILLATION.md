@@ -1,4 +1,4 @@
-# Pre-registration: feedback as distillation — the acting model grades, the router learns by KL — DRAFT, not frozen
+# Pre-registration: feedback as distillation — the acting model grades, the router learns by KL — DRAFT 2, not frozen
 
 Written 2026-12-06 (date -u) on branch `feedback-train`, after PREREG_FEEDBACK_TRAINING was frozen (9a248c1a). This is the separate,
 later pre-registration that the frozen plan's §4 requires for the arms (c) and (d).
@@ -44,6 +44,21 @@ below rests on them alone.
   - Labels are "one specific instantiation" and may be wrong (Limitations).
   - **Transfers:** a teacher's labels must be checked against an independent signal before they steer anything. Here that signal is
     the randomised lift of the frozen plan's §1.2.
+
+- **Swaminathan et al. 1605.04812 — off-policy evaluation for slates** (read 2026-12-06; §1–3 verbatim, §4–5 and the appendices
+  only as a model summary).
+  - Plain slate-level IPS divides by the probability of the whole slate. Its variance grows with π/μ, which can be of the order of
+    the number of slates (§2.1).
+  - Under **linearity** — the slate value is a sum of unobserved (slot, item) contributions with no interactions (Assumption 1) — the
+    **pseudo-inverse estimator** V̂_PI(π) = (1/n) Σ_i r_i · q_{π,x_i}^T Γ_{μ,x_i}^† 1_{s_i} is unbiased (Eq. 6, Prop. 1).
+    - Γ_μ = E_μ[1_s 1_s^T | x] is the logging policy's second-moment matrix of slate indicators.
+    - q_π = E_π[1_s | x] is the target's expected indicator.
+    - It needs absolute continuity, μ(s|x) > 0 wherever π(s|x) > 0 (Assumption 2).
+  - The self-normalised wPI is Eq. 7. The sample need is O(ℓm/ε²) against m^Ω(ℓ) for IPS (§1).
+  - Under ε-smoothed logging the error bound is O(√(ε⁻¹ℓm/n)) (Corollary 1). So a nearly deterministic logging policy, like ours,
+    makes it noisy.
+  - ERR violates linearity (§4.1).
+  - **Transfers:** the per-action Γ can be computed exactly from what we log. Linearity is the named assumption.
 
 ## 1. What the teacher returns (the interface; a release)
 
@@ -103,30 +118,63 @@ changes. It is fit offline on T1 and never deployed by this pre-registration.
 - **(d) distillation + IPS:** as (c), but a hint whose §1.2 randomized label is undesirable (90 % interval below 0) has its
   teacher mass removed before the softmax. The randomized evidence overrides the teacher; it is never the other way round.
 
-## 5. The counter-test (fixed now, run only on data collected after the release)
+## 5. The counter-test (fixed now, run only on data collected after the release) — draft 2
 
 - **Data:**
   - one production copy, read only, approved by the user, taken when ≥ 1,000 distilled actions exist after the release. This is a
     hypothesis-level floor from RankGPT §7.2, ~1K queries.
   - At most 60 days after the release. Without 1,000 actions by then, the test is "not evaluable", with the count.
   - T1 = the first two thirds of the window by time, T2 = the last third.
-- **Target (independent of all four arms):** the T2 off-policy value of each arm's ranking, as SNIPS of success over the T2
-  actions with randomised exposure.
-  - The policy is "show the arm's top 4 among the action's candidates". The logged joint π are those of the frozen plan §1.1.
-  - Only actions where the arm's top 4 is a ranking the logging policy could have shown with probability > 0 count. They are
-    counted.
-- **Metric:** V(arm) − V(a), with a 95 % interval by a cluster bootstrap over T2 conversations, B = 2000, seed 20261206.
-- **Bar:**
-  - (c) or (d) is adopted as a training target only if the lower 95 % bound of V − V(a) is > 0 AND it is not below (b): the lower
-    bound of V(c or d) − V(b) > −1 point.
-  - Otherwise distilled feedback stays stored, but it is withheld from training, as observational.
-- **Checks before the effect is read:**
-  - **Teacher validity:** on the hints with a randomized label (frozen plan §1.2) in T1, the mean grade of desirable hints minus
-    that of undesirable hints. 95 % interval. This is reported; a validity below 0 stops (c) from adoption but not (d).
-  - **Position bias:** in Z7g-shuffled actions, the mean grade by shown position. A slope whose 95 % interval excludes 0 is a named
-    bias. Then (c) and (d) are re-fit with position-centred grades (g minus the mean grade at that position), and both fits are
-    reported.
-  - **Answer rate:** graded actions / actions where the grading was asked, per client.
+- **Each arm's policy:** for a T2 action, the arm's top 4 among that action's candidates (`before.offer`), as a set.
+
+**The estimator: the self-normalised pseudo-inverse wPI (1605.04812, Eq. 7) on item indicators.** No list-level IPS.
+- **Slate indicator:** for action a, 1_s ∈ {0,1}^(1+m_a) over the action's m_a candidates, with a leading constant 1. The constant
+  carries the action's baseline success, so an empty, held-back list is a valid slate.
+- **Γ_a is computed exactly from the logged mechanism of action a**, never estimated:
+  - its hold-back probability q;
+  - ε and its rest R (|R| = `rest_n`);
+  - whether the budget was full;
+  - the certain places.
+- The logged slates and their probabilities:
+  - empty, with probability q;
+  - the certain places, with probability (1 − q)(1 − ε) (or (1 − q) without a rest);
+  - for each r ∈ R, the certain places with r replacing the last one (full budget) or added (free budget), with probability
+    (1 − q)·ε/|R|.
+- V̂(arm) = Σ_a r_a · q_{arm,a}^T Γ_a^† 1_{s_a} / Σ_a q_{arm,a}^T Γ_a^† 1_{s_a} over the T2 actions with a supported target.
+  - r_a = 1 for `ok:yes`, else 0.
+  - q_{arm,a} is the arm's indicator vector, deterministic, with the constant 1.
+- **Named assumption (linearity, Assumption 1):** an action's success probability is a sum of a baseline and one contribution per
+  shown hint, with no interaction between hints and no position effect.
+  - Position is a named risk. Z7g shuffles the order on 30 % of actions, and its effect is reported in vi_stats C. If that effect's
+    95 % interval excludes 0 in the T2 window, linearity without positions is a named violation in the report.
+- **Support check:** a T2 action is supported iff q_{arm,a} lies in the row space of Γ_a, so every target item can be shown under μ,
+  and the pseudo-inverse reproduces it.
+  - The supported share is reported per arm.
+  - If it is below 50 % for any compared arm, the comparison is "not evaluable": the logging policy did not explore the candidates
+    that arm prefers.
+- **Uncertainty:** a cluster bootstrap over T2 conversations, B = 2000, seed 20261206.
+
+**Hypotheses (one primary, then a Holm family; fixed before data):**
+- **Primary arm: (d)** (distillation with the randomized override). Adoption of distilled targets requires BOTH:
+  - P1: lower95(V(d) − V(a)) > 0;
+  - P2 (non-inferiority to IPS): lower95(V(d) − V(b)) > −1 point.
+- **Secondary, Holm at a family-wise α = 0.05 (one-sided), reported whatever comes out:**
+  - S1 (superiority over IPS, the user's question "does distillation make the router better?"): V(d) − V(b) > 0;
+  - S2: V(c) − V(a) > 0.
+- (c) is never adopted on its own. If S2 holds and P1 fails, that is reported as "teacher-only signal without the randomized
+  override", not as an adoption.
+- Otherwise distilled feedback stays stored, but it is withheld from training, as observational.
+
+**Checks before the effect is read:**
+- **Teacher validity:** on the hints with a randomized label (frozen plan §1.2) in T1, the mean grade of desirable hints minus that
+  of undesirable hints. 95 % interval. This is reported; a validity below 0 stops (c) from adoption but not (d).
+- **Position bias:** in Z7g-shuffled actions, the mean grade by shown position. A slope whose 95 % interval excludes 0 is a named
+  bias. Then (c) and (d) are re-fit with position-centred grades (g minus the mean grade at that position), and both fits are
+  reported. The primary uses the centred fit.
+- **Answer rate:** graded actions / actions where the grading was asked, per client.
+- **Estimator fixture (before data):** a synthetic memory with the production mechanism (q 0.2, ε 0.1, four places, |R| ≈ 15) and a
+  known additive φ. wPI must recover V(π) of a known top-4 policy within its bootstrap interval in ≥ 90 % of 200 seeded replications.
+  - Plain list-level SNIPS is run on the same fixture, to show why it is not used.
 
 ## 6. Named limits
 
