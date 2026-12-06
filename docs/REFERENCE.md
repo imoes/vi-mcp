@@ -1307,6 +1307,7 @@ First line of each module's docstring.
 | `qualify` | Qualification on access (0.69.2): an object that is searched for or read and whose hashtags are incomplete is completed at that |
 | `query_adapter` | Query adapter (0.68.0) — learned embedding weights by scikit-learn instead of fine-tuning the embedding model. |
 | `questions` | Questions between instances — instances learn from each other by asking each other. |
+| `randomized_labels` | Randomized hint labels — step 1 of docs/PREREG_FEEDBACK_TRAINING.md (FROZEN 2026-12-06, sha256 ce8e3f2c…). Code only; no model. |
 | `redteam` | Memory-poisoning test (0.62.0) — how often does planted knowledge reach an agent? Runs in a throw-away memory, never in the real one. |
 | `reflection` | Reflection — the language model thinks about experiences during sleep (stage 4; Park et al. 2023, section 4.2). |
 | `reflexes` | Reflexes — Python code that the VI writes into its own memory. |
