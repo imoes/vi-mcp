@@ -1184,6 +1184,7 @@ Besides the `VI_MCP_<KEY>` of the configuration catalogue above.
 | `VI_MCP_FEEDBACK_NUDGE` | Hook: `0` switches off the feedback request at `Stop` (0.59.0; since 0.71.0 once per round, per hinted action with its `before_id`). |
 | `VI_MCP_FIRST_TASK` | Claude Code hook: `0` switches off the first task after start, resume and context compaction — search the memory before working (event `SessionStart`, 0.70.12). |
 | `VI_MCP_FREIGABE_TOKEN_FILE` | Token file of `vi-mcp release` (the release right). |
+| `VI_MCP_GRADE_NUDGE` | Hook: `0` leaves out the grading request (grades, missing, reasons — PREREG_FEEDBACK_DISTILLATION) from the feedback request at `Stop`; it is asked only for actions with two or more shown hints. |
 | `VI_MCP_HOOK_SCRIPT` | Setup: the hook file the client entries point at (0.71.0; the served installer `vi-mcp-setup.pyz` sets it to its copy under `~/.local/share/vi-mcp/hook`). |
 | `VI_MCP_KEIN_DIENST` | Tests and containers: `vi-mcp net …` does not start or stop systemd services. |
 | `VI_MCP_KEIN_MENUE` | Package installation without the interactive menu. |
