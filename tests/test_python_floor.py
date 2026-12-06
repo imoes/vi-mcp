@@ -55,6 +55,12 @@ def test_every_python_file_compiles_on_the_promised_floor_3_11():
     for f in sorted(ROOT.glob("**/*.py")):
         if any(part in (".venv", "node_modules", "dist", "build") or part.startswith(".") for part in f.relative_to(ROOT).parts[:-1]):
             continue
+        # research/ is not shipped in any package (deb, rpm, Arch, msi, wheel), and its scripts are frozen by sha256 in their
+        # pre-registrations (e.g. docs/PREREG_kit37.sha256): they run on the research hosts' Python ≥ 3.12 and must not be edited to
+        # satisfy the package floor (06.12.2026: three frozen kit37/kit40 scripts of the research update d606f9ca use a backslash in an
+        # f-string expression part)
+        if f.relative_to(ROOT).parts[0] == "research":
+            continue
         for line, why in violations(f.read_text(encoding="utf-8")):
             bad.append(f"{f.relative_to(ROOT)}:{line}: {why}")
     assert not bad, "\n".join(bad)
