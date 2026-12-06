@@ -1,4 +1,4 @@
-# Pre-registration: feedback stored training-ready (steps 1 and 2) — DRAFT, not frozen
+# Pre-registration: feedback stored training-ready (steps 1 and 2) — FROZEN 2026-12-06
 
 Written 2026-12-05 (date -u) on branch `feedback-train` (from `next-release` cbd5299f). The goal is the user's (2026-12-05): the VI keeps
 its data training-ready from the start, as close as possible to how weights are written and read. Router training on the same data
@@ -6,6 +6,9 @@ is a side effect. Step 3 (hashed rules as training targets) waits for the L-DEV 
 
 Nothing here is built before this file is frozen (a commit that says FROZEN and records its sha256). A change after the freeze is an
 amendment with date and reason, written before the data it concerns is read.
+
+**Frozen 2026-12-06** after the coordinator's checks of drafts 1–3 (faults 1–8, notes a and b). The sha256 of this file is in
+`docs/PREREG_FEEDBACK_TRAINING.sha256`, together with that of the count script.
 
 ## 0. What exists (code, `next-release` cbd5299f)
 
@@ -84,8 +87,9 @@ Left out, each counted with its reason:
     - the ε factor is 1 when the action had no candidate further back.
   - Not a product of the per-unit π: the hold-back coin acts on all units together, and the ε pick is one draw among the rest, so the
     units are not independent.
-  - q is the LOGGED `before.hold_probability` of each action, never a constant. Production runs `hold_back` 0.2 (vi_stats C, "held
-    back on a random 20 % of actions"); the code default is 0.05.
+  - q is the LOGGED `before.hold_probability` of each action, never a constant. Production runs `hold_back` 0.2 per vi_stats C ("held
+    back on a random 20 % of actions"), confirmed by the production config (`hold_back` 0.2, read 2026-12-06 ~13:05Z) and the per-q
+    count below — while the code default is 0.05.
   - **Propensity check, before any label is computed:** per logged q value, the realised share of held actions among the eligible
     actions must lie within q ± 3 binomial standard errors.
     - If it does not for any q value, that q's actions are excluded with the count.
@@ -233,6 +237,25 @@ On a memory where both exist:
 - At about 300 bytes each that is about 5 MB a day and about 2 GB at 365 days.
 - It is measured on the copy before the freeze of step 2's default retention.
 
+## 2.5 Feasibility, read before the freeze (exposures only, no outcome)
+
+Read only on the production memory with the user's permission (2026-12-06, in the window of session 86), by
+`scripts/feasibility_feedback_training.py` (sha256 7c345938…). Window 2026-11-06T12:58:06Z – 2026-12-06T13:46Z. Not read:
+`ok`, error text, success or any lift. The exclusions that need them (ok unknown, infra, before_received) are therefore not
+applied in these counts.
+
+- Actions with an offer: 20,393. Skipped: 44,665 without an offer, 54 from_memory. Error-hint draws: 10,530 actions (8,478 shown,
+  2,052 held), their own coin, excluded from step 1.
+- Joint-π units (0 < π < 1): 2,294 hints, 302 with ≥ 5 shown and ≥ 5 not shown; 57,910 shown, 240,159 not-shown units.
+- The identification rule of §1.2 (separating units only among kept units of both hints): 242 hints pass.
+- **The propensity check of §1.2 passes for both logged q values:**
+  - q 0.05: 1,134 eligible actions, 62 held = 0.0547;
+  - q 0.2: 18,346 eligible actions, 3,671 held = 0.2001;
+  - both within q ± 3 binomial SE.
+  - The ε check needs the rest sizes per action and is run with the label code.
+- Expected yield: at most 242 hints can get a randomized label. The interval, the exposure floor and the outcome exclusions will
+  lower that number.
+
 ## 3. Order and estimate (Schätzung)
 
 1. Freeze this plan (coordinator's check). Feasibility count, if the user approves the read.
@@ -248,3 +271,7 @@ Total about 4.5–5 days of work. The copy approval is not included.
 - Step 3: hashed rules as training targets (after L-DEV).
 - Any change to ranking, hint selection or the coins themselves.
 - Training a model. That is a person's explicit decision (`vi_finetune`).
+- The user's feedback-as-distillation arms (2026-12-06): (c) distillation and (d) distillation + IPS. They cannot be tested on the
+  30-day copy of §1.5, because no distilled feedback exists before the vi_feedback interface is extended. They need a later,
+  separate pre-registration on data collected after that extension is released, with its own T1/T2 window. Step 1's counter-test
+  stays O against R.
