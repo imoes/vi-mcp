@@ -68,9 +68,15 @@ Left out, each counted with its reason:
 ### 1.2 The label (per hint, over a window W) — fixed before any data
 
 **Estimator: a per-action linear IPS regression over all hints on the list**, so that co-exposure is separated:
-- `ok_a = α_s(a) + Σ_h β_h · shown_{a,h} + e_a` over the kept units of W.
+- `ok_a = α_s(a) + Σ_h γ_h · offered_{a,h} + Σ_h β_h · shown_{a,h} + e_a` over the actions of W with ≥ 1 kept unit (draft 3,
+  fault 8 of the coordinator's review).
   - Success = `ok:yes`.
   - s = stratum (instance, tool), a fixed effect.
+  - offered_{a,h} = 1 iff h ∈ `before.offer` of a.
+    - Which hints are candidates depends on the action's situation (the router ranked them).
+    - γ_h absorbs "actions where h is relevant against actions where it is not", so β_h is identified only by the coins' variation
+      among actions that offered h.
+  - Named assumption: the offer effects are additive. Interactions between offer sets are not modelled.
   - Weighted least squares. An action's weight is 1 / P(the list it actually showed), stabilised by dividing by the mean:
     - P = q when held (nothing shown, whatever the ε coin did);
     - P = (1 − q)·(1 − ε) when not held and without an ε pick;
@@ -78,12 +84,22 @@ Left out, each counted with its reason:
     - the ε factor is 1 when the action had no candidate further back.
   - Not a product of the per-unit π: the hold-back coin acts on all units together, and the ε pick is one draw among the rest, so the
     units are not independent.
+  - q is the LOGGED `before.hold_probability` of each action, never a constant. Production runs `hold_back` 0.2 (vi_stats C, "held
+    back on a random 20 % of actions"); the code default is 0.05.
+  - **Propensity check, before any label is computed:** per logged q value, the realised share of held actions among the eligible
+    actions must lie within q ± 3 binomial standard errors.
+    - If it does not for any q value, that q's actions are excluded with the count.
+    - If the excluded actions are more than 10 % of the window, step 1 is "not evaluable" for that window: the coin cannot be
+      trusted.
+    - The same check runs for the ε coin: the realised share of actions with an ε pick against ε, among actions with a rest.
 - β_h is the label's lift.
 - Uncertainty: a cluster bootstrap over conversations, B = 2000, seed 20261205. It gives the **90 %** interval [lo, hi]. It was 80 % in
   the draft; it is raised because of multiplicity, see §1.4.
 - **Identification rule (the leave-one-co-hint-out check):** h gets a row only if it has ≥ 5 *separating* units for every co-hint g
   that is co-shown in ≥ 50 % of h's shown units.
-  - A separating unit is one where exactly one of h and g is shown.
+  - A separating unit is one where exactly one of h and g is shown, counted only among actions where BOTH h and g are kept units, that
+    is offered with 0 < π < 1 (draft 3). Both are then offered, and both showings come from the coins.
+  - The count script `scripts/feasibility_feedback_training.py` implements exactly this rule (exposures only, no outcome).
   - Without them β_h cannot be told apart from β_g, and the row is named "not separable from <g>".
 - Desirable if lo > 0; undesirable if hi < 0; otherwise no row (named "undecided").
 - At least 5 shown and 5 not-shown kept units of h, else no row (named "too few").
@@ -117,6 +133,10 @@ Required:
 **Co-exposure fixture** (the trap moved from selection to co-exposure). The content-less skill is co-shown with the real hint in 90 %
 of actions, and it varies alone only through ε. Required: the content-less skill gets no desirable row; either undecided or "not
 separable". The real hint is still desirable.
+
+**Easy-action fixture** (draft 3). A content-less hint is offered only on easy actions (base success 95 %, against 70 % elsewhere),
+with the coins as in production. Required: it gets no desirable row. Without γ it would get one, and the fixture checks that too: the
+same estimator without γ must label it desirable in the fixture. Otherwise the fixture does not test what it claims.
 
 **Null fixture (multiplicity).** 200 hints with no effect, exposure as in production (ε 0.1, hold-back 0.05, four places), fixed seed
 20261205.
