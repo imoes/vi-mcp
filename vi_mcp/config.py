@@ -17,7 +17,8 @@ Path: $VI_MCP_CONFIG or ~/.config/vi-mcp/config.json. Content:
     "search_anchor_share": 0.0,                            with ab: the share of conversations that get it (0.72.0; at most 0.5)
     "router_infra_exclusion": "on",                        model-provider failures in router labels: on = classified and counted, the classes in router_infra_classes left out; off = as before 0.74.0
     "router_infra_classes": ["quota", "method"],           the provider classes left out of the router's training labels (0.74.0; quota, method, server, timeout, connection — the user's decision 01.12.2026: quota and method)
-    "inventory_rules": "off",                              the inventory rule path beside vi_recall (Z13 stage A; off | shadow — shadow runs and logs it, the caller's answer stays the same)
+    "inventory_rules": "off",                              the inventory rule path in vi_recall (Z13; off | shadow — runs beside and logs it, the caller's answer stays the same | auto — stage C: a structural question gets the rule answer first, needs inventory_model)
+    "inventory_model": null,                               with auto: {"url": ".../v1/chat/completions", "token": "", "model": "", "expect": "<the model id /v1/models must report>"} — the tested model, pinned
     "inventory_rules_daily_max": 50,                       with shadow: at most this many model calls per UTC day and server (Z13 stage A)
     "inventory_rules_share": 1.0,                          with shadow: the share of candidate questions that are run while under the cap (Z13 stage A)
     "logic_path": "off",                                   vi_machine ask.inventory: question → goal atom → facts → clingo → answer with its derivation (off | on; off until the Z13 gate)
@@ -180,7 +181,8 @@ class Config:
     search_anchor_share: float = 0.0  # 0.72.0: with ab, the share of conversations that get it (anchor.SHARE)
     router_infra_exclusion: str = "on"  # 0.74.0: infra_labels.MODE — on | off
     router_infra_classes: tuple = ("quota", "method")  # 0.74.0: infra_labels.EXCLUDE — left out of the router's training labels
-    inventory_rules: str = "off"  # Z13 stage A: inventory_shadow.MODE — off | shadow
+    inventory_rules: str = "off"  # Z13: off | shadow (inventory_shadow.MODE) | auto (stage C, inventory_auto.MODE)
+    inventory_model: dict | None = None  # Z13 stage C: inventory_auto.MODEL {url, token, model, expect}
     inventory_rules_daily_max: int = 50  # Z13 stage A: inventory_shadow.DAILY_MAX — model calls per UTC day and server
     inventory_rules_share: float = 1.0  # Z13 stage A: inventory_shadow.SHARE — share of candidates run while under the cap
     logic_path: str = "off"  # VI logic path: machine ask.inventory (inventory_logic.MODE) — off | on
@@ -271,7 +273,11 @@ def load(p: Path | None = None) -> Config:
     classes = raw.get("router_infra_classes", ["quota", "method"])  # missing: the decided default; [] leaves nothing out
     k.router_infra_classes = tuple(c for c in (classes if isinstance(classes, list) else []) if c in _infra)  # unknown names are dropped
     # Z13 stage A: shadow only when it is asked for by name; an unknown value is off, never on by accident
-    k.inventory_rules = "shadow" if str(raw.get("inventory_rules", "off")).strip().lower() == "shadow" else "off"
+    ir = str(raw.get("inventory_rules", "off")).strip().lower()
+    k.inventory_rules = ir if ir in ("shadow", "auto") else "off"
+    im = raw.get("inventory_model")  # Z13 stage C: the pinned model of the rule path; a malformed value is None (auto then never answers)
+    k.inventory_model = ({"url": str(im["url"]), "token": str(im.get("token") or ""), "model": str(im.get("model") or ""),
+                          "expect": str(im.get("expect") or "")} if isinstance(im, dict) and im.get("url") else None)
     try:
         k.inventory_rules_daily_max = max(0, int(raw.get("inventory_rules_daily_max", 50)))
     except (TypeError, ValueError):

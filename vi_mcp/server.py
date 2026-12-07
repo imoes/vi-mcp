@@ -512,9 +512,12 @@ def build(k: config.Config) -> list[Server]:
     from . import infra_labels
     infra_labels.MODE, infra_labels.EXCLUDE = k.router_infra_exclusion, k.router_infra_classes  # 0.74.0
     from . import inventory_shadow  # Z13 stage A: the inventory rule path beside vi_recall, only logged
-    inventory_shadow.MODE, inventory_shadow.DAILY_MAX, inventory_shadow.SHARE = (k.inventory_rules, k.inventory_rules_daily_max,
-                                                                                 k.inventory_rules_share)
+    inventory_shadow.MODE, inventory_shadow.DAILY_MAX, inventory_shadow.SHARE = ("shadow" if k.inventory_rules == "shadow" else "off",
+                                                                                 k.inventory_rules_daily_max, k.inventory_rules_share)
     log(inventory_shadow.line().strip())
+    from . import inventory_auto  # Z13 stage C: the rule answer first, only with the pinned model (the check runs now, named in the line)
+    inventory_auto.MODE, inventory_auto.MODEL = ("auto" if k.inventory_rules == "auto" else "off"), k.inventory_model
+    log(inventory_auto.head())
     from . import inventory_logic  # VI logic path: vi_machine ask.inventory, off until the Z13 gate
     inventory_logic.MODE, inventory_logic.TRANSLATOR = k.logic_path, k.logic_translator
     log(inventory_logic.line().strip())

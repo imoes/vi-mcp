@@ -1076,14 +1076,21 @@ def search(args: dict, only: str | None, first: str | None) -> tuple[list, str, 
 def _recall(args: dict, instance: str, only: str | None, first: str | None) -> str:
     """vi_recall (its own function since 0.61.0, so the index restriction can wrap it): search, then log, reinforce and answer.
     Z13 stage A: with config inventory_rules = shadow, the inventory rule path runs after the answer is formed, beside it, and is only
-    logged (inventory_shadow) — the answer returned is the one formed before; with off it is not entered at all."""
-    from . import inventory_shadow
-    if inventory_shadow.MODE == "off":
+    logged (inventory_shadow) — the answer returned is the one formed before; with off it is not entered at all.
+    Z13 stage C: with auto, a candidate question gets the rule answer (inventory_auto) before the same hits; any other state of a
+    candidate adds one line naming it; a question that is no candidate gets the hits unchanged."""
+    from . import inventory_auto, inventory_shadow
+    if inventory_shadow.MODE == "off" and inventory_auto.MODE != "auto":
         return _recall_answer(args, instance, only, first, None)
     trace: dict = {}
     answer = _recall_answer(args, instance, only, first, trace)
     if trace.get("sid"):  # only a logged search (reinforce not false) has a search_log row to belong to
-        inventory_shadow.observe(trace["question"], trace["hits"], trace["sid"], instance)
+        if inventory_auto.MODE == "auto":  # Z13 stage C: the rule answer first, then the hits; any other state: one line, then the hits
+            r = inventory_auto.answer(trace["question"], trace["sid"], instance)
+            if r is not None:
+                return r["block"] + "\n\n" + answer
+        else:
+            inventory_shadow.observe(trace["question"], trace["hits"], trace["sid"], instance)
     return answer
 
 

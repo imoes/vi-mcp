@@ -423,6 +423,8 @@ def report(days: float = 7) -> str:
     z.append(anchor.line())
     from . import inventory_shadow  # Z13 stage A: candidates, model calls, the cap and the named states of the shadow
     z.append(inventory_shadow.line(days))
+    from . import inventory_auto  # Z13 stage C: the pin, the auto states, model calls and latency
+    z.append(inventory_auto.line(days))
     from . import inventory_logic  # VI logic path: the switch, the translator and its states per day (no_template_match: the parser's limit)
     z.append(inventory_logic.line(days))
     from . import infra_labels, learning  # 0.74.0: provider failures in the router's last training — counted, excluded only after the arm check

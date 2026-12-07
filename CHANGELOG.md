@@ -3,6 +3,58 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
+## 0.81.0 — unreleased — Z13 stage C: structural inventory questions get the rule answer first (exactly the state that passed Z13-6)
+
+### What is new
+
+- **`inventory_rules = auto`** (Z13 stage C; `inventory_auto.py`). A `vi_recall` that passes the stage-A intent check (a type cue
+  and a host or image the asker's inventory knows) gets the rule answer first: how the rules read the question, the answer, the
+  pages it rests on and the coverage. The same hits follow, unchanged. Off by default; switching it on is the user's decision.
+  - **Only the passed state** (the user's decision of 07.12.2026, "Genau den geprüften Code einschalten"):
+    - the logic files are byte-identical to the tested logic tree 3de7a36b (inventory_rules 6fd3a847…, inventory_facts 43164da9…,
+      inventory_shadow d3c6b3fe…, rules/inventory.lp 5930a3f4…, clingo_object/notation.py 6f60c682…);
+    - the translator LVc (`inventory_lvc.py`) is a byte copy of the research runner (sha256 32d9dba3…), piece by piece, with the
+      sha256 of each piece pinned in `tests/test_inventory_lvc.py`. The run's two hashes are reproduced with its own json.dumps:
+      sentences_sha256 d91bd7d1… and lvc_sha256 04fa92a8….
+  - **Its own model, pinned:** config `inventory_model` {url, token, model, expect}. Before any model call the endpoint's
+    `/v1/models` must report the id in `expect`; otherwise the state is `not_pinned` and the search answers alone. The start-up
+    line and `vi_stats` E name the check and the llama.cpp build.
+  - **Fallback:** every state other than `answered` adds one line naming it, then the unchanged hits. No named state is an answer.
+    - These states are not_pinned, skipped_cap, grammar_off, model_error, no_final, goal_none, check_different, incomplete, both,
+      unknown_entity, ambiguous_entity and invalid.
+    - A round answered without the grammar is outside the passed state (`grammar_off`).
+    - A measurement (`reinforce=false`) never enters the rule path.
+  - **Cost:** the stage-A daily cap on model calls (`inventory_rules_daily_max`), shared with the shadow; `vi_stats` E counts the
+    auto states, the model calls, the days at the cap and the model-call latency.
+
+### Evidence
+
+- **The gate (RESULT_Z13_6, research branch z13 933c152c, recounted by the coordinator):** 4 wrong goals of 599 questions,
+  one-sided 95 % Clopper–Pearson upper bound 1.52 % ≤ 2 %; coverage 218 of 403 answerable (0.54). The gate ran on a frozen
+  inventory copy, with the 35B model behind the pinned endpoint.
+- **Replay of the gate's 599 recorded model replies through the shipped code** (local, internal data, not in the repository):
+  - through `inventory_lvc`: every round's atom and error and every final are identical (599 of 599). The model calls are the
+    run's own: 629 goal calls, 292 check calls;
+  - through the whole `auto` flow, intent check included: 424 of 599 questions are candidates. 200 get a rule answer, and each of
+    the 200 equals the gate's end-to-end answer, state and text. The other 224 fall back: goal_none 180, check_different 44;
+  - a planted change (the contrast sentence off) changes 30 finals, so the replay sees a change.
+- `tests/test_inventory_lvc.py`, 21 tests. Four planted faults were each caught: the contrast sentence off, the check ignored,
+  ROUNDS 3 → 2, and the model check skipped.
+
+### What is still missing (named limits)
+
+- **Production facts are the live inventory pages the asker may see, not the gate's frozen copy.** The gate does not measure
+  them; the shadow records of stage C do (`vi_stats` E).
+- **The intent check filters more than the gate did.** Of the gate's 222 final goals, 22 are not candidates under it; they get the
+  plain search. All 4 wrong goals of the gate pass it, so among the 200 rule answers of the replay 4 are wrong (2.0 %).
+- **Known error classes ship unchanged:**
+  - the "/" left boundary of `inventory_rules.mentioned` (a bare image inside a path is offered; 3 of the 4 wrong goals);
+  - count_guests read as count_containers (1 of 4).
+  The boundary fix comes later as its own change with its own test.
+- **Not recorded by the gate:** the llama.cpp build; that it was b1-81ff0ca is a hypothesis. From now on the start-up line records it.
+- **Differs from the tested tree:** `vi_mcp/memory.py`, which has the 0.80.0 data hook of the feedback log; no line of the rule path
+  calls it.
+
 ## 0.80.0 — 2026-12-06 — feedback stored training-ready: randomized hint labels, the append-only feedback log, the teacher's grades
 
 ### What is new
