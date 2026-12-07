@@ -37,6 +37,10 @@ Linked from [README.md](README.md).
     run's own: 629 goal calls, 292 check calls;
   - through the whole `auto` flow, intent check included: 424 of 599 questions are candidates. 200 get a rule answer, and each of
     the 200 equals the gate's end-to-end answer, state and text. The other 224 fall back: goal_none 180, check_different 44;
+  - **per rule answer delivered — the rate a caller meets:** 4 wrong of 200 rule answers = 2.0 %, one-sided 95 % Clopper–Pearson
+    upper bound 4.52 % (scipy beta, recounted by the coordinator). This is within the plan's stage-C safety bar per answer
+    (PLAN_Z13_IN_VI §8a, ≤ 5 %) but not within the gate's 2 % bar read per answer. The gate's 1.52 % is per question, over all 599.
+    Coverage in the auto flow: 200 of 599 questions get a rule answer (the gate: 218 of 403 answerable exact);
   - a planted change (the contrast sentence off) changes 30 finals, so the replay sees a change.
 - `tests/test_inventory_lvc.py`, 21 tests. Four planted faults were each caught: the contrast sentence off, the check ignored,
   ROUNDS 3 → 2, and the model check skipped.
