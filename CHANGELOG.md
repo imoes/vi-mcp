@@ -3,7 +3,7 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
-## 0.81.0 — unreleased — Z13 stage C: structural inventory questions get the rule answer first (exactly the state that passed Z13-6)
+## 0.81.0 — 2026-12-07 — Z13 stage C: structural inventory questions get the rule answer first (exactly the state that passed Z13-6)
 
 ### What is new
 
