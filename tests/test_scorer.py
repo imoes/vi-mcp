@@ -66,7 +66,7 @@ def test_scorer_in_sleep_rebooks_and_labels(gd, monkeypatch):
     # 0.49.0: a shell hint needs more in common than the tool — here the program
     k = g.new_object("insight", "Hinweis zu uptime hier", ["tool:Bash", "topic:uptime"], {"source": "x"}, reason="T", instance="b")
     s = session.begin("a", "t")
-    bandit._reason.update(zeit=time.time(), je={"Bash": 0.8}, alle=0.8)
+    bandit._reason.update(zeit=time.time(), je={"Bash": 0.8}, alle=0.8, je_instanz={})  # all three: a rate per instance left by an earlier test would win
     ids = [action(s, "Bash", True, command="uptime") for _ in range(2)]
     assert bandit.counter(g.load(k.id)) == (0.4, 0)  # two successes at 80 % base rate: 0.2 advantage each
     s.signals.append({"zeit": g.now(), "art": "korrektur"})

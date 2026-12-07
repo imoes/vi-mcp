@@ -14,6 +14,8 @@ Router ranking (exhaustive, named in `zugriff.router`):
 """
 from __future__ import annotations
 
+import math
+
 import json
 import random
 import time
@@ -126,20 +128,23 @@ def counters_from(observations, rates) -> dict[str, list]:
     """The hint counters [yes, no, shown, succeeded, expected] from rated actions and base rates — one definition for recompute and the
     feedback log's export."""
     per_tool_rate, all_, per_inst = rates
-    sum_total: dict[str, list] = defaultdict(lambda: [0.0, 0.0, 0, 0, 0.0])  # yes, no, shown, succeeded, expected
+    # 0.81.0: the float sums with math.fsum (exactly rounded, so independent of the order the rows arrive in). A plain running sum
+    # depended on it: the experiences and the feedback log deliver the same actions in different orders, and on PostgreSQL a sum came
+    # out 21.1313 against 21.1312 after round(…, 4) (tests/test_feedback_log.py equivalence, 07.12.2026).
+    terms: dict[str, list] = defaultdict(lambda: [[], [], 0, 0, []])  # yes terms, no terms, shown, succeeded, expected terms
     for inst, tool, _ok, shown_flag, per in observations:
         p = _rate(per_tool_rate, all_, per_inst, tool, inst)
         for h in shown_flag:
-            z = sum_total[h]
+            z = terms[h]
             y, w = per[h]  # 0.55.0: the hint's own label and its weight (direct feedback counts twice)
             if y:
-                z[0] += w * (1 - p)
+                z[0].append(w * (1 - p))
             else:
-                z[1] += w * p
+                z[1].append(w * p)
             z[2] += 1
             z[3] += y
-            z[4] += p
-    return dict(sum_total)
+            z[4].append(p)
+    return {h: [math.fsum(z[0]), math.fsum(z[1]), z[2], z[3], math.fsum(z[4])] for h, z in terms.items()}
 
 
 def useful_value(z: list) -> dict:

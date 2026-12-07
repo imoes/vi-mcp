@@ -44,6 +44,16 @@ Linked from [README.md](README.md).
   - a planted change (the contrast sentence off) changes 30 finals, so the replay sees a change.
 - `tests/test_inventory_lvc.py`, 21 tests. Four planted faults were each caught: the contrast sentence off, the check ignored,
   ROUNDS 3 → 2, and the model check skipped.
+- Full suite on 07.12.2026: SQLite 1705 passed, 8 skipped, 1 xfailed; PostgreSQL 1702 passed, 11 skipped, 1 xfailed; 0 failed.
+
+### What was fixed
+
+- **The hint counters no longer depend on the order of the rows** (`bandit.counters_from`, math.fsum). With a running sum, the
+  experiences and the feedback log could round a counter differently in the fourth decimal: on PostgreSQL 21.1313 against 21.1312
+  (`tests/test_feedback_log.py` equivalence, failed once on 07.12.2026). fsum is exactly rounded, so both give the same number.
+  Verified: the equivalence test on PostgreSQL passed 3 of 3 runs after the change.
+- A test fix: `tests/test_scorer.py` now resets the per-instance base rate too. Run right after `test_feedback_log.py`, a rate left
+  by that test won (0.481 instead of 0.4); this happened with and without the change above.
 
 ### What is still missing (named limits)
 
