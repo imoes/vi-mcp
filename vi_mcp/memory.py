@@ -245,6 +245,7 @@ def open_db(fpath: Path | str) -> None:
     try:
         con.execute("CREATE VIRTUAL TABLE IF NOT EXISTS object_fts USING fts5(id UNINDEXED, text)")
         fts = True
+        _fts_map_open(con)
     except sqlite3.OperationalError as exc:
         fts = False
         log(f"FTS5 not available ({exc}) — full text via LIKE")
@@ -712,9 +713,8 @@ def save(o: MemoryObject, *, commit: bool = True) -> MemoryObject:
         db().execute("DELETE FROM tag WHERE object_id = ?", (o.id,))
         db().executemany("INSERT OR IGNORE INTO tag (object_id, tag) VALUES (?, ?)", [(o.id, t) for t in tags])
         if fts:
-            db().execute("DELETE FROM object_fts WHERE id = ?", (o.id,))
-            db().execute("INSERT INTO object_fts (id, text) VALUES (?, ?)", (o.id, (o.text + "\n" + str(o.data.get("content") or "")
-                                                                                + "".join("\n" + r.get("term", "") for r in o.data.get("regions") or []))[:300000]))
+            _fts_write(o.id, (o.text + "\n" + str(o.data.get("content") or "")
+                              + "".join("\n" + r.get("term", "") for r in o.data.get("regions") or []))[:300000])
         if DATA_HOOK is not None and o.kind in _HOOK_KINDS:
             o.hashtags = tags
             _hook(o.id, o.kind, json.loads(old_row[0] or "{}") if old_row else None, o.data, o)
@@ -762,9 +762,68 @@ def delete(oids: list[str]) -> int:
             db().execute("DELETE FROM tag WHERE object_id = ?", (a,))
             db().execute("DELETE FROM edge WHERE a = ? OR b = ?", (a, a))
             if fts:
-                db().execute("DELETE FROM object_fts WHERE id = ?", (a,))
+                _fts_delete(a)
         db().commit()
     return len(oids)
+
+
+# ---- full text: the row of an object (0.81.1) ---------------------------------------------------------------------------------------
+# object_fts keeps the object id in an UNINDEXED column, so `DELETE FROM object_fts WHERE id = ?` read the whole table — on every save:
+# 0.256 s on a copy of production with 371,998 rows, against 0.0001 s by rowid (07.12.2026). object_fts_row (SQLite only) remembers each
+# object's FTS rowid. A row is deleted by rowid only after that row's id is checked; anything else falls back to the delete by id, so a
+# wrong or missing entry (a downgrade writes without it) costs time, never a wrong or leftover text row.
+_fts_mapped = False
+
+
+def _fts_map_open(con) -> None:
+    """Open: every FTS row is mapped to its object, checked row by row (not by counts: an older release that deletes one object and
+    stores another reuses the freed highest rowid, so count and maximum stay the same), or the map is rebuilt from the FTS table. FTS5
+    keeps rowids in an INTEGER PRIMARY KEY, so VACUUM does not renumber them; a restored backup carries both tables. ~0.6 s for 372,000
+    rows on a copy of production."""
+    global _fts_mapped
+    _fts_mapped = False
+    if not isinstance(con, sqlite3.Connection):
+        return
+    con.execute("CREATE TABLE IF NOT EXISTS object_fts_row (id TEXT PRIMARY KEY, fts_rowid INTEGER NOT NULL)")
+    con.execute("CREATE INDEX IF NOT EXISTS object_fts_row_rowid ON object_fts_row(fts_rowid)")
+    have = con.execute("SELECT COUNT(*) FROM object_fts").fetchone()
+    known = con.execute("SELECT COUNT(*) FROM object_fts_row").fetchone()
+    right = con.execute("SELECT COUNT(*) FROM object_fts_row r JOIN object_fts f ON f.rowid = r.fts_rowid WHERE f.id = r.id").fetchone()
+    if not have[0] == known[0] == right[0]:
+        con.execute("DELETE FROM object_fts_row")
+        con.execute("INSERT OR REPLACE INTO object_fts_row (id, fts_rowid) SELECT id, MAX(rowid) FROM object_fts GROUP BY id")
+        n = con.execute("SELECT COUNT(*) FROM object_fts_row").fetchone()[0]
+        if n != have[0]:  # two rows of one object: only the newest is its text
+            con.execute("DELETE FROM object_fts WHERE rowid NOT IN (SELECT fts_rowid FROM object_fts_row)")
+            log(f"full text: {have[0] - n} leftover row(s) removed")
+        log(f"full text: rows of {n} objects mapped (0.81.1)")
+    _fts_mapped = True
+
+
+def _fts_delete(oid: str) -> None:
+    """Caller holds the lock."""
+    if not _fts_mapped:
+        db().execute("DELETE FROM object_fts WHERE id = ?", (oid,))
+        return
+    r = db().execute("SELECT fts_rowid FROM object_fts_row WHERE id = ?", (oid,)).fetchone()
+    if r is None:
+        return  # complete since open (_fts_map_open): no row of this object
+    at = db().execute("SELECT id FROM object_fts WHERE rowid = ?", (r[0],)).fetchone()
+    if at is not None and at[0] == oid:
+        db().execute("DELETE FROM object_fts WHERE rowid = ?", (r[0],))
+    else:
+        db().execute("DELETE FROM object_fts WHERE id = ?", (oid,))
+    db().execute("DELETE FROM object_fts_row WHERE id = ?", (oid,))
+
+
+def _fts_write(oid: str, text: str) -> None:
+    """Caller holds the lock."""
+    _fts_delete(oid)
+    if not _fts_mapped:
+        db().execute("INSERT INTO object_fts (id, text) VALUES (?, ?)", (oid, text))
+        return
+    cur = db().execute("INSERT INTO object_fts (id, text) VALUES (?, ?)", (oid, text))
+    db().execute("INSERT OR REPLACE INTO object_fts_row (id, fts_rowid) VALUES (?, ?)", (oid, cur.lastrowid))
 
 
 #: 0.61.0: the index new objects of this context land in when none is given (set per session from its project, see session.on_behalf)

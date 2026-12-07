@@ -3,6 +3,34 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
+## 0.81.1 — 2026-12-07 — documentation imports and every save without reading whole tables
+
+### What was fixed
+
+- **A documentation import read the whole object table twice per page, under the global lock.** The import slowed as the memory grew
+  and slowed every other call meanwhile.
+  - Measured on a copy of production (372,203 objects, 172,524 of them Stack Exchange pages): **1.66 s per page before, 0.002 s
+    after** (20 updated pages, the same 35 links found). `vi_doc_sync` state: 9.8 s before, 1.0 s after.
+  - `_link` looked for pages linking to the new one with LIKE over every object's content; `_old_shape` started at all 172,000
+    objects of the source. Now the tables doc_page and doc_link answer that, and the old-shape lookup starts at the page's few objects.
+  - `state` no longer loads every page with its content to report the hashes.
+  - The tables are built once at the first start, in a thread and in chunks (12.8 s for 188,347 pages on the copy). Until then
+    `vi_doc_sync` refuses with the progress ("the doc index is being built (N of M …)"); nothing is imported the slow way.
+  - A test traces the statements an import really runs and fails if one reads the object table row by row.
+
+- **Every save of an object read the whole full-text table.** The full-text row of an object was deleted by its id, which that table
+  does not index: **0.256 s per save on the copy, 0.0001 s now** (371,998 rows). This applied to every save, not only to imports: each
+  learned insight, each reported action, each sleep step.
+  - The table object_fts_row maps an object to its full-text row (SQLite). A row is deleted by that number only after its id is
+    checked; a wrong or missing entry falls back to the delete by id. At each start the map is compared with the full-text table and
+    rebuilt if they differ, e.g. after a downgrade (0.4 s on the copy).
+  - PostgreSQL is unchanged; its full-text table is an ordinary table.
+
+### What is still missing
+
+- The production times are not measured yet: the copy ran on another machine with the database file cached in memory.
+- `memory.delete` still looks up edges by their second end without an index; deleting objects is rare.
+
 ## 0.81.0 — 2026-12-07 — Z13 stage C: structural inventory questions get the rule answer first (exactly the state that passed Z13-6)
 
 ### What is new

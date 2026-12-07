@@ -586,6 +586,8 @@ def main() -> None:
     srvs = build(k)
     main_loop.launch()
     on_demand.launch()
+    from . import doc_import  # 0.81.1: the import's index tables, built once for the pages already held
+    doc_import.launch()
     for s in srvs[1:]:
         threading.Thread(target=s.serve_forever, name=f"http-{s.server_address if isinstance(s.server_address, str) else s.server_address[0]}", daemon=True).start()
 

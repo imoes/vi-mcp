@@ -1,5 +1,6 @@
 """0.69.0: the documentation import access — vi_doc_sync (server) and `vi-mcp docs import` (client)."""
 import json
+import re
 
 import pytest
 
@@ -149,6 +150,9 @@ def test_topics_come_from_the_title_without_filler_words_and_old_tagging_is_redo
     o.data["doc_import"]["tagger"] = 1
     o.hashtags = sorted(set(o.hashtags) | {"topic:for"})
     g.save(o)
+    with g.lock:  # 0.81.1: what the import index holds, as the older import version wrote it (state reads the index, not the content)
+        g.db().execute("UPDATE doc_page SET tagger = 1 WHERE object_id = ?", (o.id,))
+        g.db().commit()
     assert _call("vi_doc_sync", {"action": "state", "source": "wiki"})["pages"]["31"] is None
     r = _call("vi_doc_sync", {"action": "sync", "source": "wiki", "pages": [p]})
     assert r["updated"] == 1 and "topic:for" not in g.load(o.id).hashtags
@@ -201,3 +205,112 @@ def test_an_import_into_an_external_index_starts_no_training(gd):
     assert on_demand.progress["angestossen"] == before
     _call("vi_doc_sync", {"action": "sync", "source": "wiki", "pages": [_page("p2", title="A normal page")]})  # a normal index still nudges
     assert on_demand.progress["angestossen"] == before + 1
+
+
+# ---- 0.81.1: the index tables ---------------------------------------------------------------------------------------------------------
+
+def _fill_without_index(n=40):
+    """Pages held before the index existed: objects as an older release wrote them, with no doc_page/doc_link rows."""
+    for i in range(n):
+        oid = doc_import.object_id("wiki", str(i), 1)
+        g.new_object("insight", f"wiki page {i} of many pages here", ["source_kind:wiki", f"page:{i}"],
+                     {"source": "t", "content": "x" * 200, "doc_import": {
+                         "source": "wiki", "page_id": str(i), "part": 1, "parts": 1, "page_sha256": f"sha{i}",
+                         "tagger": doc_import.TAGGER_VERSION, "links": [str((i + 1) % n)]}}, instance="a", oid=oid, link=False)
+    doc_import._tables()
+    with g.lock:
+        for t in ("doc_page", "doc_link", "doc_index_state"):
+            g.db().execute(f"DELETE FROM {t}")
+        g.db().commit()
+
+
+def test_the_index_is_built_once_for_pages_already_held(gd, monkeypatch):
+    _fill_without_index()
+    assert not doc_import._built()
+    r = doc_import.build_index(pause=0)
+    assert r["pages"] == 40 and doc_import._built()
+    assert doc_import.build_index(pause=0)["objects"] == 0  # a second run finds nothing to do
+    st = doc_import.server_state("wiki")
+    assert st["objects"] == 40 and st["pages"]["7"] == "sha7"
+    with g.reading() as con:
+        assert con.execute("SELECT object_id FROM doc_link WHERE source = 'wiki' AND target = '1'").fetchall() == [
+            (doc_import.object_id("wiki", "0", 1),)]
+
+
+def test_state_and_links_do_not_read_every_objects_content(gd, monkeypatch):
+    """The queries the import really runs per page must use an index: 0.81.0 read the whole object table per imported page (0.68 s +
+    0.67 s on a copy of 372,203 objects, 07.12.2026). Every SELECT traced during a sync and a state is EXPLAINed: a SCAN of the object
+    table is a regression."""
+    import contextlib
+    import sqlite3
+    if not isinstance(g.db(), sqlite3.Connection):
+        pytest.skip("the plan check is SQLite's")
+    _fill_without_index(5)
+    doc_import.build_index(pause=0)
+
+    @contextlib.contextmanager
+    def reading():  # the writing connection, so the trace sees the reads too
+        with g.lock:
+            yield g.db()
+    monkeypatch.setattr(g, "reading", reading)
+    sqls = []
+    g.db().set_trace_callback(sqls.append)
+    try:
+        _call("vi_doc_sync", {"action": "sync", "source": "wiki", "pages": [{**_page("n1"), "links": ["2", "3"]}, _page("2")],
+                              "removed": ["4"]})
+        _call("vi_doc_sync", {"action": "state", "source": "wiki"})
+    finally:
+        g.db().set_trace_callback(None)
+    scanned = []
+    for q in {x.strip() for x in sqls if x.strip().upper().startswith("SELECT") and "object" in x}:
+        try:
+            plan = " | ".join(r[3] for r in g.db().execute("EXPLAIN QUERY PLAN " + q).fetchall())
+        except sqlite3.OperationalError:
+            continue  # a traced statement with parts the trace cut (none of the import's own)
+        if re.search(r"\bSCAN (object|o|x|p)\b", plan):
+            scanned.append((q[:120], plan))
+    assert not scanned, scanned
+    assert any("doc_link" in q for q in sqls) and any("doc_page" in q for q in sqls)
+    old_shape = [q for q in sqls if "NOT IN ('archived', 'merged'" in q]
+    assert old_shape  # driven by the page's few objects, not by the source's 172,000 (a join on both tags started there)
+    for q in old_shape:
+        first = g.db().execute("EXPLAIN QUERY PLAN " + q).fetchall()[0][3]
+        assert first.startswith("SEARCH o "), first
+
+
+def test_links_to_a_page_come_from_the_index_and_skip_archived_pages(gd):
+    _call("vi_doc_sync", {"action": "sync", "source": "wiki", "pages": [
+        {**_page("a1"), "links": ["b1"]}, {**_page("c1"), "links": ["b1"]}]})
+    with g.reading() as con:
+        assert sorted(r[0] for r in con.execute("SELECT object_id FROM doc_link WHERE source = 'wiki' AND target = 'b1'")) == sorted(
+            [doc_import.object_id("wiki", "a1", 1), doc_import.object_id("wiki", "c1", 1)])
+    _call("vi_doc_sync", {"action": "sync", "source": "wiki", "pages": [], "removed": ["c1"]})
+    r = _call("vi_doc_sync", {"action": "sync", "source": "wiki", "pages": [_page("b1")]})
+    b = g.load(doc_import.object_id("wiki", "b1", 1))
+    a1 = doc_import.object_id("wiki", "a1", 1)
+    with g.reading() as con:
+        edges = {tuple(sorted(r)) for r in con.execute("SELECT a, b FROM edge WHERE reason LIKE 'doc link%'").fetchall()}
+    assert r["links"] == 1 and tuple(sorted((a1, b.id))) in edges  # from a1 (active); c1 was removed, so no edge from it
+    assert tuple(sorted((doc_import.object_id("wiki", "c1", 1), b.id))) not in edges
+    # an updated page's links replace the old ones
+    _call("vi_doc_sync", {"action": "sync", "source": "wiki", "pages": [{**_page("a1", body="new text of the page here"), "links": ["z9"]}]})
+    with g.reading() as con:
+        assert con.execute("SELECT COUNT(*) FROM doc_link WHERE object_id = ? AND target = 'b1'", (doc_import.object_id("wiki", "a1", 1),)).fetchone()[0] == 0
+
+
+def test_while_the_index_is_built_the_sync_refuses_with_the_progress(gd, monkeypatch):
+    _fill_without_index(3)
+
+    class Alive:
+        def is_alive(self):
+            return True
+    monkeypatch.setitem(doc_import._build, "thread", Alive())
+    monkeypatch.setitem(doc_import._build, "done", 1)
+    monkeypatch.setitem(doc_import._build, "total", 3)
+    with pytest.raises(ValueError, match="being built \\(1 of 3"):
+        doc_import.server_sync("wiki", [], [], "a")
+    monkeypatch.setitem(doc_import._build, "thread", None)
+    monkeypatch.setitem(doc_import._build, "state", "failed")
+    monkeypatch.setitem(doc_import._build, "error", "OperationalError: disk full")
+    with pytest.raises(ValueError, match="could not be built: OperationalError"):
+        doc_import.server_state("wiki")

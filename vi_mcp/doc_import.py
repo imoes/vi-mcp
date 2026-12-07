@@ -24,6 +24,13 @@ What the import access does:
 - Vectors are not computed in the call: the on-demand catch-up (rounds of at most on_demand.VECTOR_MAX_S) and sleep step 7 add them in
   the background, not inside the import call.
 
+Index tables (0.81.1): doc_page (object, source, page id, part, page hash, tagger) and doc_link (source, linked page id, object) — which
+page an object holds and which pages it links, so the per-page work asks an index instead of reading every object's content. Before,
+each imported page read the whole object table twice under the global lock (`_link` with LIKE over the content, `_old_shape` starting
+at the source's 172,000 objects): 0.68 s + 0.67 s per page on a copy of production of 372,203 objects (07.12.2026). The tables are
+built once for the pages already held, in a thread at the server start (`launch`), in chunks; until then vi_doc_sync refuses with the
+progress. Without a running server (tests, a library call) the first call builds them itself.
+
 The client side (`vi-mcp docs import FILE.jsonl --source S …`) reads one page per JSON line, asks the server what it holds (state), sends
 changed pages in batches and, with --prune, the pages the source no longer has. Guide for people and AIs: docs/IMPORT.md.
 """
@@ -32,6 +39,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import threading
 import time
 from pathlib import Path
 
@@ -111,21 +119,27 @@ def _old_shape(source: str, page_id: str, old_source_kind: str | None = None) ->
     imported together as stibodx, now the sources cue-docs and dcx-docs)."""
     with g.lock:
         ids = [r[0] for r in g.db().execute(
-            "SELECT o.id FROM object o JOIN tag a ON a.object_id = o.id AND a.tag = ? JOIN tag b ON b.object_id = o.id AND b.tag = ? "
-            "WHERE o.mode NOT IN ('archived', 'merged', 'refuted', 'withdrawn') AND o.data NOT LIKE ?",
-            (f"source_kind:{slug(old_source_kind or source)}", page_tag(page_id), '%"doc_import": {%')).fetchall()]
+            # 0.81.1: from the page tag (a few objects), the source checked per object — a join on both tags may start at the source's
+            # objects (172,000 for Stack Exchange) and read the content of each
+            "SELECT o.id FROM object o WHERE o.id IN (SELECT object_id FROM tag WHERE tag = ?) "
+            "AND EXISTS (SELECT 1 FROM tag b WHERE b.object_id = o.id AND b.tag = ?) "
+            "AND o.mode NOT IN ('archived', 'merged', 'refuted', 'withdrawn') AND o.data NOT LIKE ?",
+            (page_tag(page_id), f"source_kind:{slug(old_source_kind or source)}", '%"doc_import": {%')).fetchall()]
     return [o for o in g.load_many(ids).values() if o.kind in SUPERSEDABLE]
 
 
 def server_state(source: str) -> dict:
     """{pages: {page_id: content sha256 of the whole page}, objects, index} of what the memory holds of this source."""
+    _ensure_index()
     pages, n, idx = {}, 0, set()
-    for o in _doc_objects(source):
-        d = o.data["doc_import"]
+    with g.reading() as con:  # 0.81.1: from doc_page — before, every object of the source was loaded with its whole content
+        rows = con.execute("SELECT p.page_id, p.page_sha256, p.tagger, o.idx FROM doc_page p JOIN object o ON o.id = p.object_id "
+                           "WHERE p.source = ? AND o.mode != 'archived'", (source,)).fetchall()
+    for pid, sha, tagger, i in rows:
         # 0.69.1: a page tagged by an older import version reports no hash, so the client sends it again and it is re-tagged
-        pages[d["page_id"]] = d.get("page_sha256") if d.get("tagger") == TAGGER_VERSION else None
+        pages[pid] = sha if tagger == TAGGER_VERSION else None
         n += 1
-        idx.add(o.idx)
+        idx.add(i)
     return {"source": source, "pages": pages, "objects": n, "indexes": sorted(i for i in idx if i)}
 
 
@@ -166,6 +180,7 @@ def server_sync(source: str, pages: list[dict], removed: list[str], instance: st
         raise ValueError("source: a short name, a-z 0-9 . _ - (e.g. confluence-it, cue-docs)")
     if knowledge_kind not in KNOWLEDGE_KINDS:
         raise ValueError(f"knowledge_kind must be one of {', '.join(KNOWLEDGE_KINDS)}")
+    _ensure_index()
     if len(pages) > PAGES_MAX:
         raise ValueError(f"at most {PAGES_MAX} pages per call ({len(pages)} given)")
     if sum(len(str(p.get("markdown") or "")) for p in pages) > BATCH_CHARS_MAX:
@@ -227,6 +242,7 @@ def server_sync(source: str, pages: list[dict], removed: list[str], instance: st
                 o.change(who, f"updated from {source} (version {page.get('version', '?')})", "doc import")
                 g.save(o)
                 out["updated"] += 1
+            _index_write([o])
             out["parts"] += len(parts) > 1
             out["with_host"] += bool(trig["host"])
             out["with_topic"] += bool(trig["topic"])
@@ -263,6 +279,131 @@ def server_sync(source: str, pages: list[dict], removed: list[str], instance: st
     return out
 
 
+# ---- the index tables (0.81.1) ------------------------------------------------------------------------------------------------
+
+INDEX_VERSION = "1"     # bump to rebuild
+BUILD_CHUNK = 500       # objects read per chunk (a read connection, outside the global lock)
+BUILD_PAUSE_S = 0.02    # between the chunks' short write transactions, so a running server keeps answering
+_build = {"thread": None, "done": 0, "total": 0, "state": "idle", "error": None}
+_build_lock = threading.Lock()
+
+
+def _tables() -> None:
+    with g.lock:
+        g.db().execute("CREATE TABLE IF NOT EXISTS doc_page (object_id TEXT PRIMARY KEY, source TEXT NOT NULL, page_id TEXT NOT NULL, "
+                       "part INTEGER NOT NULL, page_sha256 TEXT, tagger INTEGER)")
+        g.db().execute("CREATE INDEX IF NOT EXISTS doc_page_source ON doc_page(source, page_id)")
+        g.db().execute("CREATE TABLE IF NOT EXISTS doc_link (source TEXT NOT NULL, target TEXT NOT NULL, object_id TEXT NOT NULL, "
+                       "PRIMARY KEY (source, target, object_id))")
+        g.db().execute("CREATE INDEX IF NOT EXISTS doc_link_object ON doc_link(object_id)")
+        g.db().execute("CREATE TABLE IF NOT EXISTS doc_index_state (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+        g.db().commit()
+
+
+def _index_rows(oid: str, d: dict) -> tuple[tuple, list[tuple]] | None:
+    """(the doc_page row, the doc_link rows) of one object's data.doc_import, or None when it carries none."""
+    di = (d or {}).get("doc_import")
+    if not isinstance(di, dict) or not di.get("source") or not di.get("page_id"):
+        return None
+    src, links = str(di["source"]), [str(x) for x in (di.get("links") or []) if str(x)]
+    tagger = di.get("tagger")
+    return ((oid, src, str(di["page_id"]), int(di.get("part") or 1), di.get("page_sha256"),
+             int(tagger) if isinstance(tagger, int) else None), [(src, t, oid) for t in dict.fromkeys(links)])
+
+
+def _store(rows: list) -> None:
+    """Replace the rows of these objects (caller holds g.lock and commits)."""
+    db = g.db()
+    db.executemany("DELETE FROM doc_link WHERE object_id = ?", [(p[0],) for p, _l in rows])
+    db.executemany("INSERT OR REPLACE INTO doc_page (object_id, source, page_id, part, page_sha256, tagger) VALUES (?, ?, ?, ?, ?, ?)",
+                   [p for p, _l in rows])
+    db.executemany("INSERT OR IGNORE INTO doc_link (source, target, object_id) VALUES (?, ?, ?)", [x for _p, l in rows for x in l])
+
+
+def _index_write(objs: list) -> None:
+    rows = [r for r in (_index_rows(o.id, o.data) for o in objs) if r]
+    if rows:
+        with g.lock:
+            _store(rows)
+
+
+def _built() -> bool:
+    _tables()
+    with g.lock:
+        r = g.db().execute("SELECT value FROM doc_index_state WHERE key = 'built'").fetchone()
+    return r is not None and r[0] == INDEX_VERSION
+
+
+def build_index(pause: float = BUILD_PAUSE_S) -> dict:
+    """The rows of every page object the memory already holds, once (INDEX_VERSION). Read in chunks outside the global lock, written in
+    short transactions; a restart skips what is already there. Returns {"objects", "pages", "seconds"}."""
+    _tables()
+    t0 = time.monotonic()
+    with g.reading() as con:
+        have = {r[0] for r in con.execute("SELECT object_id FROM doc_page").fetchall()}
+        ids = [r[0] for r in con.execute("SELECT DISTINCT object_id FROM tag WHERE tag LIKE 'source_kind:%'").fetchall()]
+    ids = sorted(i for i in ids if i.split(":", 1)[-1].startswith("doc-") and i not in have)  # object_id(): every page object
+    with _build_lock:
+        _build.update(done=0, total=len(ids), state="building")
+    pages = 0
+    for i in range(0, len(ids), BUILD_CHUNK):
+        part = ids[i:i + BUILD_CHUNK]
+        with g.reading() as con:
+            got = con.execute(f"SELECT id, data FROM object WHERE id IN ({','.join('?' * len(part))})", part).fetchall()
+        rows = [r for r in (_index_rows(oid, json.loads(data or "{}")) for oid, data in got) if r]
+        with g.lock:
+            _store(rows)
+            g.db().commit()
+        pages += len(rows)
+        with _build_lock:
+            _build["done"] = i + len(part)
+        if pause:
+            time.sleep(pause)
+    with g.lock:
+        g.db().execute("INSERT OR REPLACE INTO doc_index_state (key, value) VALUES ('built', ?)", (INDEX_VERSION,))
+        g.db().commit()
+    with _build_lock:
+        _build["state"] = "built"
+    return {"objects": len(ids), "pages": pages, "seconds": round(time.monotonic() - t0, 1)}
+
+
+def launch() -> None:
+    """Server start: in a thread, the index rows missing for the pages held — all of them the first time (vi_doc_sync waits for that),
+    later only what an older release added without them. A page an older release changed keeps its old rows: after a downgrade and
+    an upgrade, DELETE FROM doc_index_state makes the next start build all rows again (CHANGELOG 0.81.1)."""
+    first = not _built()
+
+    def run_build():
+        from .log_output import log
+        if first:
+            log("doc index (0.81.1): building doc_page and doc_link for the pages held — vi_doc_sync waits")
+        try:
+            r = build_index()
+            if first or r["objects"]:
+                log(f"doc index: {'built' if first else 'completed'}, {r['pages']} page objects in {r['seconds']} s")
+        except Exception as e:  # noqa: BLE001 — named; vi_doc_sync refuses with it instead of running the slow way
+            with _build_lock:
+                _build.update(state="failed", error=f"{type(e).__name__}: {str(e)[:200]}")
+            log(f"doc index: failed — {_build['error']}")
+    with _build_lock:
+        _build.update(state="building" if first else "built", error=None)
+        _build["thread"] = threading.Thread(target=run_build, name="vi-doc-index", daemon=True)
+        _build["thread"].start()
+
+
+def _ensure_index() -> None:
+    """The index is there, or a named refusal while it is being built. Without a build thread (no server) it is built here."""
+    if _built():
+        return
+    with _build_lock:
+        st, done, total, err, th = _build["state"], _build["done"], _build["total"], _build["error"], _build["thread"]
+    if th is not None and th.is_alive():
+        raise ValueError(f"the doc index is being built ({done} of {total} page objects) — send this again in a minute")
+    if st == "failed":
+        raise ValueError(f"the doc index could not be built: {err} — the server log has it")
+    build_index(pause=0)
+
+
 def _index_exists(idx: str) -> bool:
     with g.lock:
         return g.db().execute("SELECT 1 FROM vi_index WHERE name = ?", (idx,)).fetchone() is not None
@@ -288,9 +429,9 @@ def _link(source: str, touched: list[tuple[str, g.MemoryObject]]) -> int:
             if t and t != o.id:
                 o.link(t, "doc link")
                 n += 1
-        with g.lock:  # pages already held that link to this one
-            rows = g.db().execute("SELECT id FROM object WHERE data LIKE ? AND data LIKE ? AND mode != 'archived' LIMIT ?",
-                                  ('%"doc_import": {%', f'%"{pid}"%', LINKS_MAX)).fetchall()
+        with g.lock:  # pages already held that link to this one — 0.81.1: from doc_link (before, LIKE over every object's content)
+            rows = g.db().execute("SELECT l.object_id FROM doc_link l JOIN object x ON x.id = l.object_id WHERE l.source = ? AND l.target = ? "
+                                  "AND x.mode != 'archived' ORDER BY l.object_id LIMIT ?", (source, pid, LINKS_MAX)).fetchall()
         for (oid,) in rows:
             src = g.load(oid)
             if src and src.id != o.id and pid in (src.data.get("doc_import") or {}).get("links", []) \
