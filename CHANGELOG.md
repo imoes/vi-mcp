@@ -41,6 +41,7 @@ All times below were measured on a copy of production (372,203 objects, 211,159 
   searches; the old code differs from itself in 29, because it also ranks by age.
 - Tests: the statements an import runs are traced, and one that reads the object table row by row fails the test. Others cover the
   full-text map after a downgrade, a damaged map entry, a failing start, and the background vocabulary. Ten planted faults were caught.
+- Full suite on the released code: SQLite 1722 passed, 8 skipped, 1 xfailed; PostgreSQL 1710 passed, 20 skipped, 1 xfailed; 0 failed.
 
 ### Going back
 
