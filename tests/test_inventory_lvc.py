@@ -5,6 +5,7 @@ import ast
 import hashlib
 import json
 import re
+import time
 from pathlib import Path
 
 import pytest
@@ -107,6 +108,8 @@ def test_grammar_and_parser_agree_on_every_sentence_of_the_fixture_offer():
 
 
 # ── the auto path through vi_recall ──────────────────────────────────────────────────────────────────────────────────────────────
+GOOD = [{"token": "x", "logprob": -0.2}, {"token": "y", "logprob": 0.0}]
+NAN = [{"token": "x", "logprob": None}, {"token": "y", "logprob": None}]
 SENTENCE = {  # question → the goal the test model restates it as (None = "none of these")
     "How many guests does node1 list?": ("count_guests", "node1", None),
     "How many guests does ghost list?": ("count_guests", "ghost", None),
@@ -127,13 +130,14 @@ def auto(gd, monkeypatch):
     def call(messages, grammar):
         if grammar == L.CHECK_GBNF:
             calls.append(("check", messages))
-            return {"text": verdict["v"], "s": 0.01, "finish": "stop", "grammar": True}
+            return {"text": verdict["v"], "s": 0.01, "finish": "stop", "grammar": True, "logprobs": GOOD}
         q = messages[1]["content"].rsplit("Question: ", 1)[1]
         calls.append(("goal", q, grammar))
-        goal = SENTENCE.get(q)
-        text = L.NONE_EN if goal is None else L.render(goal) if goal[0] in L.SENT else L.render(goal)
-        return {"text": text, "s": 0.01, "prompt_tokens": 100, "finish": "stop", "grammar": True}
+        goal = {**SENTENCE, **{c[0]: c[2] for c in A.CANARY}}.get(q)
+        return {"text": L.NONE_EN if goal is None else L.render(goal), "s": 0.01, "prompt_tokens": 100, "finish": "stop", "grammar": True,
+                "logprobs": GOOD}
     monkeypatch.setattr(S, "client_fn", lambda cfg: call)
+    monkeypatch.setattr(A, "_canary", {"state": "ok", "at": time.monotonic(), "reason": "", "calls": 0})  # passed just now
     monkeypatch.setattr(A, "probe_fn", lambda base: {"ids": ["the-pinned-model"], "build": "b0-test"})
     monkeypatch.setattr(A, "MODE", "auto")
     monkeypatch.setattr(A, "MODEL", {"url": "http://model.example.org/v1/chat/completions", "expect": "the-pinned-model"})
@@ -258,3 +262,143 @@ def test_vi_stats_and_start_up_line_name_the_pin_and_the_build(auto):
     from vi_mcp import usage_stats
     assert "inventory rules stage C (auto): on · model check pinned, llama.cpp build b0-test" in usage_stats.report(1)
     assert "auto states: answered 1" in A.line()
+
+
+# ── the per-answer model check (after the pinned model's intermittent NaN fault) ────────────────────────────────────────────────
+
+Q = "How many guests does node1 list?"
+
+
+def _model(replies):
+    """A model whose reply to call k is given by replies(k, kind, question): a dict merged over the healthy right reply."""
+    n = {"k": 0}
+
+    def call(messages, grammar):
+        k, n["k"] = n["k"], n["k"] + 1
+        kind = "check" if grammar == L.CHECK_GBNF else "goal"
+        q = messages[1]["content"].split("\nSentence", 1)[0].rsplit("Question: ", 1)[1]
+        goal = {**SENTENCE, **{c[0]: c[2] for c in A.CANARY}}.get(q)
+        right = "same" if kind == "check" else L.NONE_EN if goal is None else L.render(goal)
+        r = replies(k, kind, q)
+        if isinstance(r, Exception):
+            raise r
+        return {"text": right, "s": 0.01, "finish": "stop", "grammar": True, "logprobs": GOOD, **r}
+    return call, n
+
+
+@pytest.mark.parametrize("lp, ok", [(GOOD, True), (NAN, False), (None, False), ([], False), ([{"logprob": float("nan")}], False),
+                                    ([{"logprob": float("-inf")}], False), ([{"logprob": -1.0}, {"logprob": None}], False)])
+def test_a_reply_is_healthy_only_if_every_token_has_a_number(lp, ok):
+    assert A.healthy({"logprobs": lp}) is ok
+
+
+@pytest.mark.parametrize("bad_call", ["goal", "check"])
+def test_a_well_formed_reply_of_a_faulty_model_is_never_an_answer(auto, monkeypatch, bad_call):
+    """The point of the check: under the grammar the text is well formed and even right; only the numbers show the fault."""
+    call, _n = _model(lambda k, kind, q: {"logprobs": NAN} if kind == bad_call else {})
+    monkeypatch.setattr(S, "client_fn", lambda cfg: call)
+    out = _recall(Q)
+    assert out.startswith("[inventory rules: no rule answer — model_unhealthy") and "Answer:" not in out.split("\n\n")[0]
+    assert _states()[-1] == ("model_unhealthy", "auto") and A._canary["state"] == "unchecked"
+
+
+def test_an_alternating_model_answers_only_where_every_call_was_healthy(auto, monkeypatch):
+    """03.12., 07.12. and 08.12.2026: good and bad replies alternated for minutes — a check now and then cannot see that."""
+    monkeypatch.setattr(A, "CANARY_TTL_S", 1e9)
+    faulty = {"on": False}
+    call, _n = _model(lambda k, kind, q: {"logprobs": NAN} if faulty["on"] else {})
+    monkeypatch.setattr(S, "client_fn", lambda cfg: call)
+    got = []
+    for i in range(6):
+        faulty["on"] = i % 2 == 1
+        got.append(_recall(Q).split("\n")[0])
+    assert [g.startswith("[inventory rules (Z13 stage C") for g in got] == [True, False, True, False, True, False]
+    assert all("model_unhealthy" in g for g in got[1::2])
+
+
+def test_the_canary_stops_a_model_that_reads_wrongly_before_it_sees_the_question(auto, monkeypatch):
+    A._canary.update(state="unchecked")
+    wrong = {"on": True}
+    seen = []
+
+    def replies(k, kind, q):
+        seen.append(q)
+        return {"text": L.render(("count_containers", "alpha7", None))} if wrong["on"] and kind == "goal" else {}  # well formed, healthy, wrong
+    call, _n = _model(replies)
+    monkeypatch.setattr(S, "client_fn", lambda cfg: call)
+    out = _recall(Q)
+    assert "model_unhealthy (canary: a fixed question was read wrongly)" in out.split("\n")[0] and Q not in seen
+    wrong["on"] = False
+    assert _recall(Q).startswith("[inventory rules (Z13 stage C")  # it recovered: the canary passes, the question is answered
+
+
+@pytest.mark.parametrize("reply, reason", [({"grammar": False, "text": "3333333333"}, "GrammarOff"), ({"logprobs": NAN}, "NaN logits"),
+                                           (OSError("down"), "OSError"), ({"text": "different"}, "")])
+def test_the_canary_names_what_is_wrong(auto, monkeypatch, reply, reason):
+    if reason == "":
+        call, _n = _model(lambda k, kind, q: reply if kind == "check" else {})
+        reason = "the check rejected a right reading"
+    else:
+        call, _n = _model(lambda k, kind, q: reply)
+    monkeypatch.setattr(S, "client_fn", lambda cfg: call)
+    assert A.canary(force=True)["state"] == "unhealthy" and reason in A._canary["reason"]
+
+
+def test_the_canary_runs_again_after_a_failure_and_after_its_time_and_never_uses_the_cap(auto, monkeypatch):
+    import urllib.error
+    A._canary.update(state="unchecked")
+    fail = {"on": False}
+    call, n = _model(lambda k, kind, q: urllib.error.HTTPError("u", 500, "grammar stack", {}, None) if fail["on"] else {})
+    monkeypatch.setattr(S, "client_fn", lambda cfg: call)
+    monkeypatch.setattr(S, "DAILY_MAX", 4)
+    per_canary = len(A.CANARY) + sum(1 for c in A.CANARY if c[2] is not None)
+    assert _recall(Q).startswith("[inventory rules (Z13 stage C") and n["k"] == per_canary + 2
+    assert _recall(Q).startswith("[inventory rules (Z13 stage C") and n["k"] == per_canary + 4  # within its time: no new canary
+    fail["on"] = True
+    assert _recall(Q).startswith("[inventory rules: no rule answer — skipped_cap")  # four scored calls: the cap — the canary's do not count
+    monkeypatch.setattr(S, "DAILY_MAX", 50)
+    assert "model_error (HTTPError 500)" in _recall(Q) and A._canary["state"] == "unchecked"
+    assert "model_unhealthy (canary: HTTPError)" in _recall(Q)
+    fail["on"] = False
+    k = n["k"]
+    assert _recall(Q).startswith("[inventory rules (Z13 stage C") and n["k"] == k + per_canary + 2
+    A._canary["at"] = -1e9  # its time is over
+    k = n["k"]
+    _recall(Q)
+    assert n["k"] == k + per_canary + 2
+
+
+def test_the_request_equals_the_passed_one_plus_the_token_probabilities(monkeypatch):
+    import urllib.error
+    from clingo_object import agent
+    sent = []
+
+    def post(url, body, header, timeout, opener=None):
+        sent.append((url, body))
+        return {"choices": [{"message": {"content": "same"}, "finish_reason": "stop", "logprobs": {"content": GOOD}}], "usage": {}}
+    monkeypatch.setattr(agent, "chat_post", post)
+    monkeypatch.setattr(S, "client_fn", None)
+    cfg = {"url": "http://model.example.org/v1", "token": "", "model": "m"}
+    msgs = [{"role": "user", "content": "q"}]
+    S.model_client(cfg)(msgs, L.CHECK_GBNF)
+    r = A._post(cfg, msgs, L.CHECK_GBNF)
+    (u1, b1), (u2, b2) = sent
+    assert u1 == u2 and {k: v for k, v in b2.items() if k not in ("logprobs", "top_logprobs")} == b1
+    assert b2["logprobs"] is True and "max_tokens" not in b2 and "n_predict" not in b2 and A.healthy(r) and r["text"] == "same"
+
+    def refuses(url, body, header, timeout, opener=None):
+        sent.append((url, body))
+        raise urllib.error.HTTPError(url, 400, "no grammar", {}, None)
+    monkeypatch.setattr(agent, "chat_post", refuses)
+    n = len(sent)
+    with pytest.raises(A.GrammarOff):
+        A._post(cfg, msgs, L.CHECK_GBNF)
+    assert len(sent) == n + 1  # never a second try without the grammar
+
+
+def test_vi_stats_names_the_canary_and_not_a_shadow_that_does_not_run(auto):
+    from vi_mcp import usage_stats
+    _recall(Q)
+    rep = usage_stats.report(1)
+    assert "canary ok" in A.line() and "speculative" in A.head()
+    assert "inventory rules (Z13 stage A)" not in rep and "inventory rules stage C (auto): on" in rep

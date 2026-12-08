@@ -514,7 +514,8 @@ def build(k: config.Config) -> list[Server]:
     from . import inventory_shadow  # Z13 stage A: the inventory rule path beside vi_recall, only logged
     inventory_shadow.MODE, inventory_shadow.DAILY_MAX, inventory_shadow.SHARE = ("shadow" if k.inventory_rules == "shadow" else "off",
                                                                                  k.inventory_rules_daily_max, k.inventory_rules_share)
-    log(inventory_shadow.line().strip())
+    if k.inventory_rules != "auto":  # under auto the shadow does not run, and its line would call the config "off"
+        log(inventory_shadow.line().strip())
     from . import inventory_auto  # Z13 stage C: the rule answer first, only with the pinned model (the check runs now, named in the line)
     inventory_auto.MODE, inventory_auto.MODEL = ("auto" if k.inventory_rules == "auto" else "off"), k.inventory_model
     log(inventory_auto.head())

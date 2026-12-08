@@ -422,8 +422,9 @@ def report(days: float = 7) -> str:
     from . import anchor  # 0.72.0
     z.append(anchor.line())
     from . import inventory_shadow  # Z13 stage A: candidates, model calls, the cap and the named states of the shadow
-    z.append(inventory_shadow.line(days))
-    from . import inventory_auto  # Z13 stage C: the pin, the auto states, model calls and latency
+    from . import inventory_auto  # Z13 stage C: the pin, the canary, the auto states, model calls and latency
+    if inventory_auto.MODE != "auto":  # under auto the shadow does not run, and its line would call the config "off"
+        z.append(inventory_shadow.line(days))
     z.append(inventory_auto.line(days))
     from . import inventory_logic  # VI logic path: the switch, the translator and its states per day (no_template_match: the parser's limit)
     z.append(inventory_logic.line(days))
