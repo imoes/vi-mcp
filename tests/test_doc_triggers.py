@@ -117,7 +117,7 @@ def test_system_topics_are_never_derived_and_never_a_users_decision(gd):
 
 @pytest.fixture()
 def background(monkeypatch):
-    monkeypatch.setattr(doc_triggers, "_background", {"on": True, "thread": None})
+    monkeypatch.setattr(doc_triggers, "_background", {"on": True, "thread": None, "failed_at": None})
     monkeypatch.setattr(doc_triggers, "_cache", {"at": 0.0, "db": None, "names": {}, "topics": set()})
     return doc_triggers._background
 
@@ -163,3 +163,22 @@ def test_the_chunked_common_sets_equal_one_query_over_all_documentation(gd, monk
         h.update(x); t.update(y)
     want = ({x for x, n in h.items() if n > doc_triggers.HOST_DF_MAX * len(rows)}, {x for x, n in t.items() if n > doc_triggers.THEMA_DF_MAX * len(rows)})
     assert len(rows) == 20 and got == want and got[1] == {"apache"}
+
+
+def test_a_failing_computation_is_not_started_again_on_every_call(gd, background, monkeypatch):
+    runs = []
+
+    def fails(pause=0.0):
+        runs.append(1)
+        raise RuntimeError("disk I/O error")
+    monkeypatch.setattr(doc_triggers, "_compute", fails)
+    for _ in range(3):
+        with pytest.raises(doc_triggers.NotReady):
+            doc_triggers.cached_vocabulary()
+        background["thread"].join(timeout=10)
+    assert len(runs) == 1  # the pause of RETRY_S holds
+    monkeypatch.setattr(doc_triggers, "RETRY_S", 0.0)
+    with pytest.raises(doc_triggers.NotReady):
+        doc_triggers.cached_vocabulary()
+    background["thread"].join(timeout=10)
+    assert len(runs) == 2

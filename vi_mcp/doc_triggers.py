@@ -171,7 +171,8 @@ _cache: dict = {"at": 0.0, "db": None, "names": {}, "topics": set()}
 CHUNK = 100                  # documentation pages per chunk (about 20 ms of Python)
 PAUSE_S = 0.02               # between chunks in the background
 VOCABULARY_AGE_S = 86400.0   # 0.81.1: a day (was an hour) — recomputing it costs about a minute of Python over all documentation
-_background = {"on": False, "thread": None}
+RETRY_S = 300.0              # after a failed computation, the next one starts at the earliest this much later
+_background = {"on": False, "thread": None, "failed_at": None}
 _background_lock = threading.Lock()
 
 
@@ -190,16 +191,20 @@ def _refresh_in_background() -> None:
         th = _background["thread"]
         if th is not None and th.is_alive():
             return
+        if _background.get("failed_at") is not None and time.monotonic() - _background["failed_at"] < RETRY_S:
+            return  # 1f: a computation that keeps failing must not start again on every call that needs it
         db = g.db()
 
         def work():
             t0 = time.monotonic()
             try:
                 names, topics = _compute(PAUSE_S)
+                _background["failed_at"] = None
                 if g.db() is db:  # still the same database
                     _cache.update(at=time.monotonic(), db=db, names=names, topics=topics)
                     log(f"documentation vocabulary: {len(set(names.values()))} hosts, {len(topics)} topics in {time.monotonic() - t0:.0f} s")
             except Exception as e:  # noqa: BLE001 — named; the old vocabulary stays in use
+                _background["failed_at"] = time.monotonic()
                 log(f"documentation vocabulary: failed — {type(e).__name__}: {str(e)[:200]}")
         _background["thread"] = threading.Thread(target=work, name="vi-doc-vocabulary", daemon=True)
         _background["thread"].start()

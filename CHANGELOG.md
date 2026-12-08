@@ -40,7 +40,7 @@ All times below were measured on a copy of production (372,203 objects, 211,159 
   fixed full-text searches gave identical hits in identical order with the old and the new code. `vi_recall` differed in 18 of 300
   searches; the old code differs from itself in 29, because it also ranks by age.
 - Tests: the statements an import runs are traced, and one that reads the object table row by row fails the test. Others cover the
-  full-text map after a downgrade, a damaged map entry, a failing start, and the background vocabulary. Eight planted faults were caught.
+  full-text map after a downgrade, a damaged map entry, a failing start, and the background vocabulary. Ten planted faults were caught.
 
 ### Going back
 

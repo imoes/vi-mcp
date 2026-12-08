@@ -327,6 +327,8 @@ def _index_write(objs: list) -> None:
     if rows:
         with g.lock:
             _store(rows)
+            g.db().commit()  # at once (1f, 08.12.2026): while the writer holds an open change, memory.reading() sends every reader
+            #                  through the global lock — during an import, the readers it was meant to let pass
 
 
 def _built() -> bool:

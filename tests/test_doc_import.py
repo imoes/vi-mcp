@@ -314,3 +314,18 @@ def test_while_the_index_is_built_the_sync_refuses_with_the_progress(gd, monkeyp
     monkeypatch.setitem(doc_import._build, "error", "OperationalError: disk full")
     with pytest.raises(ValueError, match="could not be built: OperationalError"):
         doc_import.server_state("wiki")
+
+
+def test_the_index_rows_are_committed_at_once_so_readers_pass_the_writer(gd):
+    """1f's finding: rows left uncommitted keep the writing connection in a transaction, and memory.reading() then sends every reader
+    through the global lock — exactly during an import."""
+    o = g.new_object("insight", "a page", ["source_kind:wiki"], {"source": "t", "doc_import": {
+        "source": "wiki", "page_id": "9", "part": 1, "parts": 1, "page_sha256": "s", "tagger": doc_import.TAGGER_VERSION, "links": ["8"]}},
+        instance="a", link=False)
+    doc_import._tables()
+    with g.lock:
+        g.db().commit()
+    doc_import._index_write([o])
+    assert not getattr(g.db(), "in_transaction", False)
+    with g.reading() as con:
+        assert con.execute("SELECT object_id FROM doc_link WHERE target = '8'").fetchall() == [(o.id,)]
