@@ -2029,15 +2029,15 @@ Record: PREREG_I5 (frozen 20f05f4) and RESULTS_I5 (z11-integration d36d3aa0), re
 ### 5.43 Fine-tuning in the project's other strands (pointers)
 
 Short entries, so that this paper is complete as an overview. Each strand's own record is the source; the author of this paper has not recounted
-these numbers. `DoL` is DIVISION_OF_LABOUR_PAPER.md, which differs between branches.
+these numbers. `DoL` is DIVISION_OF_LABOUR_PAPER.md (symbolic-regression 6f381390).
 
 | Strand | Fine-tuned | Result | Record |
 |---|---|---|---|
-| Z1, facts from 2Wiki passages | Qwen3-0.6B readers (LoRA); the deployed one, R3r, is merged with the untrained reader | Pre-registered on a fresh set: 75.5 % of questions answered, against 70.0 % for the plain union (27:5, Holm p 1.1e-4) and 73.5 % for R3r alone (12:4, Holm p 0.038) | DoL §2.2 (branch z1-levers, 4149bce0) |
-| Z1, code levers and an 8B teacher (no training) | – | **Failed** on the next fresh set: 72.5 %, gate 80 %. The 0.6B readers alone: 70.75 %, with the levers 72.25 %. The teacher route ended on 08.12.2026; no student was trained | DoL §2.12 (z1-levers, 4149bce0) |
-| Z12, English rules into clingo programs (CT-S2) | Qwen3-0.6B, LoRA, seeds 0–2 | Program better than derivation: **not held** (seed 0, 22:106). In trained wordings depth 7 costs nothing: held | DoL §2.11.3 (clingo-think 7c6d417d) |
-| Z12, lever 1 (GR-P): many solver-checked wordings | the same, with the wording pool | **Goal met:** 1,132, 1,127 and 1,135 of 1,200 on an unseen wording family. With against without the pool, on the family CT-S2 held out: 598/358, 589/354, 582/318 of 600. The derivation is the solver's, and repair is not shown to help | RESULT_Z12_L1 (clingo-think 7073af86); not yet in DoL |
-| Z12, GR-P on independently written wordings | no new training | **Rule not met in any seed:** 428, 433 and 464 of 600, against 566, 566 and 564 on the unseen family | RESULT_Z12_L1_A2 (clingo-think 32267ce9); not yet in DoL |
+| Z1, facts from 2Wiki passages | Qwen3-0.6B readers (LoRA); the deployed one, R3r, is merged with the untrained reader | Pre-registered on a fresh set: 75.5 % of questions answered, against 70.0 % for the plain union (27:5, Holm p 1.1e-4) and 73.5 % for R3r alone (12:4, Holm p 0.038) | DoL §2.2 |
+| Z1, code levers and an 8B teacher (no training) | – | **Failed** on a later fresh set: 72.5 %, gate 80 %. The 0.6B readers alone: 70.75 %, with the levers 72.25 %. The teacher route ended on 08.12.2026; no student was trained | DoL §2.12 |
+| Z12, English rules into clingo programs (CT-S2) | Qwen3-0.6B, LoRA, seeds 0–2 | Program better than derivation: **not held** (seed 0, 22:106). In trained wordings depth 7 costs nothing: held | DoL §2.11.3 |
+| Z12, lever 1 (GR-P): many solver-checked wordings | the same, with the wording pool | **Goal met:** 1,132, 1,127 and 1,135 of 1,200 on an unseen wording family. With against without the pool, on the family CT-S2 held out: 598/358, 589/354, 582/318 of 600. The derivation is the solver's, and repair is not shown to help | DoL §2.11.4; RESULT_Z12_L1 (clingo-think 7073af86) |
+| Z12, GR-P on independently written wordings | no new training | **Rule not met in any seed:** 428, 433 and 464 of 600, against 566, 566 and 564 on the unseen family | DoL §2.11.4; RESULT_Z12_L1_A2 (clingo-think 32267ce9) |
 | Z12, lever 1b: more varied wordings | planned: one seed of two arms | stage 1 frozen on 08.12.2026; no result | PREREG_CT_Z12_L1B (clingo-think 9d872271) |
 
 - **Both strands that train on many wordings show the same pattern:** good on wordings held out from the project's own lists, clearly worse on
