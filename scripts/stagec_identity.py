@@ -86,7 +86,13 @@ def run(a) -> int:
     A.MODEL = {**cfg, "expect": a.expect}
     out = Path(a.out)
     out.mkdir(parents=True)
-    plain = S.model_client(cfg)
+    raw = S.model_client(cfg)
+
+    def plain(m, gr):  # model_client answers HTTP 400 to the grammar with a second try without it: outside the passed state, void
+        r = raw(m, gr)
+        if gr and r.get("grammar") is False:
+            raise A.GrammarOff()
+        return r
 
     def checked(m, gr):
         return A._checked(A._post(cfg, m, gr), gr)

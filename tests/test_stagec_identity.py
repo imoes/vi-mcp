@@ -138,6 +138,7 @@ def test_the_whole_run_probes_every_pass_and_compares(tmp_path, monkeypatch, cap
 @pytest.mark.parametrize("post, plain, says", [
     (lambda kind, k: {"text": "same", "s": 0, "grammar": True, "logprobs": [{"logprob": None if k == 6 else -0.1}]} if kind == "probe"
      else {"text": "none of these", "s": 0, "grammar": True, "logprobs": [{"logprob": -0.1}]}, None, "health probe failed"),     # in pass B
+    (None, lambda: {"text": "none of these", "s": 0, "grammar": False}, "failed call (GrammarOff)"),                             # A1, no grammar
     (None, lambda: (_ for _ in ()).throw(TimeoutError()), "failed call (TimeoutError)"),                                         # in A1
 ])
 def test_a_fault_stops_the_run_as_void(tmp_path, monkeypatch, capsys, post, plain, says):

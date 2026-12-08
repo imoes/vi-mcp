@@ -1,6 +1,7 @@
 # Check before Z13 stage C is switched on again: does asking for token probabilities change the answers?
 
-Draft 2, 2026-12-08, after the coordinator's review of draft 1. To be frozen by commit before the run. Status: not run.
+**Frozen 2026-12-08** by the commit that adds this line, before any run, after the coordinator's two reviews; the sha256 is in
+`docs/CHECK_Z13_STAGEC.sha256`, with that of `scripts/stagec_identity.py`. Status: not run.
 
 ## Why
 
@@ -20,9 +21,10 @@ production).
 
 ## Rule, fixed before the run
 
-**Void** (repeated, never counted) if any of these holds:
+**Void** (never counted) if any of these holds. A void run is repeated at most twice; after the third void run, the coordinator and the
+user decide how to go on.
 
-1. A call failed or a reply was unhealthy, in any pass. The run stops there.
+1. A call failed, a reply was unhealthy, or a reply came without the grammar, in any pass. The run stops there.
 2. A health probe failed. The plain passes A1 and A2 have no check of their own, so every pass carries probes: a fixed question with
    `logprobs`, at the start, every 25 questions and at the end.
 3. The model check does not say `pinned` at the start of a pass, or a pass is incomplete.
@@ -63,6 +65,10 @@ error rate.
 - The model's NaN fault in production. That is what the per-answer check and the canary are for, with planted faults in
   `tests/test_inventory_lvc.py`.
 - Production questions and the live inventory (named limits of 0.81.0).
+
+## Order
+
+The outputs (`A1.jsonl`, `B.jsonl`, `A2.jsonl`) go to the coordinator with their sha256. The coordinator recounts before `compare` is read here.
 
 ## Checked beforehand
 
