@@ -2,8 +2,9 @@
 
 *Working paper, vi-mcp project. First version 16.11.2026; consolidated 29.11.2026 after an external examiner's report
 ([DISPUTATION_P2.md](DISPUTATION_P2.md)); updated 01.12.2026 (kit 39 in §5.37, the locked evaluation kit 40 in §5.38, the Z11
-build decision in §5.33), 02.12.2026 (kit 40 scored, §5.38; the post-hoc follow-up C1–C3 in §5.38) and 04.12.2026 (the
-follow-up candidates C4–C10, §5.39). Companion to [PAPER.md](PAPER.md) section 6 and the guide [FINETUNING.md](FINETUNING.md).
+build decision in §5.33), 02.12.2026 (kit 40 scored, §5.38; the post-hoc follow-up C1–C3 in §5.38), 04.12.2026 and 06.12.2026 (the
+follow-up candidates C4–C10, §5.39) and 08.12.2026 (C7, C10, kit 42, the vote, the spread between training runs, the free-prose test
+and the other strands' fine-tuning, §5.39–§5.43). Companion to [PAPER.md](PAPER.md) section 6 and the guide [FINETUNING.md](FINETUNING.md).
 Every number below was measured in this project unless it carries a reference; every reference was read for this work. What is
 not measured is marked as hypothesis or estimate. The dated history of changes and the earlier abstracts are in Part II, §A0.*
 
@@ -28,6 +29,8 @@ evaluation sets, mostly with one training seed and bundled changes, so these num
   gold block it is 40/40.
 - **Real provenance (pre-registered).** 245 of 321 worlds whose provenance comes from real retrieval runs are exact. That misses the
   registered 80 %, while beating both shortcuts.
+- **Free prose (pre-registered).** On 600 items in free prose by independent writer agents, reading plus solver is exact in 45. The gate
+  was 580 (§5.42).
 - **Post hoc.** Solving the model's own fact lines with the seed beats the model's own verdict: 315 vs 245 of 321, and on kit 37 it
   repairs every world with a removed sentence in the two deciding runs (40/40 each; the seed variation 35-S43 39/40).
 - **Locked evaluation (pre-registered).** Kit 40 tests the final recipe on 160 worlds from an independent sampler with five
@@ -40,13 +43,20 @@ evaluation sets, mostly with one training seed and bundled changes, so these num
 - **Follow-up candidates after kit 40 (§5.39; each pre-registered, the readings named below are post hoc).**
   - On two blind literal sets with new wordings, all five kit 40 adapters fail at reading: exact fact lists 22–32 of 160.
     Post hoc, ten negative verbs that training never used as evidence are misread in 3,069 of 3,220 sentences, mostly as support.
-    Every negative fact sentence of the training reader rows contains "against", and no positive one does; whether the model
-    reads polarity from that word is a hypothesis.
+    Every negative fact sentence of the training reader rows contains "against", and no positive one does.
+  - **The word misleads the reader (C10, pre-registered).** A fronted, non-polar "Against expectations, " makes all five adapters misread
+    positive sentences that they read well without it. This is one phrase in one position.
+  - Training rows with several facts per sentence carry over to a construction they were not trained on (C7, pre-registered: holds in 2 of
+    3 seeds, the third not decided), at a very low level: 9–20 of 320 items right.
   - A forced block with a changed atom is followed in 305 of 320 answers, one with a removed author in 6 of 80 (post hoc). The
     pre-registered comparison of the two renderings is "not decided".
   - A mechanical clause splitter removes the ledger family's omissions in all five seeds (exploratory, in-sample).
-  - A training arm with counterfactual Facts blocks is being trained (two of three seeds done, nothing scored). Three more tests
-    are frozen and wait for the GPU.
+  - Training rows with counterfactual Facts blocks are seed-dependent (C6).
+- **Kit 42 (pre-registered, §5.40).** Training only the reading is seed-dependent against the full recipe: better in one seed of three, and
+  there a retrain of the control alone also crosses the threshold. No reading was registered for that case.
+- **Two trainings of one recipe can differ as much as two recipes (post hoc, §5.41).** The same kit with the same seed, trained twice, reads
+  40 and 85 of 160 fact lists exactly on a blind set. **So every comparison here that rests on one training per recipe compares two
+  adapters, not two recipes.** Eight readers voting together get 69 of 160 (pre-registered): their errors are largely shared.
 
 **The contribution is bounded policy approximation and a set of tests that locate its failures.** It is not a semantic reading of
 English, nor a demonstration of learned training-data selection, which remains the project's goal. §1b lists each finding with its
@@ -99,8 +109,12 @@ Each finding carries one status:
   sets.
 
 The locked test of the final recipe on an independent world sampler is kit 40 (§5.38, scored 02.12.2026, F11). The findings
-F1–F10 were made before it; F11 states what kit 40 adds to them. F12–F14 come from the follow-up candidates after kit 40
-(§5.39).
+F1–F10 were made before it; F11 states what kit 40 adds to them. F12–F16 come from the follow-up candidates after kit 40
+(§5.39), F17 and F18 from kit 42 (§5.40, §5.41). F19 is an earlier test that this paper had left out (§5.42).
+
+**Limit added on 08.12.2026: one training per recipe.** A comparison of two recipes with one training each compares two adapters. Run
+scatter alone can produce a significant difference over items (F18). Among the findings this limits F8, F9's "about as good as" and F10. It
+does not touch comparisons within one adapter (F2–F6, F12–F15). §5.41 lists which is which.
 
 *Correction (04.12.2026).* The change of 02.12.2026 gave kit 40's finding the number F10, which the development finding (output
 format, last row) already had. Kit 40's finding is now F11; the development finding keeps F10. The change entries of 02.12.2026 in
@@ -114,16 +128,21 @@ format, last row) already had. Kit 40's finding is now F11; the development find
 | F4 | An author that is absent from both the prompt and the block is supplied anyway | kit 38 E3: world_exact 0/40 and 1/40 against 40/40 for C; an author named in 39 and 37 (35-S43: 0/40, 40/40). Post hoc: never in the Facts block (0/40 in all three runs); mostly another statement's author (32 of 39 and 30 of 37 worlds; 39 of 40 in 35-S43) | confirmatory (H-A); the source of the author is exploratory | kit 37's worlds reused |
 | F5 | The reference failure (B2) is a reading failure | kit 38 E4: the gold block forced on the B2 prompt gives 40/40 in both runs | confirmatory | one construction |
 | F4b | Whether a neighbour's author sentence is copied for an authorless statement depends on the training seed | kit 39: run 35 names an author in 26/40 without and 37/40 with the sentence (13:2, p 0.0074); run 34 names one in 40/40 both times (no discordant pair). Frozen verdict: "runs disagree". Descriptive: the neighbour is the named author in 7, 3, 1 of 40 worlds without the sentence and 30, 31, 32 of 40 with it (§5.37) | confirmatory (verdict "runs disagree"); the neighbour counts are descriptive | run 34 at the ceiling of the primary measure; the neighbour also gives a line on its own statement in 35 of 40 worlds |
-| F6 | Reading with the model and deriving with the solver beats deriving in the weights wherever the reading holds | I3′: 315 vs 245 of 321 (§4a); kit 37: R 25→40 and 26→40, B1 +6/+14, B2 0 either way, B5 −5/−2 (§5.36) | exploratory (post hoc); **not replicated** by kit 40 | kit 40, pre-registered (§5.38): "not decided" on L and H over five seeds; on H one seed is significantly worse with the solver (140 vs 128, Holm p 0.015); pooled discordant pairs L 1:11, H 44:25 (descriptive). Cheaper in 5 of 5 seeds (tokens about 0.23, latency 0.24–0.27) |
-| F7 | On real-provenance worlds the model misses its registered criterion | I3′: 245/321 = 76.3 % against ≥ 80 %, far above both shortcuts (§4a) | confirmatory | provenance mapped into the seed's facts, not end to end; one training seed |
-| F8 | Near-synonym training rows teach copying the prompt's name, except in P7 | SYN-HO 42 vs 32 of 64, 13:3, one-sided p 0.011; P7 5/8 (§5.30) | confirmatory | one training seed |
+| F6 | Reading with the model and deriving with the solver beats deriving in the weights wherever the reading holds | I3′: 315 vs 245 of 321 (§4a); kit 37: R 25→40 and 26→40, B1 +6/+14, B2 0 either way, B5 −5/−2 (§5.36) | exploratory (post hoc); **not replicated** by kit 40 | kit 40, pre-registered (§5.38): "not decided" on L and H over five seeds; on H one seed is significantly worse with the solver (140 vs 128, Holm p 0.015); pooled discordant pairs L 1:11, H 44:25 (descriptive). Cheaper in 5 of 5 seeds (tokens about 0.23, latency 0.24–0.27). I5 points the other way on the package's own templates: 293 vs 201 and 292 vs 201 of 300 (one adapter, reported, decides nothing; §5.42) |
+| F7 | On real-provenance worlds the model misses its registered criterion | I3′: 245/321 = 76.3 % against ≥ 80 %, far above both shortcuts (§4a) | confirmatory | provenance mapped into the seed's facts, not end to end; one training run, so it says that this adapter misses the criterion, not that the recipe does (§5.41) |
+| F8 | The adapter trained with near-synonym rows copies the prompt's name more often, except in P7 (until 08.12.2026: "Near-synonym training rows teach copying …") | SYN-HO 42 vs 32 of 64, 13:3, one-sided p 0.011; P7 5/8 (§5.30) | confirmatory for the two adapters | **one training per arm:** that the rows cause it is not separated from run scatter (§5.41) |
 | F11 | On an independent sampler's worlds, the literal reading of the final recipe holds for most training seeds, not all | kit 40: literal world_exact 139, 158, 159, 119, 159 of 160 (threshold 136); five-seed mean 146.8, SD 17.7; family F2 worse than literal in 3 of 5 seeds, F1/F3/F4 in at most 1 (§5.38) | confirmatory (PREREG_kit40: A1 "seed-dependent", A2 F2 "seed-dependent") | worlds within the training generator's bounds; our frame; hardware confounded with seed |
-| F9 | Document knowledge in a token store is about as good as in LoRA weights, and both are far below retrieval | Z11: 44 vs 42 vs 161 of 297; forgetting is local (§5.33) | confirmatory | internal documents: not reproducible outside the project |
+| F9 | Document knowledge in a token store is about as good as in LoRA weights, and both are far below retrieval | Z11: 44 vs 42 vs 161 of 297; forgetting is local (§5.33) | confirmatory | internal documents: not reproducible outside the project; one LoRA training, so "about as good as" (44 vs 42) is not separated from run scatter, while the gap to retrieval is far larger (§5.41) |
 | F9b | A symbolic provenance check of the VI's free-text answers is not worth building | I4M: wrong answers caught 6/14, against 7/14 for string match and 2/14 for an LLM self-check; false alarms on correct answers 28/65, 27/65 and 2/65. Decision as registered: do not build (§5.33) | confirmatory | 14 wrong answers; one model family wrote, answered and judged; internal data |
-| F10 | Output format, enumeration, sentence alignment, trained lengths and recitation targets carried the development | §3, §5.6–§5.19 | exploratory; mostly bundled changes, one training seed | adaptive evaluation; shares of the bundled changes not separated |
+| F10 | Output format, enumeration, sentence alignment, trained lengths and recitation targets carried the development | §3, §5.6–§5.19 | exploratory; mostly bundled changes, one training seed | adaptive evaluation; shares of the bundled changes not separated; one training per step (§5.41) |
 | F12 | A forced block with a changed atom is followed; one with a removed author is not | kit 40 C4: changed atoms followed in 305 of 320 pooled answers, a removed author in 6 of 80 (stay 47, other 27). Pre-registered H1 (L vs H) "not decided" in 5 of 5 (1–5 discordant worlds of 40) (§5.39) | the split is exploratory (post hoc); H1 confirmatory, "not decided" | 8 drop:author worlds, one atom type; its own test (C9) was dropped on 06.12 (a comparison arm under the project rule) |
-| F13 | The kit 40 readers misread negative evidence verbs they never met as evidence | kit 41 C8: facts_exact 22–30 of 160 on blind set V and 27–32 on T for all five seeds (bar 136, all rejected); post hoc, ten such verbs wrong in 3,069 of 3,220 sentences, the two "against" phrasings in 1 of 725 (§5.39) | the rejection is confirmatory, its reading was added after the result; the verb split is exploratory | one sampler run; "never met" counted in the training text, not in pretraining; cue word vs vocabulary not separated (C10 built, not run) |
-| F14 | Splitting multi-fact sentences mechanically before reading removes the omissions of the ledger family | kit 40 C5: reader+solver on F2 from 12–28 to 40 of 40 in 5 of 5 seeds, omissions to 0; no family significantly worse (Holm); one split-induced reading error in 155 changed F1/F3 answers (§5.39) | exploratory, in-sample (the splitter was designed after F2 was seen) | reader mode only; the out-of-sample test is C7 on the sealed family M |
+| F13 | The kit 40 readers misread negative evidence verbs they never met as evidence | kit 41 C8: facts_exact 22–30 of 160 on blind set V and 27–32 on T for all five seeds (bar 136, all rejected); post hoc, ten such verbs wrong in 3,069 of 3,220 sentences, the two "against" phrasings in 1 of 725 (§5.39) | the rejection is confirmatory, its reading was added after the result; the verb split is exploratory | one sampler run; "never met" counted in the training text, not in pretraining; C10 shows that the cue word alone is enough to mislead (F15), not that vocabulary plays no part |
+| F14 | Splitting multi-fact sentences mechanically before reading removes the omissions of the ledger family | kit 40 C5: reader+solver on F2 from 12–28 to 40 of 40 in 5 of 5 seeds, omissions to 0; no family significantly worse (Holm); one split-induced reading error in 155 changed F1/F3 answers (§5.39) | exploratory, in-sample (the splitter was designed after F2 was seen) | reader mode only; no out-of-sample test (corrected 08.12.2026: C7 tested training rows on the family M, not the splitter) |
+| F15 | The kit 40 readers take polarity from the word "against" where it has no polar role | kit 41 C10: with "Against expectations, " in front, 0–1 of 40 worlds are read right, against 28–39 without; holds in 5 of 5 adapters, p ≤ 7.5e-9 each (§5.39) | confirmatory (PREREG_kit41_c10) | one phrase in one position, written by the author; five positive verbs |
+| F16 | Training rows with several facts per sentence carry over to a construction they were not trained on | kit 41 C7: right verdicts on the blind family M 9, 20, 20 of 320 against 2, 2, 7; H1 holds in 2 of 3 seeds, the third not decided; omitted facts 48.5–51.6 % against 64.6–72.5 %, holds in 3 of 3 (§5.39) | confirmatory (PREREG_kit41_c7) | very low level: at most 6.3 % right; no measured harm on T is not proof of none |
+| F17 | Whether training only the reading helps depends on the run | kit 42: 206 vs 182 (p 0.00054), 200 vs 194, 204 vs 209 of 320; a retrain of the control alone crosses at seed 44 (31:14, p 0.016) (§5.40) | confirmatory (PREREG_kit42_reader): "seed-dependent", no pre-stated reading | known test sets; content and amount of training not separated |
+| F18 | Two trainings of one recipe can differ as much as two recipes; on a blind set the readers' errors are still largely shared | same kit and seed twice: 40 and 85 of 160 exact fact lists on N; other seeds 70 and 92. Eight readers voting: 69 of 160, against 72 for an average single reader (§5.41) | the spread is exploratory (post hoc); the vote is confirmatory (PREREG_kit42_vote) | four runs per recipe; the vote's border was set with the single results known |
+| F19 | The reader does not read provenance in free prose | I5: reading plus solver exact in 45 of 600 (gate 580); on the package's held-out and training templates 293 and 292 of 300 (§5.42) | confirmatory (PREREG_I5); the template strata decide nothing | one adapter (run 35); pooled agent prose |
 
 ## 2 Setup
 
@@ -206,7 +225,8 @@ bundled several changes in one run with one training seed:
 - training worlds of 1–10 statements fixed worlds of 7–8 statements: from 0/40 to 35/40 and 39/40 (§5.18);
 - the seed was recited only once it was a training target (§5.8).
 
-These are the recipe's history. They do not isolate the share of each component.
+These are the recipe's history. They do not isolate the share of each component. Most steps also compare one training with one other, so
+each compares two adapters (§5.41).
 
 ### R2 Does it read the situation, or map sentences to templates? (F2)
 
@@ -216,11 +236,15 @@ These are the recipe's history. They do not isolate the share of each component.
 - when one verdict-relevant sentence is removed, the verdict changes in 85–88 % of worlds, but it is right against the reduced gold
   in only 25–26 of 40 (§5.36).
 
-The follow-up candidates after kit 40 add two descriptive results (§5.39):
+The follow-up candidates after kit 40 add four results (§5.39), the first two descriptive, the last two pre-registered:
 - On blind literal sets with new wordings (C8), every kit 40 seed reads 22–32 of 160 fact lists exactly. Negative verbs that
   training never used as evidence are misread in 3,069 of 3,220 sentences, the two "against" phrasings in 1 of 725 (F13).
 - Several facts in one sentence are the other weak point: a mechanical clause splitter brings the ledger family to 40/40 for every
   seed (C5, exploratory, F14).
+- The word "against" alone flips the reading of a positive sentence, in all five adapters (C10, F15; one phrase in one position).
+- Training on several facts per sentence carries over to another construction, but only to 9–20 of 320 items right (C7, F16).
+
+On a further blind set, N, single readers get 40–92 of 160 fact lists exactly right, and eight of them voting get 69 (§5.41, F18).
 
 ### R3 What does the verdict depend on? (F3–F5)
 
@@ -257,7 +281,10 @@ five training seeds, and measured tokens, latency and memory.
   without the solver.
 - Cost: reading-plus-solver is cheaper in all five seeds, at about 0.23 of the tokens and 0.24–0.27 of the latency.
 
-So the post hoc advantage above does not carry over to the trained recipe on new worlds. What remains is the cost advantage, and
+I5 (§5.42) has both arms too, on the package's own templates: reading plus solver 293 against 201 of 300 on held-out ones, 292 against 201
+on trained ones. It is one adapter and was reported without deciding anything.
+
+So the post hoc advantage above does not carry over to the trained recipe on kit 40's new worlds. What remains is the cost advantage, and
 a solver step whose verdict is checkable. Out of distribution the written Facts block is not a faithful trace of the model's
 verdict (a hypothesis from counts, §5.38).
 
@@ -265,12 +292,15 @@ verdict (a hypothesis from counts, §5.38).
 
 **Partly.** On 321 worlds whose provenance comes from real retrieval runs (mapped into the seed's facts), 245 are exact (76.3 %),
 below the registered 80 %. That is far above both shortcuts (47 and 1). Most misses drop the duties of one of three unchecked
-sources (§4a).
+sources (§4a). This is one training run.
+
+**Not to free prose.** Where independent agents wrote the provenance in free words, reading plus solver is exact in 45 of 600, against a gate
+of 580 (I5, §5.42, F19).
 
 ### R6 Names and prose (F8)
 
-- Near-synonym training rows teach the model to copy the prompt's name in seed-shaped blocks (SYN-HO 42 vs 32 of 64, one training
-  seed), except in the provenance block P7 (5/8, §5.30).
+- The adapter trained with near-synonym rows copies the prompt's name in seed-shaped blocks more often (SYN-HO 42 vs 32 of 64), except in
+  the provenance block P7 (5/8, §5.30). With one training per arm, the rows are not shown to be the cause (§5.41).
 - Block-wise prose round trips reached 322/322 (run 22). The whole seed in one answer did not (15/46). The comparison with the
   prose control is not certified, because the control predates a scoring fix (§4, §5.15).
 
@@ -295,7 +325,7 @@ See §7 and the bound column of §1b:
 - one generator of synthetic worlds;
 - one policy package;
 - one model family and, for the current recipe, one size;
-- mostly one training seed per configuration;
+- mostly one training seed per configuration. Two trainings of one recipe can differ as much as two recipes (§5.41);
 - evaluation sets reused during development;
 - an author-made back-translation;
 - one locked test of the final recipe on an independent world sampler (kit 40, §5.38). It holds the literal reading in 4 of 5
@@ -417,6 +447,24 @@ from the 3060 channel (vi-ft-kits 2830bd7, 2235fde, 689e433).
   - §5.39: the table, the queue, a new rule paragraph, the C6 result with C6R, the C7 state, the C9 drop, and "does not claim";
   - F12's last column, R3's last bullet, and open point 16.
 - Unchanged: F1–F14 as findings, and every frozen decision.
+
+**Change of 08.12.2026.** The user asked for the paper to be current, and to stay so.
+- **Added:**
+  - C7 and C10, scored on 07.12.2026 (§5.39; RESULTS_kit41_c7 876e802d, RESULTS_kit41_c10 ffac5a27);
+  - kit 42 (§5.40; RESULTS_kit42 a9cca921) and the vote over its readers (§5.41; RESULTS_kit42_vote fd7b11d5);
+  - the spread between trainings of one recipe, and which claims it limits (§5.41);
+  - I5, the free-prose test of 26.11.2026 (§5.42; RESULTS_I5, z11-integration d36d3aa0). **It had failed, and this paper had left it out;**
+  - pointers to the other strands' fine-tuning results (§5.43);
+  - F15–F19, reference 106.
+- **Claims weakened:**
+  - F8 and R6 no longer say that the near-synonym rows *teach* copying: there was one training per arm;
+  - F7's miss belongs to one adapter;
+  - F9's "about as good as" and F10's steps carry the same limit.
+- **Corrections:**
+  - F14 named C7 as the splitter's out-of-sample test. C7 tested training rows; the splitter has no such test;
+  - §7 said that the size of run-to-run variation was not measured. It is now;
+  - §7 argued that two early effects survive a seed SD of 3–5 points. Larger spreads have since been measured on other sets.
+- **Unchanged:** every frozen decision.
 
 
 ## 3 The runs
@@ -669,6 +717,9 @@ paper counts as established only where both seeds of kit35 agree, as in the bold
 | this chapter | no in the main recipe; post hoc reader + solver (§4a, §5.36) | generated, solver-checked in training | four-valued, default negation in closure rules, deontic duties | held-out phrasings, structure breakers, real provenance |
 
 ## 5 Findings
+
+*Limit added on 08.12.2026: most comparisons between runs in §5.1–§5.31 rest on one training per arm. Their p-values speak about the two
+adapters. §5.41 says what that leaves.*
 
 ### 5.1 An object's own text is not a question
 Run 1 trained 20,066 of 20,957 rows with an object's own text as its question; held-out loss fell, and the model echoed and continued
@@ -1112,7 +1163,7 @@ any kit35 training and before any answer on the test set.
 kit generator's renaming pool.
 
 **Named limits:**
-- one training seed;
+- one training seed. *Added 08.12.2026: so the result compares two adapters, and the section's title claims more than it shows (§5.41);*
 - run 34's answers on the other sets come from an earlier GPU, so the no-harm comparison crosses hardware (SYN-HO and p67ablate do not);
 - SYN-HO checks names, not the whole rendering;
 - the synonym curation is one person's judgement.
@@ -1613,25 +1664,25 @@ What follows for the remaining candidates:
 - A seed-selection rule (candidate 8) would need a literal validation set with *unseen* verbs of negation. A set built from the
   training render table would pass s45.
 
-### 5.39 The follow-up candidates C4–C10 (pre-registered one by one; state on 06.12.2026)
+### 5.39 The follow-up candidates C4–C10 (pre-registered one by one; state on 08.12.2026)
 
 After kit 40 the open questions of §5.38 became candidates C4–C10. The user approved each candidate and their order. Each has its own
 prereg on the symbolic-regression branch, frozen before any of its answers existed. Every scorer ran twice in separate processes with
 byte-identical output, and the coordinator recounted it in another environment. The answers come from the RTX 3060.
 
-| Candidate | Question | Prereg (symbolic-regression) | State on 06.12.2026 |
+| Candidate | Question | Prereg (symbolic-regression) | State on 08.12.2026 |
 |---|---|---|---|
 | C4 | Does the verdict follow a forced Facts block on the new families (H) as on literal prose (L)? | PREREG_kit40_c4 d628a4ed, amendment 1 b7308dd0 | scored: H1 "not decided" in 5 of 5; a comparison arm under the 06.12 rule |
 | C5 | Does a mechanical clause splitter before reading fix the ledger family F2? | PREREG_kit40_c5 f7865ef5 (exploratory, in-sample) | scored: holds in 5 of 5, no harm |
 | C8 | Does a seed-selection rule on a blind literal validation set (V) carry over to a blind test set (T)? | PREREG_kit41_c8 2de141ce | scored: all five seeds rejected |
 | C6 | Do training rows with a counterfactual Facts block make the verdict follow the block? | PREREG_kit41_c6 c7a5d9c6, amendment 1 93668215, KIT note 285c748c | scored 05.12: H1 "seed-dependent", harm on rendering H, "no pre-stated reading"; a comparison arm under the 06.12 rule |
 | C6R | How far does one retrain of the unchanged kit 40 recipe move C6's measures (seed 44)? | PREREG_kit41_c6r 39f7a63c, amendment 1 2e28525e | scored 05.12: H1 "reverse" 1:11, no harm |
-| C7 | Do multi-fact render rows carry over to a blind multi-fact family M? | PREREG_kit41_c7 cf1db8f8, KIT note 21ddf6f9 | training on the RTX 3060 (TASK vi-ft-kits bf8802b); nothing scored |
+| C7 | Do multi-fact render rows carry over to a blind multi-fact family M? | PREREG_kit41_c7 cf1db8f8, KIT note 21ddf6f9 | scored 07.12: H1 holds (2 of 3 seeds, one not decided), H2 holds in 3 of 3, no measured harm; very low level |
 | C9 | Is a removed author followed less than a removed `closed`? | PREREG_kit41_c9 3e02db59, items d2099195 | **dropped 06.12 (user)**: it measures the model's own derivation; the frozen plan is kept as the archive record (PREREG_kit41_c9_DROPPED d98c8545) |
-| C10 | Does the reader take polarity from the word "against"? | PREREG_kit41_c10 e2861d49, items 2540c0c2 | items built and checked; no answer |
+| C10 | Does the reader take polarity from the word "against"? | PREREG_kit41_c10 e2861d49, items 2540c0c2 | scored 07.12: holds in 5 of 5 |
 
-Queue on the RTX 3060, as of 06.12.2026: C7 (running) → C10. C9 was dropped. The family M is answered only inside C7's TASK. No M
-item is scored or read before C7's answers all exist.
+Every candidate is scored or dropped. C11, a kit that would break the link between "against" and polarity in the training rows, is **a draft;
+whether it runs is not decided**.
 
 **Reading under the user's project rule of 06.12.2026.** The rule: everything that can be written as a program in Python or clingo
 exists as code, and the AI only evaluates (vi-mcp-sr GOALS.md a4d7e6ad). For this paper's question, that means:
@@ -1682,7 +1733,7 @@ This is a reading label added afterwards. No frozen verdict changes.
   - On sentences that state one fact but contain ", and", the model writes the same atom twice. Exact fact lists drop on F1 and
     F3, and the verdict does not, because the solver reads a set.
   - One of the 155 changed F1/F3 answers has a real reading error caused by the split.
-- Not shown: multi-fact constructions the splitter was not designed for (that is C7 on family M), and the full answer (arm 1) on
+- Not shown: multi-fact constructions the splitter was not designed for (C7's family M was answered unsplit), and the full answer (arm 1) on
   split prompts.
 - Correction in the record: a first count sent to the coordinator said "F1 26/40 in all five seeds"; run 35-S43 has 25. The
   coordinator found it.
@@ -1710,10 +1761,10 @@ This is a reading label added afterwards. No frozen verdict changes.
   - A, a cue word: the reader reads polarity from "against" and defaults to support without it. This would be a shortcut in
     Geirhos' sense [89]. In NLI, a hypothesis-only classifier labels about 67 % of SNLI correctly from such surface features [103].
   - B, vocabulary: the reader reads the verb and has met too few negative verbs.
-  - C10 separates them with minimal pairs in McCoy's sense [104]: a test where the heuristic and the right answer disagree.
+  - C10 separates them with minimal pairs in McCoy's sense [104]: a test where the heuristic and the right answer disagree (result below).
 - kit 40 found the same direction for one verb ("opposes", §5.38 C3). C8 supplies ten such verbs, and no seed reads them.
 
-**C6 — counterfactual-block training rows (in training).**
+**C6 — counterfactual-block training rows (scored 05.12.2026).**
 - **The gap.** Every kit35 judge row pairs the world's own Facts block with the verdict on it. Training never rewards following the
   block when the block and the prompt disagree.
 - **The change.** 750 rows are added to stage B. Each is a copy of a kit35 judge row whose prompt still states the original facts,
@@ -1771,7 +1822,7 @@ This is a reading label added afterwards. No frozen verdict changes.
 - **Under the 06.12 rule, C6 is a comparison arm** (above). Its result says nothing against the reader + clingo path.
 
 **C7 — multi-fact render rows.** Frozen on 02.12.2026 (cf1db8f8). The rows render several facts per sentence in five constructions.
-The primary test is reader+solver on the blind family M, which the C8 sampler wrote and which stays sealed.
+The primary test is reader+solver on the blind family M, which the C8 sampler wrote and which stayed sealed until C7 was scored.
 
 **State on 06.12.2026.**
 - The kit and runner are recorded in PREREG_kit41_c7_KIT (21ddf6f9). The TASK went to the RTX 3060 on 05.12 (vi-ft-kits bf8802b).
@@ -1781,6 +1832,27 @@ The primary test is reader+solver on the blind family M, which the C8 sampler wr
   "shares a connective" (PREREG_kit41_c7_OVERLAP), so H1 and H2 test a held-out construction.
 - **Named gap under the 06.12 rule.** C7 decides on reading (arm 2), but its training rows are kit35's. Their targets still
   include the derivation trace and the verdict after the Facts block. C7 is frozen, so this is not changed.
+
+**Result, scored 07.12.2026** (RESULTS_kit41_c7, symbolic-regression 876e802d; scorer output 3d2d653e…, twice byte-identical; the coordinator's
+rerun of the frozen scorer gave the same bytes, and they recomputed the p-values).
+
+| | seed 44 | seed 45 | seed 46 | over the seeds |
+|---|---|---|---|---|
+| H1: right on M, C7 / control, of 320 | 9 / 2 | 20 / 2 | 20 / 7 | |
+| pairs, C7 only : control only | 7:0 | 18:0 (p 7.6e-6) | 16:3 (p 0.0044) | |
+| label | not decided | holds | holds | **holds** |
+| H2: omitted facts of 3,166, C7 / control | 1,619 / 2,225 | 1,536 / 2,294 | 1,634 / 2,046 | **holds**, 3 of 3 |
+| no-harm: right on T, C7 / control, of 160 | 80 / 62 | 56 / 61 | 71 / 65 | no measured harm |
+
+- **Reading, as pre-stated:** the rows carry over to a multi-fact family the model never saw, at no measured cost on literal reading, and C7 keeps
+  more facts.
+- **The level is very low.** C7 gets 2.8–6.3 % of M right and still omits about half of its facts. It reads M less badly than kit 40; it does
+  not read M.
+- **Held out** means "shares a connective" with a trained construction (PREREG_kit41_c7_OVERLAP, recorded before any score).
+- **Seed 46 degenerates on M:** 573 duplicated atoms in 12 items, 24 budget finishes. Without the looping items H2's direction stays
+  (post hoc, 9a9103b5…).
+- **Against the run scatter** (§5.41, post hoc): every C7 run is above every control run on M, and below it in omissions. With three runs
+  against three, 1 of 20 splits does that by chance, which is the strongest result three against three can give.
 
 **C9 — a removed author against a removed `closed`** (frozen 3e02db59, items d2099195). **Dropped on 06.12.2026 by the user**,
 before any TASK, kit or answer existed.
@@ -1812,19 +1884,170 @@ before any TASK, kit or answer existed.
   10 of 10 sampled pairs, and its own reading of the prefix was "same fact" in all 10.
 - **Named before any answer.** Three rewritten sentences have an opposite-polarity twin in kit 40's own world (worlds 21, 35, 137).
   H10 is decided on all 40 worlds, and the result without those three worlds is reported as descriptive only.
+- **Result, scored 07.12.2026** (RESULTS_kit41_c10, symbolic-regression ffac5a27; scorer output 7ae6210b…, twice byte-identical; the coordinator's
+  rerun gave the same bytes): **H10 holds in 5 of 5. The pre-stated gate is G1, cue word (A).**
+
+  | Adapter | P right, of 40 worlds | Q right | P only : Q only | p |
+  |---|---|---|---|---|
+  | run 35 | 28 | 0 | 28:0 | 7.5e-9 |
+  | 35-S43 | 38 | 1 | 37:0 | 1.5e-11 |
+  | s44 | 39 | 0 | 39:0 | 3.6e-12 |
+  | s45 | 39 | 0 | 39:0 | 3.6e-12 |
+  | s46 | 37 | 0 | 37:0 | 1.5e-11 |
+
+  - Four adapters flip the polarity in 111–118 of the 119 rewritten sentences. s45 flips 60 and omits 46.
+  - The prefix does not spill over: the unchanged sentences are read alike in both arms, except for two sentences in run 35.
+  - Without the three twin worlds it holds in 5 of 5 as well (descriptive).
+  - **Bound, at title level:** one phrase in one position, written by the author. C10 shows that "against" is enough to flip a well-read
+    sentence. It does not show that vocabulary (B) plays no part.
 
 **What this section does not claim.**
-- No effect of C7 or C10 exists yet.
+- C7 does not show that the model reads several facts per sentence. Its gain is relative, at 3–6 % right.
+- C10 does not show how the readers treat "against" elsewhere than at the start of the sentence.
 - C6 does not show that counterfactual rows make the verdict follow the block. H1 is seed-dependent, and its one holding seed lies
   within the swing of one retrain at another seed.
 - C6 does not show general harm either. The harm on H is one seed's.
 - F12 and F13 are post hoc readings of C4 and C8.
   - F12's cause, the coverage hypothesis, stays untested, because C9 was dropped.
-  - F13's cause is what C10 tests.
+  - C10 tests one cause of F13, the cue word, and finds it at work. It does not rule out the other, vocabulary.
+
+### 5.40 Kit 42 — training only the reading (pre-registered; scored 08.12.2026)
+
+**Question.** Under the project rule of 06.12.2026 the model only reads and clingo's `evaluate` gives the verdict. Does it read as well if
+it is trained on reading alone?
+
+**Design** (PREREG_kit42_reader, frozen in symbolic-regression 6300afe5).
+- **R** is kit35 cut back to reading. Judge and pressure targets end after the fact list; rule writing, explaining and reciting are
+  removed. Stage A falls from 11,264 to 2,364 rows, stage B from 5,372 to 4,154.
+- **C**, the control, is the kit 40 adapters s44–s46, the full kit35 recipe. Both arms: RTX 3060, seeds 44–46.
+- **Retrains at seed 44:** R′ for R, and C′ (C6R's r2s44) for C.
+- **Sets:** T and kit 40 H decide. N is new and blind: worlds drawn by code, wordings by an agent that saw only a specification. N is reported in
+  counts only; its sentences stay unread, because C11 may still need it.
+
+**Result** (RESULTS_kit42, symbolic-regression a9cca921; scorer outputs f581c94d…, 559ca0c1…, b7b5191d…, each twice identical; recounted by the
+coordinator with their own program, except for the 1.3.0 side).
+
+| Seed | R right, of 320 | C right | R only : C only | p | Label |
+|---|---|---|---|---|---|
+| 44 | 206 | 182 | 35:11 | 0.00054 | holds |
+| 45 | 200 | 194 | 16:10 | 0.33 | no effect |
+| 46 | 204 | 209 | 12:17 | 0.46 | no effect |
+
+- **H1 is "seed-dependent". The prereg states no reading for that,** and absence of evidence is not read as a negative result.
+- **The one seed that holds is not separable from retraining.** C′ against C alone gives 199 against 182 (31:14, p 0.016) and crosses the same
+  threshold. R′ against R does not (197 against 206, 14:23, p 0.19).
+- **No harm by the frozen rule,** which looks at exact fact lists on T: 22/31, 32/28 and 32/29 (R/C). Seed 44 is a near miss (3:12, Holm p 0.105).
+- **But on kit 40 H, R has fewer exact fact lists in every seed** (descriptive): 97/106 (11:20), 97/104 (8:15) and 94/127 (1:34, uncorrected
+  p 2e-9). Part of this is copies, a fact written twice, which change no verdict. With copies removed by code, R/C are 128/110, 128/122 and
+  126/138.
+- **The same readings under kollektiv 1.3.0** give the same counts in every cell (not recounted).
+
+**Deviations.**
+- **The reader passes started although the smoke test of R's seed 44 printed `SMOKE FAIL`.** The coordinator released them before any pass. The
+  check needs a newline that the answer script strips, so an answer that ends where kit 42 trains it to end cannot pass. With the newline put back,
+  both smoke items pass. No score reads that part of the answer.
+- Training reports with CRLF line ends were kept as written.
+
+**Bounds.** Three seeds and one retrain per arm; the deciding sets are known ones; R trains far less than C, so content and amount are not
+separated.
+
+### 5.41 How far apart are two trainings of one recipe? (post hoc, 08.12.2026)
+
+**This is the most general finding of kit 42, and it limits many comparisons in this paper.**
+
+Exact fact lists of 160 (`spread_k42.py`, symbolic-regression a9cca921, output 51f9b4d7…, twice identical):
+
+| Recipe, trained on the RTX 3060 | Set | seed 44 | seed 44 again | seed 45 | seed 46 |
+|---|---|---|---|---|---|
+| kit35 | T | 31 | 30 | 28 | 29 |
+| | kit 40 L | 160 | 159 | **87** | 159 |
+| | N | 82 | 81 | 63 | 66 |
+| R (kit 42) | T | 22 | 35 | 32 | 32 |
+| | kit 40 L | 103 | 160 | 153 | 125 |
+| | N | **40** | **85** | 92 | 70 |
+
+- **Same kit, same seed, same card:** 40 and 85 on N, or 55 and 105 right verdicts. Kit files, data order and learning rates are identical. The
+  first 20 steps log the same numbers; at step 30 the gradient norms differ in the last digit. That the cause is the GPU's rounding is
+  an inference: nothing else was found.
+- **An item test calls such differences significant.** On N, 4 of 6 pairs of kit35 runs and 5 of 6 pairs of R runs differ with p < 0.05, although
+  only the training run differs. **So McNemar over items compares two adapters, not two recipes.**
+- **The scatter depends on the set and the recipe.** On T, where every run fails, the kit35 runs lie within 28–31, but R's reach from 22 to 35. On the package's own sets the two pairs measured
+  earlier scatter little: run 22's seeds +5/−5, run 30's +8/−10. Those sets are mostly near their ceiling.
+- **Another strand shows it too:** three seeds of one clingo-writing recipe solve 27, 269 and 335 of 600 items (CT-S2, arm G; §5.43).
+- **The literature agrees.** 100 BERT fine-tunings agree on the familiar test and range over 0–66 % on one kind of new sentence [52].
+  Changing a single weight by one bit spreads results nearly as much as all other random sources together [106].
+
+**What this means for the claims in this paper.**
+
+| Kind of comparison | Where | Consequence |
+|---|---|---|
+| One adapter with itself: another sentence form, a forced block, a split, a solver | F2–F6, F12–F15; kits 37–39, C4, C5, C8, C10 | The scatter cannot produce the difference. How far it holds beyond the tested runs is open, as F4b shows |
+| One adapter against a threshold | F1 (two runs), F7 and F19 (one run) | It speaks about that adapter. F7 misses by 12 of 321, which another run might not; F19 misses by 535 of 600 |
+| **Two recipes, one training each** | **F8**; F9's 44 against 42; F10 and R1's steps; 1.7B against 0.6B (runs 16, 18b, 20b); GRPO (run 14); §5.6, §5.7, §5.11, §5.16–§5.19, §5.26, §5.27, §5.31 | **A difference between two adapters. That the change in the data caused it is not separated from the scatter** |
+| Two recipes, several seeds, tested seed by seed | C6, C7, kit 42 | Each label compares two adapters; only the pattern over the runs speaks about the recipe. C7's pattern is complete (§5.39). C6's harm on H is one adapter's |
+
+- **F8 is the confirmatory claim it hits hardest.** Its registered test still holds for the two adapters.
+- **Some single-run steps look too large for scatter, though none was tested against it** (the author's judgement):
+  - replayed language rows, 0 of 8 → 12 of 12 and, in another kit, 0 of 30 → 30 of 30 (§5.3, §5.31);
+  - long worlds, 0 of 40 → 35, 39 and 36 of 40 in three runs (§5.18, §5.20);
+  - exact fact lists with numbered sentences, 11 → 40 of 40 (§5.11).
+- **The smaller ones should not be cited as effects of a change** without a second training per arm. Examples are facts first (18 → 29 of 40,
+  §5.6) and the value line (+18/−5 worlds, §5.17).
+
+**Are N's errors run noise, then? Largely not (pre-registered).** Eight readers, four per recipe, vote on each sentence line, and a fact counts
+if at least 5 wrote it (PREREG_kit42_vote, frozen in symbolic-regression fd8f8aa7; output c1350e95…, twice identical, c49f7227; RESULTS_kit42_vote,
+fd7b11d5; recounted with the coordinator's own parser).
+- **69 of 160 fact lists are exact** (95 % interval 56.5–81.9). Below 110 the registered reading is: most readers make the remaining errors
+  together.
+- The single readers average 72, so voting does not help. The author had expected about 95.
+- 52 items are wrong in all eight readers; on 80 the readers disagree.
+- **This does not show that training on new wordings would repair the errors.** A kit for that, C11, is a draft and not decided.
+
+**Bounds.** Four runs per recipe, chosen by what existed; the table was made after the scores were known; facts_exact on three sets.
+
+### 5.42 I5 — reading provenance in free prose (pre-registered, 26.11.2026; added here 08.12.2026)
+
+This test failed, and the paper had left it out. It decided whether "the model reads, the solver derives" may read free text in the product.
+Record: PREREG_I5 (frozen 20f05f4) and RESULTS_I5 (z11-integration d36d3aa0), recounted by the coordinator. The adapter is run 35.
+
+| Stratum | n | Reading plus solver | Model alone | Template parser plus solver |
+|---|---|---|---|---|
+| **P, free prose by 8 writer agents, back-checked blind (decides)** | 600 | **45** (7.5 %) | 48 | 0 |
+| H, the package's held-out templates | 300 | 293 | 201 | 0 |
+| T, the package's training templates | 300 | 292 | 201 | 300 |
+
+- **The gate fails.** The one-sided 95 % lower bound is 0.058; it had to reach 0.95, that is 580 of 600. Always giving the most frequent verdict
+  would get 67. The free-text path stays off.
+- **Where it fails (post hoc).** Author, closed, verified and title sentences are read right in 91–99 % of cases, source sentences in 4 of 1,895. The
+  templates carry the kind of source as a literal word, and the model copies that word. Free prose says it differently.
+- **H and T decide nothing.** They show reading plus solver far ahead of the model alone on template wording (92:0 and 93:2), which kit 40 did not
+  find on its worlds (§5.38).
+- **Deviation.** The scorer was fixed after the freeze: a fact line that clingo could not ground had stopped it, and now counts as a miss, as the prereg
+  says.
+- **Bounds.** One adapter; pooled agent prose, not one-off sentences.
+
+### 5.43 Fine-tuning in the project's other strands (pointers)
+
+Short entries, so that this paper is complete as an overview. Each strand's own record is the source; the author of this paper has not recounted
+these numbers. `DoL` is DIVISION_OF_LABOUR_PAPER.md, which differs between branches.
+
+| Strand | Fine-tuned | Result | Record |
+|---|---|---|---|
+| Z1, facts from 2Wiki passages | Qwen3-0.6B readers (LoRA); the deployed one, R3r, is merged with the untrained reader | Pre-registered on a fresh set: 75.5 % of questions answered, against 70.0 % for the plain union (27:5, Holm p 1.1e-4) and 73.5 % for R3r alone (12:4, Holm p 0.038) | DoL §2.2 (branch z1-levers, 4149bce0) |
+| Z1, code levers and an 8B teacher (no training) | – | **Failed** on the next fresh set: 72.5 %, gate 80 %. The 0.6B readers alone: 70.75 %, with the levers 72.25 %. The teacher route ended on 08.12.2026; no student was trained | DoL §2.12 (z1-levers, 4149bce0) |
+| Z12, English rules into clingo programs (CT-S2) | Qwen3-0.6B, LoRA, seeds 0–2 | Program better than derivation: **not held** (seed 0, 22:106). In trained wordings depth 7 costs nothing: held | DoL §2.11.3 (clingo-think 7c6d417d) |
+| Z12, lever 1 (GR-P): many solver-checked wordings | the same, with the wording pool | **Goal met:** 1,132, 1,127 and 1,135 of 1,200 on an unseen wording family. With against without the pool, on the family CT-S2 held out: 598/358, 589/354, 582/318 of 600. The derivation is the solver's, and repair is not shown to help | RESULT_Z12_L1 (clingo-think 7073af86); not yet in DoL |
+| Z12, GR-P on independently written wordings | no new training | **Rule not met in any seed:** 428, 433 and 464 of 600, against 566, 566 and 564 on the unseen family | RESULT_Z12_L1_A2 (clingo-think 32267ce9); not yet in DoL |
+| Z12, lever 1b: more varied wordings | planned: one seed of two arms | stage 1 frozen on 08.12.2026; no result | PREREG_CT_Z12_L1B (clingo-think 9d872271) |
+
+- **Both strands that train on many wordings show the same pattern:** good on wordings held out from the project's own lists, clearly worse on
+  wordings by an independent writer (here §5.11 against C8; in Z12, 94 % against 71–77 %).
+- From-scratch models and distillation have their own papers.
 
 ## 6 Open points
 
-1. **Reading unseen phrasings** — solved for this seed's test phrasings by run 19 (§5.11). Still open: the held-out phrasings come from
+1. **Reading unseen phrasings** — solved for this seed's test phrasings by run 19 (§5.11), **not solved** for wordings by independent writers (C8
+   in §5.39, N in §5.41, I5 in §5.42). Still open: the held-out phrasings come from
    one generator; a set written by a third generator family (generated, not yet used) and 50–100 human-written sentences must confirm
    it, together with the minimal-pair set (30 sentences whose type flips with one cue word) that run 19 and 20 are measured on.
 2. **Pressure** must be measured separately from reading: a pressure set with *training* phrasings is needed, so the two failures can
@@ -1876,18 +2099,18 @@ before any TASK, kit or answer existed.
       support; that the cause is the unseen verb is a hypothesis;
     - why the ledger family F2 breaks three seeds. Omissions grow with the facts per sentence, and the construction matters
       beyond the count;
-    - whether the Facts block's unfaithfulness on H can be trained away (candidate 6, counterfactual-block rows, not run).
+    - whether the Facts block's unfaithfulness on H can be trained away (candidate 6, counterfactual-block rows: seed-dependent, §5.39).
 
     F6 did not become a pre-registered result. A scorer that refuses to run without its solver is on RESULTS_kit40's open list.
-16. **The follow-up candidates** (§5.39). C4, C5, C8, C6 and C6R are scored. C9 was dropped on 06.12.2026. Open:
-    - C7 (multi-fact render rows on the family M) is training on the RTX 3060. C10 ("against" as a cue word) is frozen and comes
-      next.
+16. **The follow-up candidates** (§5.39) are all scored, except C9, which was dropped on 06.12.2026. Open:
+    - Whether C11 runs, a kit in which "against" no longer predicts the polarity. It is a draft, not decided.
+    - Whether an improvement of the recipe can be told from run scatter at all with three runs per arm (§5.41).
     - Whether a seed-selection rule can catch a seed like s45: C8 could not test it, because every seed failed its blind set.
     - The two review findings on the masked-prefix runtime change (an ignored prefix on an empty turn, a wrong reason name) are
       **parked** (coordinator, 06.12.2026). They are recorded as an open item in the VI and get fixed when a kit needs masked
       prefixes again. Neither can occur in C6's rows.
-    - Under the project rule of 06.12.2026, the next kits train the reader only: situation → Facts. The verdict lines are copied
-      from clingo's `evaluate`, with several principles side by side. That is a prereg to be drafted; nothing is built.
+    - The first kit that trains the reader only, kit 42, is scored and seed-dependent (§5.40). Content and amount of training are not
+      separated.
 
 ## 7 Threats to validity
 
@@ -1896,6 +2119,10 @@ whole run from the training seed is not in the p-values. LoRA fine-tuning shows 
 classification tasks [34, 35] (BERT full fine-tuning up to 6–7 points [36]); no study reports it for a sub-1B decoder with exact match
 on generated output, so 1–5 points is an estimate. With one seed per arm, the paired effects of +25 points (run 15 vs 12) and +22.5
 points (runs 13 and 16 vs 12) stay significant up to a seed SD of about 3–5 points (estimate, normal approximation).
+
+*Added 08.12.2026:* on other sets the SD between runs is larger: 11 points for literal verdicts (kit 40), and 6 and 14 points for exact fact
+lists on N (kit35 recipe and R, §5.41). Whether it is that large on the sets of runs 12–16 is not measured, so this argument no longer
+carries those effects.
 
 Correction 29.11.2026: this paragraph announced three seeds per arm and at least 160 items per set for all later comparisons. That
 protocol was not followed. The later main results have one seed per arm, with second seeds for:
@@ -1908,7 +2135,8 @@ The statement "at 3 seeds × 160 items only effects of about 11–16 points are 
 power target were not recorded.
 
 Measured since: two seeds of run 22 differ by +5/−5 pooled worlds; the same kit and seed on two GPUs (run 23, RTX 3070 and RTX 3060)
-differ by +4/−2 in one set and not at all in the others — hardware adds little. But out of distribution two runs can differ in *what*
+differ by +4/−2 in one set and not at all in the others — hardware adds little (*08.12.2026: one pair, on sets near their ceiling; on harder sets
+two trainings on one card already differ far more, §5.41*). But out of distribution two runs can differ in *what*
 they get wrong (§5.20, [52]); a single pair of runs is no evidence for a small format effect.
 
 Measured by kit 40 (§5.38, five training seeds of the final recipe, 160 worlds each):
@@ -1920,7 +2148,8 @@ Measured by kit 40 (§5.38, five training seeds of the final recipe, 160 worlds 
 
 Measured by C6 (§5.39): the same seed, data, recipe and GPU do not give the same adapter. The sft stage retrained for C6 differs
 byte for byte from the control's in seeds 44 and 45. A comparison of two training runs "with the same seed" therefore still contains
-run-to-run variation. How large it is in answers is not measured yet.
+run-to-run variation. *08.12.2026: it can be very large.* R, kit 42's recipe, trained twice with seed 44 on one card, reads 40 and 85 of 160 fact
+lists exactly on N; the kit35 recipe, 82 and 81 (§5.40, §5.41).
 
 One policy package (`kollektiv` 1.2.0) and one model family; mostly one training seed per configuration (above); the round trip of runs 8–15 was done by the author,
 who knows the seed (mitigated by counterfactual programs and literal translation rules, not removed); runs 12 and 16 ran on different
@@ -2042,3 +2271,4 @@ verbatim and are not quoted.*
 103. Gururangan, Swayamdipta, Levy, Schwartz, Bowman, Smith. Annotation Artifacts in Natural Language Inference Data (NAACL 2018, per the arXiv comment field). https://arxiv.org/abs/1803.02324 *(abstract page read 04.12.2026; abstract level only)*
 104. McCoy, Pavlick, Linzen. Right for the Wrong Reasons: Diagnosing Syntactic Heuristics in Natural Language Inference (ACL 2019, per the arXiv comment field). https://arxiv.org/abs/1902.01007 *(abstract page read 04.12.2026; abstract level only)*
 105. Paul, West, Bosselut, Faltings. Making Reasoning Matter: Measuring and Improving Faithfulness of Chain-of-Thought Reasoning (EMNLP Findings, per the arXiv comment field; the year is not stated there). https://arxiv.org/abs/2402.13950 *(abstract page and arXiv HTML v4 §3.2 read 04.12.2026: Eq. 3, the counterfactual loss −log P(y_l | x, r_l))*
+106. Summers, Dinneen. Nondeterminism and Instability in Neural Network Optimization (2021). https://arxiv.org/abs/2103.04514 *(arXiv HTML, read by a subagent on 08.12.2026)*
