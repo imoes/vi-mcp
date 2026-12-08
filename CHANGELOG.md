@@ -3,6 +3,28 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
+## 0.81.2 — 2026-12-08 — the wait before every action
+
+### What was fixed
+
+- **`vi_before` listed every insight of the memory for each action.** To check its few hint candidates against the kinds of knowledge it
+  may show, the search first collected the ids of all insights, rules, skills, images and pages. Imported documentation counts among
+  them, although it is never shown as a hint, so every imported page made every action of every session wait longer.
+  - On a copy of production (467,980 objects, 312,490 insights; another machine, 120 recent actions): **median 1,028 ms before, 119 ms
+    after; 95th percentile 1,913 ms before, 196 ms after.**
+  - The time no longer grows with imported pages. Before, the list alone took 56 ms with 50,000 insights and 671 ms with 300,000.
+  - **The hints and their order are the same.** The kind is now read from the candidate itself, and actions (which are never hints) are
+    left out of the candidates at once. Proof on the copy: all 1,883 searches caused by 300 real
+    actions (29 project indexes, six viewers), 134 real failures, 400 logged searches and 40 prompts gave the same objects with the
+    same score in the same order with the old and the new code, the clock fixed (16,565 hits).
+  - PostgreSQL is unchanged; it plans such lists itself.
+
+### What is still missing
+
+- The production times are not measured yet.
+- `vi_stats` takes about 28 s on the copy (44 s in production), 5 s of it under the global lock with single holds of up to 1.7 s. That
+  slows every session while it runs.
+
 ## 0.81.1 — 2026-12-08 — documentation imports and every save without reading whole tables
 
 All times below were measured on a copy of production (372,203 objects, 211,159 of them documentation pages) on another machine.

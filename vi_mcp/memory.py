@@ -1114,6 +1114,22 @@ def invalidate_explicit() -> None:
     _EXPLICIT_CACHE["t"] = float("-inf")
 
 
+def _kinds_only(group: list) -> bool:
+    """Every alternative of the group is an exact kind: tag."""
+    return bool(group) and all(t.startswith("kind:") and _tag_condition(t) == ("tag = ?", (t,)) for t in group)
+
+
+FEW_OF_A_KIND = 500  # so few objects of the kinds asked for are checked one by one (e.g. learned searches: 1 in production)
+
+
+def _few_of(kinds: list) -> bool:
+    if not kinds:
+        return True
+    with reading() as con:
+        return con.execute(f"SELECT COUNT(*) FROM (SELECT 1 FROM object WHERE kind IN ({','.join('?' * len(kinds))}) LIMIT ?)",
+                           (*kinds, FEW_OF_A_KIND + 1)).fetchone()[0] <= FEW_OF_A_KIND
+
+
 def _filter_sql(groups: list, remove: list, viewer: str | None, indexes_: list[str] | None = None, per_id: bool = False) -> tuple[str, list]:
     """SQL for mode, visibility and hashtag conditions (without free text) — one source for recall(), ids_for_filter() and admitted().
     per_id (24.11.2026, admitted): the hashtag conditions as EXISTS per object instead of IN (list) — the same rows; for a few hundred
@@ -1136,11 +1152,36 @@ def _filter_sql(groups: list, remove: list, viewer: str | None, indexes_: list[s
     if viewer is not None:
         sql += " AND (visibility = 'shared' OR instance = ?" + (" OR visibility = 'internal')" if viewer != OPEN_INSTANCE else ")")
         par.append(viewer)
+    # 0.81.2: kinds (kinds=… of recall, or kind: in a filter) beside another positive condition. As a list of ids, `kind:insight OR …` named
+    # every object of these kinds — imported documentation too — for every action: 706 ms with 312,490 insights on a copy of production,
+    # growing faster than their number (08.12.2026). The same rows, found the other way round:
+    # - few objects of these kinds (FEW_OF_A_KIND): start from them and check the other conditions per object;
+    # - else start from the other conditions and check the kind on the object's own row (`kind || ''` keeps SQLite off the index on kind).
+    #   If experiences are not asked for, their ids are left out of the lists at once: most objects a tool's hashtag names are actions
+    #   (45,782 for tool:Bash), and reading their rows was most of what remained. An experience's id always starts with its kind
+    #   (checked on the copy); for other kinds that does not hold (two images with an insight's id), so no other kind is told by its id.
+    # Every object carries the hashtag of its kind (save); one without any hashtags cannot match the other condition. PostgreSQL plans
+    # the lists itself and stays as it was.
+    kind_groups = [x for x in groups if _kinds_only(x)]
+    finding = [x for x in groups if not _kinds_only(x)]
+    no_experiences = ""
+    if kind_groups and finding and not per_id and backend() != "postgres":
+        allowed = sorted(set.intersection(*({t[5:] for t in x} for x in kind_groups)))
+        marks = ",".join("?" * len(allowed))
+        groups = finding
+        if _few_of(allowed):
+            sql += f" AND id IN (SELECT id FROM object WHERE kind IN ({marks}))"
+            per_id = True
+        else:
+            sql += f" AND (kind || '') IN ({marks})"
+            if "experience" not in allowed:
+                no_experiences = " AND substr(object_id, 1, instr(object_id, ':')) NOT IN ('experience:', 'erfahrung:')"
+        par += allowed
     for g in groups:
         parts = [_tag_condition(t) for t in g]
         cond = " OR ".join(b for b, _ in parts)
         sql += (f" AND EXISTS (SELECT 1 FROM tag WHERE tag.object_id = object.id AND ({cond}))" if per_id
-                else f" AND id IN (SELECT object_id FROM tag WHERE {cond})")
+                else f" AND id IN (SELECT object_id FROM tag WHERE ({cond}){no_experiences})")
         for _, p in parts:
             par += list(p)
     for t in remove:
