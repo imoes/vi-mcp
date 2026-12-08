@@ -181,6 +181,8 @@ def server_sync(source: str, pages: list[dict], removed: list[str], instance: st
     if knowledge_kind not in KNOWLEDGE_KINDS:
         raise ValueError(f"knowledge_kind must be one of {', '.join(KNOWLEDGE_KINDS)}")
     _ensure_index()
+    if pages:
+        doc_triggers.cached_vocabulary()  # 0.81.1: refuses (NotReady) before anything is written while a new server prepares it
     if len(pages) > PAGES_MAX:
         raise ValueError(f"at most {PAGES_MAX} pages per call ({len(pages)} given)")
     if sum(len(str(p.get("markdown") or "")) for p in pages) > BATCH_CHARS_MAX:

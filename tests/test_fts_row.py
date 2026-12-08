@@ -115,3 +115,27 @@ def test_a_reused_rowid_after_a_downgrade_is_caught_at_the_next_start(sq):
     g.save(c)
     assert len(_rows("insight:c")[0]) == 1 and "renewed" in _rows("insight:c")[0][0][1]
     _consistent()
+
+
+@pytest.mark.parametrize("error", [sqlite3.OperationalError("database is locked"), RuntimeError("anything else")])
+def test_a_failing_map_never_switches_the_full_text_off(sq, monkeypatch, error):
+    """84's finding: the map check ran inside the FTS5 try, so a lock or a full disk turned the whole search to LIKE and stopped saves
+    from updating the full text. Now it only costs the fast delete, and a half-done rebuild is rolled back."""
+    o = _obj("text before the failing start")
+    real = g._fts_map_check
+
+    def fails(con):
+        con.execute("DELETE FROM object_fts_row")  # a rebuild that stops in the middle
+        raise error
+    monkeypatch.setattr(g, "_fts_map_check", fails)
+    g.open_db(sq)
+    assert g.fts is True and g._fts_mapped is False
+    o = g.load(o.id)
+    o.text = "text after the failing start"
+    g.save(o)
+    with g.lock:
+        rows = g.db().execute("SELECT text FROM object_fts WHERE id = ?", (o.id,)).fetchall()
+    assert len(rows) == 1 and rows[0][0].startswith("text after") and [h.id for _s, h, _w in g.recall("failing start after")] == [o.id]
+    monkeypatch.setattr(g, "_fts_map_check", real)
+    g.open_db(sq)  # the next healthy start maps it again
+    _consistent()

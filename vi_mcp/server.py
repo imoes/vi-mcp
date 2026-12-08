@@ -588,6 +588,8 @@ def main() -> None:
     on_demand.launch()
     from . import doc_import  # 0.81.1: the import's index tables, built once for the pages already held
     doc_import.launch()
+    from . import doc_triggers  # 0.81.1: the documentation vocabulary in the background, once a day
+    doc_triggers.launch()
     for s in srvs[1:]:
         threading.Thread(target=s.serve_forever, name=f"http-{s.server_address if isinstance(s.server_address, str) else s.server_address[0]}", daemon=True).start()
 

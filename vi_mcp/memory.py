@@ -245,10 +245,11 @@ def open_db(fpath: Path | str) -> None:
     try:
         con.execute("CREATE VIRTUAL TABLE IF NOT EXISTS object_fts USING fts5(id UNINDEXED, text)")
         fts = True
-        _fts_map_open(con)
     except sqlite3.OperationalError as exc:
         fts = False
         log(f"FTS5 not available ({exc}) — full text via LIKE")
+    if fts:  # outside the try above (84, 07.12.2026): an error here must not switch the full text off — it only costs the fast delete
+        _fts_map_open(con)
     con.commit()
     with lock:
         if _db is not None:
@@ -784,6 +785,21 @@ def _fts_map_open(con) -> None:
     _fts_mapped = False
     if not isinstance(con, sqlite3.Connection):
         return
+    try:
+        con.execute("SAVEPOINT fts_map")
+        _fts_map_check(con)
+        con.execute("RELEASE fts_map")
+        _fts_mapped = True
+    except Exception as e:  # noqa: BLE001 — named; every save then deletes by id, as before 0.81.1 (slow, correct)
+        try:
+            con.execute("ROLLBACK TO fts_map")
+            con.execute("RELEASE fts_map")
+        except Exception:  # noqa: BLE001
+            pass
+        log(f"full text: map not available ({type(e).__name__}: {str(e)[:150]}) — saves delete by id, slower")
+
+
+def _fts_map_check(con) -> None:
     con.execute("CREATE TABLE IF NOT EXISTS object_fts_row (id TEXT PRIMARY KEY, fts_rowid INTEGER NOT NULL)")
     con.execute("CREATE INDEX IF NOT EXISTS object_fts_row_rowid ON object_fts_row(fts_rowid)")
     have = con.execute("SELECT COUNT(*) FROM object_fts").fetchone()
@@ -797,7 +813,6 @@ def _fts_map_open(con) -> None:
             con.execute("DELETE FROM object_fts WHERE rowid NOT IN (SELECT fts_rowid FROM object_fts_row)")
             log(f"full text: {have[0] - n} leftover row(s) removed")
         log(f"full text: rows of {n} objects mapped (0.81.1)")
-    _fts_mapped = True
 
 
 def _fts_delete(oid: str) -> None:

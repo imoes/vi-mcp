@@ -1,4 +1,6 @@
 """0.26.0: documentation gets host:/thema: triggers from known hosts and topics, conservatively and without new edges."""
+import pytest
+
 from vi_mcp import doc_triggers, intuition, session
 from vi_mcp import memory as g
 
@@ -109,3 +111,55 @@ def test_system_topics_are_never_derived_and_never_a_users_decision(gd):
     assert doc_triggers.run()["geprueft"] == 0 and "topic:requirement" in g.load(d.id).hashtags
     req = [x.id for x in index.sections("a")["vorgaben"]]
     assert d.id not in req and len(req) >= 1
+
+
+# ---- 0.81.1: the vocabulary in the background ----------------------------------------------------------------------------------------
+
+@pytest.fixture()
+def background(monkeypatch):
+    monkeypatch.setattr(doc_triggers, "_background", {"on": True, "thread": None})
+    monkeypatch.setattr(doc_triggers, "_cache", {"at": 0.0, "db": None, "names": {}, "topics": set()})
+    return doc_triggers._background
+
+
+def test_until_the_first_vocabulary_is_there_nothing_waits_and_nothing_is_written(gd, background, monkeypatch):
+    started = []
+    monkeypatch.setattr(doc_triggers, "_refresh_in_background", lambda: started.append(1))  # as while the thread is still computing
+    with pytest.raises(doc_triggers.NotReady, match="being prepared"):
+        doc_triggers.cached_vocabulary()
+    o = g.new_object("insight", "Confluence: web1 page", ["knowledge_kind:company-docs"], {"source": "t", "content": "x"}, instance="a")
+    assert doc_triggers.refresh(o) == [] and "derived_triggers" not in g.load(o.id).data  # on access: skipped, the next access does it
+    from vi_mcp import doc_import
+    before = g.db().execute("SELECT COUNT(*) FROM object").fetchone()[0]
+    with pytest.raises(doc_triggers.NotReady):
+        doc_import.server_sync("wiki", [{"page_id": "1", "title": "t", "markdown": "a page with enough text here"}], [], "importer")
+    assert g.db().execute("SELECT COUNT(*) FROM object").fetchone()[0] == before and len(started) == 3
+
+
+def test_an_old_vocabulary_serves_while_the_new_one_is_computed(gd, background):
+    doc_triggers._cache.update(at=-1e9, db=g.db(), names={"db01": "db01.example.org"}, topics={"nginx"})
+    assert doc_triggers.cached_vocabulary() == ({"db01": "db01.example.org"}, {"nginx"})  # at once, not after the computation
+    background["thread"].join(timeout=30)
+    assert doc_triggers._cache["at"] > 0 and "db01" not in doc_triggers._cache["names"]  # then the new one
+
+
+def test_the_chunked_common_sets_equal_one_query_over_all_documentation(gd, monkeypatch):
+    monkeypatch.setattr(doc_triggers, "DF_MIN_DOCS", 5)
+    monkeypatch.setattr(doc_triggers, "CHUNK", 3)
+    monkeypatch.setattr(doc_triggers, "THEMA_DF_MAX", 0.45)  # nginx on 9 of 20 pages: just not common; a page counted twice tips it
+    for i in range(20):
+        g.new_object("insight", f"nginx page {i}" if i % 2 and i != 19 else f"apache page {i}", ["knowledge_kind:company-docs"] +
+                     (["knowledge_kind:manual"] if i % 5 == 0 else []),  # two doc tags on one page count once
+                     {"source": "t", "content": f"db0{i % 3}.example.org text"}, instance="a", link=False)
+    names = {f"db0{k}.example.org": f"db0{k}.example.org" for k in range(3)}
+    themen = {"nginx", "apache", "rare"}
+    got = doc_triggers.common_sets(names, themen)
+    rows = g.db().execute("SELECT text, json_extract(data, '$.content') FROM object WHERE id IN (SELECT object_id FROM tag "
+                          "WHERE tag LIKE 'knowledge_kind:%')").fetchall()
+    from collections import Counter
+    h, t = Counter(), Counter()
+    for a, b in rows:
+        x, y = doc_triggers.derive(a, b or "", names, themen, limit=False)
+        h.update(x); t.update(y)
+    want = ({x for x, n in h.items() if n > doc_triggers.HOST_DF_MAX * len(rows)}, {x for x, n in t.items() if n > doc_triggers.THEMA_DF_MAX * len(rows)})
+    assert len(rows) == 20 and got == want and got[1] == {"apache"}

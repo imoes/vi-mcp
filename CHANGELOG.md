@@ -3,32 +3,53 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
-## 0.81.1 — 2026-12-07 — documentation imports and every save without reading whole tables
+## 0.81.1 — 2026-12-08 — documentation imports and every save without reading whole tables
+
+All times below were measured on a copy of production (372,203 objects, 211,159 of them documentation pages) on another machine.
 
 ### What was fixed
 
-- **A documentation import read the whole object table twice per page, under the global lock.** The import slowed as the memory grew
-  and slowed every other call meanwhile.
-  - Measured on a copy of production (372,203 objects, 172,524 of them Stack Exchange pages): **1.66 s per page before, 0.002 s
-    after** (20 updated pages, the same 35 links found). `vi_doc_sync` state: 9.8 s before, 1.0 s after.
-  - `_link` looked for pages linking to the new one with LIKE over every object's content; `_old_shape` started at all 172,000
-    objects of the source. Now the tables doc_page and doc_link answer that, and the old-shape lookup starts at the page's few objects.
-  - `state` no longer loads every page with its content to report the hashes.
-  - The tables are built once at the first start, in a thread and in chunks (12.8 s for 188,347 pages on the copy). Until then
-    `vi_doc_sync` refuses with the progress ("the doc index is being built (N of M …)"); nothing is imported the slow way.
-  - A test traces the statements an import really runs and fails if one reads the object table row by row.
+- **A documentation import read the whole object table twice per page, under the global lock.** It slowed down as the memory grew.
+  - **1.66 s per page before, 0.002 s after** (20 updated pages, the same 35 links found). `vi_doc_sync` state: 9.8 s before, 1.0 s
+    after; it no longer loads every page with its content to report the hashes.
+  - `_link` looked for pages linking to the new one with LIKE over every object's content, and `_old_shape` started at all 172,000
+    objects of the source. The tables doc_page and doc_link answer that now; the old-shape lookup starts at the page's few objects.
+  - The tables are built at the first start, in a thread and in chunks (12.8 s for 188,347 pages). Until then `vi_doc_sync` refuses
+    with the progress, and nothing is imported the slow way.
+- **Every save of an object read the whole full-text table.** The full-text row was deleted by the object id, which that table does not
+  index: **0.256 s per save before, 0.0001 s after.** This hit every save: each learned insight, each reported action, each sleep step.
+  - The table object_fts_row maps an object to its full-text row (SQLite). A row is deleted by its number only after its id is
+    checked; otherwise the delete by id runs, as before.
+  - At every start each entry is compared with its full-text row, and the map is rebuilt if any differs (about 1 s). An error there
+    is logged and only costs the fast delete; the full text stays on.
+- **Once an hour, one request computed the documentation vocabulary: 43 s.** Any import, and any search that met a documentation page
+  with old triggers, could be that request. It read all documentation (502 MB) under the global lock for 4 s, then computed for 38 s,
+  which slowed every other request: `vi_before` during an import took 4.3 s instead of 0.8 s.
+  - It is now computed in the background, in small chunks with pauses on a read connection, once a day and at the start. An import
+    waits until it is there the first time (refused with the reason); everything else uses the last one. The result is identical.
 
-- **Every save of an object read the whole full-text table.** The full-text row of an object was deleted by its id, which that table
-  does not index: **0.256 s per save on the copy, 0.0001 s now** (371,998 rows). This applied to every save, not only to imports: each
-  learned insight, each reported action, each sleep step.
-  - The table object_fts_row maps an object to its full-text row (SQLite). A row is deleted by that number only after its id is
-    checked; a wrong or missing entry falls back to the delete by id. At each start the map is compared with the full-text table and
-    rebuilt if they differ, e.g. after a downgrade (0.4 s on the copy).
-  - PostgreSQL is unchanged; its full-text table is an ordinary table.
+### Effect, all three fixes together
+
+- **An import at full speed no longer slows the server down:** 150 pages per second. Meanwhile `vi_before` took 0.79 s (median)
+  against 0.73 s without it, and `vi_after` 0.26 s against 0.24 s.
+- The same 330 saves, updates, archivings, restores and deletions: 120.5 s before, 7.5 s after.
+
+### Evidence
+
+- After that mixed run: exactly one full-text row per indexed object (371,973), none left over, every one mapped to its object. 300
+  fixed full-text searches gave identical hits in identical order with the old and the new code. `vi_recall` differed in 18 of 300
+  searches; the old code differs from itself in 29, because it also ranks by age.
+- Tests: the statements an import runs are traced, and one that reads the object table row by row fails the test. Others cover the
+  full-text map after a downgrade, a damaged map entry, a failing start, and the background vocabulary. Ten planted faults were caught.
+
+### Going back
+
+0.81.0 runs on the same database and ignores the new tables; the next 0.81.1 start repairs the full-text map. After a downgrade with
+documentation imports, run `DELETE FROM doc_index_state` so that the next start rebuilds the import index.
 
 ### What is still missing
 
-- The production times are not measured yet: the copy ran on another machine with the database file cached in memory.
+- The production times are not measured yet.
 - `memory.delete` still looks up edges by their second end without an index; deleting objects is rare.
 
 ## 0.81.0 — 2026-12-07 — Z13 stage C: structural inventory questions get the rule answer first (exactly the state that passed Z13-6)
