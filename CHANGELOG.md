@@ -18,10 +18,13 @@ Linked from [README.md](README.md).
     actions (29 project indexes, six viewers), 134 real failures, 400 logged searches and 40 prompts gave the same objects with the
     same score in the same order with the old and the new code, the clock fixed (16,565 hits).
   - PostgreSQL is unchanged; it plans such lists itself.
+- Full suite on the released code: SQLite 1728 passed, 8 skipped, 1 xfailed; PostgreSQL 1714 passed, 22 skipped, 1 xfailed; 0 failed.
 
 ### What is still missing
 
 - The production times are not measured yet.
+- Word searches (`vi_recall`, hints after an error, hints for a prompt) still slow down with imported pages, which share one full-text
+  table with everything else: hints after an error took 2.0 s on the copy (median of 40 failures), and 0.16 s without those pages.
 - `vi_stats` takes about 28 s on the copy (44 s in production), 5 s of it under the global lock with single holds of up to 1.7 s. That
   slows every session while it runs.
 
