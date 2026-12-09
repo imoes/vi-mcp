@@ -477,7 +477,7 @@ from the 3060 channel (vi-ft-kits 2830bd7, 2235fde, 689e433).
 **Change of 09.12.2026.**
 - **Added:** qread2, an untrained larger model as the reader (§5.44, F20, R4, the abstract; RESULTS_qread2 d905c628); two results of other strands
   (§5.43: Z12 lever 1b, Z1's second reader); references 107 and 108. Later the same day, §5.43: Z1's question-aware reader, Qwen arm, "PASS, reading
-  not shown" (660 of 1,000 at a bar of 660; control (a) failed; z1-levers 2311397b).
+  not shown" (660 of 1,000 at a bar of 660; control (a) failed; z1-levers 92e7ca73).
 - **Changed:** C11 is no longer "not decided" but "not run" (§5.39, §5.41, open point 16); open point 1.
 - **Unchanged:** every frozen decision.
 
@@ -2056,7 +2056,7 @@ these numbers. `DoL` is DIVISION_OF_LABOUR_PAPER.md (symbolic-regression 6f38139
 | Z12, GR-P on independently written wordings | no new training | **Rule not met in any seed:** 428, 433 and 464 of 600, against 566, 566 and 564 on the unseen family | DoL §2.11.4; RESULT_Z12_L1_A2 (clingo-think 32267ce9) |
 | Z12, lever 1b: more varied wordings | the same, one seed of two arms | **Rule passed, guard broken.** First-try failures on another author's 100 wordings: 4 of 1,000, against 114 for the control. But the family held out until then falls to 397 of 600 (control 584): the new rows use "wherever" only for joins, and the model now reads a union sentence that way | DoL §2.11.4; RESULT_Z12_L1B_STAGE1 (clingo-think bd8769d3) |
 | Z1, a second reader, asked where the derivation stops | deberta-v3-base-squad2 (184 M), one run | **Goal missed:** 604 of 800, goal 640; better than the pipeline without it (589, 15:0, p 3.1e-5). The training did not help: 607 untrained | DoL §2.12; RESULT_Z1_fresh7 (z1-levers 6514746e) |
-| Z1, a reader that knows the question (Qwen arm): it writes both facts of a chain question, code answers from them, S1 where they give none | Qwen3-0.6B, new LoRA adapter (rank 64, two epochs), one seed | **"PASS, reading not shown"**: 660 of 1,000 spent chain questions, bar 660, **zero margin**; S1 alone 571; 140 gained, 51 lost; without S1 631. **Control (a) failed:** with the bridge person renamed in paragraph 1, 21 of 32 still give the old answer (bar 10). Controls (b) 0 of 100 (bar 20) and (c) 22 of 47 (bar 23.5) held. Recounted by the coordinator | RESULT_Z1_qread (z1-levers 2311397b); prereg d572d48f |
+| Z1, a reader that knows the question (Qwen arm): it writes both facts of a chain question, code answers from them, S1 where they give none | Qwen3-0.6B, new LoRA adapter (rank 64, two epochs), one seed | **"PASS, reading not shown"**: 660 of 1,000 spent chain questions, bar 660, **zero margin**; S1 alone 571; 140 gained, 51 lost; without S1 631. **Control (a) failed:** with the bridge person renamed in paragraph 1, 21 of 32 still give the old answer (bar 10). Controls (b) 0 of 100 (bar 20) and (c) 22 of 47 (bar 23.5) held. Recounted by the coordinator | RESULT_Z1_qread (z1-levers 92e7ca73, superseding 2311397b); prereg d572d48f |
 
 - **Both strands that train on many wordings show the same pattern:** good on wordings held out from the project's own lists, clearly worse on
   wordings by an independent writer (here §5.11 against C8; in Z12, 94 % against 71–77 %).
