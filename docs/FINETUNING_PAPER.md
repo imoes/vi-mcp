@@ -477,7 +477,8 @@ from the 3060 channel (vi-ft-kits 2830bd7, 2235fde, 689e433).
 **Change of 09.12.2026.**
 - **Added:** qread2, an untrained larger model as the reader (§5.44, F20, R4, the abstract; RESULTS_qread2 d905c628); two results of other strands
   (§5.43: Z12 lever 1b, Z1's second reader); references 107 and 108. Later the same day, §5.43: Z1's question-aware reader, Qwen arm, "PASS, reading
-  not shown" (660 of 1,000 at a bar of 660; control (a) failed; z1-levers 92e7ca73).
+  not shown" (660 of 1,000 at a bar of 660; control (a) failed), and its span arm T for comparison (730 of 1,000; whether it may count is open for
+  the user; z1-levers 9b6f3696).
 - **Changed:** C11 is no longer "not decided" but "not run" (§5.39, §5.41, open point 16); open point 1.
 - **Unchanged:** every frozen decision.
 
@@ -2056,7 +2057,7 @@ these numbers. `DoL` is DIVISION_OF_LABOUR_PAPER.md (symbolic-regression 6f38139
 | Z12, GR-P on independently written wordings | no new training | **Rule not met in any seed:** 428, 433 and 464 of 600, against 566, 566 and 564 on the unseen family | DoL §2.11.4; RESULT_Z12_L1_A2 (clingo-think 32267ce9) |
 | Z12, lever 1b: more varied wordings | the same, one seed of two arms | **Rule passed, guard broken.** First-try failures on another author's 100 wordings: 4 of 1,000, against 114 for the control. But the family held out until then falls to 397 of 600 (control 584): the new rows use "wherever" only for joins, and the model now reads a union sentence that way | DoL §2.11.4; RESULT_Z12_L1B_STAGE1 (clingo-think bd8769d3) |
 | Z1, a second reader, asked where the derivation stops | deberta-v3-base-squad2 (184 M), one run | **Goal missed:** 604 of 800, goal 640; better than the pipeline without it (589, 15:0, p 3.1e-5). The training did not help: 607 untrained | DoL §2.12; RESULT_Z1_fresh7 (z1-levers 6514746e) |
-| Z1, a reader that knows the question (Qwen arm): it writes both facts of a chain question, code answers from them, S1 where they give none | Qwen3-0.6B, new LoRA adapter (rank 64, two epochs), one seed | **"PASS, reading not shown"**: 660 of 1,000 spent chain questions, bar 660, **zero margin**; S1 alone 571; 140 gained, 51 lost; without S1 631. **Control (a) failed:** with the bridge person renamed in paragraph 1, 21 of 32 still give the old answer (bar 10). Controls (b) 0 of 100 (bar 20) and (c) 22 of 47 (bar 23.5) held. Recounted by the coordinator | RESULT_Z1_qread (z1-levers 92e7ca73, superseding 2311397b); prereg d572d48f |
+| Z1, a reader that knows the question (Qwen arm): it writes both facts of a chain question, code answers from them, S1 where they give none | Qwen3-0.6B, new LoRA adapter (rank 64, two epochs), one seed; for comparison, a span arm T: deberta-v3-base-squad2 on the same rows | **"PASS, reading not shown"**: 660 of 1,000 spent chain questions, bar 660, **zero margin**; S1 alone 571; 140 gained, 51 lost; without S1 631. **Control (a) failed:** with the bridge person renamed in paragraph 1, 21 of 32 still give the old answer (bar 10). Controls (b) 0 of 100 (bar 20) and (c) 22 of 47 (bar 23.5) held. **T (comparison only, cannot change the outcome):** 730 of 1,000 with S1 as fallback (+197/−38 against S1); both right 613, only T 117, only N 47, neither 223. T's controls, without a bar: (a) 23 of 36 and (c) 48 of 59 still the old answer, (b) 0 of 66. Recounted by the coordinator | RESULT_Z1_qread (z1-levers 9b6f3696, superseding 92e7ca73 and 2311397b); prereg d572d48f |
 
 - **Both strands that train on many wordings show the same pattern:** good on wordings held out from the project's own lists, clearly worse on
   wordings by an independent writer (here §5.11 against C8; in Z12, 94 % against 71–77 %).
@@ -2064,7 +2065,10 @@ these numbers. `DoL` is DIVISION_OF_LABOUR_PAPER.md (symbolic-regression 6f38139
   fewer would have been a stop. In control (a), 24 of the 32 wrote the new name as their first fact, but 13 of them then linked paragraph 2's fact to
   it anyway (11 stopped, rightly); the other 8 wrote the old name (post hoc, recounted by the coordinator). The model reads the first fact and
   carries the name into the second without checking that paragraph 2 is about the same person. The gate number alone does not show reading; the
-  fresh test needs the user's yes and its own prereg. The span arm (DeBERTa) was still running on 09.12.2026.
+  fresh test needs the user's yes and its own prereg.
+- **The span arm T answers more chain questions than N (730 against 660) without writing any facts, and it shows reading even less:** on control (c), without
+  the first paragraph, 48 of 59 still give the old answer (N: 22 of 47). Whether a span reader without facts may count for Z1 is **open; the user
+  decides.** This paper gives no verdict on it.
 - Unlike the other rows, Z1's question-aware row was recounted by the coordinator (qread_score.py at the frozen d572d48f; output sha256 77824272…).
 - From-scratch models and distillation have their own papers.
 
