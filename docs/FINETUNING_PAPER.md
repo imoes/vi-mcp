@@ -477,8 +477,8 @@ from the 3060 channel (vi-ft-kits 2830bd7, 2235fde, 689e433).
 **Change of 09.12.2026.**
 - **Added:** qread2, an untrained larger model as the reader (§5.44, F20, R4, the abstract; RESULTS_qread2 d905c628); two results of other strands
   (§5.43: Z12 lever 1b, Z1's second reader); references 107 and 108. Later the same day, §5.43: Z1's question-aware reader, Qwen arm, "PASS, reading
-  not shown" (660 of 1,000 at a bar of 660; control (a) failed), and its span arm T for comparison (730 of 1,000; whether it may count is open for
-  the user; z1-levers 9b6f3696).
+  not shown" (660 of 1,000 at a bar of 660; control (a) failed), and its span arm T for comparison (730 of 1,000; z1-levers 9b6f3696). The user's
+  decisions of the same day: no fresh test for this reader, and a span reader without facts does not count for Z1.
 - **Changed:** C11 is no longer "not decided" but "not run" (§5.39, §5.41, open point 16); open point 1.
 - **Unchanged:** every frozen decision.
 
@@ -2064,11 +2064,13 @@ these numbers. `DoL` is DIVISION_OF_LABOUR_PAPER.md (symbolic-regression 6f38139
 - **Z1's question-aware reader passes its gate with no margin, and the one control built to catch a non-reading model caught it.** One question
   fewer would have been a stop. In control (a), 24 of the 32 wrote the new name as their first fact, but 13 of them then linked paragraph 2's fact to
   it anyway (11 stopped, rightly); the other 8 wrote the old name (post hoc, recounted by the coordinator). The model reads the first fact and
-  carries the name into the second without checking that paragraph 2 is about the same person. The gate number alone does not show reading; the
-  fresh test needs the user's yes and its own prereg.
+  carries the name into the second without checking that paragraph 2 is about the same person. The gate number alone does not show reading. **On 09.12.2026
+  the user decided against the fresh test of 800 questions**; that set stays reserved and unread, and the question-blind twin is not run. So this
+  reader has no measurement on unseen questions.
 - **The span arm T answers more chain questions than N (730 against 660) without writing any facts, and it shows reading even less:** on control (c), without
-  the first paragraph, 48 of 59 still give the old answer (N: 22 of 47). Whether a span reader without facts may count for Z1 is **open; the user
-  decides.** This paper gives no verdict on it.
+  the first paragraph, 48 of 59 still give the old answer (N: 22 of 47). **On 09.12.2026 the user decided
+  that a span reader without facts does not count for Z1.** The coordinator had advised no: such a reader bypasses the project's aim that every
+  answer can be checked by clingo. T stays a comparison.
 - Unlike the other rows, Z1's question-aware row was recounted by the coordinator (qread_score.py at the frozen d572d48f; output sha256 77824272…).
 - From-scratch models and distillation have their own papers.
 
