@@ -32,6 +32,7 @@ Linked from [README.md](README.md).
   - `test_an_announcement_pairs_one_call_only`;
   - `test_a_question_to_an_unpaired_conversation_is_named`.
   The 8 earlier tests of the file pass unchanged.
+- Full suite on the released code (2026-12-10): SQLite 1772 passed, 8 skipped, 1 xfailed; PostgreSQL 1758 passed, 22 skipped, 1 xfailed; 0 failed.
 
 ### What is still missing
 
