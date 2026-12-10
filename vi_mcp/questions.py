@@ -43,6 +43,10 @@ CONVERSATION = re.compile(r"\d{11,14}")
 #: 0.83.0: a name a session gives itself (e.g. "coordinator"), so others can ask it across restarts: to="<instance>@<alias>"
 ALIAS = re.compile(r"[a-z][a-z0-9-]{1,30}")
 ALIAS_RELEASE = "none"
+#: 0.83.1: a holder that has sent nothing for this long gives its alias up to a claimant (the user's choice, 10.12.2026: 2 minutes).
+#: Measured on 0.83.0: a Claude session has two MCP connections; the one that claimed the name went quiet after a reconnect, and the
+#: session's other connection was refused for up to 4 h (the server's idle timeout), because unpaired connections look like strangers.
+ALIAS_IDLE_S = 120
 
 
 def _alias_table() -> None:
@@ -93,10 +97,17 @@ def claim_alias(instance: str, alias: str, conversation: str | None) -> str:
     held = alias_holder(instance, alias)
     note = ""
     if held and not session.same_session(held[0], conversation):
-        if session.is_open(held[0]):
-            raise ValueError(f"alias {instance}@{alias} is held by the open conversation {instance}#{held[0]} (since {held[1][:16]}) — "
-                             "choose another name, or ask that session to release it (vi_questions(alias=\"none\"))")
-        note = f" (taken over from the ended conversation {instance}#{held[0]}, holder since {held[1][:16]})"
+        idle = session.idle_seconds(held[0])
+        if idle is not None and idle < ALIAS_IDLE_S:
+            raise ValueError(
+                f"alias {instance}@{alias} is held by the open conversation {instance}#{held[0]} (since {held[1][:16]}, last request "
+                f"{int(idle)} s ago) — it becomes free after {ALIAS_IDLE_S // 60} min without a request. If that is your session's own "
+                "other connection, call vi_recall once on each (it pairs them with your hook) and claim again; otherwise choose another "
+                "name, or ask that session to release it (vi_questions(alias=\"none\"))")
+        why = "ended" if idle is None else f"no request for {int(idle // 60)} min"
+        note = f" (taken over from the conversation {instance}#{held[0]}: {why}; holder since {held[1][:16]})"
+        from .log_output import log
+        log(f"alias {instance}@{alias}: taken over by {conversation} from {held[0]} ({why})")
     _alias_table()
     with g.lock:
         g.db().execute("DELETE FROM conversation_alias WHERE instance = ? AND alias = ?", (instance, alias))

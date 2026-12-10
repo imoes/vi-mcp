@@ -3,6 +3,40 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
+## 0.83.1 — 2026-12-10 — an alias no longer sticks to a silent connection; every stage-C model use in the journal
+
+### What was fixed
+
+- **An alias could stick to a connection that had gone quiet.** A Claude session holds two MCP connections to vi-mcp. After the 0.83.0
+  restart, three sessions claimed their names, and their clients then reconnected.
+  - The name stayed with the connection that had claimed it.
+  - The session's other connection was refused as a stranger, for up to 4 hours (the server's idle timeout). Two connections count as
+    one session only once the hook has paired both, and only `vi_recall` and `vi_learn` pair them.
+  - **Now** a holder that has sent nothing for 2 minutes gives its name up to a claimant. The reply names the old holder and how long
+    it was silent, and the journal logs the takeover.
+  - A busy holder keeps its name. The refusal now says when the name becomes free and how a session pairs its own connections
+    (`vi_recall` once on each).
+- The reconnects themselves came from the restart, not from claiming a name: each client's first request after the restart carried
+  its old session id and got 404.
+
+### What is new
+
+- **The journal logs every stage-C model use with its time:** each answer or refusal with its number of model calls, and each canary
+  run with its state. The inference host does not say which client holds a slot, so this is the record of what stage C sent.
+
+### Evidence
+
+- `tests/test_ask_same_instance.py`:
+  - `test_an_idle_holder_gives_its_alias_up` (a busy holder keeps the name; an idle one gives it up, named);
+  - the alias test with the new refusal text.
+- `tests/test_inventory_lvc.py` passes unchanged.
+- Production journal of 0.83.0, 15:34:56–15:35:17Z: `POST /mcp → 404` bursts with new sessions, and no `ended (DELETE)`.
+
+### What is still missing
+
+- The hook pairs a session's connections only on `vi_recall` and `vi_learn`. Pairing on every `vi_*` call needs a hook change, which
+  waits for the end of Z7 stage S.
+
 ## 0.83.0 — 2026-12-10 — a session can name itself, and questions come with the prompt
 
 ### What is new

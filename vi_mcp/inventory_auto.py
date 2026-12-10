@@ -236,6 +236,7 @@ def canary(force: bool = False) -> dict:
     except Exception as e:  # noqa: BLE001 — no answer is not a healthy answer
         state, reason = "unhealthy", type(e).__name__
     _canary.update(state=state, at=time.monotonic(), reason=reason, calls=_canary["calls"] + n)
+    log(f"inventory rules stage C: canary {state}" + (f" ({reason})" if reason else "") + f" · {n} model call(s)")
     S._count("canary_calls", n)
     S._count(f"canary:{state}")
     return dict(_canary)
@@ -269,8 +270,11 @@ def _line(state: str, reason: str) -> str:
 
 
 def _done(sid, state, reason, qtype, calls, rec) -> dict:
-    S._record(sid, state, reason, qtype, calls["n"] if isinstance(calls, dict) else calls, {**rec, "mode": "auto", "translator": "lvc"})
+    n = calls["n"] if isinstance(calls, dict) else calls
+    S._record(sid, state, reason, qtype, n, {**rec, "mode": "auto", "translator": "lvc"})
     S._count(f"auto:{state}")
+    if n:  # 0.83.1: every stage-C model use gets a journal line with its time (the inference host's slots do not say who holds them)
+        log(f"inventory rules stage C: {state} · {n} model call(s)")
     return {"state": state, "reason": reason, "block": _line(state, reason)}
 
 
@@ -342,6 +346,7 @@ def _answer(question: str, sid: str | None, instance: str) -> dict | None:
     if res["state"] != "answered":
         return _done(sid, res["state"], res.get("reason") or "", goal[0], calls, rec)
     S._record(sid, "answered", "", goal[0], calls["n"], {**rec, "mode": "auto", "translator": "lvc"})
+    log(f"inventory rules stage C: answered · {calls['n']} model call(s)")
     S._count("auto:answered")
     return {"state": "answered", "reason": "", "block": render_answer(kb, goal, res)}
 

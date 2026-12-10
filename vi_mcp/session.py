@@ -337,6 +337,18 @@ def tidy_up(idle_s: float = IDLE_S) -> list[str]:
     return serials
 
 
+def idle_seconds(serial: str | None) -> float | None:
+    """0.83.1: seconds since this conversation's last request, or None if it is not open on this server."""
+    if not serial:
+        return None
+    now = time.monotonic()
+    with _reg_lock:
+        for s in _sessions.values():
+            if s.serial == serial:
+                return now - s.last_at
+    return None
+
+
 def find_without_touching(session_id: str) -> Session | None:
     with _reg_lock:
         return _sessions.get(session_id)

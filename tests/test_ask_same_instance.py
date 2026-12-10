@@ -209,13 +209,15 @@ def test_a_session_names_itself_and_is_asked_by_name_across_restarts(gd):
     qid = _qid(call(a, "vi_ask", {**ASK, "to": f"{I}@coordinator"}))
     assert g.load(qid).data["to_alias"] == "coordinator"
     with pytest.raises(tools.Rejected, match="held by the open conversation"):
-        call(a, "vi_questions", {"alias": "coordinator"})  # taken by an open session: refused with its holder
+        call(a, "vi_questions", {"alias": "coordinator"})  # taken by an open session: refused with its holder and the way out
+    with pytest.raises(tools.Rejected, match="call vi_recall once on each"):
+        call(a, "vi_questions", {"alias": "coordinator"})
     session.finish(b.id)  # a restart: b's conversation ends; the question waits for the name, not for b
     b2 = session.begin(I, "claude-code 1")
     assert not asked(b2)
     assert "the question waits until a session claims that alias again" in call(a, "vi_questions")
     out = call(b2, "vi_questions", {"alias": "coordinator"})
-    assert "taken over from the ended conversation" in out
+    assert "taken over from the conversation" in out and "ended" in out
     got = asked(b2)
     assert len(got) == 1 and qid in got[0]
     c = session.begin(I, "claude-code 1")
@@ -226,3 +228,16 @@ def test_a_session_names_itself_and_is_asked_by_name_across_restarts(gd):
     assert "released: coordinator" in call(b2, "vi_questions", {"alias": "none"})
     with pytest.raises(tools.Rejected, match="2–31 characters"):
         call(b2, "vi_questions", {"alias": "Bad Name"})
+
+
+def test_an_idle_holder_gives_its_alias_up(gd, monkeypatch):
+    """0.83.1: a session's other, unpaired connection could not re-claim its own alias for up to 4 h. A holder idle for
+    ALIAS_IDLE_S gives it up; a busy holder keeps it."""
+    a, b = session.begin(I, "claude-code 1"), session.begin(I, "claude-code 1")
+    call(a, "vi_questions", {"alias": "z17"})
+    with pytest.raises(tools.Rejected, match="last request 0 s ago"):
+        call(b, "vi_questions", {"alias": "z17"})
+    monkeypatch.setattr(questions, "ALIAS_IDLE_S", 0)
+    out = call(b, "vi_questions", {"alias": "z17"})
+    assert f"taken over from the conversation {I}#{a.serial}: no request for 0 min" in out
+    assert questions.alias_holder(I, "z17")[0] == b.serial
