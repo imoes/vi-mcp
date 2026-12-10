@@ -493,6 +493,8 @@ from the 3060 channel (vi-ft-kits 2830bd7, 2235fde, 689e433).
 - **Added later the same day:** qread3 stage 1, the same untrained reader with two or three facts per sentence (§5.45, F21, R4, a sentence in the
   abstract's qread2 bullet; RESULTS_qread3 2fc67c32); references 109–112; the note "Done" at the end of §5.44; open point 1.
 - **Unchanged:** every frozen decision; the abstract's other bullets.
+- **Corrected later the same day:** §5.45, the Gajo pointer [109] said "above about 18 relations per text"; the full text gives a dataset average, not a
+  per-text crossover. References 109–112 were then read in full (subagents); their notes now say so.
 
 
 ## 3 The runs
@@ -2189,8 +2191,11 @@ its own is still open. Load could only have voided a block, and none was voided.
 - As in §5.44, it does not show whether a 0.6B reader could learn this.
 
 **Next, if the user agrees** (stage 2, its own prereg): fresh texts by another model family. After the result, four papers were looked up; for each
-**only the abstract or a search summary was read**, so these are pointers, not checked claims. Fine-tuned 7–70B models lose to a small graph parser above
-about 18 relations per text [109]; M has about 10 facts per item, so stage 2 should include longer texts and report exact items by the number of facts.
+**only the abstract or a search summary was read**, so these are pointers, not checked claims. Fine-tuned 7–70B models lose to a small graph parser on
+datasets whose texts average more than about 18 relations [109]; M has about 10 facts per item, so stage 2 should include longer texts and report exact items by the number of facts.
+*(Corrected the same day after reading the full texts: the first version said "above about 18 relations per text". The ~18 is a dataset average and no
+per-text crossover is reported [109, §1, Table 2]. Wataoka et al. and Panickssery et al. measure judging only; RAMIE gives no counts. The stage-2
+prereg draft (vi-mcp-sr PREREG_qread3_stage2) uses the full texts.)*
 Judging models favour text with low perplexity for them [110] and rate their own generations higher [111]; neither measures extraction, but stage 2's
 texts should come from a third family, neither Claude nor Qwen, or from people, with Qwen4's perplexity reported as a covariate. Omission is its own
 error type in sentences with several entities [112]; the scorer already keeps omitted and extra facts apart, and stage 2 should report them apart.
@@ -2425,7 +2430,7 @@ verbatim and are not quoted.*
 106. Summers, Dinneen. Nondeterminism and Instability in Neural Network Optimization (2021). https://arxiv.org/abs/2103.04514 *(arXiv HTML, read by a subagent on 08.12.2026)*
 107. Yang, Ishay, Lee. Coupling Large Language Models with Logic Programming for Robust and General Reasoning from Text (Findings of ACL 2023). https://arxiv.org/abs/2307.07696 *(ar5iv HTML, read by a subagent on 09.12.2026, except appendices E.2–F)*
 108. Raspanti, Ozcelebi, Holenderski. Grammar-Constrained Decoding Makes Large Language Models Better Logical Parsers (ACL 2025, industry track). https://aclanthology.org/2025.acl-industry.34 *(PDF text read 09.12.2026: §4–§8)*
-109. Gajo, Rosati, Sajjad, Barrón-Cedeño. LLMs Underperform Graph-Based Parsers on Supervised Relation Extraction for Complex Graphs (arXiv 2026, ACL 2026 short). https://arxiv.org/abs/2604.08752 *(abstract and search summary only, 10.12.2026)*
-110. Wataoka, Takahashi, Ri. Self-Preference Bias in LLM-as-a-Judge (arXiv 2024). https://arxiv.org/abs/2410.21819 *(abstract and search summary only, 10.12.2026)*
-111. Panickssery, Bowman, Feng. LLM Evaluators Recognize and Favor Their Own Generations (arXiv 2024). https://arxiv.org/abs/2404.13076 *(abstract and search summary only, 10.12.2026)*
-112. Zhan, Zhou, Li, Zhang. RAMIE: Retrieval-Augmented Multi-task Information Extraction with Large Language Models on Dietary Supplements (JAMIA 32(3), 2025). https://arxiv.org/abs/2411.15700 *(abstract and search summary only, 10.12.2026)*
+109. Gajo, Rosati, Sajjad, Barrón-Cedeño. LLMs Underperform Graph-Based Parsers on Supervised Relation Extraction for Complex Graphs (arXiv 2026, ACL 2026 short). https://arxiv.org/abs/2604.08752 *(arXiv HTML v1 read by a subagent on 10.12.2026: §1–§8; Table 6 and appendices B–D only as a summary)*
+110. Wataoka, Takahashi, Ri. Self-Preference Bias in LLM-as-a-Judge (arXiv 2024). https://arxiv.org/abs/2410.21819 *(arXiv HTML read in full by a subagent on 10.12.2026)*
+111. Panickssery, Bowman, Feng. LLM Evaluators Recognize and Favor Their Own Generations (arXiv 2024). https://arxiv.org/abs/2404.13076 *(arXiv HTML read in full by a subagent on 10.12.2026)*
+112. Zhan, Zhou, Li, Zhang. RAMIE: Retrieval-Augmented Multi-task Information Extraction with Large Language Models on Dietary Supplements (JAMIA 32(3), 2025). https://arxiv.org/abs/2411.15700 *(arXiv HTML read in full by a subagent on 10.12.2026)*
