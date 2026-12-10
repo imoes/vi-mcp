@@ -1,2 +1,2 @@
 """vi-mcp — the VI memory as a standalone MCP server over HTTP."""
-__version__ = "0.81.2"
+__version__ = "0.82.0"

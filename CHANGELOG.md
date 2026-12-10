@@ -3,6 +3,35 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
+## 0.82.0 — 2026-12-10 — Z13 stage C checks its model on every answer
+
+### What is new
+
+- **No rule answer from a faulty model.** The model that stage C is pinned to had an intermittent fault on 3, 7 and 8 December 2026: its
+  numbers became NaN for minutes at a time, good and bad replies alternating. Two rule questions met it on 7 December; both failed with
+  HTTP 500 and fell back to the search. That the fault could also yield a well-formed wrong answer under the grammar is a hypothesis;
+  this check closes that gap either way.
+  - Every model call asks for the tokens' log probabilities. If one is missing or not a number, the state is `model_unhealthy` and the
+    search answers alone.
+  - A canary asks three fixed questions with invented names: before the first rule answer, every hour, and again after any failed or
+    unhealthy call. A wrong reading gives `model_unhealthy` until it passes. Its calls do not use the daily cap.
+  - `model_error` names the HTTP status. The start-up line and `vi_stats` name the canary and the server's speculative decoding, which
+    the gate did not record.
+- Under `auto`, `vi_stats` and the start-up log no longer show the stage-A line, which called the configuration "off".
+
+### Evidence
+
+- `tests/test_inventory_lvc.py` (39 tests), with a faulty goal call, a faulty check call, a model that alternates from question to
+  question, an HTTP 500, and a canary that reads wrongly. Six planted faults were each caught.
+- The canary against the real model, healthy, on 2026-12-08: five calls, all as expected, 3.2 s.
+- Asking for the probabilities does not detectably change the answers: 599 questions, three passes against the real model on 2026-12-08
+  (`docs/RESULT_Z13_STAGEC.md`). 14 answers differed with them, 13 in a plain repeat (sign test p = 0.50); 4 wrong goals, the bar is 6.
+
+### What is still missing
+
+- **The release does not switch stage C on.** That is the configuration `inventory_rules: auto` and the user's decision. The check used
+  spent questions, so how often stage C errs on production questions is still unmeasured.
+
 ## 0.81.2 — 2026-12-08 — the wait before every action
 
 ### What was fixed
