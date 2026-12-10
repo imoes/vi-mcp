@@ -402,3 +402,20 @@ def test_vi_stats_names_the_canary_and_not_a_shadow_that_does_not_run(auto):
     rep = usage_stats.report(1)
     assert "canary ok" in A.line() and "speculative" in A.head()
     assert "inventory rules (Z13 stage A)" not in rep and "inventory rules stage C (auto): on" in rep
+
+
+def test_the_answer_claims_the_gate_only_on_the_gate_model(monkeypatch):
+    """0.82.1: an answer shows the Z13-6 figure only when the pinned model is the gate's; any other model is named as unmeasured."""
+    monkeypatch.setattr(A, "MODEL", {"url": "u", "expect": "/models/" + A.GATE_MODEL})
+    assert A.gate_note() == f"model {A.GATE_MODEL}, measured: 4 wrong goals of 599, CP 1.52 %"
+    monkeypatch.setattr(A, "MODEL", {"url": "u", "expect": "other-model-7b"})
+    note = A.gate_note()
+    assert note.startswith("model other-model-7b: unmeasured on this model") and "measured: 4" not in note
+    monkeypatch.setattr(A, "MODEL", None)
+    assert A.gate_note().startswith("model not configured: unmeasured")
+
+
+def test_the_answer_header_carries_the_gate_note(auto):
+    out = _recall("How many guests does node1 list?")
+    head = out.split("\n\n", 1)[0]
+    assert head.startswith("[inventory rules (Z13 stage C, translator LVc, model the-pinned-model: unmeasured on this model")

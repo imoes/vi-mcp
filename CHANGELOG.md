@@ -3,6 +3,21 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
+## 0.82.1 — 2026-12-10 — a stage-C answer names its model and claims no gate it did not pass
+
+### What was fixed
+
+- **A stage-C answer claimed a measurement that did not hold for its model.** Its header read "measured: 4 wrong goals of 599, CP 1.52 %",
+  whichever model stage C was pinned to. That figure is the Z13-6 gate of LVc on one model file. On 2026-12-10 the owner switched stage C
+  to another model without a new measurement, and every answer then showed the old figure as if it held.
+  - Now the header names the pinned model. It gives the gate's figure only when that model is the gate's.
+  - On any other model it says "unmeasured on this model".
+
+### Evidence
+
+- `tests/test_inventory_lvc.py`: `test_the_answer_claims_the_gate_only_on_the_gate_model` (the gate's model, another model, none) and
+  `test_the_answer_header_carries_the_gate_note` (the header of a real answer through `vi_recall`).
+
 ## 0.82.0 — 2026-12-10 — Z13 stage C checks its model on every answer
 
 ### What is new

@@ -346,12 +346,24 @@ def _answer(question: str, sid: str | None, instance: str) -> dict | None:
     return {"state": "answered", "reason": "", "block": render_answer(kb, goal, res)}
 
 
+#: the model file the Z13-6 gate measured LVc on (4 wrong goals of 599, CP 1.52 %); the gate holds for no other model (0.82.1)
+GATE_MODEL = "Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf"
+
+
+def gate_note() -> str:
+    """What an answer may claim about its error rate: the gate's figure only on the gate's model, otherwise "unmeasured" (0.82.1)."""
+    expect = str((MODEL or {}).get("expect") or "")
+    if expect.rsplit("/", 1)[-1] == GATE_MODEL:
+        return f"model {GATE_MODEL}, measured: 4 wrong goals of 599, CP 1.52 %"
+    return f"model {expect or 'not configured'}: unmeasured on this model (the gate's 4 wrong goals of 599 hold for {GATE_MODEL} only)"
+
+
 def render_answer(kb: F.Kb, goal, res: dict) -> str:
     """The rule answer for the caller: the question as the rules read it, the answer, the pages it rests on, the coverage."""
     why = sorted({o for _e, o in res.get("why") or []})
     cov = res.get("coverage") or {}
     ans = res.get("answer")
-    return ("[inventory rules (Z13 stage C, translator LVc, measured: 4 wrong goals of 599, CP 1.52 %; the search hits follow)]\n"
+    return (f"[inventory rules (Z13 stage C, translator LVc, {gate_note()}; the search hits follow)]\n"
             f"Read as: {L.render(goal, 0)}\n"
             f"Answer: {json.dumps(ans, ensure_ascii=False, default=str)}\n"
             f"Rests on: {', '.join(why) if why else '—'}"
