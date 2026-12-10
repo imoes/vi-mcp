@@ -40,6 +40,78 @@ EVIDENCE_MAX = 2000
 CONVERSATION = re.compile(r"\d{11,14}")
 
 
+#: 0.83.0: a name a session gives itself (e.g. "coordinator"), so others can ask it across restarts: to="<instance>@<alias>"
+ALIAS = re.compile(r"[a-z][a-z0-9-]{1,30}")
+ALIAS_RELEASE = "none"
+
+
+def _alias_table() -> None:
+    with g.lock:
+        g.db().execute("CREATE TABLE IF NOT EXISTS conversation_alias (instance TEXT NOT NULL, alias TEXT NOT NULL, "
+                       "conversation TEXT NOT NULL, ts TEXT NOT NULL, PRIMARY KEY (instance, alias))")
+        g.db().commit()
+
+
+def alias_holder(instance: str, alias: str) -> tuple[str, str] | None:
+    """(conversation, since) of the session that holds this alias, or None. The holder may have ended: a server restart gives every
+    client a new conversation, so an alias waits until its session claims it again — questions to it wait with it."""
+    _alias_table()
+    with g.lock:
+        r = g.db().execute("SELECT conversation, ts FROM conversation_alias WHERE instance = ? AND alias = ?", (instance, alias)).fetchone()
+    return (r[0], r[1]) if r else None
+
+
+def aliases(instance: str) -> dict[str, tuple[str, str]]:
+    _alias_table()
+    with g.lock:
+        return {a: (c, t) for a, c, t in g.db().execute(
+            "SELECT alias, conversation, ts FROM conversation_alias WHERE instance = ? ORDER BY alias", (instance,))}
+
+
+def aliases_of(instance: str, conversation: str | None) -> list[str]:
+    from . import session
+    return [a for a, (c, _t) in aliases(instance).items() if session.same_session(c, conversation)]
+
+
+def claim_alias(instance: str, alias: str, conversation: str | None) -> str:
+    """Claim (or, with "none", release) an alias for this session. A name held by another session that is still open is refused with
+    its holder; one held by an ended conversation is taken over, and the reply says so. Returns the reply text."""
+    from . import session
+    alias = (alias or "").strip().lower()
+    if not conversation:
+        raise ValueError("an alias belongs to a session: it needs an MCP conversation")
+    if alias == ALIAS_RELEASE:
+        mine = aliases_of(instance, conversation)
+        _alias_table()
+        with g.lock:
+            for a in mine:
+                g.db().execute("DELETE FROM conversation_alias WHERE instance = ? AND alias = ?", (instance, a))
+            g.db().commit()
+        return f"released: {', '.join(mine) if mine else 'this session held no alias'}"
+    if not ALIAS.fullmatch(alias) or alias == ALIAS_RELEASE:
+        raise ValueError("alias: 2–31 characters, lower-case letters, digits and '-', starting with a letter (e.g. coordinator)")
+    held = alias_holder(instance, alias)
+    note = ""
+    if held and not session.same_session(held[0], conversation):
+        if session.is_open(held[0]):
+            raise ValueError(f"alias {instance}@{alias} is held by the open conversation {instance}#{held[0]} (since {held[1][:16]}) — "
+                             "choose another name, or ask that session to release it (vi_questions(alias=\"none\"))")
+        note = f" (taken over from the ended conversation {instance}#{held[0]}, holder since {held[1][:16]})"
+    _alias_table()
+    with g.lock:
+        g.db().execute("DELETE FROM conversation_alias WHERE instance = ? AND alias = ?", (instance, alias))
+        g.db().execute("INSERT INTO conversation_alias (instance, alias, conversation, ts) VALUES (?, ?, ?, ?)",
+                       (instance, alias, conversation, g.now()))
+        g.db().commit()
+    return f"alias {instance}@{alias} now names this session{note}; questions to it wait for whoever holds it, across restarts"
+
+
+def _alias_is_mine(d: dict, conv: str | None) -> bool:
+    from . import session
+    held = alias_holder(d["to"], d["to_alias"])
+    return bool(held) and session.same_session(held[0], conv)
+
+
 def split_target(to: str) -> tuple[str, str | None]:
     """'claude-code#20261115004' → ('claude-code', '20261115004'); without '#' the conversation is None. Pure."""
     inst, _, conv = (to or "").partition("#")
@@ -55,13 +127,25 @@ def own_conversation() -> str | None:
 def ask(from_: str, to: str, text: str, triggers: list[str], source: str, conversation: str | None = None) -> g.MemoryObject:
     if len((text or "").strip()) < 10:
         raise ValueError("text (the question, one sentence) is required")
+    to, _, alias = (to or "").partition("@")
     to, target = split_target(to)
+    alias = alias.strip().lower() or None
     to = names.canonical_target(to)  # 0.67.0: alle/netz/netz:<n> of older clients
     if not to or not (all(c.isalnum() or c in "-_." for c in to) or re.fullmatch(r"net:[a-z][a-z0-9-]{1,30}", to)):
         raise ValueError("to: name of an instance, 'all', or net:<network> (0.43.0: a question to the network); "
                          "<instance>#<conversation> asks one conversation")
     if target is not None and (not CONVERSATION.fullmatch(target) or to in ("all",) or to.startswith("net:")):
         raise ValueError(f"#{target}: a conversation is its serial number (e.g. claude-code#20261115004), and only after an instance name")
+    if alias is not None:
+        if target is not None or to == "all" or to.startswith("net:") or not ALIAS.fullmatch(alias):
+            raise ValueError(f"@{alias}: an alias follows an instance name alone (e.g. claude-code@coordinator)")
+        held = alias_holder(to, alias)
+        if held is None:
+            known = ", ".join(f"{to}@{a}" for a in aliases(to)) or "none"
+            raise ValueError(f"unknown alias {to}@{alias} — known: {known}. A session names itself with vi_questions(alias=…)")
+        from . import session
+        if to == from_ and session.same_session(held[0], conversation):
+            raise ValueError(f"{to}@{alias} is your own session — use vi_recall")
     if to == from_ and not conversation:
         raise ValueError("a question to your own instance needs a conversation to come from (an MCP session) — otherwise use vi_recall")
     if to == from_ and target is not None and target == conversation:
@@ -75,14 +159,15 @@ def ask(from_: str, to: str, text: str, triggers: list[str], source: str, conver
                        {"from": from_, "to": to, "state": "open", "source": (source or "").strip()[:500],
                         "delivered_to": [], "answers": [], "reported": 0, **({"inhalt": text} if len(text) > 1000 else {}),
                         **({"from_conversation": conversation} if conversation else {}), **({"to_conversation": target} if target else {}),
-                        **({"zugestellt_gespraeche": []} if to == from_ or target else {})},
+                        **({"to_alias": alias} if alias else {}),
+                        **({"zugestellt_gespraeche": []} if to == from_ or target or alias else {})},
                        importance=2, who=f"ki@{from_}", reason="vi_ask", instance=from_)
     return o
 
 
 def _per_conversation(d: dict) -> bool:
     """Delivered per conversation (a question within one instance, or one aimed at a conversation) — else once per instance."""
-    return d["from"] == d["to"] or bool(d.get("to_conversation"))
+    return d["from"] == d["to"] or bool(d.get("to_conversation")) or bool(d.get("to_alias"))
 
 
 def _who(d: dict, a: dict | None = None) -> str:
@@ -101,6 +186,8 @@ def _due_here(d: dict, instance: str, conv: str | None) -> bool:
             return False  # no conversation to deliver to, or the asker's own session
         if d.get("to_conversation") and not session.same_session(d["to_conversation"], conv):
             return False  # 0.82.2: any agent conversation of the target's session counts as the target
+        if d.get("to_alias") and not _alias_is_mine(d, conv):
+            return False  # 0.83.0: only the session that holds the alias now
         return not any(session.same_session(x, conv) for x in d.get("zugestellt_gespraeche", []))  # shown to its session: shown
     return d["from"] != instance and instance not in d["delivered_to"]
 
@@ -182,6 +269,8 @@ def answer_question(oid: str, instance: str, text: str, evidence_list: str, conv
         raise ValueError("you do not answer your own question — use vi_learn if you found it out yourself")
     if d["to"] not in (instance, "all"):
         raise ValueError(f"the question went to {d['to']}, not to {instance}")
+    if d.get("to_alias") and not _alias_is_mine(d, conversation):
+        raise ValueError(f"the question went to {d['to']}@{d['to_alias']}, and this session does not hold that alias")
     if d.get("to_conversation") and not session.same_session(d["to_conversation"], conversation):
         raise ValueError(f"the question went to conversation {d['to']}#{d['to_conversation']}, not to this one ({conversation or 'none'})")
     if len((text or "").strip()) < 10 or len((evidence_list or "").strip()) < 8:
@@ -218,6 +307,8 @@ def listing(instance: str, conversation: str | None = None) -> tuple[list[g.Memo
 
     def to_this(d: dict) -> bool:
         if d.get("to_conversation") and not session.same_session(d["to_conversation"], conversation):
+            return False
+        if d.get("to_alias") and not _alias_is_mine(d, conversation):
             return False
         if d["from"] != instance:
             return True

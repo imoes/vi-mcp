@@ -1037,6 +1037,13 @@ def prompt_hints(text: str, instance: str | None, shown: list[str] | None = None
         if block:
             r["hinweise"] = [block] + list(r.get("hinweise") or [])
             r["ids"] = [key] + list(r.get("ids") or [])
+    if instance and (text or "").strip():
+        # 0.83.0: due questions and answers come with the user's prompt too. Before, they came only with vi_before, which a hook
+        # sends for actions outside the memory — a turn of only vi_* calls (seen with Codex, 10.12.2026) never got them.
+        from . import questions
+        due = questions.deliver(instance)
+        if due:
+            r["hinweise"] = due + list(r.get("hinweise") or [])
     return r
 
 

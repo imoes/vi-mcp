@@ -3,6 +3,41 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
+## 0.83.0 — 2026-12-10 — a session can name itself, and questions come with the prompt
+
+### What is new
+
+- **A stable name for a session.** `vi_questions(alias="coordinator")` gives the calling session a name. Others then ask it with
+  `vi_ask(to="claude-code@coordinator")`.
+  - A conversation number changes at every server restart, and a session's own name can change when it is restarted. The alias is
+    kept in the database instead.
+  - A question to an alias waits for whoever holds the alias. After a restart, the session claims its alias again and gets the
+    question then.
+  - **Refusals are named:**
+    - an unknown alias, together with the aliases that exist;
+    - an alias held by another session that is still open, with its holder;
+    - an answer from a session that does not hold the alias.
+    An alias held by an ended conversation is taken over, and the reply says from whom.
+  - `vi_questions(alias="none")` releases the session's aliases. `vi_questions` names the session's aliases, or says how to set one.
+  - The asker's list says when a question waits for an alias whose last holder has ended.
+
+### What was fixed
+
+- **Questions and answers come with the user's prompt.** Before, they were shown only before an action outside the memory, through
+  `vi_before`. A turn that called only `vi_*` tools never saw them.
+  - Seen 2026-12-10: Codex's hook was trusted and running, yet an answer reached the interactive Codex only when it called
+    `vi_questions` itself. A question to it was marked delivered only with its next shell action.
+  - Now `vi_prompt_context` brings due questions and answers first, once, like `vi_before`. The hook shows them with the prompt, in
+    Claude Code and in Codex. No hook change is needed.
+
+### Evidence
+
+- `tests/test_ask_same_instance.py`:
+  - `test_a_question_comes_with_the_prompt_too_and_only_once`;
+  - `test_a_session_names_itself_and_is_asked_by_name_across_restarts` (claim, unknown, taken, the holder ends, the question waits,
+    the claim is taken over, delivery and answer, a wrong session refused, release, a bad name).
+- The earlier question, pairing and prompt-context tests pass unchanged.
+
 ## 0.82.2 — 2026-12-10 — questions reach every conversation of a session
 
 ### What was fixed

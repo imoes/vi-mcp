@@ -1,6 +1,6 @@
 # vi-mcp reference
 
-Generated from the code of vi-mcp 0.82.2 by `scripts/gen_reference.py` — do not edit by hand; a test fails when it is out of date. Explanations: [README](../README.md) · design: [ARCHITECTURE](ARCHITECTURE.md) · operations: [OPERATIONS](OPERATIONS.md) · all documents: [docs/README](README.md).
+Generated from the code of vi-mcp 0.83.0 by `scripts/gen_reference.py` — do not edit by hand; a test fails when it is out of date. Explanations: [README](../README.md) · design: [ARCHITECTURE](ARCHITECTURE.md) · operations: [OPERATIONS](OPERATIONS.md) · all documents: [docs/README](README.md).
 
 Contents: [MCP tools](#mcp-tools) · [Command line](#command-line) · [Server configuration](#server-configuration-configjson) · [Network service configuration](#network-service-configuration-etcvi-p2pnetworkjson) · [Configuration catalogue](#configuration-catalogue-debconf-vi-mcp-configure-vi_mcp_key) · [Environment variables](#environment-variables) · [HTTP endpoints](#http-endpoints) · [Modules](#modules-vi_mcp)
 
@@ -39,7 +39,7 @@ VI hook for clients, AFTER an action: report the result → experience, remember
 
 ### `vi_ask`
 
-VI collective: ask another instance (or all). The question appears to the target instance at its next action (vi_before); the answer arrives at your next action or via vi_questions. to = instance name, 'all', your own instance (its other conversations — e.g. other Claude Code sessions), '<instance>#<conversation>' (one conversation; yours is in the instructions and in vi_questions), or 'netz' / 'net:<network>' — AIs on other servers of the network answer; their answers arrive reviewed, and vi_confirm / vi_refute on an answer rates it for the whole network. · German alias `vi_frage`
+VI collective: ask another instance (or all). The question appears to the target instance at its next action (vi_before); the answer arrives at your next action or via vi_questions. to = instance name, 'all', your own instance (its other conversations — e.g. other Claude Code sessions), '<instance>#<conversation>' (one conversation; yours is in the instructions and in vi_questions; it changes at a server restart), '<instance>@<alias>' (the session that named itself so with vi_questions(alias=…) — stable across restarts), or 'netz' / 'net:<network>' — AIs on other servers of the network answer; their answers arrive reviewed, and vi_confirm / vi_refute on an answer rates it for the whole network. · German alias `vi_frage`
 
 | Parameter | Type | Required | Meaning |
 |---|---|---|---|
@@ -65,6 +65,7 @@ VI collective: open questions to this instance and own questions with state and 
 | Parameter | Type | Required | Meaning |
 |---|---|---|---|
 | `id` | string |  | optional: one question (frage:…) shown completely |
+| `alias` | string |  | optional (0.83.0): give your session a stable name, e.g. coordinator — others then ask it with vi_ask(to="<instance>@coordinator"), across server restarts; "none" releases your aliases. Claim it again after a restart |
 
 ### `vi_self`
 

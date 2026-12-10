@@ -182,3 +182,47 @@ def test_a_question_to_an_unpaired_conversation_is_named(gd):
     r = call(a, "vi_ask", {**ASK, "to": f"{I}#{c.serial}"})
     assert f"no hook is paired with conversation {c.serial}" in r
     assert f"no hook is paired with conversation {c.serial}" in call(a, "vi_questions")
+
+
+def prompt(s, text="what is open for me?"):
+    with session.on_behalf(s):
+        return intuition.prompt_hints(text, s.instance, [])["hinweise"]
+
+
+def test_a_question_comes_with_the_prompt_too_and_only_once(gd):
+    """0.83.0: a session whose turn holds only vi_* calls never sent vi_before, so a question waited until a non-VI action."""
+    a, b = session.begin(I, "claude-code 1"), session.begin(I, "claude-code 1")
+    qid = _qid(call(a, "vi_ask", ASK))
+    got = [h for h in prompt(b) if h.startswith("Question from")]
+    assert len(got) == 1 and qid in got[0]
+    assert not asked(b) and not [h for h in prompt(b) if h.startswith("Question from")]  # shown once, in either place
+    call(b, "vi_answer", {"id": qid, "text": "b answers right after its prompt", "evidence": "prompt context"})
+    assert any("right after its prompt" in h for h in prompt(a))  # the answer, too, comes with the asker's next prompt
+
+
+def test_a_session_names_itself_and_is_asked_by_name_across_restarts(gd):
+    a, b = session.begin(I, "claude-code 1"), session.begin(I, "claude-code 1")
+    out = call(b, "vi_questions", {"alias": "coordinator"})
+    assert f"{I}@coordinator now names this session" in out and f"Stable across restarts: {I}@coordinator" in out
+    with pytest.raises(tools.Rejected, match="unknown alias"):
+        call(a, "vi_ask", {**ASK, "to": f"{I}@nobody"})
+    qid = _qid(call(a, "vi_ask", {**ASK, "to": f"{I}@coordinator"}))
+    assert g.load(qid).data["to_alias"] == "coordinator"
+    with pytest.raises(tools.Rejected, match="held by the open conversation"):
+        call(a, "vi_questions", {"alias": "coordinator"})  # taken by an open session: refused with its holder
+    session.finish(b.id)  # a restart: b's conversation ends; the question waits for the name, not for b
+    b2 = session.begin(I, "claude-code 1")
+    assert not asked(b2)
+    assert "the question waits until a session claims that alias again" in call(a, "vi_questions")
+    out = call(b2, "vi_questions", {"alias": "coordinator"})
+    assert "taken over from the ended conversation" in out
+    got = asked(b2)
+    assert len(got) == 1 and qid in got[0]
+    c = session.begin(I, "claude-code 1")
+    with pytest.raises(tools.Rejected, match="does not hold that alias"):
+        call(c, "vi_answer", {"id": qid, "text": "c answers in place of the coordinator", "evidence": "none given"})
+    call(b2, "vi_answer", {"id": qid, "text": "The coordinator answers after the restart", "evidence": "alias coordinator"})
+    assert any("after the restart" in h for h in answered(a))
+    assert "released: coordinator" in call(b2, "vi_questions", {"alias": "none"})
+    with pytest.raises(tools.Rejected, match="2–31 characters"):
+        call(b2, "vi_questions", {"alias": "Bad Name"})

@@ -94,7 +94,8 @@ TOOLS = [
      "description": "VI collective: ask another instance (or all). The question appears to the target instance at its next action "
                     "(vi_before); the answer arrives at your next action or via vi_questions. to = instance name, 'all', your own instance "
                     "(its other conversations — e.g. other Claude Code sessions), '<instance>#<conversation>' (one conversation; yours is in "
-                    "the instructions and in vi_questions), or 'netz' / "
+                    "the instructions and in vi_questions; it changes at a server restart), '<instance>@<alias>' (the session that named "
+                    "itself so with vi_questions(alias=…) — stable across restarts), or 'netz' / "
                     "'net:<network>' — AIs on other servers of the network answer; their answers arrive reviewed, and vi_confirm / vi_refute on "
                     "an answer rates it for the whole network.",
      "inputSchema": _schema({"to": _S, "text": _S, "triggers": _TAGS, "source": {"type": "string", "description": "source: command, host and time, or URL (for vi_ask: why you ask)"}}, ["to", "text"])},
@@ -104,7 +105,10 @@ TOOLS = [
     {"name": "vi_questions",
      "description": "VI collective: open questions to this instance and own questions with state and answers. With id: that one question "
                     "and every answer completely (question text, answers and evidence are not shortened there).",
-     "inputSchema": _schema({"id": {"type": "string", "description": "optional: one question (frage:…) shown completely"}})},
+     "inputSchema": _schema({"id": {"type": "string", "description": "optional: one question (frage:…) shown completely"},
+                             "alias": {"type": "string", "description": "optional (0.83.0): give your session a stable name, e.g. "
+                                       "coordinator — others then ask it with vi_ask(to=\"<instance>@coordinator\"), across server "
+                                       "restarts; \"none\" releases your aliases. Claim it again after a restart"}})},
     {"name": "vi_self",
      "description": "VI self: narrative, target (values, goals, style, limits with origin), actual state (competence, weaknesses, "
                     "relations — computed during sleep), versions. versions=true shows the history.",
@@ -1195,6 +1199,12 @@ def _net_hint() -> str:
 def _undeliverable(d: dict) -> str:
     """0.82.2: a question to one conversation whose session no hook stands for is shown to it only by vi_questions — named, never
     silently left open (measured 10.12.2026: questions to a session's second MCP conversation waited unseen)."""
+    if d.get("to_alias") and d.get("state") in ("open", None):
+        held = questions.alias_holder(d["to"], d["to_alias"])
+        if held and not session.is_open(held[0]):
+            return (f" · {d['to']}@{d['to_alias']} was last held by the ended conversation {held[0]}: the question waits until a "
+                    "session claims that alias again")
+        return ""
     conv = d.get("to_conversation")
     if not conv or d.get("state") not in ("open", None) or session.root(conv) is not None:
         return ""
@@ -1302,7 +1312,8 @@ def call_tool(name: str, args: dict, instance: str, reflex_permission: bool, rel
             o = questions.ask(instance, to, args.get("text") or "", args.get("triggers") or [], args.get("source") or "", conv)
         except ValueError as e:
             raise Rejected(str(e)) from e
-        target = o.data["to"] + (f"#{o.data['to_conversation']}" if o.data.get("to_conversation") else "")
+        target = o.data["to"] + (f"#{o.data['to_conversation']}" if o.data.get("to_conversation") else "") + (
+            f"@{o.data['to_alias']}" if o.data.get("to_alias") else "")
         same = o.data["to"] == instance
         target += _undeliverable(o.data)
         return (f"Question {o.id} sent to {target}" + (" (the other conversations of this instance)" if same and not o.data.get("to_conversation") else "")
@@ -1338,15 +1349,25 @@ def call_tool(name: str, args: dict, instance: str, reflex_permission: bool, rel
                       f"Evidence: {a.get('evidence') or '—'}"]
             return "\n".join(z)
         conv = questions.own_conversation()
+        head = []
+        if args.get("alias"):
+            try:
+                head.append(questions.claim_alias(instance, str(args["alias"]), conv))
+            except ValueError as e:
+                raise Rejected(str(e)) from e
         to_me, mine = questions.listing(instance, conv)
-        z = [f"This conversation: {instance}#{conv or '—'} — other sessions ask it with vi_ask(to=\"{instance}#{conv or '<conversation>'}\"); "
-             f"to=\"{instance}\" asks every other conversation of {instance}.",
+        held = questions.aliases_of(instance, conv)
+        z = head + [f"This conversation: {instance}#{conv or '—'} — other sessions ask it with vi_ask(to=\"{instance}#{conv or '<conversation>'}\"); "
+             f"to=\"{instance}\" asks every other conversation of {instance}."
+             + (f" Stable across restarts: {', '.join(f'{instance}@{a}' for a in held)}." if held else
+                " A stable name for this session: vi_questions(alias=\"…\")."),
              f"Questions to {instance}{'#' + conv if conv else ''} (open/delivered): {len(to_me)}"]
         z += [f"  [{o.id}] from {o.data['from']}{'#' + o.data['from_conversation'] if o.data.get('from_conversation') else ''} {o.ts[:16]}: {o.text[:200]}"
               + (f" … (complete: vi_questions(id={o.id}))" if len(str(o.data.get("content") or o.text)) > 200 else "") for o in to_me]
         z.append(f"Own questions: {len(mine)}")
         for o in mine:
-            z.append(f"  [{o.id}] to {o.data['to']}{'#' + o.data['to_conversation'] if o.data.get('to_conversation') else ''} · {o.data['state']} · {o.text[:160]}"
+            z.append(f"  [{o.id}] to {o.data['to']}{'#' + o.data['to_conversation'] if o.data.get('to_conversation') else ''}"
+                     f"{'@' + o.data['to_alias'] if o.data.get('to_alias') else ''} · {o.data['state']} · {o.text[:160]}"
                      + _undeliverable(o.data))
             for a in o.data["answers"]:
                 extra = ""
