@@ -4,7 +4,7 @@
 ([DISPUTATION_P2.md](DISPUTATION_P2.md)); updated 01.12.2026 (kit 39 in §5.37, the locked evaluation kit 40 in §5.38, the Z11
 build decision in §5.33), 02.12.2026 (kit 40 scored, §5.38; the post-hoc follow-up C1–C3 in §5.38), 04.12.2026 and 06.12.2026 (the
 follow-up candidates C4–C10, §5.39) 08.12.2026 (C7, C10, kit 42, the vote, the spread between training runs, the free-prose test
-and the other strands' fine-tuning, §5.39–§5.43) and 09.12.2026 (an untrained larger model as the reader, §5.44). Companion to [PAPER.md](PAPER.md) section 6 and the guide [FINETUNING.md](FINETUNING.md).
+and the other strands' fine-tuning, §5.39–§5.43), 09.12.2026 (an untrained larger model as the reader, §5.44) and 10.12.2026 (the same reader with two or three facts per sentence, §5.45). Companion to [PAPER.md](PAPER.md) section 6 and the guide [FINETUNING.md](FINETUNING.md).
 Every number below was measured in this project unless it carries a reference; every reference was read for this work. What is
 not measured is marked as hypothesis or estimate. The dated history of changes and the earlier abstracts are in Part II, §A0.*
 
@@ -59,7 +59,9 @@ evaluation sets, mostly with one training seed and bundled changes, so these num
   adapters, not two recipes.** Eight readers voting together get 69 of 160 (pre-registered): their errors are largely shared.
 - **A larger model reads what the 0.6B readers cannot (pre-registered, §5.44).** Untrained Qwen4-35B-A3B, with five examples and an output grammar,
   reads 160 and 159 of 160 items exactly on the two blind literal sets where the 0.6B readers read 22–32. There the small model is the
-  limit, not the sentences or the notation. Free prose was not tested.
+  limit, not the sentences or the notation. With two or three facts per sentence it still reads 311 of 320 items exactly, where the 0.6B readers
+  read 2–10 (§5.45). On I5's free wording it reaches its gate on the count only (583 of 600 right verdicts, gate 580). Text written
+  outside the project was not tested.
 
 **The contribution is bounded policy approximation and a set of tests that locate its failures.** It is not a semantic reading of
 English, nor a demonstration of learned training-data selection, which remains the project's goal. §1b lists each finding with its
@@ -113,8 +115,8 @@ Each finding carries one status:
 
 The locked test of the final recipe on an independent world sampler is kit 40 (§5.38, scored 02.12.2026, F11). The findings
 F1–F10 were made before it; F11 states what kit 40 adds to them. F12–F16 come from the follow-up candidates after kit 40
-(§5.39), F17 and F18 from kit 42 (§5.40, §5.41). F19 is an earlier test that this paper had left out (§5.42). F20 uses no
-training (§5.44).
+(§5.39), F17 and F18 from kit 42 (§5.40, §5.41). F19 is an earlier test that this paper had left out (§5.42). F20 and F21 use no
+training (§5.44, §5.45).
 
 **Limit added on 08.12.2026: one training per recipe.** A comparison of two recipes with one training each compares two adapters. Run
 scatter alone can produce a significant difference over items (F18). Among the findings this limits F8, F9's "about as good as" and F10. It
@@ -148,6 +150,7 @@ format, last row) already had. Kit 40's finding is now F11; the development find
 | F18 | Two trainings of one recipe can differ as much as two recipes; on a blind set the readers' errors are still largely shared | same kit and seed twice: 40 and 85 of 160 exact fact lists on N; other seeds 70 and 92. Eight readers voting: 69 of 160, against 72 for an average single reader (§5.41) | the spread is exploratory (post hoc); the vote is confirmatory (PREREG_kit42_vote) | four runs per recipe; the vote's border was set with the single results known |
 | F19 | The reader does not read provenance in free prose | I5: reading plus solver exact in 45 of 600 (gate 580); on the package's held-out and training templates 293 and 292 of 300 (§5.42) | confirmatory (PREREG_I5); the template strata decide nothing | one adapter (run 35); pooled agent prose |
 | F20 | An untrained larger model reads the sentences that the 0.6B readers fail on | qread2: Qwen4-35B-A3B exact on 160 and 159 of 160 items of V and T (bar 136; 0.6B readers 22–32); without examples 148 and 145 (§5.44) | confirmatory (PREREG_qread2): "readable" | one fact per sentence, fixed names, an output grammar; the repeat gave identical facts, so it is no second reading; says nothing about free prose or about what a 0.6B could learn |
+| F21 | The larger reader also reads sentences with two or three facts | qread3: Qwen4-35B-A3B exact on 311 of 320 items of M (bar 272; 0.6B readers 2–10); control 157 of 160; without the grammar 155 against 154 on the same 160 (§5.45) | confirmatory (PREREG_qread3): "reads several facts per sentence" | Claude agents wrote the sentences, mostly one sentence form; free wording (P) passes its gate on the count only (583 of 600, gate 580, no statistical margin); says nothing about text from outside the project |
 
 ## 2 Setup
 
@@ -294,7 +297,8 @@ a solver step whose verdict is checkable. Out of distribution the written Facts 
 verdict (a hypothesis from counts, §5.38).
 
 **A better reader is enough to make the division work on these sentences** (F20, §5.44). With Qwen4 reading and the solver deriving, 319 of 320
-verdicts on V and T are right. With the 0.6B readers s44–s46 it is 129, 129 and 138 of 320.
+verdicts on V and T are right. With the 0.6B readers s44–s46 it is 129, 129 and 138 of 320. With two or three facts per sentence (F21, §5.45)
+it is 315 of 320 with Qwen4 and 2–20 with the six 0.6B readers.
 
 ### R5 Does it transfer to real provenance? (F7)
 
@@ -486,6 +490,9 @@ from the 3060 channel (vi-ft-kits 2830bd7, 2235fde, 689e433).
 - **Added:** §5.43, Z1 row: two follow-ups from DoL §2.12 (vi-mcp-sr c910d6c2). The code check of the bridge is FALSIFIED next to a rival paragraph (43 of 65,
   falsifier 75 %). The training with a rival paragraph is INCONCLUSIVE, because D3 lies between its bars.
 - **Unchanged:** every frozen decision; the abstract.
+- **Added later the same day:** qread3 stage 1, the same untrained reader with two or three facts per sentence (§5.45, F21, R4, a sentence in the
+  abstract's qread2 bullet; RESULTS_qread3 2fc67c32); references 109–112; the note "Done" at the end of §5.44; open point 1.
+- **Unchanged:** every frozen decision; the abstract's other bullets.
 
 
 ## 3 The runs
@@ -2118,12 +2125,80 @@ author stopped it and went on after the server had recovered, before any answer 
 
 **Next, if the user agrees:** the family M, which has the worlds of V and T with two or three facts per sentence, and I5's free prose. In an earlier system
 of the same kind [107], reading failed more often on whole stories (21 of 400) than sentence by sentence (1 of 1,000). Output grammars help small models most and can
-hurt from 14B on when examples are given [108], so the test should also run without one.
+hurt from 14B on when examples are given [108], so the test should also run without one. **Done** on 10.12.2026 (§5.45).
+
+### 5.45 qread3 — the larger reader with two or three facts per sentence (pre-registered; scored 10.12.2026)
+
+**Question.** In qread2 every sentence states one fact (§5.44). Does Qwen4 also read sentences that state two or three? And how does it read I5's 600
+items in free wording (§5.42)?
+
+**Design** (PREREG_qread3, frozen in symbolic-regression ca9e6188; amendment 1, ace6894d, moved the run to a new window after the first one was missed
+without any call, and wrote out the fault-watch rule).
+- **Reader:** the same untrained Qwen4-35B-A3B as in §5.44. It writes the facts, and the solver gives the verdict.
+- **Prompt:** one prompt for all blocks: the items' own instruction, one added sentence ("If a sentence states several facts, write all of them on its
+  line, separated by '; '"), and five new examples chosen by code from C7's training rows, with none to three facts per sentence. An output grammar
+  allows "unknown" or one to six facts per sentence.
+- **Blocks:** M, all 320 items with the situations of V and T but two or three facts in nearly every sentence, **decides**. C, 160 items of V and T, is
+  the control for the new prompt. R asks 40 of M again. P is I5's 600 items, reported beside M. F asks M's items for C's 160 situations without the
+  grammar.
+- **Rule:** "reads several facts per sentence" if M has at least 272 of 320 items with every fact exact (85 %, C8's share). "Partly" at 160–271, "fails"
+  below 160. C below 136 would mean a prompt fault. The grammar counts as suspect if F is right on significantly more items than M on the same 160
+  (exact McNemar, p < 0.05).
+
+**Result** (RESULTS_qread3, symbolic-regression 2fc67c32; the scorer's output is byte-identical in the author's two runs and the coordinator's own run,
+sha256 2617a4e0…): **"reads several facts per sentence".**
+
+| Block | Items | Exact items | Right verdicts | Bar / role |
+|---|---|---|---|---|
+| **M** | 320 | **311** (95 % interval 303.1–315.9) | 315 | 272, decides |
+| C | 160 | 157 | 158 | 136, control |
+| R | 40 | 39 | 39 | repeat: 0 of 40 with facts other than in M |
+| F | 160 | 155 | 156 | without the grammar; M on the same 160: 154 |
+| P | 600 | 497 | **583** | gate 580 for the next step, decides nothing |
+
+- **Three facts in a sentence are not harder than two here.** Of 541 two-fact sentences 536 are read exactly (6 facts left out, 8 too many), of 694
+  three-fact sentences 690 (2 and 4).
+- **The grammar is not shown to hurt.** F and M differ on one item, which only F gets right, exact McNemar p = 1.0. This answers the concern
+  from [108] for this reader and these sentences, not in general.
+- **P reaches its gate on the count only.** 583 of 600 against 580; the one-sided lower 95 % bound is 0.958, below 580 / 600 = 0.967. So the data do not
+  show that the true rate is above the gate. Exact items are only 497: the source sentences carry 142 of the 153 wrong lines, but whether a source is
+  web or rag changes none of the 600 verdicts.
+
+**The distance to the 0.6B readers** (their stored answers on the same 320 items of M; beside the test, not pinned in the prereg):
+
+| Reader | Exact items of 320 | Right verdicts |
+|---|---|---|
+| **Qwen4, untrained** | **311** | **315** |
+| 0.6B, C8 s44 / s45 / s46 | 2 / 2 / 3 | 2 / 2 / 7 |
+| 0.6B, C7 c7s44 / c7s45 / c7s46 | 4 / 7 / 10 | 9 / 20 / 20 |
+
+The 0.6B readers fail mostly by leaving facts out: they omit 481–710 of the 1,082 facts in two-fact sentences and 1,055–1,584 of the 2,082 in three-fact
+sentences. One of them, c7s46, also adds 1,047 facts that are not there. With one fact per sentence (§5.44) and with two or three, **the sentences can
+be read and the small readers do not read them**; the limit is the small model or its training, not the notation or the sentences.
+
+**Deviations.** The first window was missed without any call; amendment 1 set the second window before any call. No block had a void attempt. The
+runner's exit code was not captured; the evidence for a normal end is its status line "done", printed only on the path that exits with 0. The fault watch
+probed 13 times and never stopped the run. Another client of the same server (the VI's automatic rule answers) ran during the test; which busy slots were
+its own is still open. Load could only have voided a block, and none was voided.
+
+**Bounds.**
+- Claude agents wrote M and P, and the author had read sentences of both before. Text from outside the project is not tested.
+- M is mostly one sentence form ("Statement s1, which … and which …, is …"), with familiar words for the facts, numbered sentences and fixed names.
+- Every fact the verdict needs is stated, so the test cannot show whether Qwen4 invents or overlooks facts in text that does not state them.
+- One run at temperature 0; R repeats 40 items of M with no other facts.
+- As in §5.44, it does not show whether a 0.6B reader could learn this.
+
+**Next, if the user agrees** (stage 2, its own prereg): fresh texts by another model family. After the result, four papers were looked up; for each
+**only the abstract or a search summary was read**, so these are pointers, not checked claims. Fine-tuned 7–70B models lose to a small graph parser above
+about 18 relations per text [109]; M has about 10 facts per item, so stage 2 should include longer texts and report exact items by the number of facts.
+Judging models favour text with low perplexity for them [110] and rate their own generations higher [111]; neither measures extraction, but stage 2's
+texts should come from a third family, neither Claude nor Qwen, or from people, with Qwen4's perplexity reported as a covariate. Omission is its own
+error type in sentences with several entities [112]; the scorer already keeps omitted and extra facts apart, and stage 2 should report them apart.
 
 ## 6 Open points
 
 1. **Reading unseen phrasings** — solved for this seed's test phrasings by run 19 (§5.11), **not solved** at 0.6B for wordings by independent writers (C8
-   in §5.39, N in §5.41, I5 in §5.42). A larger model reads C8's sets untrained (§5.44); free prose is open. Still open: the held-out phrasings come from
+   in §5.39, N in §5.41, I5 in §5.42). A larger model reads C8's sets untrained (§5.44), also with two or three facts per sentence (§5.45); on I5's free wording it reaches its gate on the count only, and text from outside the project is open. Still open: the held-out phrasings come from
    one generator; a set written by a third generator family (generated, not yet used) and 50–100 human-written sentences must confirm
    it, together with the minimal-pair set (30 sentences whose type flips with one cue word) that run 19 and 20 are measured on.
 2. **Pressure** must be measured separately from reading: a pressure set with *training* phrasings is needed, so the two failures can
@@ -2350,3 +2425,7 @@ verbatim and are not quoted.*
 106. Summers, Dinneen. Nondeterminism and Instability in Neural Network Optimization (2021). https://arxiv.org/abs/2103.04514 *(arXiv HTML, read by a subagent on 08.12.2026)*
 107. Yang, Ishay, Lee. Coupling Large Language Models with Logic Programming for Robust and General Reasoning from Text (Findings of ACL 2023). https://arxiv.org/abs/2307.07696 *(ar5iv HTML, read by a subagent on 09.12.2026, except appendices E.2–F)*
 108. Raspanti, Ozcelebi, Holenderski. Grammar-Constrained Decoding Makes Large Language Models Better Logical Parsers (ACL 2025, industry track). https://aclanthology.org/2025.acl-industry.34 *(PDF text read 09.12.2026: §4–§8)*
+109. Gajo, Rosati, Sajjad, Barrón-Cedeño. LLMs Underperform Graph-Based Parsers on Supervised Relation Extraction for Complex Graphs (arXiv 2026, ACL 2026 short). https://arxiv.org/abs/2604.08752 *(abstract and search summary only, 10.12.2026)*
+110. Wataoka, Takahashi, Ri. Self-Preference Bias in LLM-as-a-Judge (arXiv 2024). https://arxiv.org/abs/2410.21819 *(abstract and search summary only, 10.12.2026)*
+111. Panickssery, Bowman, Feng. LLM Evaluators Recognize and Favor Their Own Generations (arXiv 2024). https://arxiv.org/abs/2404.13076 *(abstract and search summary only, 10.12.2026)*
+112. Zhan, Zhou, Li, Zhang. RAMIE: Retrieval-Augmented Multi-task Information Extraction with Large Language Models on Dietary Supplements (JAMIA 32(3), 2025). https://arxiv.org/abs/2411.15700 *(abstract and search summary only, 10.12.2026)*
