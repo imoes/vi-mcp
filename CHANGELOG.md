@@ -3,6 +3,43 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
+## 0.82.2 — 2026-12-10 — questions reach every conversation of a session
+
+### What was fixed
+
+- **A question to one Claude conversation could wait forever unseen.** A Claude Code session can hold more than one MCP conversation to
+  vi-mcp. On 2026-12-10 the coordinator's session held two, created in the same minute by the same client.
+  - The server paired its hook with only the first of them.
+  - The session's instructions and `vi_questions` named the second as "This conversation", and the other sessions wrote to that one.
+  - Its questions were never shown by the hook. One answer from the second conversation was refused, because the question had gone
+    to the first.
+  - Now one hook stands for every agent conversation of its session. Delivery, answering and both question lists treat them as one
+    recipient. A question to any of them is shown once at the session's hook, and either may answer.
+- **A hook's announcement pairs exactly one call.** The call that matched an announcement uses it up, also when it comes from an
+  already paired conversation. A conversation of another session can never join with an announcement meant for someone else.
+- **A question to a conversation that no hook stands for is named.** `vi_ask` and the asker's `vi_questions` say that it is shown only
+  when that conversation calls `vi_questions`, and how to reach the instance instead. Before, it simply stayed `open`.
+- **`vi_stats`** counts the further agent conversations that joined a paired session.
+
+### Evidence
+
+- On production, read only, 2026-12-10 11:42Z:
+  - hook conversation 638 had partner 640;
+  - agent conversation 641 (same client, same minute) had no partner;
+  - a question to 641 stayed open, and one to 640 was shown at the next action (11:43:23Z → 11:43:24Z).
+- `tests/test_ask_same_instance.py`:
+  - `test_one_session_with_two_agent_conversations_is_one_recipient`;
+  - `test_an_announcement_pairs_one_call_only`;
+  - `test_a_question_to_an_unpaired_conversation_is_named`.
+  The 8 earlier tests of the file pass unchanged.
+
+### What is still missing
+
+- Pairings live in the server's memory. A restart drops them, but the clients reconnect with new conversation numbers anyway, so a
+  saved pairing would name conversations that no longer exist. Each session pairs again at its first `vi_recall` or `vi_learn`.
+- A question from another instance without a target conversation still goes to only one conversation of the instance: the first
+  one that acts.
+
 ## 0.82.1 — 2026-12-10 — a stage-C answer names its model and claims no gate it did not pass
 
 ### What was fixed

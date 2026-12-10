@@ -486,4 +486,4 @@ def _pairing_line(days: float) -> str:
     return (f"episode links (0.76.0): {int(linked or 0)} of {int(n or 0)} new knowledge objects carry the hook conversation they were "
             f"learned in · {tagged} conversations with task tags · since start: paired {c.get('gekoppelt', 0)}, ambiguous "
             f"{c.get('mehrdeutig', 0)}, calls without an announcement {c.get('ohne_ansage', 0)}, pair note without a conversation object "
-            f"{c.get('notiz_fehlt', 0)}")
+            f"{c.get('notiz_fehlt', 0)}, of the paired a further agent conversation of a paired session {c.get('weitere_verbindung', 0)}")

@@ -104,7 +104,7 @@ ANNOUNCE_S = 60.0
 _announced: dict[str, list[tuple[float, str, str]]] = {}  # instance → [(monotonic time, fingerprint, hook serial)]
 _agent_of: dict[str, str] = {}  # hook serial → agent serial
 _hook_of: dict[str, str] = {}  # agent serial → hook serial
-pairing_counts = {"gekoppelt": 0, "mehrdeutig": 0, "ohne_ansage": 0, "notiz_fehlt": 0}  # 0.76.0: also unannounced calls, lost notes
+pairing_counts = {"gekoppelt": 0, "mehrdeutig": 0, "ohne_ansage": 0, "notiz_fehlt": 0, "weitere_verbindung": 0}  # 0.76.0: also unannounced calls, lost notes
 _announcers: set[str] = set()
 
 
@@ -133,25 +133,55 @@ def announce(instance: str, hook_serial: str, tool: str, args: dict) -> None:
         _announcers.add(hook_serial)
 
 
+def _consume(instance: str, fp: str, hook: str, now: float) -> None:
+    """0.82.2: an announcement stands for exactly one call — the call that matched it uses it up (under _reg_lock)."""
+    items = _announced.get(instance, [])
+    for i, (t, f, h) in enumerate(items):
+        if f == fp and h == hook and now - t <= ANNOUNCE_S:
+            del items[i]
+            return
+
+
 def pair_on_call(instance: str, agent_serial: str, tool: str, args: dict) -> str | None:
-    """Called for every tool call of a conversation that is not a hook's: pair it with the hook that announced exactly this call."""
-    if agent_serial in _hook_of or agent_serial in _agent_of or agent_serial in _announcers:
-        return _hook_of.get(agent_serial)  # a conversation that announces calls is a hook, never an agent
+    """Called for every tool call of a conversation that is not a hook's: pair it with the hook that announced exactly this call.
+    0.82.2: one hook may stand for SEVERAL agent conversations of its session (measured 10.12.2026: a Claude Code session held two
+    MCP conversations to vi-mcp, 640 and 641, and only 640 could be paired, so questions to 641 were never delivered). An announcement
+    is used up by the call it matched, also by a call of an already paired conversation, so a second conversation can join its
+    session's hook only with an announcement of its own call — never with one meant for another session's agent."""
+    if agent_serial in _agent_of or agent_serial in _announcers:
+        return None  # a conversation that announces calls is a hook, never an agent
     fp, now = fingerprint(tool, args), time.monotonic()
     with _reg_lock:
-        hooks = {h for t, f, h in _announced.get(instance, []) if f == fp and now - t <= ANNOUNCE_S and h != agent_serial
-                 and h not in _agent_of}
+        if agent_serial in _hook_of:
+            _consume(instance, fp, _hook_of[agent_serial], now)
+            return _hook_of[agent_serial]
+        hooks = {h for t, f, h in _announced.get(instance, []) if f == fp and now - t <= ANNOUNCE_S and h != agent_serial}
         if len(hooks) != 1:
             pairing_counts["mehrdeutig" if len(hooks) > 1 else "ohne_ansage"] += 1  # never guessed — counted
             return None
         hook = hooks.pop()
-        _agent_of[hook], _hook_of[agent_serial] = agent_serial, hook
+        _consume(instance, fp, hook, now)
+        further = hook in _agent_of
+        if further:
+            pairing_counts["weitere_verbindung"] += 1  # 0.82.2: a further agent conversation of the same session
+        else:
+            _agent_of[hook] = agent_serial
+        _hook_of[agent_serial] = hook
         pairing_counts["gekoppelt"] += 1
-    for mine, other, role in ((agent_serial, hook, "hook"), (hook, agent_serial, "agent")):
+    why = f"the hook announced {tool} with the same arguments before the agent sent it"
+    notes = [(agent_serial, {"partner": hook, "partner_rolle": "hook", "partner_grund": why})]
+    if further:  # the hook keeps its first agent as "partner"; every further one is listed (0.82.2)
+        notes.append((hook, {"further_agents": agent_serial}))
+    else:
+        notes.append((hook, {"partner": agent_serial, "partner_rolle": "agent", "partner_grund": why}))
+    for mine, note in notes:
         try:
-            note = {"partner": other, "partner_rolle": role,
-                    "partner_grund": f"the hook announced {tool} with the same arguments before the agent sent it"}
-            if not g.update_data(g.keyed_id("conversation", mine), lambda d, note=note: d.update(note)):
+            def put(d, note=note):
+                if "further_agents" in note:
+                    d["further_agents"] = sorted(set(d.get("further_agents") or []) | {note["further_agents"]})
+                else:
+                    d.update(note)
+            if not g.update_data(g.keyed_id("conversation", mine), put):
                 pairing_counts["notiz_fehlt"] += 1  # 0.76.0: no conversation object to carry it — counted, not silent
             with g.lock:
                 g.db().commit()
@@ -163,6 +193,24 @@ def pair_on_call(instance: str, agent_serial: str, tool: str, args: dict) -> str
 def pairing_of(serial: str | None) -> str | None:
     """The paired conversation (the agent's hook, or the hook's agent), or None."""
     return (_hook_of.get(serial) or _agent_of.get(serial)) if serial else None
+
+
+def root(serial: str | None) -> str | None:
+    """0.82.2: the hook that stands for this conversation's session (itself if it is a paired hook), or None while unpaired."""
+    if not serial:
+        return None
+    return serial if serial in _agent_of else _hook_of.get(serial)
+
+
+def same_session(a: str | None, b: str | None) -> bool:
+    """0.82.2: are two conversations the same asker — equal, or the hook and agent conversations of one session? Delivery,
+    answering and the question lists use this, so every agent conversation of a session receives what is sent to any of them."""
+    if not a or not b:
+        return False
+    if a == b:
+        return True
+    ra = root(a)
+    return ra is not None and ra == root(b)
 
 
 def canonical(serial: str | None) -> str | None:

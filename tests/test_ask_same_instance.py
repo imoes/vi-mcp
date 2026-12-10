@@ -14,7 +14,7 @@ def _fresh_pairing():
     for d in (session._announced, session._agent_of, session._hook_of):
         d.clear()
     session._announcers.clear()
-    session.pairing_counts.update(gekoppelt=0, mehrdeutig=0)
+    session.pairing_counts.update({k: 0 for k in session.pairing_counts})
     yield
 
 
@@ -138,3 +138,47 @@ def test_two_hooks_announcing_the_same_call_pair_nothing(gd):
     call(a, "vi_recall", {"filter": "host:web1"})
     assert session.pairing_of(a.serial) is None and session.pairing_counts["mehrdeutig"] == 1
     assert session.fingerprint("vi_ask", {"text": "x" * 3000}) == session.fingerprint("vi_ask", {"text": "x" * 2000})  # the hook cuts
+
+
+def test_one_session_with_two_agent_conversations_is_one_recipient(gd):
+    """0.82.2 (production 10.12.2026): a Claude Code session held two MCP conversations to vi-mcp; only the first was paired with
+    its hook, so questions to the second were never delivered and could not be answered from it."""
+    a1, a2, ah = session.begin(I, "claude-code 1"), session.begin(I, "claude-code 1"), session.begin(I, "claude-code-hook 1")
+    b = session.begin(I, "claude-code 1")
+    call(ah, "vi_before", {"tool": "vi_recall", "args": {"filter": "host:web1"}})
+    call(a1, "vi_recall", {"filter": "host:web1"})
+    call(ah, "vi_before", {"tool": "vi_recall", "args": {"filter": "host:web2"}})
+    call(a2, "vi_recall", {"filter": "host:web2"})
+    assert session.root(a1.serial) == session.root(a2.serial) == ah.serial and session.pairing_counts["weitere_verbindung"] == 1
+    assert session.same_session(a1.serial, a2.serial) and not session.same_session(a1.serial, b.serial)
+    assert g.load_keyed("conversation", ah.serial).data["partner"] == a1.serial
+    assert g.load_keyed("conversation", ah.serial).data["further_agents"] == [a2.serial]
+    qid = _qid(call(b, "vi_ask", {**ASK, "to": f"{I}#{a2.serial}"}))
+    got = asked(ah)  # the session's hook shows a question to its second conversation
+    assert len(got) == 1 and qid in got[0]
+    assert not asked(ah)  # once
+    ans = {"id": qid, "text": "The first conversation of that session answers it", "evidence": "same session, other MCP conversation"}
+    call(a1, "vi_answer", ans)  # either conversation of the session may answer
+    assert any("first conversation" in h for h in answered(b))
+    with pytest.raises(tools.Rejected, match="your own question"):  # and the session never answers its own question
+        q2 = _qid(call(a1, "vi_ask", ASK))
+        call(a2, "vi_answer", {"id": q2, "text": "a2 answers what a1 asked", "evidence": "same session"})
+
+
+def test_an_announcement_pairs_one_call_only(gd):
+    a, c, ah = session.begin(I, "claude-code 1"), session.begin(I, "claude-code 1"), session.begin(I, "claude-code-hook 1")
+    call(ah, "vi_before", {"tool": "vi_recall", "args": {"filter": "host:web1"}})
+    call(a, "vi_recall", {"filter": "host:web1"})
+    call(c, "vi_recall", {"filter": "host:web1"})  # another session's agent sends the same call: the announcement is used up
+    assert session.root(a.serial) == ah.serial and session.root(c.serial) is None
+    call(ah, "vi_before", {"tool": "vi_recall", "args": {"filter": "host:web3"}})
+    call(a, "vi_recall", {"filter": "host:web3"})  # the paired agent's own call uses up its announcement too …
+    call(c, "vi_recall", {"filter": "host:web3"})  # … so c cannot join the session with it
+    assert session.root(c.serial) is None
+
+
+def test_a_question_to_an_unpaired_conversation_is_named(gd):
+    a, c = session.begin(I, "claude-code 1"), session.begin(I, "claude-code 1")
+    r = call(a, "vi_ask", {**ASK, "to": f"{I}#{c.serial}"})
+    assert f"no hook is paired with conversation {c.serial}" in r
+    assert f"no hook is paired with conversation {c.serial}" in call(a, "vi_questions")

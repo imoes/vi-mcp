@@ -96,13 +96,12 @@ def _due_here(d: dict, instance: str, conv: str | None) -> bool:
     if d["state"] == "expired" or d["to"] not in (instance, "all"):
         return False
     if _per_conversation(d):
-        if not conv or (d["from"] == instance and d.get("from_conversation") == conv):
-            return False  # no conversation to deliver to, or the asker's own
-        if d.get("to_conversation") and d["to_conversation"] != conv:
-            return False
         from . import session
-        done = set(d.get("zugestellt_gespraeche", []))
-        return conv not in done and session._hook_of.get(conv) not in done  # shown to its hook before the pairing: shown
+        if not conv or (d["from"] == instance and session.same_session(d.get("from_conversation"), conv)):
+            return False  # no conversation to deliver to, or the asker's own session
+        if d.get("to_conversation") and not session.same_session(d["to_conversation"], conv):
+            return False  # 0.82.2: any agent conversation of the target's session counts as the target
+        return not any(session.same_session(x, conv) for x in d.get("zugestellt_gespraeche", []))  # shown to its session: shown
     return d["from"] != instance and instance not in d["delivered_to"]
 
 
@@ -112,7 +111,7 @@ def _answers_due_here(d: dict, instance: str, conv: str | None) -> bool:
     if d["from"] != instance or len(d["answers"]) <= d.get("reported", 0):
         return False
     asker = d.get("from_conversation")
-    return not asker or asker == conv or not session.is_open(asker)
+    return not asker or session.same_session(asker, conv) or not session.is_open(asker)
 
 
 def deliver(instance: str | None, conversation: str | None = None) -> list[str]:
@@ -178,11 +177,12 @@ def answer_question(oid: str, instance: str, text: str, evidence_list: str, conv
     d = o.data
     if d["state"] == "expired":
         raise ValueError(f"question {oid} has expired ({EXPIRY_DAYS} days without an answer)")
-    if d["from"] == instance and (not d.get("from_conversation") or d["from_conversation"] == conversation):
+    from . import session
+    if d["from"] == instance and (not d.get("from_conversation") or session.same_session(d["from_conversation"], conversation)):
         raise ValueError("you do not answer your own question — use vi_learn if you found it out yourself")
     if d["to"] not in (instance, "all"):
         raise ValueError(f"the question went to {d['to']}, not to {instance}")
-    if d.get("to_conversation") and d["to_conversation"] != conversation:
+    if d.get("to_conversation") and not session.same_session(d["to_conversation"], conversation):
         raise ValueError(f"the question went to conversation {d['to']}#{d['to_conversation']}, not to this one ({conversation or 'none'})")
     if len((text or "").strip()) < 10 or len((evidence_list or "").strip()) < 8:
         raise ValueError("text (the answer) and belege (command/URL/measurement) are required")
@@ -214,15 +214,17 @@ def listing(instance: str, conversation: str | None = None) -> tuple[list[g.Memo
         mine = [r[0] for r in g.db().execute(
             "SELECT id FROM object WHERE kind = 'question' AND json_extract(data, '$.from') = ? ORDER BY ts DESC LIMIT 200", (instance,))]
 
+    from . import session
+
     def to_this(d: dict) -> bool:
-        if d.get("to_conversation") and d["to_conversation"] != conversation:
+        if d.get("to_conversation") and not session.same_session(d["to_conversation"], conversation):
             return False
         if d["from"] != instance:
             return True
-        return bool(d.get("from_conversation")) and d["from_conversation"] != conversation and bool(conversation)
+        return bool(d.get("from_conversation")) and not session.same_session(d["from_conversation"], conversation) and bool(conversation)
 
     def from_this(d: dict) -> bool:
-        return not d.get("from_conversation") or not conversation or d["from_conversation"] == conversation
+        return not d.get("from_conversation") or not conversation or session.same_session(d["from_conversation"], conversation)
 
     return ([o for o in (g.load(i) for i in to_me) if o and to_this(o.data)][:50],
             [o for o in (g.load(i) for i in mine) if o and from_this(o.data)][:50])

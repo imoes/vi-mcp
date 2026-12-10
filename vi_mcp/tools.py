@@ -1192,6 +1192,16 @@ def _net_hint() -> str:
                else " — these networks are open: internal knowledge of other servers comes only through a company network"))
 
 
+def _undeliverable(d: dict) -> str:
+    """0.82.2: a question to one conversation whose session no hook stands for is shown to it only by vi_questions — named, never
+    silently left open (measured 10.12.2026: questions to a session's second MCP conversation waited unseen)."""
+    conv = d.get("to_conversation")
+    if not conv or d.get("state") not in ("open", None) or session.root(conv) is not None:
+        return ""
+    return (f" · no hook is paired with conversation {conv} yet: it sees this only when it calls vi_questions — "
+            f"or ask to=\"{d['to']}\" without a conversation")
+
+
 def _pair_conversations(name: str, args: dict, instance: str) -> None:
     """A hook announces the agent's vi-mcp calls in vi_before; the agent's own call then pairs both conversations (session.py)."""
     serial = g.current_conversation.get()
@@ -1294,6 +1304,7 @@ def call_tool(name: str, args: dict, instance: str, reflex_permission: bool, rel
             raise Rejected(str(e)) from e
         target = o.data["to"] + (f"#{o.data['to_conversation']}" if o.data.get("to_conversation") else "")
         same = o.data["to"] == instance
+        target += _undeliverable(o.data)
         return (f"Question {o.id} sent to {target}" + (" (the other conversations of this instance)" if same and not o.data.get("to_conversation") else "")
                 + f" from conversation {conv or '—'} — appears there at the next action; the answer comes back to this conversation at its "
                 "next action or via vi_questions"
@@ -1335,7 +1346,8 @@ def call_tool(name: str, args: dict, instance: str, reflex_permission: bool, rel
               + (f" … (complete: vi_questions(id={o.id}))" if len(str(o.data.get("content") or o.text)) > 200 else "") for o in to_me]
         z.append(f"Own questions: {len(mine)}")
         for o in mine:
-            z.append(f"  [{o.id}] to {o.data['to']}{'#' + o.data['to_conversation'] if o.data.get('to_conversation') else ''} · {o.data['state']} · {o.text[:160]}")
+            z.append(f"  [{o.id}] to {o.data['to']}{'#' + o.data['to_conversation'] if o.data.get('to_conversation') else ''} · {o.data['state']} · {o.text[:160]}"
+                     + _undeliverable(o.data))
             for a in o.data["answers"]:
                 extra = ""
                 if a.get("object") and (ao := g.load(a["object"])):  # 0.43.0: an answer from the network is an object: rate it with vi_confirm / vi_refute
