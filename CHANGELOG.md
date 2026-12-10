@@ -37,6 +37,7 @@ Linked from [README.md](README.md).
   - `test_a_session_names_itself_and_is_asked_by_name_across_restarts` (claim, unknown, taken, the holder ends, the question waits,
     the claim is taken over, delivery and answer, a wrong session refused, release, a bad name).
 - The earlier question, pairing and prompt-context tests pass unchanged.
+- Full suite on the released code (2026-12-10): SQLite 1774 passed, 8 skipped, 1 xfailed; PostgreSQL 1760 passed, 22 skipped, 1 xfailed; 0 failed.
 
 ## 0.82.2 — 2026-12-10 — questions reach every conversation of a session
 
