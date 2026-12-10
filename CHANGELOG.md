@@ -27,6 +27,8 @@ Linked from [README.md](README.md).
 - Asking for the probabilities does not detectably change the answers: 599 questions, three passes against the real model on 2026-12-08
   (`docs/RESULT_Z13_STAGEC.md`). 14 answers differed with them, 13 in a plain repeat (sign test p = 0.50); 4 wrong goals, the bar is 6.
 
+- Full suite on the released code (2026-12-10): SQLite 1767 passed, 8 skipped, 1 xfailed; PostgreSQL 1753 passed, 22 skipped, 1 xfailed; 0 failed.
+
 ### What is still missing
 
 - **The release does not switch stage C on.** That is the configuration `inventory_rules: auto` and the user's decision. The check used
