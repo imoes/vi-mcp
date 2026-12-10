@@ -17,6 +17,7 @@ Linked from [README.md](README.md).
 
 - `tests/test_inventory_lvc.py`: `test_the_answer_claims_the_gate_only_on_the_gate_model` (the gate's model, another model, none) and
   `test_the_answer_header_carries_the_gate_note` (the header of a real answer through `vi_recall`).
+- Full suite on the released code (2026-12-10): SQLite 1769 passed, 8 skipped, 1 xfailed; PostgreSQL 1755 passed, 22 skipped, 1 xfailed; 0 failed.
 
 ## 0.82.0 — 2026-12-10 — Z13 stage C checks its model on every answer
 
