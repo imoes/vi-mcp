@@ -506,6 +506,8 @@ from the 3060 channel (vi-ft-kits 2830bd7, 2235fde, 689e433).
 - **Unchanged:** every frozen decision; the abstract's other bullets.
 - **Added later the same day:** in §5.46, "Literature after the result" (references 113–116), and a clause naming that the 0.6B comparison is on C8's
   sets, not on stage 2's worlds (coordinator's check).
+- **Added later the same day:** §5.43, a pointer to Z1's three levers of 11.12.2026: PDR and the span chooser falsified, Z1-F passed, Z1's goal reached
+  (RESULT_Z1_F.md, vi-mcp-z1 b831ea75, checked by the coordinator; DoL §2.12, vi-mcp-sr b34aaeb9).
 
 
 ## 3 The runs
@@ -2097,6 +2099,8 @@ these numbers. `DoL` is DIVISION_OF_LABOUR_PAPER.md (symbolic-regression 6f38139
   that a span reader without facts does not count for Z1.** The coordinator had advised no: such a reader bypasses the project's aim that every
   answer can be checked by clingo. T stays a comparison.
 - Unlike the other rows, Z1's question-aware row was recounted by the coordinator (qread_score.py at the frozen d572d48f; output sha256 77824272…).
+- Z1, 11.12.2026: PDR FALSIFIED (fa175c9f); span chooser FALSIFIED (f81ecdb5, 283fd59f); **Z1-F PASS: clingo + span fallback
+  670 of 800 on fresh8 (S 639), Z1's goal reached** (RESULT_Z1_F.md; details in the division-of-labour paper §2.12, vi-mcp-sr b34aaeb9).
 - From-scratch models and distillation have their own papers.
 
 ### 5.44 qread2 — an untrained larger model as the reader (pre-registered; scored 09.12.2026)
