@@ -504,6 +504,8 @@ from the 3060 channel (vi-ft-kits 2830bd7, 2235fde, 689e433).
   abstract's qread2 bullet; RESULTS_qread3s2 vi-mcp-sr 34adb43a, verified by the coordinator against score a122ff1e…); the note "Done" at the end of
   §5.45; open point 1.
 - **Unchanged:** every frozen decision; the abstract's other bullets.
+- **Added later the same day:** in §5.46, "Literature after the result" (references 113–116), and a clause naming that the 0.6B comparison is on C8's
+  sets, not on stage 2's worlds (coordinator's check).
 
 
 ## 3 The runs
@@ -2269,7 +2271,25 @@ sha256 a122ff1e…): **"reads text of another family"; "length not shown to hurt
 - F21's bound "says nothing about text from outside the project" is lifted for Qwen4 within this format (F22).
 - Its length bound rises from about 22 to about 40 facts per item.
 - The distance question sharpens. An untrained 4B already reads short code-rendered text at the bar, which the trained 0.6B readers of §5.44 did not come
-  near (22–32 of 160). The gap opens with length and with free writing.
+  near (22–32 of 160, on C8's sets; the 0.6B readers were not run on stage 2's worlds). The gap opens with length and with free writing.
+
+**Literature after the result.** A subagent read the full texts as WebFetch digests, so the section numbers come from those digests.
+- **Many facts per sentence lose recall in other extractors too.** In sentence-level triple extraction, recall falls on sentences with five or more
+  triples while precision holds [113, Table 3]. Over long legal case files, omission is the main failure, not invention [114, §1, §4.1].
+  - Our readers differ: the small ones leave out and add facts in about equal numbers (Qwen3-4B T L40: 86 and 85).
+  - **Hypothesis:** the grammar and the numbered sentences force an answer for every sentence. A fact that is missed then comes out as a wrong one.
+- **Independent errors or a cliff?** With a constant per-step accuracy p, the number of steps a model holds out grows like ln(s) / ln(p)
+  [115, Prop. 1]. That paper separates plain degradation from errors that condition on earlier errors, using error-free histories [115, §3.2].
+  - Applied here as an **estimate**: Qwen3-4B reads 3054 of 3154 one-fact T sentences at L40 (p ≈ 0.968). Independent errors over 39.4 facts
+    would leave 0.968^39.4 ≈ 0.28, about 22 of 80 items exact. 32 were observed.
+  - The independence assumption is untested, and the worlds vary from 36 to 44 facts.
+  - More exact items than independence predicts means the errors cluster in some items. That argues against a uniform cliff.
+  - A test the paper suggests: per-sentence accuracy by position and by rung. If it falls with position, the reader degrades; otherwise the errors
+    only add up.
+- **One independent call per sentence or per window of sentences, with voting on disagreements**, is the remedy these sources support:
+  - decomposition plus voting carried prompted small models through about a million steps without error [116, §3.1, Eq. 8 and 13];
+  - chunk-wise extraction raised recall by 28.2 points, while carrying state across the chunks brought error accumulation back [114, §4.2, §5.3].
+  - **Proposal only.** What follows stage 2 is the user's decision; no run or prereg has started.
 
 **Bounds.**
 - Numbered sentences with names kept verbatim; one writer per family, one prompt, one reader run.
@@ -2515,3 +2535,7 @@ verbatim and are not quoted.*
 110. Wataoka, Takahashi, Ri. Self-Preference Bias in LLM-as-a-Judge (arXiv 2024). https://arxiv.org/abs/2410.21819 *(arXiv HTML read in full by a subagent on 10.12.2026)*
 111. Panickssery, Bowman, Feng. LLM Evaluators Recognize and Favor Their Own Generations (arXiv 2024). https://arxiv.org/abs/2404.13076 *(arXiv HTML read in full by a subagent on 10.12.2026)*
 112. Zhan, Zhou, Li, Zhang. RAMIE: Retrieval-Augmented Multi-task Information Extraction with Large Language Models on Dietary Supplements (JAMIA 32(3), 2025). https://arxiv.org/abs/2411.15700 *(arXiv HTML read in full by a subagent on 10.12.2026)*
+113. Ding, Huang, Liang, et al. Improving Recall of Large Language Models: A Model Collaboration Approach for Relational Triple Extraction (LREC-COLING 2024). https://arxiv.org/abs/2404.09593 *(arXiv HTML read as a WebFetch digest by a subagent on 11.12.2026)*
+114. Dou, Mamut, Xu. Gavel: Agent Meets Checklist for Evaluating LLMs on Long-Context Legal Summarization (EMNLP 2026, per the authors' arXiv comment). https://arxiv.org/abs/2601.04424 *(arXiv HTML read as a WebFetch digest by a subagent on 11.12.2026)*
+115. Sinha, Arun, Goel, et al. The Illusion of Diminishing Returns: Measuring Long Horizon Execution in LLMs (ICLR 2026, per the authors' arXiv comment). https://arxiv.org/abs/2509.09677 *(arXiv HTML read as a WebFetch digest by a subagent on 11.12.2026; about the last fifth of the page not processed)*
+116. Meyerson, Paolo, Dailey, et al. Solving a Million-Step LLM Task with Zero Errors (arXiv 2025). https://arxiv.org/abs/2511.09030 *(arXiv HTML read as a WebFetch digest by a subagent on 11.12.2026; about the last third of the page not processed)*
