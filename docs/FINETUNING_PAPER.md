@@ -60,8 +60,10 @@ evaluation sets, mostly with one training seed and bundled changes, so these num
 - **A larger model reads what the 0.6B readers cannot (pre-registered, §5.44).** Untrained Qwen4-35B-A3B, with five examples and an output grammar,
   reads 160 and 159 of 160 items exactly on the two blind literal sets where the 0.6B readers read 22–32. There the small model is the
   limit, not the sentences or the notation. With two or three facts per sentence it still reads 311 of 320 items exactly, where the 0.6B readers
-  read 2–10 (§5.45). On I5's free wording it reaches its gate on the count only (583 of 600 right verdicts, gate 580). Text written
-  outside the project was not tested.
+  read 2–10 (§5.45). On I5's free wording it reaches its gate on the count only (583 of 600 right verdicts, gate 580). It also reads fresh
+  text written by a model of another family (OpenAI's, through the Codex CLI): 159 of 159 items on 8–22 facts, and no length
+  bar was missed at about 40 facts (36–44, mean 39; §5.46). Untrained Qwen3-4B reaches the bar on code-rendered text of 8–22 facts (144 of 160) but not on the other
+  writer's (133 of 159). Both small readers collapse at about 40 facts (exploratory).
 
 **The contribution is bounded policy approximation and a set of tests that locate its failures.** It is not a semantic reading of
 English, nor a demonstration of learned training-data selection, which remains the project's goal. §1b lists each finding with its
@@ -115,8 +117,8 @@ Each finding carries one status:
 
 The locked test of the final recipe on an independent world sampler is kit 40 (§5.38, scored 02.12.2026, F11). The findings
 F1–F10 were made before it; F11 states what kit 40 adds to them. F12–F16 come from the follow-up candidates after kit 40
-(§5.39), F17 and F18 from kit 42 (§5.40, §5.41). F19 is an earlier test that this paper had left out (§5.42). F20 and F21 use no
-training (§5.44, §5.45).
+(§5.39), F17 and F18 from kit 42 (§5.40, §5.41). F19 is an earlier test that this paper had left out (§5.42). F20–F22 use no
+training (§5.44–§5.46).
 
 **Limit added on 08.12.2026: one training per recipe.** A comparison of two recipes with one training each compares two adapters. Run
 scatter alone can produce a significant difference over items (F18). Among the findings this limits F8, F9's "about as good as" and F10. It
@@ -151,6 +153,7 @@ format, last row) already had. Kit 40's finding is now F11; the development find
 | F19 | The reader does not read provenance in free prose | I5: reading plus solver exact in 45 of 600 (gate 580); on the package's held-out and training templates 293 and 292 of 300 (§5.42) | confirmatory (PREREG_I5); the template strata decide nothing | one adapter (run 35); pooled agent prose |
 | F20 | An untrained larger model reads the sentences that the 0.6B readers fail on | qread2: Qwen4-35B-A3B exact on 160 and 159 of 160 items of V and T (bar 136; 0.6B readers 22–32); without examples 148 and 145 (§5.44) | confirmatory (PREREG_qread2): "readable" | one fact per sentence, fixed names, an output grammar; the repeat gave identical facts, so it is no second reading; says nothing about free prose or about what a 0.6B could learn |
 | F21 | The larger reader also reads sentences with two or three facts | qread3: Qwen4-35B-A3B exact on 311 of 320 items of M (bar 272; 0.6B readers 2–10); control 157 of 160; without the grammar 155 against 154 on the same 160 (§5.45) | confirmatory (PREREG_qread3): "reads several facts per sentence" | Claude agents wrote the sentences, mostly one sentence form; free wording (P) passes its gate on the count only (583 of 600, gate 580, no statistical margin); says nothing about text from outside the project |
+| F22 | The larger reader also reads fresh text by another model family, up to about 40 facts per item | qread3 stage 2: Qwen4-35B-A3B exact on 159 of 159 items written by OpenAI's gpt-6.1-sol (Codex CLI) on 8–22 facts (bar 136); at 36–44 facts (mean 39) 78/80, Claude's 76/80, code-rendered 79/80 (bar 68); untrained Qwen3-4B 144/160 on code-rendered and 133/159 on OpenAI-written text at 8–22 facts, 32/80 at 36–44; Qwen3-1.7B 109/160, 0/80 at 36–44 (§5.46) | confirmatory (PREREG_qread3_stage2): "reads text of another family", "length not shown to hurt"; writer effect undetermined (6 discordant pairs); small readers' length collapse exploratory | numbered sentences and verbatim names only; one writer per family, one prompt, one reader run; the audit is Claude's; the Qwen4 GGUF is not pinned by sha256; says nothing about what a 0.6B could learn |
 
 ## 2 Setup
 
@@ -298,7 +301,7 @@ verdict (a hypothesis from counts, §5.38).
 
 **A better reader is enough to make the division work on these sentences** (F20, §5.44). With Qwen4 reading and the solver deriving, 319 of 320
 verdicts on V and T are right. With the 0.6B readers s44–s46 it is 129, 129 and 138 of 320. With two or three facts per sentence (F21, §5.45)
-it is 315 of 320 with Qwen4 and 2–20 with the six 0.6B readers.
+it is 315 of 320 with Qwen4 and 2–20 with the six 0.6B readers. On fresh text by OpenAI's model (F22, §5.46) it is 238 of 239 over 8–44 facts per item, and Qwen4 misses no length bar at about 40 facts.
 
 ### R5 Does it transfer to real provenance? (F7)
 
@@ -495,6 +498,12 @@ from the 3060 channel (vi-ft-kits 2830bd7, 2235fde, 689e433).
 - **Unchanged:** every frozen decision; the abstract's other bullets.
 - **Corrected later the same day:** §5.45, the Gajo pointer [109] said "above about 18 relations per text"; the full text gives a dataset average, not a
   per-text crossover. References 109–112 were then read in full (subagents); their notes now say so.
+
+**Change of 11.12.2026.**
+- **Added:** qread3 stage 2. The same untrained reader reads fresh text by another model family and longer texts (§5.46, F22, R4, a sentence in the
+  abstract's qread2 bullet; RESULTS_qread3s2 vi-mcp-sr 34adb43a, verified by the coordinator against score a122ff1e…); the note "Done" at the end of
+  §5.45; open point 1.
+- **Unchanged:** every frozen decision; the abstract's other bullets.
 
 
 ## 3 The runs
@@ -2200,10 +2209,82 @@ Judging models favour text with low perplexity for them [110] and rate their own
 texts should come from a third family, neither Claude nor Qwen, or from people, with Qwen4's perplexity reported as a covariate. Omission is its own
 error type in sentences with several entities [112]; the scorer already keeps omitted and extra facts apart, and stage 2 should report them apart.
 
+**Done** (stage 2, §5.46): the user said yes on 10.12.2026, and stage 2 ran on 11.12.2026.
+
+### 5.46 qread3 stage 2 — fresh text by another model family, and longer texts (pre-registered; scored 11.12.2026)
+
+**Question.** §5.45 leaves two things open. Does Qwen4 read text written outside the project's writer family? And does it read longer texts? The
+reader is unchanged: the same prompt, the same five examples, the same grammar, the same server pins. Nothing is trained.
+
+**Design** (PREREG_qread3_stage2, frozen in vi-mcp-sr dcbceff7, before any text was written and before any reader call).
+- **Worlds.** 240 new worlds drawn by kollektiv 1.2.0's own generator (seed 51210), 80 per rung:
+  - L10: 8–12 facts;
+  - L20: 18–22 facts (mean 19.9);
+  - L40: 36–44 facts (mean 39).
+- **Writers.** Each world is written three times:
+  - **W**, which decides: OpenAI `gpt-6.1-sol` through the Codex CLI. That is the model inside the Codex agent, with about 32,000 tokens of
+    agent context, not the bare model. `gpt-5.5` was refused for the user's account.
+  - **K**, the paired control: Claude subagents.
+  - **T**, the control: code, one fact per sentence.
+- **Checks.** Every written text passed a code check and then a blind Claude audit, sentence by sentence. One W world was excluded (L20, audit);
+  K had none.
+- **Readers.** Qwen4 on all 720 texts, plus untrained Qwen3-1.7B and Qwen3-4B (Q8_0, pinned GGUFs) on T and W, on the RTX 3070.
+- **Decisions:**
+  - D1: W on L10 + L20 against ⌈0.85 n⌉;
+  - D2: length, L40 against its bar and against L10 by Fisher;
+  - D3: W against K, exact McNemar, "undetermined" below 10 discordant pairs;
+  - D4: each small reader on T L10 + L20.
+
+**Run** (RECORD_qread3s2_qwen4, vi-mcp-sr 6c5b102c). 724 calls, 16:06–18:37Z. Every block was complete on its first attempt; the fault watch was
+clean. The coordinator recounted before the author read anything.
+
+**Result** (RESULTS_qread3s2, vi-mcp-sr 34adb43a; the scorer's output is byte-identical in the author's two runs and the coordinator's own run,
+sha256 a122ff1e…): **"reads text of another family"; "length not shown to hurt"; writer effect "undetermined".**
+
+| Block (Qwen4) | L10 | L20 | L40 (bar 68) | Right verdicts, all rungs |
+|---|---|---|---|---|
+| **W** (OpenAI) | 80/80 | 79/79 | 78/80 | 238/239 |
+| K (Claude) | 80/80 | 80/80 | 76/80 | 238/240 |
+| T (code) | 80/80 | 80/80 | 79/80 | 240/240 |
+
+- **D1.** W on L10 + L20: 159/159 (bar 136). The control T is at 160/160.
+- **D2.** No L40 block falls below its bar; the Fisher p against L10 is 0.497 (W), 1.0 (T) and 0.120 (K).
+  - Every error is at L40, and in every block the facts left out equal the facts too many (W 3/3, K 4/4, T 1/1).
+  - A fact replaced by a wrong one would give that pattern. This is a hypothesis; the counts do not pair them.
+- **D3.** 6 discordant pairs, all at L40: W alone right in 4, K alone in 2; p 0.6875. **No claim either way.**
+- **D4 (decides nothing for Qwen4).** On T L10 + L20, Qwen3-4B gets 144/160, **"small reads"**. On W L10 + L20 it gets only 133/159, below the bar of 136.
+  Qwen3-1.7B gets 109/160, "small partly". The author had predicted "fails" at 80 %, so that prediction missed.
+- **Small readers by rung (exploratory; D2 has no bar for D4):**
+
+| Reader | T: L10 / L20 / L40 | W: L10 / L20 / L40 |
+|---|---|---|
+| Qwen3-4B | 74 / 70 / 32 of 80 | 73 / 60 (of 79) / 32 |
+| Qwen3-1.7B | 70 / 39 / 0 of 80 | 37 / 23 (of 79) / 0 |
+
+  - Per sentence the small readers stay high: Qwen3-4B reads 3054 of 3154 one-fact T sentences at L40 exactly. Errors that add up over about 40 facts
+    would explain the item-level collapse. This is a hypothesis, not tested here.
+  - Sentences with three facts are read worse: Qwen3-4B 302 of 366 at W L40.
+
+**What it changes.**
+- F21's bound "says nothing about text from outside the project" is lifted for Qwen4 within this format (F22).
+- Its length bound rises from about 22 to about 40 facts per item.
+- The distance question sharpens. An untrained 4B already reads short code-rendered text at the bar, which the trained 0.6B readers of §5.44 did not come
+  near (22–32 of 160). The gap opens with length and with free writing.
+
+**Bounds.**
+- Numbered sentences with names kept verbatim; one writer per family, one prompt, one reader run.
+- The audit is Claude's, and for K a self-review. Only one world was excluded, and it was read exactly.
+- D3 has little power, because Qwen4 makes almost no errors.
+- The Qwen4 GGUF is not pinned by sha256, only by alias, build and slots, as in stage 1.
+- D4 ran on llama.cpp b12973, not b12977. The four commits between them do not touch CUDA, sampling or the grammar.
+- **A code defect is named:** the scorer reads a missing audit file silently as empty. The valid scoring used a view directory with the audit linked
+  in; frozen code was not changed.
+- As in §5.44 and §5.45, it does not show whether a 0.6B reader could learn this.
+
 ## 6 Open points
 
 1. **Reading unseen phrasings** — solved for this seed's test phrasings by run 19 (§5.11), **not solved** at 0.6B for wordings by independent writers (C8
-   in §5.39, N in §5.41, I5 in §5.42). A larger model reads C8's sets untrained (§5.44), also with two or three facts per sentence (§5.45); on I5's free wording it reaches its gate on the count only, and text from outside the project is open. Still open: the held-out phrasings come from
+   in §5.39, N in §5.41, I5 in §5.42). A larger model reads C8's sets untrained (§5.44), also with two or three facts per sentence (§5.45) and on fresh text by another model family up to about 40 facts (§5.46); on I5's free wording it reaches its gate on the count only. Text without numbered sentences and verbatim names, and human-written text, are open. Still open: the held-out phrasings come from
    one generator; a set written by a third generator family (generated, not yet used) and 50–100 human-written sentences must confirm
    it, together with the minimal-pair set (30 sentences whose type flips with one cue word) that run 19 and 20 are measured on.
 2. **Pressure** must be measured separately from reading: a pressure set with *training* phrasings is needed, so the two failures can
