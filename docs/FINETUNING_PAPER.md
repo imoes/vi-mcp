@@ -2276,8 +2276,12 @@ sha256 a122ff1e…): **"reads text of another family"; "length not shown to hurt
 **Literature after the result.** A subagent read the full texts as WebFetch digests, so the section numbers come from those digests.
 - **Many facts per sentence lose recall in other extractors too.** In sentence-level triple extraction, recall falls on sentences with five or more
   triples while precision holds [113, Table 3]. Over long legal case files, omission is the main failure, not invention [114, §1, §4.1].
-  - Our readers differ: the small ones leave out and add facts in about equal numbers (Qwen3-4B T L40: 86 and 85).
-  - **Hypothesis:** the grammar and the numbered sentences force an answer for every sentence. A fact that is missed then comes out as a wrong one.
+  - Our small readers partly agree. Facts left out against facts too many at L40:
+    - Qwen3-1.7B T 451 / 386 and W 658 / 398;
+    - Qwen3-4B T 86 / 85 and W 85 / 59.
+    - Omission dominates in three of the four blocks, most clearly on the other writer's text.
+  - Balanced counts occur only for Qwen4 (W 3 / 3, K 4 / 4, T 1 / 1) and for Qwen3-4B on T. **Hypothesis for those:** the grammar and the
+    numbered sentences force an answer for every sentence, so a fact that is missed comes out as a wrong one.
 - **Independent errors or a cliff?** With a constant per-step accuracy p, the number of steps a model holds out grows like ln(s) / ln(p)
   [115, Prop. 1]. That paper separates plain degradation from errors that condition on earlier errors, using error-free histories [115, §3.2].
   - Applied here as an **estimate**: Qwen3-4B reads 3054 of 3154 one-fact T sentences at L40 (p ≈ 0.968). Independent errors over 39.4 facts
@@ -2287,7 +2291,8 @@ sha256 a122ff1e…): **"reads text of another family"; "length not shown to hurt
   - A test the paper suggests: per-sentence accuracy by position and by rung. If it falls with position, the reader degrades; otherwise the errors
     only add up.
 - **One independent call per sentence or per window of sentences, with voting on disagreements**, is the remedy these sources support:
-  - decomposition plus voting carried prompted small models through about a million steps without error [116, §3.1, Eq. 8 and 13];
+  - decomposition plus voting carried prompted non-reasoning LLMs (gpt-4.1-mini in the main run; Llama-3.2-3B and Qwen-3 were also tested, per the
+    digest) through about a million steps without error [116, §3.1, Eq. 8 and 13];
   - chunk-wise extraction raised recall by 28.2 points, while carrying state across the chunks brought error accumulation back [114, §4.2, §5.3].
   - **Proposal only.** What follows stage 2 is the user's decision; no run or prereg has started.
 
