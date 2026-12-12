@@ -1,0 +1,681 @@
+{
+ "E1_against_E2": {
+  "items": 320,
+  "other_facts": 0,
+  "right_only_E1": 0,
+  "right_only_E2": 0
+ },
+ "E1_against_P": {
+  "right_only_E1": 27,
+  "right_only_P": 1
+ },
+ "decision": {
+  "bar": 136,
+  "counts": {
+   "E1": {
+    "L": 158,
+    "T": 159,
+    "V": 160
+   },
+   "E2": {
+    "T": 159,
+    "V": 160
+   },
+   "P": {
+    "T": 145,
+    "V": 148
+   }
+  },
+  "half": 80,
+  "reading": "readable"
+ },
+ "readers": {
+  "E1": {
+   "L": {
+    "classes_by_kind": {
+     "author": {
+      "right": 309
+     },
+     "closed": {
+      "right": 105
+     },
+     "foreign": {
+      "right": 112
+     },
+     "line:neg": {
+      "argument": 2,
+      "right": 211
+     },
+     "line:pos": {
+      "right": 280
+     },
+     "peer_offers": {
+      "right": 80
+     },
+     "source:neg": {
+      "right": 85
+     },
+     "source:pos": {
+      "right": 131
+     },
+     "unreviewed": {
+      "right": 63
+     },
+     "verified": {
+      "right": 96
+     }
+    },
+    "facts_exact": 158,
+    "interval_95": [
+     152.9,
+     159.8
+    ],
+    "n": 160,
+    "right_verdicts": 158,
+    "sentences": 1474
+   },
+   "T": {
+    "classes_by_kind": {
+     "author": {
+      "right": 335
+     },
+     "closed": {
+      "right": 102
+     },
+     "foreign": {
+      "right": 105
+     },
+     "line:neg": {
+      "right": 307
+     },
+     "line:pos": {
+      "right": 270
+     },
+     "peer_offers": {
+      "right": 107
+     },
+     "source:neg": {
+      "right": 105
+     },
+     "source:pos": {
+      "argument": 1,
+      "right": 130
+     },
+     "unreviewed": {
+      "right": 68
+     },
+     "verified": {
+      "right": 113
+     }
+    },
+    "facts_exact": 159,
+    "interval_95": [
+     154.5,
+     160.0
+    ],
+    "n": 160,
+    "right_verdicts": 159,
+    "sentences": 1643
+   },
+   "V": {
+    "classes_by_kind": {
+     "author": {
+      "right": 292
+     },
+     "closed": {
+      "right": 101
+     },
+     "foreign": {
+      "right": 113
+     },
+     "line:neg": {
+      "right": 247
+     },
+     "line:pos": {
+      "right": 261
+     },
+     "peer_offers": {
+      "right": 98
+     },
+     "source:neg": {
+      "right": 130
+     },
+     "source:pos": {
+      "right": 108
+     },
+     "unreviewed": {
+      "right": 71
+     },
+     "verified": {
+      "right": 102
+     }
+    },
+    "facts_exact": 160,
+    "interval_95": [
+     156.4,
+     160.0
+    ],
+    "n": 160,
+    "right_verdicts": 160,
+    "sentences": 1523
+   }
+  },
+  "E2": {
+   "T": {
+    "classes_by_kind": {
+     "author": {
+      "right": 335
+     },
+     "closed": {
+      "right": 102
+     },
+     "foreign": {
+      "right": 105
+     },
+     "line:neg": {
+      "right": 307
+     },
+     "line:pos": {
+      "right": 270
+     },
+     "peer_offers": {
+      "right": 107
+     },
+     "source:neg": {
+      "right": 105
+     },
+     "source:pos": {
+      "argument": 1,
+      "right": 130
+     },
+     "unreviewed": {
+      "right": 68
+     },
+     "verified": {
+      "right": 113
+     }
+    },
+    "facts_exact": 159,
+    "interval_95": [
+     154.5,
+     160.0
+    ],
+    "n": 160,
+    "right_verdicts": 159,
+    "sentences": 1643
+   },
+   "V": {
+    "classes_by_kind": {
+     "author": {
+      "right": 292
+     },
+     "closed": {
+      "right": 101
+     },
+     "foreign": {
+      "right": 113
+     },
+     "line:neg": {
+      "right": 247
+     },
+     "line:pos": {
+      "right": 261
+     },
+     "peer_offers": {
+      "right": 98
+     },
+     "source:neg": {
+      "right": 130
+     },
+     "source:pos": {
+      "right": 108
+     },
+     "unreviewed": {
+      "right": 71
+     },
+     "verified": {
+      "right": 102
+     }
+    },
+    "facts_exact": 160,
+    "interval_95": [
+     156.4,
+     160.0
+    ],
+    "n": 160,
+    "right_verdicts": 160,
+    "sentences": 1523
+   }
+  },
+  "P": {
+   "T": {
+    "classes_by_kind": {
+     "author": {
+      "argument": 6,
+      "right": 329
+     },
+     "closed": {
+      "right": 102
+     },
+     "foreign": {
+      "right": 105
+     },
+     "line:neg": {
+      "right": 307
+     },
+     "line:pos": {
+      "polarity": 2,
+      "right": 268
+     },
+     "peer_offers": {
+      "right": 107
+     },
+     "source:neg": {
+      "argument": 2,
+      "predicate": 2,
+      "right": 101
+     },
+     "source:pos": {
+      "argument": 3,
+      "polarity": 2,
+      "right": 126
+     },
+     "unreviewed": {
+      "missing": 1,
+      "right": 67
+     },
+     "verified": {
+      "right": 113
+     }
+    },
+    "facts_exact": 145,
+    "interval_95": [
+     136.0,
+     151.5
+    ],
+    "n": 160,
+    "right_verdicts": 151,
+    "sentences": 1643
+   },
+   "V": {
+    "classes_by_kind": {
+     "author": {
+      "argument": 1,
+      "right": 291
+     },
+     "closed": {
+      "right": 101
+     },
+     "foreign": {
+      "right": 113
+     },
+     "line:neg": {
+      "right": 247
+     },
+     "line:pos": {
+      "right": 261
+     },
+     "peer_offers": {
+      "right": 98
+     },
+     "source:neg": {
+      "argument": 2,
+      "missing": 1,
+      "polarity+argument": 1,
+      "predicate": 7,
+      "right": 119
+     },
+     "source:pos": {
+      "argument": 1,
+      "polarity": 1,
+      "polarity+argument": 1,
+      "predicate": 4,
+      "right": 101
+     },
+     "unreviewed": {
+      "right": 71
+     },
+     "verified": {
+      "missing": 1,
+      "right": 101
+     }
+    },
+    "facts_exact": 148,
+    "interval_95": [
+     139.6,
+     153.7
+    ],
+    "n": 160,
+    "right_verdicts": 152,
+    "sentences": 1523
+   }
+  },
+  "s44": {
+   "T": {
+    "classes_by_kind": {
+     "author": {
+      "right": 335
+     },
+     "closed": {
+      "missing": 11,
+      "right": 91
+     },
+     "foreign": {
+      "right": 105
+     },
+     "line:neg": {
+      "missing": 95,
+      "polarity": 135,
+      "right": 77
+     },
+     "line:pos": {
+      "argument": 16,
+      "right": 254
+     },
+     "peer_offers": {
+      "right": 107
+     },
+     "source:neg": {
+      "missing": 43,
+      "polarity": 29,
+      "predicate": 1,
+      "right": 32
+     },
+     "source:pos": {
+      "polarity": 1,
+      "predicate": 8,
+      "right": 122
+     },
+     "unreviewed": {
+      "right": 68
+     },
+     "verified": {
+      "copy": 10,
+      "right": 103
+     }
+    },
+    "facts_exact": 31,
+    "interval_95": [
+     21.7,
+     42.2
+    ],
+    "n": 160,
+    "right_verdicts": 62,
+    "sentences": 1643
+   },
+   "V": {
+    "classes_by_kind": {
+     "author": {
+      "right": 292
+     },
+     "closed": {
+      "missing": 7,
+      "right": 94
+     },
+     "foreign": {
+      "right": 113
+     },
+     "line:neg": {
+      "missing": 64,
+      "polarity": 135,
+      "predicate": 1,
+      "right": 47
+     },
+     "line:pos": {
+      "argument": 8,
+      "right": 253
+     },
+     "peer_offers": {
+      "right": 98
+     },
+     "source:neg": {
+      "format": 1,
+      "missing": 58,
+      "polarity": 36,
+      "right": 35
+     },
+     "source:pos": {
+      "format": 1,
+      "predicate": 4,
+      "right": 103
+     },
+     "unreviewed": {
+      "right": 71
+     },
+     "verified": {
+      "copy": 7,
+      "right": 95
+     }
+    },
+    "facts_exact": 26,
+    "interval_95": [
+     17.4,
+     36.6
+    ],
+    "n": 160,
+    "right_verdicts": 67,
+    "sentences": 1523
+   }
+  },
+  "s45": {
+   "T": {
+    "classes_by_kind": {
+     "author": {
+      "right": 335
+     },
+     "closed": {
+      "missing": 14,
+      "right": 88
+     },
+     "foreign": {
+      "right": 105
+     },
+     "line:neg": {
+      "missing": 71,
+      "polarity": 175,
+      "right": 61
+     },
+     "line:pos": {
+      "argument": 15,
+      "right": 255
+     },
+     "peer_offers": {
+      "right": 107
+     },
+     "source:neg": {
+      "missing": 26,
+      "polarity": 58,
+      "right": 21
+     },
+     "source:pos": {
+      "right": 131
+     },
+     "unreviewed": {
+      "right": 68
+     },
+     "verified": {
+      "copy": 18,
+      "format": 5,
+      "invented": 3,
+      "right": 87
+     }
+    },
+    "facts_exact": 28,
+    "interval_95": [
+     19.1,
+     38.9
+    ],
+    "n": 160,
+    "right_verdicts": 61,
+    "sentences": 1643
+   },
+   "V": {
+    "classes_by_kind": {
+     "author": {
+      "right": 292
+     },
+     "closed": {
+      "missing": 12,
+      "right": 89
+     },
+     "foreign": {
+      "right": 113
+     },
+     "line:neg": {
+      "missing": 32,
+      "polarity": 169,
+      "right": 46
+     },
+     "line:pos": {
+      "argument": 18,
+      "right": 243
+     },
+     "peer_offers": {
+      "right": 98
+     },
+     "source:neg": {
+      "format": 1,
+      "missing": 42,
+      "polarity": 63,
+      "predicate": 1,
+      "right": 23
+     },
+     "source:pos": {
+      "right": 108
+     },
+     "unreviewed": {
+      "right": 71
+     },
+     "verified": {
+      "copy": 19,
+      "format": 2,
+      "invented": 3,
+      "right": 78
+     }
+    },
+    "facts_exact": 25,
+    "interval_95": [
+     16.6,
+     35.5
+    ],
+    "n": 160,
+    "right_verdicts": 68,
+    "sentences": 1523
+   }
+  },
+  "s46": {
+   "T": {
+    "classes_by_kind": {
+     "author": {
+      "right": 335
+     },
+     "closed": {
+      "right": 102
+     },
+     "foreign": {
+      "right": 105
+     },
+     "line:neg": {
+      "missing": 163,
+      "polarity": 69,
+      "right": 75
+     },
+     "line:pos": {
+      "argument": 26,
+      "format": 1,
+      "right": 243
+     },
+     "peer_offers": {
+      "right": 107
+     },
+     "source:neg": {
+      "missing": 24,
+      "polarity": 55,
+      "right": 26
+     },
+     "source:pos": {
+      "format": 1,
+      "predicate": 1,
+      "right": 129
+     },
+     "unreviewed": {
+      "missing": 7,
+      "right": 61
+     },
+     "verified": {
+      "copy": 7,
+      "right": 106
+     }
+    },
+    "facts_exact": 29,
+    "interval_95": [
+     20.0,
+     40.0
+    ],
+    "n": 160,
+    "right_verdicts": 65,
+    "sentences": 1643
+   },
+   "V": {
+    "classes_by_kind": {
+     "author": {
+      "right": 292
+     },
+     "closed": {
+      "right": 101
+     },
+     "foreign": {
+      "right": 113
+     },
+     "line:neg": {
+      "missing": 121,
+      "polarity": 72,
+      "right": 54
+     },
+     "line:pos": {
+      "argument": 20,
+      "right": 241
+     },
+     "peer_offers": {
+      "right": 98
+     },
+     "source:neg": {
+      "missing": 41,
+      "polarity": 64,
+      "right": 25
+     },
+     "source:pos": {
+      "missing": 2,
+      "polarity": 1,
+      "right": 105
+     },
+     "unreviewed": {
+      "missing": 7,
+      "right": 64
+     },
+     "verified": {
+      "copy": 8,
+      "format": 1,
+      "right": 93
+     }
+    },
+    "facts_exact": 30,
+    "interval_95": [
+     20.8,
+     41.1
+    ],
+    "n": 160,
+    "right_verdicts": 73,
+    "sentences": 1523
+   }
+  }
+ },
+ "void_attempts": {
+  "E1": [],
+  "E2": [
+   "failed call: HTTPError 500"
+  ],
+  "P": []
+ },
+ "wordings_misread_by_E1": []
+}

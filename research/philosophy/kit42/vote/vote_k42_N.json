@@ -1,0 +1,100 @@
+{
+ "decision": {
+  "facts_exact": 69,
+  "of": 160,
+  "reading": "most readers make the remaining errors together: C11, with the run-level rule"
+ },
+ "facts_outside_numbered_lines": {
+  "k42r2s44": 0,
+  "k42s44": 0,
+  "k42s45": 0,
+  "k42s46": 0,
+  "r2s44": 0,
+  "s44": 0,
+  "s45": 0,
+  "s46": 0
+ },
+ "items_by_number_of_readers_right": {
+  "0": 52,
+  "1": 12,
+  "2": 7,
+  "3": 10,
+  "4": 12,
+  "5": 6,
+  "6": 10,
+  "7": 23,
+  "8": 28
+ },
+ "no_ballot": {
+  "k42r2s44": 0,
+  "k42s44": 0,
+  "k42s45": 0,
+  "k42s46": 0,
+  "r2s44": 0,
+  "s44": 0,
+  "s45": 0,
+  "s46": 0
+ },
+ "votes": {
+  "R, four": {
+   "facts_exact": 65,
+   "facts_one_vote_short": 91,
+   "interval_95": [
+    52.7,
+    77.9
+   ],
+   "n": 160,
+   "need": 3,
+   "readers": 4,
+   "right_verdicts": 82
+  },
+  "R, seeds 44-46": {
+   "facts_exact": 69,
+   "facts_one_vote_short": 162,
+   "interval_95": [
+    56.5,
+    81.9
+   ],
+   "n": 160,
+   "need": 2,
+   "readers": 3,
+   "right_verdicts": 85
+  },
+  "all eight (decides)": {
+   "facts_exact": 69,
+   "facts_one_vote_short": 33,
+   "interval_95": [
+    56.5,
+    81.9
+   ],
+   "n": 160,
+   "need": 5,
+   "readers": 8,
+   "right_verdicts": 83
+  },
+  "kit35 recipe, four": {
+   "facts_exact": 67,
+   "facts_one_vote_short": 49,
+   "interval_95": [
+    54.6,
+    79.9
+   ],
+   "n": 160,
+   "need": 3,
+   "readers": 4,
+   "right_verdicts": 81
+  },
+  "kit35 recipe, seeds 44-46": {
+   "facts_exact": 67,
+   "facts_one_vote_short": 74,
+   "interval_95": [
+    54.6,
+    79.9
+   ],
+   "n": 160,
+   "need": 2,
+   "readers": 3,
+   "right_verdicts": 82
+  }
+ }
+}

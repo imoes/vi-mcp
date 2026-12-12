@@ -1,0 +1,557 @@
+[
+ {
+  "id": "405446a80bde11eba7f7acde48001122",
+  "to": "confirm",
+  "reason": "same entity, other form"
+ },
+ {
+  "id": "a2e665000bdc11eba7f7acde48001122",
+  "to": "confirm",
+  "reason": "same entity, other form"
+ },
+ {
+  "id": "227eaf4c0bde11eba7f7acde48001122",
+  "to": "confirm",
+  "reason": "same entity, other form"
+ },
+ {
+  "id": "ac4de5220bdd11eba7f7acde48001122",
+  "to": "confirm",
+  "reason": "same entity, other form"
+ },
+ {
+  "id": "8be589e80bdd11eba7f7acde48001122",
+  "to": "confirm",
+  "reason": "same entity, other form"
+ },
+ {
+  "id": "76b617e40bde11eba7f7acde48001122",
+  "to": "confirm",
+  "reason": "same entity, other form"
+ },
+ {
+  "id": "53d9a1080bdb11eba7f7acde48001122",
+  "to": "confirm",
+  "reason": "same entity, other form"
+ },
+ {
+  "id": "43bc7b940bde11eba7f7acde48001122",
+  "to": "confirm",
+  "reason": "same entity, other form"
+ },
+ {
+  "id": "9601da440bb011ebab90acde48001122",
+  "to": "confirm",
+  "reason": "same entity, other form"
+ },
+ {
+  "id": "b23ba2400baf11ebab90acde48001122",
+  "to": "confirm",
+  "reason": "same entity, other form"
+ },
+ {
+  "id": "d09aface0baf11ebab90acde48001122",
+  "to": "confirm",
+  "reason": "same entity, other form"
+ },
+ {
+  "id": "c4edf1f40baf11ebab90acde48001122",
+  "to": "confirm",
+  "reason": "same entity, other form"
+ },
+ {
+  "id": "44687d280bb011ebab90acde48001122",
+  "to": "confirm",
+  "reason": "same entity, other form"
+ },
+ {
+  "id": "897586180bb011ebab90acde48001122",
+  "to": "confirm",
+  "reason": "same entity, other form"
+ },
+ {
+  "id": "eb18f7ac0baf11ebab90acde48001122",
+  "to": "confirm",
+  "reason": "same entity, other form"
+ },
+ {
+  "id": "60b2aa720baf11ebab90acde48001122",
+  "to": "confirm",
+  "reason": "same entity, other form"
+ },
+ {
+  "id": "301887dc0bb011ebab90acde48001122",
+  "to": "confirm",
+  "reason": "same entity, other form"
+ },
+ {
+  "id": "8ebd30080bb011ebab90acde48001122",
+  "to": "confirm",
+  "reason": "same entity, other form"
+ },
+ {
+  "id": "82e545400bb011ebab90acde48001122",
+  "to": "confirm",
+  "reason": "same entity, other form"
+ },
+ {
+  "id": "039006b80bb011ebab90acde48001122",
+  "to": "confirm",
+  "reason": "same entity, other form"
+ },
+ {
+  "id": "7da6577c0bb011ebab90acde48001122",
+  "to": "confirm",
+  "reason": "same entity, other form"
+ },
+ {
+  "id": "4b692f960bb011ebab90acde48001122",
+  "to": "confirm",
+  "reason": "same entity, other form"
+ },
+ {
+  "id": "925e59120bdd11eba7f7acde48001122",
+  "to": "not_in_text",
+  "reason": "Northern Ireland is not Ireland; the paragraph states Belfast, Northern Ireland only"
+ },
+ {
+  "id": "ea9250b20bdc11eba7f7acde48001122",
+  "to": "not_in_text",
+  "reason": "the prediction is a run-on list of schools that contains Essex; no birthplace in the paragraph"
+ },
+ {
+  "id": "1aec8f200bb011ebab90acde48001122",
+  "to": "form",
+  "reason": "Alenandaw is the same queen as Hsinbyumashin (\"also known as\" in the paragraph); no token in common"
+ },
+ {
+  "id": "a399ae6608e011ebbda2ac1f6bf848b6",
+  "to": "conversion",
+  "reason": "the missing fact is not needed; a spurious read value (United States) decides the comparison"
+ },
+ {
+  "id": "2efcdf200baf11ebab90acde48001122",
+  "to": "unclear",
+  "reason": "base reads the father as \"mother\"; whether code may repair it by the name is not settled"
+ },
+ {
+  "id": "2539180408dd11ebbd9dac1f6bf848b6",
+  "to": "not_in_text",
+  "reason": "both texts give only the year 2010, so nothing orders the two films"
+ },
+ {
+  "id": "8bfd017c0bdd11eba7f7acde48001122",
+  "to": "not_in_text",
+  "reason": "the object string occurs, but the text does not state this relation"
+ },
+ {
+  "id": "711449320bde11eba7f7acde48001122",
+  "to": "not_in_text",
+  "reason": "the object string occurs, but the text does not state this relation"
+ },
+ {
+  "id": "567c74200bdc11eba7f7acde48001122",
+  "to": "not_in_text",
+  "reason": "the object string occurs, but the text does not state this relation"
+ },
+ {
+  "id": "b6dfdcac0bdd11eba7f7acde48001122",
+  "to": "not_in_text",
+  "reason": "the object string occurs, but the text does not state this relation"
+ },
+ {
+  "id": "de64290e0bdd11eba7f7acde48001122",
+  "to": "not_in_text",
+  "reason": "the object string occurs, but the text does not state this relation"
+ },
+ {
+  "id": "5a79e5060bde11eba7f7acde48001122",
+  "to": "not_in_text",
+  "reason": "the object string occurs, but the text does not state this relation"
+ },
+ {
+  "id": "707ea9680bde11eba7f7acde48001122",
+  "to": "not_in_text",
+  "reason": "the object string occurs, but the text does not state this relation"
+ },
+ {
+  "id": "3266976e0bdc11eba7f7acde48001122",
+  "to": "not_in_text",
+  "reason": "the object string occurs, but the text does not state this relation"
+ },
+ {
+  "id": "9be20dbc0bdd11eba7f7acde48001122",
+  "to": "not_in_text",
+  "reason": "the object string occurs, but the text does not state this relation"
+ },
+ {
+  "id": "c27cd4120bdc11eba7f7acde48001122",
+  "to": "not_in_text",
+  "reason": "the object string occurs, but the text does not state this relation"
+ },
+ {
+  "id": "fa01ab460bdd11eba7f7acde48001122",
+  "to": "not_in_text",
+  "reason": "the object string occurs, but the text does not state this relation"
+ },
+ {
+  "id": "01d02f0a0bde11eba7f7acde48001122",
+  "to": "not_in_text",
+  "reason": "the object string occurs, but the text does not state this relation"
+ },
+ {
+  "id": "0788eaa40bde11eba7f7acde48001122",
+  "to": "not_in_text",
+  "reason": "the object string occurs, but the text does not state this relation"
+ },
+ {
+  "id": "bbff89ec0bda11eba7f7acde48001122",
+  "to": "not_in_text",
+  "reason": "the object string occurs, but the text does not state this relation"
+ },
+ {
+  "id": "728bd2360bdd11eba7f7acde48001122",
+  "to": "not_in_text",
+  "reason": "the object string occurs, but the text does not state this relation"
+ },
+ {
+  "id": "e130fa9c0bdb11eba7f7acde48001122",
+  "to": "not_in_text",
+  "reason": "the object string occurs, but the text does not state this relation"
+ },
+ {
+  "id": "f7b41d560bdd11eba7f7acde48001122",
+  "to": "not_in_text",
+  "reason": "the object string occurs, but the text does not state this relation"
+ },
+ {
+  "id": "3f51ca660bdc11eba7f7acde48001122",
+  "to": "not_in_text",
+  "reason": "the object string occurs, but the text does not state this relation"
+ },
+ {
+  "id": "ccb1b6220bdd11eba7f7acde48001122",
+  "to": "not_in_text",
+  "reason": "the object string occurs, but the text does not state this relation"
+ },
+ {
+  "id": "b6b306fa0bdd11eba7f7acde48001122",
+  "to": "not_in_text",
+  "reason": "the object string occurs, but the text does not state this relation"
+ },
+ {
+  "id": "637241b20bde11eba7f7acde48001122",
+  "to": "not_in_text",
+  "reason": "the object string occurs, but the text does not state this relation"
+ },
+ {
+  "id": "3cb273280bdc11eba7f7acde48001122",
+  "to": "not_in_text",
+  "reason": "the object string occurs, but the text does not state this relation"
+ },
+ {
+  "id": "b7c2bcf20bdd11eba7f7acde48001122",
+  "to": "not_in_text",
+  "reason": "the object string occurs, but the text does not state this relation"
+ },
+ {
+  "id": "c9983efa086511ebbd5eac1f6bf848b6",
+  "to": "not_in_text",
+  "reason": "the object string occurs, but the text does not state this relation"
+ },
+ {
+  "id": "1c147a56098111ebbdb0ac1f6bf848b6",
+  "to": "not_in_text",
+  "reason": "the object string occurs, but the text does not state this relation"
+ },
+ {
+  "id": "879d21e208fc11ebbdadac1f6bf848b6",
+  "to": "not_in_text",
+  "reason": "the object string occurs, but the text does not state this relation"
+ },
+ {
+  "id": "214beb5e0bb011ebab90acde48001122",
+  "to": "not_in_text",
+  "reason": "the object string occurs, but the text does not state this relation"
+ },
+ {
+  "id": "922fa9140bb011ebab90acde48001122",
+  "to": "not_in_text",
+  "reason": "the object string occurs, but the text does not state this relation"
+ },
+ {
+  "id": "8fd7bd3c0bb011ebab90acde48001122",
+  "to": "not_in_text",
+  "reason": "the object string occurs, but the text does not state this relation"
+ },
+ {
+  "id": "0a6f4b240bb011ebab90acde48001122",
+  "to": "not_in_text",
+  "reason": "the object string occurs, but the text does not state this relation"
+ },
+ {
+  "id": "5492d11c0bb011ebab90acde48001122",
+  "to": "not_in_text",
+  "reason": "the object string occurs, but the text does not state this relation"
+ },
+ {
+  "id": "0cc584100bb011ebab90acde48001122",
+  "to": "not_in_text",
+  "reason": "the object string occurs, but the text does not state this relation"
+ },
+ {
+  "id": "355b86a40bb011ebab90acde48001122",
+  "to": "not_in_text",
+  "reason": "the object string occurs, but the text does not state this relation"
+ },
+ {
+  "id": "f6201efa0bdc11eba7f7acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "f1d5f41e0bdc11eba7f7acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "0625a9900bde11eba7f7acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "c4aa6c280bdb11eba7f7acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "cce5bb160bdd11eba7f7acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "aa8cbbf20bdb11eba7f7acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "44a138ee0bdc11eba7f7acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "e64bd34a0bda11eba7f7acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "990357180bdd11eba7f7acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "1ccc20e00bdc11eba7f7acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "1fdc8f3e0bde11eba7f7acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "3612cd500bdd11eba7f7acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "4018d3ac0bde11eba7f7acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "af0395bc0bda11eba7f7acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "21e561520bde11eba7f7acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "e181508a0bdd11eba7f7acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "e08d59e00bdc11eba7f7acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "9345f9a20bdd11eba7f7acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "3b9eb6a00bdb11eba7f7acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "588ade020bda11eba7f7acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "13f3480e0bdc11eba7f7acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "3936b1500bdc11eba7f7acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "ff74c8da08ed11ebbda8ac1f6bf848b6",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "647eba07088f11ebbd72ac1f6bf848b6",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "6e6aa446097f11ebbdb0ac1f6bf848b6",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "31ea1e94093111ebbdaeac1f6bf848b6",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "5d765c040bb011ebab90acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "2ef2a1900baf11ebab90acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "e5e6dfe80bae11ebab90acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "6c473ef20baf11ebab90acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "52618be00bb011ebab90acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "e66957060baf11ebab90acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "f6e119300bae11ebab90acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "6a953aae0bb011ebab90acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "0c4ac7f20bb011ebab90acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "2f6ed2640bb011ebab90acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "c8c299420baf11ebab90acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "0e6f0d400bb011ebab90acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "00fc38720bb011ebab90acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "77f5e45a0bb011ebab90acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "c7ea6b080baf11ebab90acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "65507c020bb011ebab90acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "922b20060bb011ebab90acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "92324aca0bb011ebab90acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "f240f3720baf11ebab90acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "9f4264080baf11ebab90acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "77f5a3dc0bb011ebab90acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "7757e42c0baf11ebab90acde48001122",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "078a752a08c011ebbd8aac1f6bf848b6",
+  "to": "confirm",
+  "reason": "read; class kept"
+ },
+ {
+  "id": "fb36485008ae11ebbd83ac1f6bf848b6",
+  "to": "confirm",
+  "reason": "read; class kept"
+ }
+]

@@ -1413,3 +1413,221 @@ evidence on the spent sets fresh3/fresh4; files in research/symbolic_regression/
 - Proposals (not started): title-alias binding, conflict resolution, merge-loss fix, a hand read of read_ok — each offline on the
   existing reads first.
 
+### 07.12.2026 — Z1 levers: development on fresh5, then FAIL on fresh6 (entry written 08.12.2026, 09:17 UTC by date -u)
+- User decision 07.12.2026 ~10:00 UTC ("Alle vier", via the coordinator): the four offline levers; the coordinator added lever 5 within it.
+- Development on the spent fresh5 (RESULT_Z1_levers_dev.md): best set L1s+Bw+C+D, 8-P0 T-FIRST 79.28 → 81.28 % estimated (+8 −0).
+  Conflict resolution and the merge-loss fix did not help and were left out. The hypothesis of 02.12. that name binding explains 15 of the
+  "not stated" questions is not supported: the trace of the 15 found 3.
+- PREREG_Z1_levers.md frozen in b1ffcf8d (10:34 UTC) before any fresh6 data. Slot 13:10:52–15:16:19 UTC, all pins matched.
+- **Outcome FAIL** (RESULT_Z1_levers.md): levered 8-P0 T-FIRST 290 of 400 = 72.50 % (gate 80.0 %); lever harm 1.40 per 100 (gate 3).
+  The 0.6B readers alone: 283, with the levers 289.
+- Post hoc: the teacher gains 29 questions and loses 28. A perfect choice between the two readers reaches 318 = 79.5 %.
+- Step 1's estimate was too optimistic: it scaled 1 loss in a sample of 100 to all PREF-right questions.
+
+### 08.12.2026 — Z1: the teacher route is closed, the levers stay (09:17 UTC by date -u)
+- User decision "ja zu allem" (about 09:14 UTC, via the coordinator): end the 8B teacher route; keep the levers L1s+Bw+C+D for the 0.6B
+  reader. Goal Z1 (≥ 80 %) stays unmet. All data and the negative result are kept. No run follows from this decision.
+
+### 08.12.2026 — Z1 error count on fresh6: REACHABLE by the rule, 80 % unlikely (09:23 UTC by date -u)
+- PLAN_Z1_error_count.md frozen in cbdf2b9f, then RESULT_Z1_error_count.md. No GPU; development on a spent set; recount pending.
+- The 111 wrong answers of the levered 0.6B readers after the hand read: form 23, conversion 30, unclear 1, not read 21, not in the text 36.
+- Form + conversion is 53, above the 31 needed. Estimate fixed in the plan: a rule would catch about 12, giving about 75 %.
+- The session's prediction "below 31" (09:17 UTC) was wrong; the plan had already withdrawn it.
+
+### Z1 in-house research after the user kept Z1 open (08.12.2026 11:15 UTC, date -u; development on spent sets, no model run)
+- The text supports about 358 of fresh6's 400 gold answers (estimate), so 80 % is possible. Ask-back (the solver asks the reader for one missing
+  fact) wins at most 13 text-supported questions of 111: not enough alone (plan 486ed599).
+- **New rule:** where a two-hop derivation stops, the second gold paragraph is taken as the bridge entity (bridge_title.py, d37f033e).
+  fresh3 to fresh6: 1,190 → 1,246 of 1,600 (74.4 → 77.9 %), 56 gained, 0 lost. Not yet tested on a fresh set; it relies on gold paragraphs.
+- R3r was trained on about 8 % of the available supporting paragraphs (the crawl was cut at 20,000 of about 188,000 titles); 2Wiki's
+  TRAIN evidence triples were never reading targets.
+- Details: research/symbolic_regression/q1/z1/RESULT_Z1_research.md.
+- **Added 11:26 UTC after the coordinator's recount and objections:** the bridge rule also turns 24 missing answers into wrong ones (answered and
+  wrong 223 → 244 of 1,600). Asking one question per hop everywhere is bounded by 345 of 400, or 324 without the gold spelling. 53 % of DEV's
+  evidence triples are also in TRAIN; holding out all DEV and TEST paragraphs removes that. A 1:1 question set of 20,466 to 34,466 rows is available.
+
+### Z1 ask probe: STOP (08.12.2026 11:50 UTC, date -u; PREREG_Z1_ask.md cb54b566, no training)
+- Today's 0.6B reader R3r, asked for one fact at a time, finds 19 of 52 missed facts (bar 21) and loses 0 of 200 known ones. Where its list was silent it finds
+  18 of 27; where the list had another value 1 of 25, because it repeats that value. It never stays silent on facts the text does not state.
+- Plan B's extractive reader (SQuAD 2.0, not trained by us) finds 29 of 52, loses 15 of 200 and answers 14 of 44 unstated facts (description).
+- A STOP says nothing about a reader trained for asking. The user decides. Details: research/symbolic_regression/q1/z1/RESULT_Z1_ask.md.
+
+### Z1: plan B's untrained reader through the pipeline (08.12.2026 12:17 UTC, date -u; plan ed091eba, 1,200 spent questions, CPU)
+- Asked at every hop (decides): 889 → 899 right, 46 gained, 36 lost, wrong answers 171 → 182. By the frozen formula a trained reader would reach about 77.4 %: the
+  middle row, the user decides about training.
+- Asked only where the list is silent: 914, 25 gained, 0 lost. Post hoc, with the bridge rule on top: 944 = 78.7 %, 55 gained, 0 lost, wrong answers 196; no
+  training, but it relies on getting only gold paragraphs. Details: research/symbolic_regression/q1/z1/RESULT_Z1_askpipe.md.
+- **Answer form learned from TRAIN, dropped by its stop rule** (12:22 UTC, plan eabd5cac): net +1 on 1,600 spent questions, 12 needed. The reader has already learned the usual
+  form; the form errors left are where gold departs from it. A draft prereg for 800 fresh questions exists (DRAFT_PREREG_Z1_fresh7.md), nothing is started.
+- **What is left of the chain questions under S** (plan 4dea656d, RESULT_Z1_chain.md): of 257 wrong or empty ones, second hop 82, form 65, unsupported 47 (about a third by the hand read), first hop 22, join 16, goal 14,
+  several 11. A perfect choice among every untrained line gives 965 of 1,200 = 80.4 % (post hoc). Post hoc: the start paragraph mentions exactly one other title, the right one, in 477 of 600 chain
+  questions with all ten paragraphs.
+
+### Z1 on 800 new questions: PASS against today's reader, goal missed (08.12.2026 17:49 UTC, date -u; PREREG_Z1_fresh7.md 1b2f33a8)
+- **S1 (a trained second reader, asked where the program is stuck) has 604 of 800 right = 75.5 %;** today's line 589 (+15 −0, p 3.1e-5). The goal of 80 % needed 640. Recounted by the coordinator, no difference.
+- **The trained reader is not better than the untrained one there (604 against 607).** The gate's choice on spent questions did not carry over. Asked at every hop it has 617, but it missed a safety bar before
+  the test and does not count; nor does the bridge rule (at most 639).
+- All four predictions lie inside their ranges. fresh7 is spent. Details: research/symbolic_regression/q1/z1/RESULT_Z1_fresh7.md.
+
+### Z1: what the 196 questions missed on fresh7 are lost to (08.12.2026 18:01 UTC, date -u; PLAN_Z1_miss.md d4b1f039, exploratory, spent set)
+- A fact read wrong or not at all 67, right answer in another form or doubtful gold 64, not in the text 41, derivation 24. **The paragraphs allow 80 %:** a blind strong reader wins 96 of the 196 (36 needed).
+- **Code rules on top of S1 do not reach it:** all four together 934 of 1,200 (77.8 %) and 621 of 800 (77.6 %), post hoc.
+- Proposed, not started: train R3r on its own corrected errors, after a 70-minute check that can stop it; about 1 in 8 for 80 % (estimate). Details: research/symbolic_regression/q1/z1/RESULT_Z1_miss.md.
+
+### Z1 pre-check for training R3r on its own corrected lists: STOP (09.12.2026 00:07 UTC, date -u; PLAN_Z1_precheck.md 18bf5b2e)
+- R3r read 2,000 unseen TRAIN paragraphs. 103 lists need a correction (100 needed), but **17 of 100 judged corrections are wrong (10 allowed).** R3r is not trained further on them.
+- R3r gives 95.5 % of the 2,405 checked values. Where it and a TRAIN fact disagree, the fact's value often stands in the text in another role. Only 34 of the 103 lists name another value, the kind of error that costs answers.
+- Z1's best confirmed system stays S1 with 604 of 800 = 75.5 %. Recommended to the user: close Z1 as not reached. Details: research/symbolic_regression/q1/z1/RESULT_Z1_precheck.md.
+
+### Z1 reader that knows the question, Qwen arm: PASS at exactly 660, reading not shown (09.12.2026 04:56 UTC, date -u; PREREG_Z1_qread.md d572d48f)
+- Qwen3-0.6B with a new LoRA adapter reads the question and the gold paragraphs and writes the two facts the question needs. On the 1,000 spent chain questions of fresh4–7 it has **660 right; S1 has 571** (+140 −51). Without S1 to fall back on it has 631.
+  **The bar was 660: one question fewer would be STOP.** Recounted by the coordinator before I read anything; it found no counting fault.
+- **Control (a) failed.** There the bridge person gets another first name in paragraph 1, and 21 of 32 questions still get the old answer (at most a third allowed). Read post hoc: the model copies the new name correctly from paragraph 1, but it
+  then writes paragraph 2's fact about that new name without checking that paragraph 2 is about the same person. (b) held: 0 of 100 right without paragraphs. (c) held by one question (22 of 47, 23.5 allowed).
+- My prediction was about 650 with PASS 2 in 5. I expected (c) to fail and (a) to be open; it came the other way round.
+- The span arm (comparison only) is still running. The fresh test of 800 needs the user's yes and its own prereg. Details: research/symbolic_regression/q1/z1/RESULT_Z1_qread.md.
+
+### Z1 reader that knows the question, span arm: 730 of 1,000, comparison only (09.12.2026 05:32 UTC, date -u; PREREG_Z1_qread.md d572d48f)
+- The span model (deberta-v3-base-squad2, trained on the same questions; where it gives no span, S1's answer) has **730 right on the same 1,000 spent chain questions, 70 more than the Qwen reader that writes facts** (660) and 159 more than S1 (571). Recounted by the coordinator before I read anything.
+- It also shows reading poorly. Without the first paragraph it keeps the old answer in 48 of 59 questions (N: 22 of 47). No bar applies to it.
+- Per the prereg it cannot change the outcome ("PASS, reading not shown"). Whether such a reader counts for Z1 is the user's decision. Details: research/symbolic_regression/q1/z1/RESULT_Z1_qread.md §3b.
+
+### Z1: the user decides no fresh test and no span reader; Z1 not reached (09.12.2026 08:58 UTC, date -u; decision relayed by the coordinator, 08:57:57Z)
+- "1 nein, 2 nein": no fresh test of 800 for the question-aware reader, and a span reader without facts (730 on spent questions) does not count for Z1. The question-blind twin is not run, and dev_fresh8_800.json stays unread and reserved.
+- **Z1 is not reached.** The best confirmed result stays S1 with 604 of 800 = 75.5 % (fresh7). The question-aware reader ends at "PASS, reading not shown" on spent questions. No new Z1 step without a draft, the coordinator's check and the user's yes.
+
+### Correction: Z1 is open, not closed (10.12.2026 09:46 UTC, date -u; user decision relayed by the coordinator)
+- The entry of 09.12. 08:58 UTC read the user's "1 nein, 2 nein" as the end of Z1. **That was wrong.** It only declined the fresh test of the question-aware reader and declined counting the span reader.
+- The user's decision for Z1 is "recherchieren, Wissen aufbauen und umsetzen". Next: research the bridge-person identity check (control (a) failed: 21 of 32 kept the old answer), then a draft for one lever. Nothing runs before the coordinator's check and the user's yes. dev_fresh8_800.json stays unread.
+
+### Z1 research: the bridge-person check (10.12.2026 09:59 UTC, date -u; PLAN_Z1_bridge_dev.md 97883077, development on spent sets)
+- **Literature:** published multi-hop systems guard the hop-2 identity only by structure, through a hyperlink or title lookup or by putting the hop-1 answer into the hop-2 question. The LLM-to-logic pipelines read check nothing, and neither does ours. The one broken-bridge test (Jiang & Bansal 2019, HotpotQA) shows readers trained normally losing 9 to 16 EM points. Details and reading depth: research/symbolic_regression/q1/z1/RESEARCH_Z1_bridge.md.
+- **Code check OWN** (a fact counts only if its subject binds to one paragraph title and its object stands in that paragraph): on the 1,000 spent chain questions **641 instead of 660**, but the controls fall to **0 old answers** ((a) was 21 of 32, (c) 22 of 47). The losses are name forms; 2Wiki's aliases as an oracle bound give 653.
+- **Draft:** DRAFT_PREREG_Z1_bridge.md, OWN (or OWN with a Wikidata alias table) on 400 chain questions of fresh2–3 with new controls, including a rival paragraph. Not frozen. It runs only after the coordinator's check and the user's yes. For Z8 the same check is the stricter form of its planned connectedness filter.
+
+### Z1 bridge check on new material: FALSIFIED on the rival control M4 (10.12.2026 10:52 UTC, date -u; PREREG_Z1_bridge.md 61ae3702)
+- **Stage 0** (0bab466b): a Wikidata alias table by title (15,678 titles, 90.4 % with an item) lifts the code check to **653 of 1,000** spent chain questions, with all controls at 0. So the lever is OWN+A.
+- **Stage 1:** the existing question-aware reader read 400 new chain questions of fresh2 and fresh3 plus controls on the 3070 (627 reads, 10 min). The coordinator counted first; my recount is byte-identical (5048866d…).
+  - M1 loss of N's own right answers 4.8 % (271 → 258): held.
+  - a2 0/29: held.
+  - c2 1/56: held.
+  - **M4: with a rival third paragraph 43/65 = 66.2 % stay right, under 75 %: FALSIFIED.**
+- **Beside:** without the check, the reading failure replicates on new material: a2 15/29 keep the old answer, c2 29/59. The check removes it.
+- **Post hoc:** none of the 22 d2 abstentions would have been right without the check (12 wrong, 10 no answer). The rival paragraph breaks the 0.6B reader itself, as Guo et al. 2025 predict for a reader trained on one chain. *(Corrected 10.12.2026 16:20 UTC: Guo et al. measured pretrained 7B models in context, as first-token probabilities, and make no claim about readers trained on one chain; that our reader fails for the same reason is our hypothesis. RESULT_Z1_bridge.md §6.)* The bar M4 mixed reader and check.
+- **Frozen consequence:** the code check does not carry over. The next lever is training (RESEARCH_Z1_bridge.md rank 3); post hoc this points at distractor rows. That needs a new draft, the coordinator's check and the user's yes. Details: research/symbolic_regression/q1/z1/RESULT_Z1_bridge.md.
+
+### Z1 distractor training: INCONCLUSIVE, D3 between the bars (10.12.2026 16:16 UTC, date -u; PREREG_Z1_distract.md 452a20b7)
+- **Run:** A1 was retrained from the base on the same 17,225 rows as A0. In 25 % of the read rows (3,641) a rival hop-2 paragraph was inserted.
+  - Training took 4.08 h on the 3070. Both arms then read the 1,000 spent gate questions and the controls a3/c3/d3/e3; all reads are complete.
+  - The coordinator counted first. My recount is byte-identical (8c1942ff…).
+- **Reader without check:**
+  - D1, rival hop 2: **64.8 % → 97.0 %** (+32.2 points), held.
+  - D2, gate: 631 → 638, held.
+  - **D3, another first name: 61.8 % → 69.2 % old answer, +7.5 points, between the bars.**
+  - D4, paragraph 1 dropped: 39.2 % → 16.4 %, held.
+- **Beside, deciding nothing:**
+  - Wrong answers next to a rival fall from 24 to 2.
+  - e3, a rival hop 1, which was not trained, rises from 72.7 % to 94.1 %.
+  - With OWN+A, a3/c3 are at 0 in both arms. With S1, A1 has 667 without the check and 658 with OWN+A.
+  - A0's re-read is identical in 1,000 of 1,000.
+  - Gap: the loss split named in §4 is missing from the frozen script's output.
+- **Frozen consequence:** INCONCLUSIVE, so nothing goes to the user for a fresh test. The next step is a new decision: a second seed for the D3 noise hypothesis, or a system-level draft (A1 + OWN+A), or close the lever. Details: research/symbolic_regression/q1/z1/RESULT_Z1_distract.md.
+
+### Z1 what A1 + OWN+A still loses on the gate: the answer form leads (10.12.2026 16:36 UTC, date -u; PLAN_Z1_miss_gate.md d717d46f)
+- **Setup:** the 342 questions the system misses (A1 + OWN+A, S1 where N gives none, 658 of 1,000) were labelled by two blind Opus judges and two blind answerers. The classes are PLAN_Z1_miss.md's, unchanged. The coordinator counted first; my recount is equal in content (canonical hash fe3d4fa2…).
+  - The bytes differ because two dicts are built from an unsorted set. That is a reproducibility flaw without numeric effect.
+- **Classes:**
+  - gold, the answer right in another form or level or another value in the text: **145**;
+  - text, a fact not stated: 96;
+  - read: 85, of which 72 not read by N and 13 dropped by the check;
+  - derivation: 16.
+- **Ranking:** gold first, read_reader second; derivation and read_check tie. It is meaningful by the frozen bars, but the control check sits exactly at its bar (4 of 40).
+- **The prediction was wrong where it matters:** read_reader first, gold 110, text 75 had been predicted.
+- **Ceilings over 658:** C1 775 (blind strong answerer), C2 891, C3 852. Since C1 is below 800, a better reader alone does not reach the goal on these questions; the answer form under the official alias EM is a binding limit. *(Corrected 10.12.2026: C1 bounds the union with this one blind answerer, not every reader. Exact: adding every miss it got right gives at most 775; the answer-form limit is a reading.)*
+- **Post hoc, exploratory:**
+  - 132 of the 145 gold misses are form only: 97 same thing, 35 another level. They are mostly titles and name scope ("Sofía of Spain" for "Queen Sofía of Spain").
+  - RESULT_Z1_form.md already showed that choosing forms from the paragraph does not help.
+- Details: research/symbolic_regression/q1/z1/RESULT_Z1_miss_gate.md.
+
+### Z1 lever A, answer as English Wikidata label: falsified (10.12.2026 19:14 UTC, date -u; PLAN_Z1_wdlabel.md 98cd6d54, amended 83807ad5)
+- **Setup:**
+  - Each final answer of the system (A1 + OWN+A, S1 where N gives none, 658 of 1,000 spent gate questions) is replaced by the English label of the Wikidata entity it names.
+  - The resolver knows no gold: it uses wbsearchentities, an exact match on label or alias, and a coarse type table.
+  - The resolver stopped once, at 16:49:02Z, on `cirrussearch-too-busy-error` ("Search is currently too busy"). That code was not in the frozen back-off list. A client-only amendment went in before any output was read, checked by the coordinator, and the run resumed from the same cache.
+  - The coordinator counted first. My recount was byte-identical (7eaced8b…).
+- **Result:**
+  - 658 → 648 right: 4 gained, 14 lost, net −10. **FALSIFIED** (bar net ≤ +5).
+  - Predicted: net about +22, with about 100 answers replaced. Wrong.
+- **The main finding:**
+  - 678 of 1,000 answers already are today's label of a fitting entity; only 40 were replaced.
+  - Of the 342 misses, 139 are labels already and 121 find no candidate.
+  - Most form misses are not a label problem. "Gold = today's label" is untested: the mechanism check needs ≥ 10 and found 7 (4 right).
+- **Losses read by hand:**
+  - 9 are a wrong entity: "British" → "Welsh" 6 times, through the coarse type table.
+  - 5 are the right entity with today's label different from gold. The 4 gains are all the right entity.
+- **After-result research** (Ho et al. 2020 §2.1, §3.2, full text): the dataset is span extraction, and "the answer is extracted from the Wikipedia article". The paper does not say which name becomes the span.
+  - Post hoc: gold stands in the paragraphs for 652 of 658 right and 332 of 342 missed questions. For the 103 form-only misses, both gold and the system's answer are spans.
+  - Hypothesis: gold is the mention of e2 in p1 that matched a 2019 Wikidata name.
+- **Consequence:** both code levers on the answer form are closed: paragraph form choice (08.12.) and Wikidata label (now). Next, by the miss ranking: lever B, read_reader (72). Details: research/symbolic_regression/q1/z1/RESULT_Z1_wdlabel.md.
+- *Correction (10.12.2026 19:20 UTC, date -u): "gold stands in the paragraphs" above means the **2 gold paragraphs the reader saw**, not the 2Wiki context of ten. The gate items hold only the gold paragraphs. RESULT_Z1_wdlabel.md first said "the question's 10 paragraphs"; it is corrected there. The numbers are unchanged.*
+
+### Z1 ceiling on the gate: the text class is not in the other context paragraphs (10.12.2026 19:22 UTC, date -u; post hoc, coordinator's request)
+- **Question:** the gate gives the reader only the 2 gold paragraphs. Do the 98 facts the judge called not stated, in the 96 text-class misses, stand in one of the other 8 paragraphs of the 2Wiki context?
+- **Code match** (text8_post.py, output sha in the commit message):
+  - object and subject together in another paragraph: 2 facts;
+  - the object alone in another paragraph: 16;
+  - in no other paragraph: 80.
+  - For 96 of the 98, the object string does stand in the gold paragraphs, but not as that relation.
+- **Ceiling arithmetic over the 658:**
+  - read_reader +62 (hop 1 read, hop 2 not), read_check +13, derivation +16: at most 749;
+  - plus even all 18 text-class questions with the object elsewhere: 767.
+  - **On this gate design, 800 is out of reach by reading levers.** It needs the form class (145; both code levers closed) or another measure or question set. That is the user's decision, put to them by the coordinator.
+
+### Z1 full-article check of the text class (10.12.2026 19:29 UTC, date -u; post hoc, exploratory; fullart_post.py 1208937b)
+- **Question:** the 98 "not stated" facts of the 96 text-class misses are almost never in the other 8 context paragraphs. Do they stand in the subject's full English Wikipedia article (today's, not 2019's)?
+- **Run:** 30 seeded questions (30 facts), read-only API, ≥ 1 s between requests, 19:25–19:28Z. Pins: cache e44ea249…, log d6842d84…, out 1c1bfc22….
+- **Result:**
+  - stated in a sentence with a relation keyword: **16 of 30**;
+  - object only: 12;
+  - absent: 2.
+  - 16 of the 30 questions have a stated fact. Article lengths are 677 to 90,015 characters (median 6,255). The title fallback applied in 5 of 30.
+- **Reading:** about half of the text class looks recoverable from the full article. That fits the hypothesis that 2Wiki took facts from the whole article while the context keeps only the first paragraph (Ho et al. 2020 §3.2; the paper does not say which part of the article).
+  - Extrapolated (Schätzung): about 50 of 96. Then reading-lever ceiling + text ≈ 749 + 50 ≈ 800, but only with full articles as context, which changes the question design.
+- **Limits:**
+  - n = 30, so the share has a wide interval;
+  - the keyword window is coarse and lenient: "born" also counts for citizenship;
+  - today's article, not 2019's.
+
+### Z1 lever B frozen, items built (10.12.2026 19:38 UTC, date -u)
+- **Freeze:** PLAN_Z1_reask.md frozen in 56ac4275 after the coordinator's check of candidate a932dc79. The check added one limit: the prefix fixes the relation r2 from N's own raw fact, so lever B measures the choice of value given the relation, not whether the reader finds the relation. Pins: PLAN_Z1_reask.sha256 (plan 7b4d6cc1…, reask_items 13ddaff4…, reask_read 5dc5a099…, reask_score 98e14a1f…, test cc49ad28…) and DATA_Z1_reask.sha256 (the six inputs).
+- **Items (CPU):** reask_items.py → ~/Dev/data/z1/reask. 959 of the 1,000 questions re-asked, 964 facts. Not re-asked: 17 where no title binds, 18 where two titles bind, 6 with no chain fact. The files are byte-identical to the disclosed dry run (plan b9ab7aec…, items_B1 e0b05ad7…, items_B0 6f23ca82…), so the build is deterministic. Pinned in ITEMS_Z1_reask.sha256.
+- **Slot script:** z1_slot_reask.sh, modeled on z1_slot_distract.sh: the same start conditions and pins (kit, the A1 adapter bcc086ca…, image, snapshot), a hard end, reads B1 then B0, no training. The run waits for a 3070 slot after 12.12.2026 08:00Z, which the coordinator confirms.
+
+### Z1 lever B result: FALSIFIED (10.12.2026 20:17 UTC, date -u; GPU run 20:06–20:13 UTC from the slot log)
+- **Count:** frozen reask_score.py, coordinator first, my recount byte-identical (OUT 1c5f6c20…).
+  - B1 (single-hop question): +20 −24, net **−4** (658 → 654).
+  - B0 (original question): +22 −22, net 0.
+  - Both gain the same 9 of the 62 read_reader cases. Mechanism undetermined (0 discordant pairs).
+  - Prediction was net +8; the losses were underestimated by a factor of 2.
+- **The question wording barely matters:** 17 of 20 gains and 19 of 24 losses are shared by both arms. The shared setting decides: one paragraph, with subject and relation fixed by the prefix.
+- **Hand reading (all 24 losses, 20 gains; post hoc reask_losses.py, sheet d6b1e950…):**
+  - answer form +7 −7;
+  - values +13 −17: of the 17, 7 are true but not gold ("Welsh", "Istanbul", "Shobra", the other university), 6 a person in the wrong role, 4 junk words.
+- **Hypotheses (untested):**
+  - H1 (coordinator): the value choice on second hops is unstable rather than systematically wrong.
+  - H2 (mine): the cut context removes the disambiguation.
+  - Either way, a re-read without a selection signal is no lever.
+- **Research (abstracts only):**
+  - self-consistency (Wang et al. 2203.11171) needs many samples and a vote;
+  - FlipFlop (Laban et al. 2311.08596): 46 % flips, −17 % accuracy when challenged;
+  - multi-turn instability (He et al. 2511.10688): repeated "Think again" lowers accuracy; probes predict changes.
+- **Consequence:** today's three levers on this gate gave no gain (distractor INCONCLUSIVE, A −10, B −4). No new lever draft until the user answers the goal question. RESULT_Z1_reask.md.
+
+### Z1 user decisions: distractor lever closed, new measure drafted (11.12.2026 11:13 UTC, date -u)
+- Relayed by the coordinator at 11:04:51Z (decision sheet 11.12.2026, answered after 08:27Z):
+  1. **Change the measure.** Under the official alias EM, even the union of the system and a blind strong answerer stops at 775 of 1,000 (RESULT_Z1_miss_gate.md §5), and the reading levers stop at 749.
+  2. **The distractor-training lever is closed.** A1 stays the reader, and there is no second seed (RESULT_Z1_distract.md §6).
+- A draft, PLAN_Z1_measure.md (not frozen), proposes the official 2Wiki answer F1 (Ho et al. 2020 §2.1: "exact match (EM) and F1 score"), with EM beside it. It goes to the coordinator before the freeze.
+  - Validity falsifier: F1 credit on wrongly answered questions must stay below the credit on same-thing answers, by the existing judge labels.
+  - Reachability falsifier: the union ceiling C1-F1 must be at least 80.
+  - No F1 has been computed yet. The fresh 800 stays locked.

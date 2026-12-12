@@ -11,17 +11,18 @@ B is used only for literature.*
 
 *Evidence cutoff: 29.11.2026. Each section states the date of its last update; §2.10 and §2.11–2.11.2 are updated to the cutoff,
 the other sections carry their own earlier state, marked where it is older. Added after the cutoff, with their own date: Z1 step 1
-(§2.12), Z3-F, Z3-F A, the exploratory Z3-F research note, Z3-F B and Z3F-Z13 (§2.4, state 02.12.2026), the Z2-HY CPU arms
+(§2.12), the Z1 lever test, the end of its teacher route, the second-reader test, a stopped pre-check and the question-aware reader (§2.12, state 09.12.2026), the bridge check and the rival-paragraph training (§2.12, state 10.12.2026), the PDR lever, the span chooser and Z1-F, which reaches goal Z1 (§2.12, state 11.12.2026), Z3-F, Z3-F A, the exploratory Z3-F research note, Z3-F B and Z3F-Z13 (§2.4, state 02.12.2026), the Z2-HY CPU arms
 (§2.10, state 02.12.2026), the Z2-HY and Z2-TR results with the research and development after them (§2.10, state
 04.12.2026), CT S2's Qwen part, seeds 0–2 (§2.11.3, recounted 01.12.2026; an exploratory failure anatomy added and recounted
-04.12.2026), and logic core step 2 (§2.13, recounted 01.12.2026). §2.11.1 carries a corrected table number (04.12.2026).*
+04.12.2026), the levers toward goal Z12 (§2.11.4, state 09.12.2026), logic core step 2 (§2.13, recounted 01.12.2026), L1S3 (§2.10) and logic core
+step 3 (§2.14; both state 01.12.2026), and the end of goal Z2 (§2.15, state 08.12.2026). §2.11.1 carries a corrected table number (04.12.2026).*
 
 *Research questions (the sections answer them; the chronology of the work is kept in the research diaries):*
 - *RQ1 — Translation: can a small model learn to translate text into facts and goals for a solver, and where does it fail?
-  (§2.1, §2.2, §2.6, §2.11, §2.11.1, §2.12)*
-- *RQ2 — Induction: does a learned proposer or a symbolic binder find rules more reliably, at what cost? (§2.3, §2.8–2.10)*
+  (§2.1, §2.2, §2.6, §2.11, §2.11.1, §2.11.3, §2.11.4, §2.12)*
+- *RQ2 — Induction: does a learned proposer or a symbolic binder find rules more reliably, at what cost? (§2.3, §2.8–2.10, §2.14, §2.15)*
 - *RQ3 — Derivation: can a small model apply rules itself, and how does that compare with handing derivation to a solver?
-  (§2.4, §2.11.1, §2.11.2)*
+  (§2.4, §2.11.1–2.11.4)*
 - *Supporting results: §2.5 (names as retrieval keys), §2.7 (meaning from use).*
 
 *Scope (added 29.11.2026 after the external review P3, docs/DISPUTATION_P3.md): this chapter does not evaluate training-data
@@ -43,7 +44,8 @@ and budgets, the evidence points this way:
    result combines 40 per-run scores, of which 24 runs were re-scored from their raw generations and 16 survive as scores only).
    Trained for one epoch, Qwen3-0.6B writes the derivation of depth-7 deductions far less reliably than a clingo program for them
    when the text spells the rules out (300 vs 524 of 600; item 5) (A); with rules only in varied English and a held-out phrasing,
-   the registered test of the same comparison did not hold on its primary seed (item 5, §2.11.3) (A). A from-scratch 4.84 M GPT fails its prose-rule gate at 100,000 items (item 5) (A). Earlier and
+   the registered test of the same comparison did not hold on its primary seed (item 5, §2.11.3) (A); trained on many wordings, the
+   program wins in every seed (566 vs 176 of 600 in seed 0; recounted within the project; item 5, §2.11.4). A from-scratch 4.84 M GPT fails its prose-rule gate at 100,000 items (item 5) (A). Earlier and
    later derivation studies point the same way but are **externally unverified (aggregates only)**: R2-small Parts B–H (a tiny GPT
    applies prompt rules in 16.6 % of in-distribution items, 0 % at depth 4–5) and Z3-2/Z3-3/Z3-G (a pretrained 0.6B model reads unseen
    rules in 55.7 %, with 60 training bodies 72.6 %, goal 85 % missed) (U, PREREG_Z3_2/3).
@@ -89,6 +91,13 @@ and budgets, the evidence points this way:
      - The best of all five arms per task would reach 29, and 4 tasks are solved by no method.
      - A two-teacher combination counts 35 on the seeds both teacher runs covered, but it was chosen post hoc on g8h and is not
        a test.
+   - Giving the binder a library of rules learned from other tasks made its search worse (pre-registered; recounted within the project,
+     not yet in the examiner artifact; §2.15, state 08.12.2026).
+     - On g8h the count of tasks below gp2 U falls from 18 to 15 of 40, and the median gets worse on 25 tasks. A learned library still
+       beats a random one of equal size (311 against 299 solved runs of 400).
+     - On a fresh set, two changes meant to stop the harm both fail: 23 without a library, 14 and 20 with the changed ones.
+     - One added clause shape does little harm, but solves 9 of the 40 runs it was made for, and 20 were required.
+   - **Goal Z2 was not met, and work on it was stopped on 08.12.2026 by the user.**
    - **Externally unverified (aggregates only; U).**
      - A fine-tuned 0.6B model writes exact rules for 17 / 300 synthetic tasks, and expert iteration does not raise that (17 → 15).
      - The original training-free binder solves 450 / 450 fresh tasks of the trained shapes (5.7 vs 83.7 solver calls), 150 / 150 of two
@@ -111,6 +120,19 @@ and budgets, the evidence points this way:
    and teachers (8B and 177B, two prompts) stay no-go by their frozen rules (§2.12). A blind second annotation (κ 0.920) shows that
    the coverage measure counted about half not-stated facts; on the corrected measure the teachers read 60–64 % of the facts both
    readers miss, and the loss moves to conversion (merge harm, name binding), not reading (§2.12; correction of an earlier reading).
+   A pre-registered test of code levers against conversion losses, with the 8B teacher's reads merged in, fails on a fresh set: 290 of
+   400 = 72.5 %, gate 80 % (§2.12, state 08.12.2026). A second small reader, asked only where the derivation stops at a missing fact, adds
+   15 right answers and loses none on 800 fresh questions (604 against 589, 75.5 %; pre-registered), and misses the goal of 80 % (§2.12).
+   A 0.6B reader that sees the question and writes the chain's two facts for the program passes its gate at the bar, 660 of 1,000 spent chain questions
+   (S1 571), but a renaming control fails, so reading is not shown. A span reader that answers directly gets 730 on the same questions and shows reading
+   even less (pre-registered for the 0.6B reader; the span reader is a comparison; §2.12, 09.12.2026). By the owner's decision there is no fresh test,
+   and a reader without facts does not count, because clingo could not check its answers. Two later levers decide nothing (10.12.2026): a code check of the
+   bridge person removes the kept old answers on its controls but is falsified next to a rival paragraph (43 of 65 right, bar 75 %), and training the reader
+   with a rival paragraph makes it robust there (97.0 %) but is inconclusive on one control; together they move the system with the code check and the
+   S1 fallback by 5 questions (653 → 658 of 1,000). On the spent gate, by one judge pass, most of the system's 342 misses are not reading:
+   145 gold (132 of them answer form only, post hoc), 96 not stated in the text, 85 read, 16 derivation; even adding every miss a blind strong answerer
+   got right gives at most 775 of 1,000 (exploratory, §2.12); a gold-free lever that rewrote answers as their Wikidata label was falsified
+   (658 → 648), since 678 of the 1,000 answers already were such a label, and re-asking each second hop on its own paragraph was falsified too (658 → 654: 20 gained, 24 lost; §2.12). Two further levers were falsified on the spent gate (11.12.2026): one directed re-read for a missing atom (656 against 658) and a trained span head choosing among clingo's candidate answers (median seed +3). **Z1 is reached (11.12.2026, pre-registered):** clingo with a span reader as fallback, used only where the program gives no answer or the check dropped a fact, answers 670 of 800 fresh questions (83.75 %, Wilson 81.0–86.1 %) against 639 for clingo alone (+31: 34 gained, 3 lost, one-sided McNemar p 6.2e-8); the same number of random replacements gives 639. The span reader alone would reach 681 but does not count, and the 79 fallback answers are not checked by clingo (§2.12). Until 10.12.2026 the best confirmed result was 604 of 800 (75.5 %).
 4. **Names are retrieval keys.** Fixed names make tiny models recall instead of read (H13s g3, exploratory: its base registration was
    never committed and an amendment followed a look at scoring output; trap recall 99.8 / 99.4 / 92.7 % at name doses 100 / 90 / 50 %,
    chance floor 4.6 %); for symbolic retrieval the same property is an asset: looking up the titles
@@ -125,14 +147,21 @@ and budgets, the evidence points this way:
    alone cannot show that formalisation must be trained in general.
    - Trained for one epoch with LoRA, the same model writes the program far more reliably than the derivation: depth 7, 524 vs
      300 of 600, Holm p 1.7e-40, replicated in two more seeds (A, PREREG_CT_S1B, §2.11.1).
-   - A 4.84 M model trained from scratch for 5,000 steps shows the opposite (A); its D and GR arms fail the learning guard. The
-     two set-ups differ in pretraining, size (about 124×), architecture, tokenizer and training exposure at once, so this does
-     not show that pretraining is necessary. It shows that, of the two set-ups tested, only the pretrained one wrote the notation.
+   - A 4.84 M model trained from scratch for 5,000 steps writes programs at its trained depths (78.8 % solved at depths 1–3) but not
+     beyond them (0.7 of 300 at depth 7) (A). Its derivation arm scores higher there (36.4 of 300, the opposite of H1), but that is the
+     level of guessing among eight answers (12.1 %, chance 12.5 %; A, exploratory), and the arm fails the learning guard. So this is no
+     evidence that a derivation extends in depth. The two set-ups differ in pretraining, size (about 124×), architecture, tokenizer
+     and training exposure at once, so it does not show that pretraining is necessary either. (Corrected 08.12.2026, §2.11.1.)
    - The task was transliteration, since the text spelled out rules and goal (A, exploratory).
    - 67–91 % of the derivation arm's right depth-7 answers rest on invalid steps (A, exploratory).
    - Prose rules in a 4.84 M from-scratch GPT (CT part A2): the gate, frozen before its own run but after A2-cal and its diagnosis, failed at 100,000 items (13 / 300 valid
      derivations at depths 1–3, 0 / 300 at depth 7). No capacity test was made, so this bounds only the tested size and budget
      (A, §2.11.2).
+   - Verifier-filtered expert iteration on the same from-scratch model (10 seeds, depths 1–3, pre-registered; 10.12.2026,
+     §2.11.5): the run is **invalid** by its own audit rule (471 of 23,070 kept programs fail a denser check; limit 115),
+     because 86 % of the verifier's 20 random fact sets give the gold program no answer. As counted, expert iteration loses to
+     equally costly SFT on the code's gold programs (−9.85 points, ahead in 1 of 10 seeds): seven seeds were already at the
+     ceiling, and on two weak seeds the control, trained twice as many final steps, jumped (0.129 → 0.977 on one).
    - When the rules are only varied English, depth lives in the facts and one phrasing family is held out (CT S2, §2.11.3), the
      registered primary test does **not** hold: on held-out-template depth-7 items, seed 0's program arm is right alone on 22 items
      and the derivation arm on 106 (p 2.2e-14). Seeds 1 and 2 point the other way (174 vs 51, 229 vs 29), which the registered rule
@@ -144,6 +173,19 @@ and budgets, the evidence points this way:
        swapping its arguments in 204 of 207 clauses in every seed and loses those items. On the other 412 items its first try is
        right on 387, 315 and 295 (seeds 0–2). In most failures the predicate names are right (78–96 %). So the loss is in reading
        one new wording of argument order, not in the solver, the notation or the names (H for the general reading).
+   - **Trained on many solver-checked wordings, the same model reads two held-out phrasing families; the goal Z12 is met (§2.11.4,
+     state 08.12.2026; recounted within the project, not yet in the examiner artifact).**
+     - On a phrasing family written after S2, at most three calls per item solve 0.943 / 0.939 / 0.946 of 1,200 items (seeds 0–2; bar 0.80).
+       At depth 7 the program arm solves 566 / 566 / 564 of 600, the derivation arm trained on the same items 176 / 244 / 220.
+     - **The wider claim fails.** On 80 wordings by an author who saw no training sentence it solves 428 / 433 / 464 of 600. The registered
+       rule for "generalises to independently written wordings" is met in no seed.
+     - **More varied training wordings help much, and break one sentence (one seed).** On 100 wordings by a third author, first-try failures
+       fall from 114 to 4 of 1,000 (registered rule passed). But a registered guard breaks (397 of 600 against 566): one union sentence is now read as a chain.
+       On 80 further wordings of two rule forms without added wordings, no harm is shown. A registered repair (new sentences in all seven forms) kept the gain
+       (22 of 1,000) and cleared the union failure, but broke the testD7 guard (579 of 600, bar 586). With the second failed try this line ends: varied wordings help where
+       they are added; we found no version without harm.
+     - The gain is in the first program. Repair with the item's own solver report is not shown to help, and neither is a vote over
+       three sampled programs (tested on S2's adapters).
 6. **Translating text into typed facts from scratch did not reach the gate.** A 5 M parser trained from random initialisation for
    100 M positions fails the pre-registered feasibility gate in all four arms (templates or natural paraphrases × meaningful or
    opaque predicate names); natural paraphrases add 4.3 points on natural test passages, below the registered 5 points, and opaque
@@ -155,10 +197,13 @@ and budgets, the evidence points this way:
 |---|---|---|---|
 | CT S0, S1A, S1B, A2 (program vs derivation; gate) | §2.11–2.11.2, §0 item 5 | ct/ | A: all analyses recomputed byte-identically from stored per-item records; checker mutation tests |
 | CT S2, Qwen part, seeds 0–2 (01.12.2026; failure anatomy 04.12.2026) | §2.11.3, §0 item 5 | — (branch clingo-think, research/clingo_think/results_s2/; not yet packaged) | A: analysis recomputed byte-identically by the coordinating session from 20 hash-checked per-item files; failure anatomy (z12_anatomy.json) likewise, exploratory; the per-item eval files are on the local data store, not yet in the artifact |
+| Z12: lever 2 (vote), lever 1 (many wordings), Amendment 2 (80 new wordings), balance check, lever 1b stage 1 and repair (state 09.12.2026) | §2.11.4, §0 item 5 | — (branch clingo-think, research/clingo_think/results_z12/; not yet packaged) | **recounted by the coordinating session**: lever 1, Amendment 2, the balance check and lever 1b's stage 1 and repair with its own code before the authors read them, lever 2 by a byte-identical rerun plus an independent count of testD7. **Rescored** are only first-try programs: lever 1's on testD7F4, testD5F4 and testD7 (9 of 5,400 differ, each more lenient in the rerun) and the balance check's and lever 1b's (0 differ each). GR-P's C1 and D-P's trace-valid counts rest on the stored flags: the repaired programs were not stored, and D-P's traces were rescored only by the authors, with the frozen scorer (0 of 9,000 differ). Per-sentence counts and error classes are post hoc. EI stage A (RESULT_CT_EI_A.md, 875b0b24; §2.11.5): counted first by the coordinating session, the authors' recount byte-identical (82ba04ad…); the run is INVALID by its frozen audit rule; the audit-failure kinds, the empty-gold share of the fact sets and the loss comparison are post hoc |
 | Logic core step 2 (01.12.2026) | §2.13, §0 item 6 | — (branch clingo-think, research/logic_core/results_step2/; runs in the exchange repository b5f897d; not yet packaged) | A: analysis recomputed byte-identically by the coordinating session from the hash-checked run files |
 | T1 teacher measurement | §2.10 | l1/ | A: all 1,278 answered rows re-scored with the solver; teacher re-sampling not possible |
 | L1 pilot; L1S2 gate | §2.10 | l1/ | pilot: frozen documents only; L1S2: A, **table-verified** (the gate table aggregates exactly; the loops and checkpoints are absent) |
-| L1S3 | §2.10 | — | running, not scored; no evidential weight |
+| L1S3 (H-1, H-2; amendment 2 H-2n) | §2.10 | — | **U** for an outside reader: the scorer output was computed twice with identical sha256 (result.json 4efe6206…, result_nopi.json 067821bc…) and recounted by the coordinator; the runs are not in the package |
+| Step 3 (Q-N, Q-R) and its exploratory evaluations-at-kill test | §2.14 | — | **U** for an outside reader: score.json sha256 44311ae9… (main) and 8dc9c81a… (recursive diagnostic), each computed twice and recounted by the coordinator; the exploration's scores 1918e3f3… and 4bdd5437…, each computed twice; not in the package |
+| Step 3 TIMECAP (Q-N with timer-enforced stages) | §2.14 | — | **U** for an outside reader: score sha256 d760bb8b… computed twice and recounted by the coordinator; descriptive outputs dba8f5cc… and 2fdcee9b…, each computed twice; not in the package |
 | binder-G (G8d-1, g8e), binder-G2, portfolio g8f | §2.3, §2.8, §0 item 2 | binder/ | A: the four registered results recomputed byte-identically; three runs re-executed field by field. The portfolio is exploratory (two readings) |
 | original binder H-BR1–3; kit-R2 SFT / expert iteration / call counts; learned-proposer / control / oracle study | §2.3, §2.8, §0 item 2 | — | **U, externally unverified (aggregates only)** |
 | A2: Popper vs gp2 on Popper's own tasks | §2.8 | — | **U** |
@@ -171,12 +216,18 @@ and budgets, the evidence points this way:
 | Z3F-Z13 (the Z3-F model writes Z13-2's goal atom) | §2.4, §0 item 1 | — (not yet in the artifact) | **recounted by the coordinating session** on aggregates with its own parser: z3f_z13/test_score.json 59239ab7… (scored twice, identical sha); the per-item test outputs stay off the repository (their hashes are in z3f_z13/test_runs.sha256) |
 | Z2-HY CPU arms (gp2 U; binder part of TB) on g8h | §2.10, §0 item 2 | — | counts **recounted** from the runner logs and the raw result files (RESULT_Z2_cpu.md, symbolic-regression) |
 | Z2-HY and Z2-TR results; post hoc descriptive findings | §2.10, §0 item 2, §2.0 | — (not yet in the artifact) | **recounted by the coordinating session**: both scorers rerun with byte-identical output (z2hy_result.json 93c75a6b…, z2tr_result.json f0c13ef6…) and every count recomputed with its own code; the oracle, vocabulary and union counts of the research notes recounted too (the union's bootstrap was not) |
+| L-DEV: a learned rule library in binder-G2, on g8h | §2.15, §0 item 2 | — (not yet in the artifact) | **recounted by the coordinating session** with its own script: solved runs, Z2 counts, missing files, the harm count and the gains (score_ldev.json 6ebacc8d…; result 6c08a947). Not recounted: falsifier F5 and the Wilcoxon test, neither of which decides |
+| W: two library changes on the fresh set blind_z2 | §2.15, §0 item 2 | — (not yet in the artifact) | **recounted by the coordinating session**: the frozen scorer rerun byte-identically, and Z2 counts, harm and solved runs with its own code (score_w.json 5825d6e1…; result 26b653d3) |
+| CORE3: one added core shape, on two spent sets | §2.15, §0 item 2 | — (not yet in the artifact) | **development, recounted by the coordinating session**: the scorer rerun byte-identically, and Z2 counts, harm, solved runs and gained runs with its own script (score_core3.json 7e353047…; result 2558f54a) |
 | H13s g3 | §2.5, §0 item 4 | h13_g3/ | A, **exploratory**: the analysis recomputed; a seeded 4 of 40 runs re-scored |
 | W lab (meaning from use) | §2.7 | — | **U**; not used for any conclusion |
 | RAG-0, RAG-1, RAG-1c, reader-guided hop | §2.6, §0 item 4 | symrag/ | A: retrieval recomputed; RAG-1c per-question files and RAG-1's test file reproduce. RAG-1's per-arm files are **regenerated** from the pool reads (the November files were not found); the dense embeddings are not stored |
 | Q1 levers, dev400 readers, fresh3 R3r2, fresh4 R3m, Z1 probes and diagnosis | §2.1, §2.2, §2.12, §0 item 3 | z1/ | A, **re-scored** with the frozen scorer from the stored reads (the public 2Wiki dev files are supplied beside the packages) |
 | fresh2 development merge (75.25 vs 70.75 %, 21 vs 3) | §2.2 | z1/ | A, **recomputed from stored per-question flags** only: the committed per-question files aggregate to these numbers; the fresh2 R3r reads are lost, so the merge cannot be re-scored |
 | Z1 step 1 (fresh5 2×2), base-set audit, blind annotation, coverage v2, conversion diagnosis | §2.12, §0 item 3 | — (not yet in the artifact) | **recounted by the coordinating session** from the stored files: step-1 cells and decision, the audit labels, κ, coverage v2 shares, the diagnosis classes and gold ceiling (rerun, same sha); the name-binding split is post hoc and **not recounted**; the reads are on the authors' machine |
+| Z1 lever test on fresh6 | §2.12, §0 item 3 | — (not yet in the artifact) | scorer **rerun by the coordinating session**, byte-identical (score6.json 69c562fb…); a rerun, not an independent scorer. The 29 / 28 split, the 79.5 % and the sorting of the 28 losses are post hoc |
+| Z1 second reader on fresh7 | §2.12, §0 item 3 | — (not yet in the artifact) | **recounted by the coordinating session** with its own alias check, no difference on any question (score7.json 40698bb5…); the reads and the score are on the authors' machine. The error count of the 196 misses is exploratory: its classes and ceilings were recounted by the coordinating session from the labellers' files; the code rules were recounted from stored per-question lists, **not rerun**. Pre-check for training on corrected readings (09.12.2026): both counts are recounted. Question-aware reader (09.12.2026, RESULT_Z1_qread.md 9b6f3696): gate, controls and the span arm **recounted by the coordinating session** before the authors read them (z1_gate_coord.json, z1_gate_coord_T.json), its own strict check without aliases differs only by official alias matches and parser gaps; the breakdown of control (a) is post hoc and recounted. Bridge check (RESULT_Z1_bridge.md, c98cbb65) and rival-paragraph training (RESULT_Z1_distract.md, 293561d9): both **counted first by the coordinating session**, the authors' recount byte-identical (bridge 5048866d…, distractor 8c1942ff…); the d2 split (22 abstentions) and A1's e3 share are post hoc or beside the verdict. Miss classification on the gate (RESULT_Z1_miss_gate.md, db167fc2): counted first by the coordinating session, the authors' recount equal in content (canonical hash fe3d4fa2…; the files differ only in dict key order); exploratory, one judge pass; the form-only split is post hoc. Wikidata-label lever (RESULT_Z1_wdlabel.md, 9182e764): counted first by the coordinating session, the authors' recount byte-identical (7eaced8b…); the reason counts (678/154/124/40/4) are in the frozen output, while their split by right/missed before, the answer_id check of the losses and the gold-in-paragraph counts are post hoc. Re-asking lever (RESULT_Z1_reask.md, 4a212ed2): counted first by the coordinating session, the authors' recount byte-identical (1c5f6c20…); the hand-read value classes are post hoc |
+| Z1 levers of 11.12.2026: PDR, span chooser, Z1-F on fresh8 | §2.12, §0 item 3 | — (not yet in the artifact) | PDR (RESULT_Z1_pdr.md, fa175c9f) and span chooser (RESULT_Z1_span.md, f81ecdb5): **counted first by the coordinating session**, the authors' recount byte-identical (OUT.json 026d5f85… and 4a314dad…). Z1-F (RESULT_Z1_F.md, b831ea75): the coordinating session reran both frozen commands from the git archive of the frozen commit, byte-identical (s8.json 4715161526b3…, fz1_fresh.json d6d378333e72…); the authors recounted with an independent script over the 800 per-question lines (alias match re-applied, 0 mismatches). PDR's post-hoc split and the span chooser's observations decide nothing; the reads and scores are on the authors' machine |
 | §2.1 gold ceiling, regenerated (93.75 %; 277 / 98 / 19 / 6; 23) | §2.1, §0 item 3 | z1/ | A, **reproduced**: rebuilt with z1_diag.py and re-scored |
 | §2.1 gold ceiling, historical (94.0 %; 278 / 98 / 19 / 5; 22; 21.11.2026) | §2.1 | — | **historical aggregate, not reproduced**: its gold-read builder and per-question file are not preserved; one question differs from the regenerated version |
 | PREREG_R3r on fresh2 | §2.2 | — | **U**: the R3r fresh2 reads were lost with a cloud pod |
@@ -204,25 +255,35 @@ level A only (§0.1); U results are named as such and carry no answer.
   and the official 2Wiki EM scores the answer (§1). The confirmatory tests use fresh sets of 400 questions under pre-registrations:
   the Q1 levers (§2.1), R3r2 and R3m (§2.2), RAG-1 and RAG-1c (§2.6). The diagnosis and two probes use the spent sets (§2.12). For
   formal languages, CT compares writing a clingo program with writing the derivation, untrained (S0, §2.11), after one epoch of
-  LoRA training (S1B, §2.11.1), and with rules in varied English and a held-out phrasing (S2, §2.11.3). The logic core trains a
-  5 M parser from scratch to translate passages into typed facts (§2.13).
+  LoRA training (S1B, §2.11.1), and with rules in varied English and a held-out phrasing (S2, §2.11.3; with many training wordings,
+  §2.11.4). The logic core trains a 5 M parser from scratch to translate passages into typed facts (§2.13).
 - *Results (A).*
   - Tie-break lever 71.0 vs 67.5 % (14 vs 0).
   - Primary-first merge 75.5 % vs union 70.0 % (27 vs 5) and vs R3r alone 73.5 % (12 vs 4); R3r alone vs union does not hold
     (70.25 vs 71.0 %).
   - Regenerated gold-fact ceiling 93.75 %. Of the 44 gold facts missed in the 38 "missed" fresh4 questions, 31 are in neither read.
     Sampling covers 9 of the 42 such facts in the probe sample. Teachers (8B, 177B) cover 31–33 % on step 0's measure, 60.7–64.3 %
-    on the blind-audited measure (κ 0.920, §2.12); all teacher probes stay no-go by their frozen rules.
+    on the blind-audited measure (κ 0.920, §2.12); all teacher probes stay no-go by their frozen rules. The lever test with the 8B
+    teacher merged in fails: 72.5 % on fresh6, gate 80 %.
   - Symbolic retrieval: 90.5 % top-4 recall vs 35.0 % (BM25) and 43.8 % (bge-m3). Reader-guided hop 61.5 vs 56.75 % (19 vs 0), 4.5
     points below gold paragraphs.
   - Untrained, 5 vs 16 of 100 deductions solved (program vs prose). Trained, 524 vs 300 of 600 at depth 7.
   - S2 (varied English, held-out phrasing, depth 7): the registered H1 does not hold, seed 0 reversed (22 vs 106); seeds 1–2
     descriptively 174 vs 51 and 229 vs 29. On trained phrasings the program arm is 600 / 600 at depth 7 in every seed.
   - Logic core step 2: all four arms fail the feasibility gate; natural paraphrases +4.3 points on test_nat, not shown.
+- *Results, recounted within the project (not yet in the examiner artifact).* Z12, depth 7, program arm trained on many solver-checked
+  wordings (§2.11.4): 566 / 566 / 564 of 600 on a new phrasing family, 598 / 589 / 582 on S2's held-out family (358 / 354 / 318 without
+  the added wordings), and 428 / 433 / 464 on 80 wordings by another author. With more
+  varied wordings (lever 1b, one seed) first-try failures on a third author's 100 wordings are 4 instead of 114 of 1,000, but the new phrasing family falls to 397 of 600; a repair keeps the gain (22) and fixes that family (555) but falls on S2's held-out family (579 of 600, bar 586), so the line ends. Z1: a second reader asked where the derivation stops, 604
+  against 589 of 800 fresh questions (15 gained, 0 lost), goal 640 (§2.12); a question-aware 0.6B fact writer 660 of 1,000 spent chain questions (bar 660, S1 571),
+  reading not shown, and a direct span answerer 730 (comparison only; it does not count for Z1, and no fresh test follows; later a bridge-person check falsified next to a rival paragraph (43 of 65) and rival-paragraph training inconclusive (D3 between its bars), 10.12.2026). On 11.12.2026 two further levers were falsified on the spent gate, and clingo with a span-reader fallback answered 670 of 800 fresh questions against 639 for clingo alone (pre-registered, +31, p 6.2e-8), so Z1 is reached (§2.12).
 - *Answer.* Yes for the tested reading and transliteration tasks: the model learned to read paragraphs into facts, and after
   training to transliterate rules that the text spells out into clingo. With rules only in varied English, formalisation under a
   held-out phrasing fails in every seed on one wording of argument order (the inverse link; the repair-trained program arm copies
-  204 of 207 clauses without the swap in each seed; A, exploratory) and is seed-dependent on the rest (§2.11.3). It fails at recall
+  204 of 207 clauses without the swap in each seed; A, exploratory) and is seed-dependent on the rest (§2.11.3). Training on many
+  wordings closes most of that gap for two held-out families, not for wordings by another author; adding varied wordings to some rule forms only
+  can break another form, and a registered repair that added them to all forms partly reopened the inverse-link gap (one seed each; §2.11.4, recounted within
+  the project): we found no version without harm. It fails at recall
   (facts missing from every read) and, untrained, at writing the formal language at all; a 5 M parser from scratch did not reach
   the translation gate (§2.13).
 
@@ -233,8 +294,12 @@ level A only (§0.1); U results are named as such and carry no answer.
 - *Results (A).* binder-G fewer on 22 tasks, more on 12 (p 0.074). binder-G2 fewer on 14, more on 18 (p 0.589). The portfolio holds
   under one reading of the censoring rule and not under the other. The goal Z2 is missed under both. Z2-HY on g8h (§2.10,
   recounted within the project) misses it too: TH 26 of 40, TR 27 of 40, and 29 for the best arm per task.
-- *Answer.* On the verified evidence the binder is not shown to beat gp2. Whether a learned proposer finds rules more reliably than
-  the binder is **not answered**: that comparison exists only as U (§2.3, §2.8).
+  A learned rule library lowers the count on g8h (18 to 15 of 40) and, in three variants, on a fresh set (23 to 16, 14 and 20); one
+  added clause shape misses its own bar (§2.15, recounted within the project). Goal Z2 ended unmet on 08.12.2026.
+- *Answer.* On the verified evidence the binder is not shown to beat gp2.
+  Whether a learned proposer finds rules more reliably than the binder is **not answered by the A evidence**. The project's own later
+  tests of one 4.8 M from-scratch model do not favour it: used as a search prior it was neutral or harmful in three registered tests
+  (§2.10, §2.14; U for an outside reader).
 
 **RQ3 — Derivation.**
 - *Methods.* Z3-1: a 0.83 M tiny GPT trained on recall plus counterfactual rows, tested on unseen rule bodies, unseen names and
@@ -252,6 +317,8 @@ level A only (§0.1); U results are named as such and carry no answer.
   - Z3-F A: 0 wrong among 14,879 answered items when the system abstains on the solver's error, no-answer or several-answers signal.
   - Z3-F B: the same recipe with an answer line after the program. The model's own answer is right in 0.533 (testI) and 0.526
     (testCFN); clingo on its program in 0.9993 and 1.000. Verdict TRANSCRIBES (§2.4).
+  - Z12 (§2.11.4): the derivation arm trained on many wordings is trace-valid on 176 / 244 / 220 of 600 depth-7 items in unseen wordings
+    and on 189 / 292 / 201 in trained ones. So its loss comes mainly with depth, not with the wording.
 - *Answer.* In the tested set-ups the models did not apply given rules reliably; clingo derives the consequences of correctly
   formalised rules exactly. When the model only writes the rules and goal for clingo (Z3-F), the Z3 level is reached for
   recalling library rules and for copying the rules given in the prompt. Asked to state the answer itself after the program
@@ -782,10 +849,12 @@ what was and was not compared:
     output, so **externally unverified, aggregates only**). On the 32 usable example tasks shipped with Popper 5.0.1, each with
     Popper's own bias file, Popper solved 28 and gp2 11. This is Popper's home turf (bias files written for Popper), it fits the
     listed examples with no held-out test, and the comparison is with gp2, not with the binder.
-  - **L1S3** (frozen 28.11.2026, running, no result). It runs Popper 5.0.1 with full bias (arm P) next to binder-G2 (arm B) on the
-    same tasks and worlds, and the prereg makes P vs B descriptive only. It is not matched either: Popper has no body negation
-    there, while 42 of the 80 references use it, and Popper's program count and binder-G2's evaluation count are not the same cost
-    (PREREG_L1S3.md:80, :193–197).
+  - **L1S3** (frozen 28.11.2026, scored 30.11.2026; §2.10). It ran Popper 5.0.1 with full bias (arm P) next to binder-G2 (arm B) on
+    the same 80 tasks and worlds, and the prereg makes P vs B descriptive only.
+    - Popper solved 13 of 400 runs and binder-G2 618 of 800. With predicate invention off (amendment 2), Popper solved 141 of 400.
+    - The comparison is still not matched:
+      - Popper has no body negation there, while 42 of the 80 references use it;
+      - Popper's program count and binder-G2's evaluation count are not the same cost (PREREG_L1S3.md:80, :193–197).
 - **Translation–solver systems** (Logic-LM, LINC, SatLM; §2.9) translate text into a solver language and let the solver derive. They
   do not induce rules, so they position this chapter's translation results (§2.11), not the binder.
 - **What the binder adds, as far as shown (H).** On our generated task formats, a data-ranked order over a fixed template grammar
@@ -916,7 +985,8 @@ loop, then search inside the thinking, with its named risks) is a proposal, not 
 - *L1S2 gate: table-verified.* The gate score reproduces from the shipped per-item table (l1s2_gate_items.csv →
   l1s2_gate_score.json). The raw loop outputs and checkpoints are not in the package, so the loop experiment itself was not
   replayed.
-- *L1S3: no evidential weight.* It is running and not scored, and its plans and outputs are not in the package.
+- *L1S3: scored (U).* The frozen scorer ran twice with identical output, and the coordinator recounted it. Its runs are not in the
+  package, so an outside reader cannot re-score them.
 
 - **T1, qwen3.8 as a teacher for rule finding** (research/symbolic_regression/t1/PLAN_T1.md, frozen 24.11.2026 10:51:00 UTC at
   62ef0993, amendments 1–9 with a UTC registration timeline in Appendix A R3; sr-binder 62ef099 … 4b72c68; result docs/SR_T1.md).
@@ -992,8 +1062,28 @@ loop, then search inside the thinking, with its named risks) is a proposal, not 
     deterministic and stored.
   - The blind set g8g's references are unread. That does not make g8g untouched: PREREG_L1 amendment 3 (1e58da59) had already run
     the engine gp2 U on g8g, so engine evaluations of its tasks existed. What that run exposed beyond counts is not stated here.
-  - Running, not yet scored, no evidential weight here: L1S3 (frozen 308e4ed7, 2026-11-28T14:51:07Z; HB / HP vs the B / P engine arms, task medians as the unit),
-    with amendment 1 (a Popper watchdog) and amendment 2 (P_nopi / HP_nopi as their own family).
+- **L1S3, a learned prior as search order for binder-G2 and Popper** (PREREG_L1S3 frozen 308e4ed7, 2026-11-28T14:51:07Z;
+  amendment 1 for a Popper watchdog and a D1 control; amendment 2, 62ca04b4, for the arms P_nopi / HP_nopi as their own family).
+  - Design:
+    - On set C (80 blind tasks of g8e and g8f), arm HB is the 4.8 M prior (prior_s3) over binder_g3_prior, and arm B is binder-G2
+      alone. HP and P are Popper 5.0.1 with and without the prior.
+    - The unit is a task's median evaluations over seeds; unsolved or missing runs count as CENSOR 15,100.
+    - k0 = 3 was fixed on D1 by the frozen rule (D1 medians 1,902 / 34 / 17 for k0 1 / 2 / 3), before any C run.
+  - **H-1 (primary), HB < B, fails:** fewer 0, more 2, tie 78 of 80 task medians, Wilcoxon one-sided p 0.910, Holm reject false.
+    - B and HB each solved 618 of 800 runs; the median of task medians is 153 in both.
+    - By the registration's own rule, the 4.8 M model adds nothing as a prior over binder-G2 here (PREREG_L1S3.md:136).
+  - H-2 (HP < P): all 80 tied. Popper with predicate invention solved 13–14 of 400 runs; it was outside its language on 42 of 80
+    tasks (negation).
+  - Amendment 2, enable_pi off (its own family, registered before its data):
+    - P_nopi and HP_nopi each solved 141 of 400 runs (28 task medians).
+    - H-2n is all tied.
+    - Paired against predicate invention on: fewer 26, more 2, tie 52 (descriptive).
+  - Descriptive:
+    - The reference's input predicates lie in the prior's top k0 in 80 / 430 / 750 of 800 runs for k0 1 / 2 / 3.
+    - HB has 20 final-stage-only solves.
+    - The proposer loop at 32 samples solved 3 of 80.
+  - By the user's decision, L1S2 is not gated again (its gate failed at 23/236, row 0d7c1513 above).
+  - Score: result.json sha256 4efe6206…, result_nopi.json 067821bc… (data directory; the evidence level is U, §0.1).
 - **Z2-HY, a teacher in front of the binder** (PREREG_Z2_HY, frozen on sr-binder at commit 4b82cb1e, 2026-12-01T12:22:36Z, before
   any teacher call, gp2 run or binder run on g8h; CPU arms state 02.12.2026, result state 04.12.2026).
   - **Task set:** g8h, a fourth blind set of 40 tasks by an independent author: kinds a/b/c = 10/15/15, 685 of 685 author checks
@@ -1091,13 +1181,14 @@ loop, then search inside the thinking, with its named risks) is a proposal, not 
       helper;
     - space_station_escape needs a negated reach whose guard is itself a derived recursive predicate. That is predicate invention
       beyond binder-G2's templates.
-  - **Two development runs were running at this section's cutoff** (no numbers here):
-    - the teacher's failed samples' helper predicates as background predicates of binder-G2;
-    - matched-budget failure feedback on the 35B, with one repair after each fresh sample. Olausson et al. (§1) find repair "higher
-      or equally high with i.i.d. sampling … especially when the budget is small", so this is not expected to win by default.
-- **Answer for Z2 at this cutoff:** missed in both registered tests (TH 26, TR 27). No reordering of the existing components
-  reaches 35 (oracle 29). Hypothese: a method with a real chance must win almost every task that some method solves, in one
-  registered arm, on a new blind set.
+  - **Two development runs on g8h** (post hoc, not tests; docs/DEV_Z2_2026-12-04.md, sr-binder 8bed2d15).
+    - Helper predicates from the teacher's failed samples, given to binder-G2 as inputs: a post hoc count of 30 against TB's 28. Of the
+      fallback pairs, 12 are solved only with the helpers and 6 only without them; those 6 ran out of memory.
+    - Failure feedback on the 35B, with one repair after each fresh sample: on the 64 pairs that were completed, 15 verified programs
+      against 8 from fresh samples at the same 8 calls. The run stopped at its time limit after seeds 0–5, so there are no task medians.
+- **Answer for Z2:** missed in both registered teacher tests (TH 26, TR 27; 35 needed). No reordering of these components reaches 35
+  (oracle 29). On 06.12.2026 the user replaced the target of 35 with "a rule library must not hurt the search". That was not met
+  either, and Z2 was stopped on 08.12.2026 (§2.15).
 - **BabyLM suitability of these teachers (B, read 04.12.2026 by strand 72; it agrees with the reading in §2.12).**
   - BabyLM 2026 takes external models only from a list on its website (CFP arXiv 2602.20092 §4.1). The website FAQ approves Llama
     3.1 8B, 3.2 3B and 3.2 1B Instruct, any language model below 1B parameters, and the Qwen 2.5, 3 and 3.5 families up to 9B
@@ -1165,8 +1256,15 @@ eval.json files (A); the addendum is exploratory (A, exploratory).*
       "before any data" would be too strong.
     - Arm F was never run. Amendment 2 made it optional and last, and a STOP file ended the runner before it; "F vs G" is
       not measured (RESULT_CT_S1A.txt:3).
-  - **The opposite of H1.** D beats G at depth 7 in every seed: 36.4 vs 0.7 solved of 300 per seed (Holm p 0.0078). At depth 5 it
-    is 45.6 vs 2.4.
+  - **H1 is not shown; the difference has the opposite sign, but it does not mean that derivations extend in depth.** At depth 7, D solves
+    36.4 and G 0.7 of 300 per seed (D more in every seed, Holm p 0.0078); at depth 5 it is 45.6 vs 2.4.
+    - **D is at chance at depth 7** (A, exploratory; RESULT_CT_S1A.txt): the answer is one of eight, so guessing gives 12.5 %. D has 12.1 % at
+      depth 7 and 15.2 % at depth 5. The registered score for D had neither a chance correction nor a check of the steps: a design flaw.
+    - So the significant difference sets D's credit for guessing against G's near-zero credit for exact programs. By the registered learning
+      guard (below), H1 and H2 may not be read as "cannot extend in depth" either.
+    - What remains: G solves 78.8 % at its trained depths 1–3 and almost nothing beyond them.
+    - *Correction 08.12.2026:* this paragraph was headed "The opposite of H1" and lacked the chance level, which the result file had named
+      on 26.11.2026.
   - **Repair helps.** GR "rep" > "none" holds: 10.2 vs 3.4 of 600 per seed. But real reports help no more than permuted ones
     (rep vs perm, Holm p 0.81; no difference shown, which is not evidence of equivalence).
   - **Not learned.** The undertraining guard marks D (19.4 % on testI) and GR (48.1 %) as not learned in 5,000 steps.
@@ -1207,7 +1305,8 @@ eval.json files (A); the addendum is exploratory (A, exploratory).*
   pretrained model is needed to write the notation. That rule is a pre-registered interpretation, not a causal identification.
   The two parts differ in pretraining, size (4.84 M vs 0.6 B), architecture, tokenizer, optimiser settings and training exposure,
   and part A's D and GR fail the learning guard. The contrast is therefore read only as "under these two set-ups, only the
-  pretrained one wrote the notation". On sym items, solved of 300 per seed:
+  pretrained one wrote programs beyond its trained depth". (Corrected 08.12.2026 from "wrote the notation": part A's G solves 78.8 % at depths
+  1–3, so it did learn to write programs there.) On sym items, solved of 300 per seed (guessing gives D 37.5):
 
   | arm and condition | testD5 A | testD5 B | testD7 A | testD7 B |
   |---|---|---|---|---|
@@ -1410,8 +1509,8 @@ counted the 188 inverse-link items independently from the test file; research/cl
   That the extra calls do not use the report's content agrees with Huang et al. (Table 7), where multi-agent debate at 6 and 9
   responses (83.2, 83.0 % on GSM8K) stays below self-consistency with the same number of responses (85.3, 88.2 %). Those sources use
   models of 15.5 B parameters and more; none formalises with a 0.6 B model, so they give a direction, not a size claim.
-- Whether more varied training wordings, a vote over samples or a larger model would read the held-out wording is untested; the
-  proposals are in the research note and in Appendix P.4 (none started).
+- When this was written, more varied training wordings, a vote over samples and a larger model were untested (Appendix P.4). The first
+  two have been tested since (§2.11.4); a larger model has not.
 
 **Scorer incident (Amendment 2).** The evaluation of G seed 1 aborted: a generated program contained a non-ASCII character where
 clingo's lexer rejects it, clingo's syntax-error message quoted a single byte of that character, and the Python logger callback then
@@ -1425,6 +1524,174 @@ with seed-0 data in view. One GPU (RTX 3070) for all S2 runs. D-iter has one see
 the pre-registered "surface-matched" distribution comparison (testA5 vs testD5) was not implemented. The failure anatomy is post hoc
 and descriptive (see §4). The S2 files are in
 research/clingo_think/results_s2/ and not yet in the examiner artifact (§0.1).
+
+#### 2.11.4 Many solver-checked wordings: goal Z12 (levers 1, 1b and 2; pre-registered; state 09.12.2026)
+*Pre-registrations: PREREG_CT_Z12_L2.md (sha 3ae5e403…, frozen in 5fbc3a5c); PREREG_CT_Z12_L1.md (sha 667477dd…, 221fcf40), Amendment 1
+(the teacher; dab40af5) and Amendments 2 and 2a (80 new wordings; e18bb86e, 41f04c88); Z12_L1B_BALANCE_CHECK.md (22462da4). Results:
+RESULT_Z12_L2.md (c7677f87), RESULT_Z12_L1_GATE.md (bf169b7b), RESULT_Z12_L1.md (df199561, corrected in 7073af86), RESULT_Z12_L1_A2.md
+(32267ce9), RESULT_Z12_L1B_BALANCE.md (6f12ba25), RESULT_Z12_L1B_STAGE1.md (bd8769d3), RESULT_Z12_L1B_PROBE.md, with the analyses in results_z12/. Lever 1's rules were frozen; its analysis script
+was not, and was written after the recount was known. All paths are in research/clingo_think on branch clingo-think. Level: recounted
+within the project (§0.1), not yet in the examiner artifact.*
+
+**The goal.** Z12 asks for C1 ≥ 0.80 on fresh items that include phrasings unseen in training, C1 above the derivation arm at equal
+training, and ≥ 0.70 at depth 5–7. C1 is the program arm's first try plus at most two repairs with the item's own solver report. The
+items are S2's (§2.11.3).
+
+**Lever 2, a vote instead of repairs: not held.** With S2's adapters, the three calls were spent on sampled programs and a vote. On
+testD7 the vote alone is right on 42 items against 8 for repair in seed 0 (Holm p 2.3e-6), but on 18 against 45 and 18 against 28 in seeds
+1 and 2. Neither direction meets the registered rule. At most 7 of about 380 sampled programs per seed swap the inverse clause.
+
+**Lever 1, many wordings: the criterion is met.** A teacher (Qwen4-35B-A3B) wrote new wordings of every rule form, the target and the
+question. Each was formalised in a fresh call of the same teacher and kept only if clingo found that program equivalent to the gold
+clauses on 20 random fact sets. Wordings with a word only the held-out families use, or with one of their word pairs, were dropped. The 10,000 S2 training items were
+then reworded from the 20 to 49 wordings per slot; nothing else changed. The program arm is **GR-P**, the derivation arm **D-P**. Family 4,
+one new sentence per slot, was frozen before any wording was written.
+
+| of 600 (seeds 0 / 1 / 2) | GR-P first try | GR-P C1 | D-P trace-valid |
+|---|---|---|---|
+| testD7F4: depth 7, family 4 (unseen) | 560 / 545 / 563 | **566 / 566 / 564** | 176 / 244 / 220 |
+| testD5F4: depth 5, family 4 (unseen) | 561 / 557 / 562 | **566 / 561 / 571** | 263 / 296 / 294 |
+| testD7: depth 7, family 3 (S2's held-out) | 594 / 586 / 566 | 598 / 589 / 582 | 225 / 285 / 232 |
+| testT7: depth 7, trained wordings | 599 / 597 / 599 | 599 / 598 / 600 | 189 / 292 / 201 |
+
+- **L1-H1** (testD7F4, GR-P C1 > D-P): **held.** 397 items only GR-P against 7 only D-P in seed 0 (exact McNemar p 1.6e-107); 330:8 and
+  349:5 in seeds 1 and 2.
+- **L1-H2** (testD7, GR-P C1 > S2's GR C1, same seed): **held.** 598 against 358 (240:0, p 1.1e-72); 589 against 354 and 582 against 318.
+- **The Z12 criterion: met.** C1 on both family-4 files is 1,132 of 1,200 = 0.943 in seed 0 (Wilson 0.929–0.955), 0.939 and 0.946 in seeds
+  1 and 2. No item used more than three calls.
+- The inverse clause that S2 copied unswapped in 204 of 207 cases is now right in 201, 195 and 177 of 207.
+
+**What lever 1 does not show.**
+- *That the solver's feedback helps.* On the family-4 files repair fixes 22 / 31 / 21 programs and breaks 11 / 6 / 11 of 1,200. With another
+  item's report C1 on testD7F4 is 559 / 566 / 562, against 566 / 566 / 564 with the item's own.
+- *That the derivation arm fails at the wording.* It is about as weak at depth 7 on trained wordings. L1-H1 compares a program plus solver
+  with unaided derivation; the test of the wordings themselves is L1-H2.
+
+**Amendment 2, 80 wordings by another author: the wider claim is not met.** A fresh language-model author who had seen no training
+sentence wrote ten wordings per slot, put on testD7F4's fact sets. "Generalises to independently written wordings" required, among others, at
+most 0.10 below testD7F4. GR-P's C1 is 428 / 433 / 464 of 600, a drop of 0.230 / 0.222 / 0.167. **The claim stays "two held-out wording families".**
+Z12 is unaffected: Amendment 2 was never part of its criterion.
+- GR-P stays ahead of D-P (100 / 170 / 96 of 600).
+- Post hoc: 1,020 of 12,558 rule sentences are misread. Seven of the 80 wordings, misread in all three seeds, cause 663 of them. Similarity in
+  words to the training sentences does not predict which wordings fail (Spearman −0.08, p 0.48).
+
+**Is the training's imbalance the cause? Not supported.** 96 % of GR-P's union sentences in training share one frame, and union was the
+sentence it misread most on family 4. S2's GR had three frames in equal shares, so if imbalance were the cause it should misread far fewer (registered: at most half as
+many). It misreads more: 199 / 219 / 193 of 228, against 32 / 42 / 40. The two models differ in the whole pool, so this does not show what
+causes GR-P's lead.
+
+**Lever 1b, stage 1: more varied wordings help where they were added, and break one union sentence** (PREREG_CT_Z12_L1B.md, 9d872271;
+Amendment 1, d5a68f51; RESULT_Z12_L1B_STAGE1.md; one seed, recounted by the coordinating session). The teacher wrote 222 further wordings in 12 prescribed
+sentence frames, for five slots: plain, join, inverse, negation and target. **GR-P+** sees one of them in half of the places; its control **GR-Pr** redraws the old
+wordings. The test is by a model of another family (Gemma 4 26B-A4B): 100 wordings of the same five slots, 1,000 items at depth 7.
+
+| seed 0 | GR-P+ | GR-Pr | GR-P |
+|---|---|---|---|
+| first-try failures on the new test, of 1,000 | **4** | 114 | 104 |
+| testD7F4, C1 of 600 (guard: at least 554) | **397, broken** | 584 | 566 |
+| testD7, C1 of 600 (guard: at least 586) | 599 | 595 | 598 |
+| testT7, first try of 600 (guard: at least 570) | 599 | 598 | 599 |
+
+- **The registered rule passes:** 96.5 % fewer failures than the control (required: a third), sign-flip over wordings p 0.00001. Retraining alone is
+  far smaller (114 against 104, p 0.60). Without the inverse slot it is 3 against 89; 17 of the 20 inverse wordings share one pattern.
+- **The registered guard on testD7F4 is broken: harm.** Post hoc, all 202 first-try failures there are in the 205 items that need family 4's union sentence, "{R} leads
+  wherever {A} leads and wherever {B} leads." GR-P+ writes it as a chain in 490 of 498 uses and is right in 5 (GR-Pr 449). On Amendment 2's ten union
+  wordings it is right in 482 of 498, so union as such is not lost.
+- **The cause is a phrase** (probe on the two adapters, registered, recounted; PREREG_CT_Z12_L1B_PROBE.md, f3470f9f; RESULT_Z12_L1B_PROBE.md). "Wherever … leads"
+  occurs in 199 of GR-P+'s training sentences, always as a join, and in none of the control's; union got no new wordings. With that phrase replaced, in eight
+  variants of the sentence, GR-P+ writes a chain in 8 of 320 uses instead of 114 (control 0 and 10; effect 0.30, exact sign-flip over the variants p 0.016). For a rival
+  explanation, the missing noun "link", no effect is shown (p 0.63; only a mild form was tested). Unregistered: the cue is the word "wherever". In image classification, augmentation that makes one
+  class resemble another hurts that other class in a similar way (Kirichenko et al. 2023).
+- **On two forms without new wordings, no further harm is shown** (added 09.12.2026; recounted, descriptive). Gemma also wrote 80 wordings of the filter and union rules, half of
+  them without easy words such as "or" and "link". First-try failures of 400: 25 (GR-P+) against 36 (GR-Pr) on the plainer half, and 5 against 79 on the other, where six of the 40 wordings carry 55 of the 79. So the gain
+  reaches beyond the forms that got new wordings, and the broken sentence stays the only harm found. The checkers rejected none of these sentences, and some are loose.
+- **What it does not show.** One seed: the gain and the harm are facts about two adapters. A few dozen test sentences may contain none of the kind that broke. Amendment 2's wider
+  claim stays not met.
+
+**Lever 1b, the repair (second and last try): the gain is kept, a guard fails, and the lever ends** (PREREG_CT_Z12_L1BR.md, d8d79caa, with Amendments 1–3;
+RESULT_Z12_L1B_REPAIR.md; one seed, recounted by the coordinating session before the authors read it). Arm **GR-P2**: each sentence of the control has a
+probability of 1/2 of being replaced by a new one, in all seven slots. Qwen4 wrote the new sentences, 369 of them. A trigram filter kept the test's phrases out, and a
+connector rule kept out words that appear in one form only. The pre-registered rule needed four things at once: stage 1's gain, no slot more than
+10 points worse than the control, at most 2 of 140 wordings broken, and the guards.
+
+| seed 0, of 600 unless stated | GR-P2 | GR-Pr | GR-P | bar |
+|---|---|---|---|---|
+| first-try failures on stage 1's new test, of 1,000 | **22** | 114 | 104 | ≥ 1/3 fewer than GR-Pr, p < 0.05 |
+| broken slots / broken wordings | 0 / 0 of 140 | – | – | 0 / ≤ 2 |
+| testT7, first try | 600 | 598 | 599 | ≥ 570 |
+| testD7F4, C1 | 555 | 584 | 566 | ≥ 554 |
+| **testD7, C1** | **579, broken** | 595 | 598 | ≥ 586 |
+
+- **The rule fails on one guard.** The gain holds (0.807 of the control's failures removed, p 0.00003). testD7F4's union failure is gone (555 against GR-P+'s 397).
+  But testD7 falls 7 items below its bar. The registered consequence: lever 1b ends, with no third pool and no changed limit. Our sentence, fixed in advance: **varied wordings help where they are added; we
+  found no version without harm.**
+- *Reported only:* on the 400 stress items with independently written filter and union sentences, GR-P2 fails 3 (control 79, GR-P+ 5).
+- *Post hoc, not registered:* GR-P2 loses 19 testD7 items that GR-P solves and gains none. All 19 need an inverse link, which testD7 states only by the
+  held-out "Turning an A arrow around gives an R arrow." In the 17 lost items whose first try is wrong, the error is the dropped swap.
+  Of the 207 needed inverse clauses, GR-P2 copies 29 without the swap, against 9 (GR-Pr), 6 (GR-P) and 0 (GR-P+).
+  - So this is the same weak spot as in S2 (204 of 207 in every seed, §2.11.3). Lever 1 had nearly closed it; the repair reopens it partly.
+  - On the inverse slot of the wording tests GR-P2 is not worse (21 against 25 of 200). *Hypothese, untested:* several of the new inverse sentences state the swap by
+    renaming positions ("… connects the second item to the first, … connects the first item to the second"). Read word by word, these look like a plain copy.
+- **What it does not show.** One seed. The 19-to-0 split and the 0.02 margin say nothing about another seed. That the harm comes from the pool's sentences is a
+  hypothesis. That any version without harm exists stays unshown.
+
+**Limits.**
+- One sentence per slot in family 4: the p-values speak about items, not about wordings. Family 4's author knew S2's failures.
+- The teacher wrote and formalised the wordings, so a shared misreading can pass. 14 of the 21 added target wordings were verified by a bounded,
+  unrolled program.
+- "Equal training" means the same items and recipe for one epoch. GR-P also has 2,000 repair rows: 750 steps against 625.
+- Amendment 2's author and checker are Claude models, like the authors of every phrasing family: other wordings, not another kind of author.
+- One model size, one GPU, synthetic items of one generator.
+
+#### 2.11.5 Verifier-filtered expert iteration on the from-scratch model: INVALID by its audit rule (stage A; pre-registered; added 10.12.2026)
+
+*PREREG_CT_EI_A.md (9bee361f…) frozen in a41e7018 after the user's yes and before any training step; result RESULT_CT_EI_A.md,
+875b0b24, branch clingo-think. The coordinating session counted first with the frozen scorer (ei_a_score.py 4210e8ad…); the
+authors' recount is byte-identical (82ba04ad…). Run on one RTX 3060, 2026-12-10 09:38–19:23Z.*
+
+- **Design:**
+  - The ten CT S1A G checkpoints, each pinned by sha256 and reproduced exactly before use, are the start models.
+  - Training questions and the sealed blind set (1,000 each) come from band A13, depths 1–3, which a pre-check selected.
+  - Arm b: two rounds of expert iteration. Each round samples 8 programs at T = 1 per question; a hardened clingo verifier keeps
+    at most 2 accepted programs per question; then the model trains from the start checkpoint on the original rows plus the
+    kept programs.
+  - Arm c′: b plus code-made equivalent variants of the gold program for questions without a hit.
+  - Arm a: SFT on the original rows plus the gold program of every training question, token-matched to b's two rounds.
+  - One primary metric: the greedy program accepted by the verifier.
+- **Verdict: INVALID.**
+  - The frozen audit (200 denser fact sets) refuses 471 of the 23,070 kept self-generated programs, against a limit of 115.
+  - **H1 does not hold and would not pass anyway.** b − a is −9.85 points pooled (92 against 1,077 discordant items), and b is
+    ahead in 1 of 10 seeds. H1c is untested.
+
+| greedy accuracy on blind A13 | s0 | s1 | s9 | seven other seeds |
+|---|---|---|---|---|
+| start | 0.389 | 0.091 | 0.129 | 0.950–1.000 |
+| a, SFT on gold | 1.000 | 0.112 | 0.977 | 0.999–1.000 |
+| b, expert iteration | 0.869 | 0.111 | 0.125 | 0.998–1.000 |
+
+- **Diagnosis** (post hoc, decides nothing):
+  - **The oracle is weak.** On the training questions, 86.2 % of the verifier's 20 sparse random fact sets give the gold program
+    an empty answer set (3,448 of 4,000), so a program that also answers nothing agrees trivially. Against 35.2 % of the audit's
+    dense sets.
+    - 349 of the 471 refused programs put a rule of the gold program under the wrong relation name, mostly a distractor's.
+    - This is the code-test analogue of EvalPlus: about 10 tests per task let flawed programs pass, and 80× more tests lower
+      pass@k by up to 19.3–28.9 % relative (Liu et al. 2023, arXiv 2305.01210, abstract and §3).
+  - **The ceiling was real.** The pre-check measured one weak and one strong seed (greedy 0.10 and 0.93); their median
+    qualified the band. Seven of the ten seeds start at 0.95–1.00.
+  - **b does not collapse; a jumps.** The token match to b's two reset rounds gave a's final weights about 2,000 steps, against
+    1,000 for b's final model. On s9, a reaches the strong seeds' loss (0.0026) and accuracy, and b2 does not (0.0174).
+  - Whether the step count or the gold data decides this is untested. No primary source we read prescribes matching the final
+    model's steps: STaR (arXiv 2203.14465, Table 2), ReST (arXiv 2308.08998) and ReST-EM (arXiv 2312.06585) match training data
+    or samples, and Havrilla et al. match rollouts (arXiv 2403.04642).
+- **For the division of labour:** a filter for self-written programs needs an oracle whose tests are informative. On this task
+  family, sparse random worlds are not.
+  - The next step, by the prereg, is a verifier amendment, for example an informativeness floor (only fact sets with a non-empty
+    gold answer count) before any rerun.
+  - Stage B (Qwen3-0.6B) waits for that and for the user.
+- Limits:
+  - One band, in distribution, with depths ≥ 4 untested.
+  - The two P3 seeds hid the ceiling.
+  - The invalid run cannot support any claim about expert iteration under a strong oracle.
 
 ### 2.12 Where reading still loses: an oracle intervention, a sampling probe, two teacher probes and a blind audit of the measure (goal Z1)
 *Development evidence on the spent sets fresh3 and fresh4. Both probes were planned and frozen before their reads
@@ -1561,6 +1828,251 @@ step 0b's facts).
   losses are measured offline (proposals in RESULT_Z1_diag.md, waiting for the owner's decision).
 - Not tested: why 25 facts are not stated; whether the name-binding hypothesis holds by hand reading.
 
+**The lever test on fresh6 (pre-registered; state 08.12.2026).** *PREREG_Z1_levers.md frozen in b1ffcf8d before any fresh6 data; result
+RESULT_Z1_levers.md, branch z1-levers.*
+- The levers are code only, developed on the spent fresh5: title-alias binding, conflict-checked name joins, comparison at the bridge's
+  end only, and a lexicon lookup without the leading article. Two further levers (conflict resolution, merge losses) did not help there
+  and were left out.
+- **Correction to the diagnosis above:** tracing the 15 "name binding" questions found 3 true binding failures, so that hypothesis is
+  not supported.
+- Gate: levered 8B-P0 T-FIRST ≥ 80.0 % on a new set of 400, and lever harm ≤ 3 per 100.
+
+| reads, fresh6, right of 400 | no levers | levers |
+|---|---|---|
+| 0.6B readers (PREF) | 283 (70.75 %) | 289 (72.25 %) |
+| 8B teacher first (T-FIRST) | 286 (71.50 %) | **290 (72.50 %)** |
+
+- **Outcome: FAIL.** The EM gate is missed by 30 questions; lever harm is 1.40 per 100, within its gate.
+- Post hoc: with the levers, the teacher gains 29 of PREF's 111 wrong questions and loses 28 of its 289 right ones. A perfect choice
+  between the two per question would reach 318 (79.5 %), still below the gate for the answers as written.
+- The development estimate of 81.28 % was too high. Step 1's estimator scaled one lost question in a sample of 100 to all PREF-right
+  questions; on fresh6 the unlevered loss is 27 of 283.
+- The levers on the 0.6B readers alone give +7 −1. This comparison was not registered as a test.
+- **Decision of the owner (08.12.2026):** the 8B teacher route ends; the levers stay for the 0.6B reader. Not tested: a merge per fact, or
+  a student trained on selected teacher facts.
+
+**A second reader, asked where the derivation stops (fresh7, pre-registered; added 08.12.2026).** *PREREG_Z1_planb.md frozen in 2521ac30
+before training; PREREG_Z1_fresh7.md frozen in 1b2f33a8 before any fresh7 question was drawn; result RESULT_Z1_fresh7.md, 6514746e, one inference corrected in d4b1f039, branch z1-levers.*
+- **The line.** The pipeline is the 0.6B readers (PREF) with the code levers. Where its derivation stops at a missing fact, the program names
+  that fact, and a second small model is asked for it in the paragraph about that entity: deberta-v3-base-squad2, 184 M parameters,
+  extractive, able to answer "not stated".
+- **Training.** 22,974 rows built from 2Wiki TRAIN, with no paragraph that also occurs in DEV or TEST; one run, one seed.
+- **Choice of the line.** A gate on 1,200 spent questions chose the registered line: the trained reader, asked only where the derivation stops
+  (920 right there; the untrained one 914).
+- **Goal.** 80 %, 640 of 800. Computed on the spent questions before training: with perfect answers to its questions this line would have 79.5 %
+  there. So the goal was hardly within its reach.
+
+| line, fresh7, right of 800 | right | wrong | no answer | gained / lost |
+|---|---|---|---|---|
+| pipeline as before | 589 (73.6 %) | 106 | 105 | – |
+| **+ trained second reader where the derivation stops (registered)** | **604 (75.5 %)** | 107 | 89 | 15 / 0 |
+| + the same reader, untrained | 607 (75.9 %) | 109 | 84 | 18 / 0 |
+| + trained, asked at every hop | 617 (77.1 %) | 102 | 81 | 29 / 1 |
+
+- **Outcome: better than the pipeline, goal missed.** Exact one-sided McNemar p = 3.1e-5; 15 of its 16 new answers are right. The 95 % interval
+  is 72.4 to 78.4 %.
+- **The reader's training did not help in the registered line:** 604 against 607 untrained. The six-question lead at the gate did not carry over.
+- Asked at every hop, the trained reader may also replace values the pipeline already has. This line scores higher, but it had missed a safety
+  bar before the test (it invented 7 of 42 unstated facts, 4 allowed), so it could not be the registered one. No untrained reader was asked at
+  every hop on fresh7, so the lead is not evidence for the training.
+- A further rule was registered as reported only: where a derivation still stops, it takes the other given paragraph's entity as the missing link,
+  which relies on getting only the matching paragraphs. It brings the four lines (in the table's order) to 622, 630, 633 and 639 right. None reaches 640.
+- **The gap lies in the chain questions:** of 200 each, the registered line has 194 comparison, 189 bridge-comparison, 114 inference and 107
+  compositional questions right.
+- Limits: one draw, one training seed, only the matching paragraphs given. fresh7 is spent.
+
+**Where the registered line still fails (exploratory, spent fresh7; added 08.12.2026).** *PLAN_Z1_miss.md with the classes and their order frozen in
+d4b1f039 before anyone read a fresh7 question; result RESULT_Z1_miss.md, 517992e8, branch z1-levers.* One language-model labeller judged each gold fact
+against the paragraphs; 40 correctly answered chain questions were mixed in as controls. Each missed question gets the first class that applies:
+
+| class of the 196 missed questions | questions |
+|---|---|
+| a gold fact is not stated in the paragraphs | 41 |
+| the answer is the right one in another form (46) or at another level (9), or the text gives another value than gold (9) | 64 |
+| every gold fact is among the program's facts, but the answer is not right | 24 |
+| otherwise: a gold fact was misread or left out | 67 |
+
+- **The paragraphs do not appear to block the goal.** A second labeller, who saw only question and paragraphs, answered 96 of the 196 right by the official
+  aliases; 36 more are needed. It also missed 5 of the 40 controls, so 96 is not a net gain.
+- Four code rules for replacing values already read, chosen post hoc, bring the line to 621 of these 800 (77.6 %) and to 934 of 1,200 older spent questions (77.8 %).
+- Limits: one model family gave all labels, and the second labeller may know Wikipedia. The rules were suggested by these 800 questions, which flatters the 77.6 %.
+
+**Can the reader learn from its own corrected readings? Stopped before training (added 09.12.2026).** *PLAN_Z1_precheck.md frozen in 18bf5b2e before any
+read; result RESULT_Z1_precheck.md, 18120082, branch z1-levers.* The deployed 0.6B reader read 2,000 unseen training paragraphs, and code corrected its lists
+where a known training fact disagreed. Training required at least 100 lists to correct and at most 10 wrong corrections among 100 judged blindly.
+- **The second condition fails:** 103 lists need a correction, but 17 of the 100 judged corrections are wrong.
+- Of 2,405 checked values the reader has 2,297 right (95.5 %). Where fact and reader disagree, the fact's value often stands in the text in another role ("Archbishop of
+  Dublin" taken as a place of death), so the corrections collect the facts' errors.
+- Only 34 of the 103 lists hold another value, the kind behind 59 of the 67 read errors above. In the others the fact is missing, which the second reader is already asked for.
+- Limits: one sample, balanced by question type; one model family judged. It says nothing about better corrections. The coordinating session
+  recounted both counts.
+
+**A reader that knows the question: the gate passes at the bar, reading is not shown, and a direct answerer does better (added 09.12.2026).**
+*PREREG_Z1_qread.md frozen in d572d48f before any training step; result RESULT_Z1_qread.md, 9b6f3696, branch z1-levers. The coordinating session recounted every number
+before the authors read it.*
+- **Design:**
+  - Qwen3-0.6B gets the question with the gold paragraphs and writes the two facts of the chain. Today's clingo program derives the answer from them.
+  - Where it gives none, the answer of today's best line (S1) is used.
+  - One training run, one seed; no setting was chosen on any question.
+  - The gate is 660 right of the 1,000 spent compositional and inference questions of fresh4 to fresh7.
+  - Three controls test whether the model reads:
+    - (a) the bridge person gets another first name in paragraph 1;
+    - (b) no paragraphs;
+    - (c) no first paragraph.
+- **The gate passes with zero margin:** 660 of 1,000, against S1's 571 (140 gained, 51 lost). Without the S1 fallback it is 631.
+- **Control (a) fails, so the registered outcome is "PASS, reading not shown".** Of the 32 questions right unaltered, 21 still give the old answer (bar 10).
+  - Post hoc, recounted: in 13 the model writes the second fact with the new name as subject, though paragraph 2 is about the other person. In 8 it takes the old name from the bridge person's own paragraph.
+  - It reads the first fact and does not check that the second paragraph is about the same person. Why is a hypothesis.
+  - (b) and (c) hold, (c) by one question.
+- **The direct answerer, reported only:** a span reader without facts (deberta-v3-base-squad2, 184 M, trained on the same rows; S1 where it gives none) answers
+  **730**, 70 more than N. Both are right on 613; only the span reader on 117; only N on 47.
+  - On control (c) it still gives the old answer in 48 of 59, so it shows reading even less than N (22 of 47).
+- **For the division of labour:** on these spent questions a model that answers directly beats "a model writes facts, the program derives" by 70.
+  Neither line shows clean reading.
+- **The owner's decisions (09.12.2026, 08:57:57Z; RESULT_Z1_qread.md §6, be25aec4):**
+  - **No fresh test of 800.** The reserved set stays unread, and no question-blind twin runs. So this reader has no measurement on unseen questions.
+  - **A span reader without facts does not count for Z1:** it bypasses the aim that clingo can check every answer. It stays a comparison.
+- **Z1 was not reached as of 09.12.2026.** Its best confirmed result then stayed S1, 604 of 800 = 75.5 % on fresh7 (above). *Reached on 11.12.2026 by Z1-F (below).*
+- Limits: one seed; only gold paragraphs; the gate questions are spent, and their misses led to this idea.
+
+**A code check of the bridge person: it holds on its own controls and fails next to a rival paragraph (added 10.12.2026).** *PREREG_Z1_bridge.md frozen in
+61ae3702 before any read of its material; result RESULT_Z1_bridge.md, c98cbb65, branch z1-levers. The coordinating session counted first; the recount is byte-identical.*
+- **The check (OWN+A, code only).** A fact the reader writes counts only if two things hold:
+  - its subject binds to exactly one paragraph title, directly or through a Wikidata alias table (stage 0, 0bab466b);
+  - its object stands in that paragraph.
+- **Material:** 400 new chain questions of the spent sets fresh2 and fresh3, read by the question-aware reader above. The controls are built by code before any read:
+  - (a2) the bridge person gets another first name;
+  - (c2) the first paragraph is dropped;
+  - (d2) a rival hop-2 paragraph is added.
+- **Results:**
+  - The check costs 4.8 % of the reader's right answers (271 → 258; bar ≤ 5 %).
+  - It brings the kept old answers to 0 of 29 (a2) and 1 of 56 (c2).
+  - **Next to a rival paragraph only 43 of 65 = 66.2 % stay right, below the falsifier of 75 %. Outcome: FALSIFIED.**
+- **Without the check**, control (a)'s failure replicates on new material: a2 15 of 29 keep the old answer, c2 29 of 59.
+- **Post hoc, marked as such:**
+  - None of the 22 d2 abstentions would have been right without the check (12 wrong, 10 no answer).
+  - In 12 of them the reader took the fact from the rival paragraph, which the check then dropped.
+  - The rival breaks the 0.6B reader itself. Guo et al. (2025, arXiv 2502.13913, §2.2 and Table 1, full text) measured something close to this:
+    - Pretrained 7B base models, evaluated in context, guess at random among end entities once a distracting chain is present. For Llama2-7B, the probability of the right first token is 0.41 with one distractor and 0.82 without.
+    - LoRA on 1,000 prompts with one distractor raises it to 1.00.
+    - That our reader, trained only on single chains, fails for the same reason is our hypothesis.
+  - *Correction 10.12.2026:* an earlier version of this paragraph said Guo et al. "report [this] for models trained on one chain per example". The paper makes no claim about such models. Its values are first-token probabilities of pretrained models, not accuracies of trained readers.
+  - The bar mixed reader and check. A falsifier for a check alone must compare with and without the check on the same reads; on that comparison the check removes all 14 wrong d2 answers.
+- Limits: one reader and one seed; gold paragraphs plus one rival; the Wikidata table is today's state.
+
+**Training the reader with a rival paragraph: robust next to a rival, one control between its bars (added 10.12.2026).** *PREREG_Z1_distract.md frozen in 452a20b7
+before any training step; result RESULT_Z1_distract.md, 293561d9, branch z1-levers. The reads went unread to the coordinating session, which counted first; the recount is
+byte-identical (8c1942ff…).*
+- **Design:**
+  - A1 is retrained from the base with A0's settings on A0's 17,225 rows, unchanged, except that 25 % of the read rows (3,641) carry a rival hop-2 paragraph from another 2Wiki train question with the same relation.
+  - Both arms read the 1,000 spent gate questions and new controls built from them before any read: a3 (another first name), c3 (paragraph 1 dropped), d3 (rival hop 2) and e3 (rival hop 1, a kind not trained).
+  - The bars are on the reader's own facts, **without** any check: the lesson of the bridge check.
+- **Results:**
+
+| reader without check | A0 | A1 | bar | verdict |
+|---|---|---|---|---|
+| D1: d3 right with the rival, among right unaltered | 81 / 125 = 64.8 % | **128 / 132 = 97.0 %** | ≥ 85 % and ≥ +15 points | held |
+| D2: gate, right of 1,000 (N without S1) | 631 | 638 | ≥ A0 − 20 | held |
+| D3: a3 old answer, among right unaltered | 21 / 34 = 61.8 % | 27 / 39 = 69.2 % | PASS ≤ A0, FALSIFIED > A0 + 15 points | **between the bars** |
+| D4: c3 old answer, among right unaltered | 20 / 51 = 39.2 % | 9 / 55 = 16.4 % | ≤ A0 | held |
+
+- **Outcome: INCONCLUSIVE**, so by the plan nothing goes to a fresh test. D3's +7.5 points are 6 questions on bases of 34 and 39 with one seed per arm. That this is seed noise is a hypothesis, not measured.
+- **Closed by the user's decision (11.12.2026):** the lever ends here; A1 stays the reader, no second seed is trained, and D3 stays between its bars (RESULT_Z1_distract.md §6, vi-mcp-z1 16871378).
+- **Beside, deciding nothing:**
+  - Next to a rival, wrong answers fall from 24 to 2.
+  - On e3, the kind not trained, A1 stays right in 94.1 % against 72.7 %.
+  - With the check OWN+A, a3 and c3 are at 0 in both arms. With the S1 fallback the gate is 653 (A0) and 658 (A1).
+  - A0's re-read equals its earlier read in 1,000 of 1,000.
+- **Gap:** the plan names a loss split beside the measures, and the frozen count script does not report it.
+- **For the division of labour:** training gave the reader robustness next to a second chain, and the code check gave the abstention on a changed bridge person. Neither alone did both. Together they move the gate by 5 questions, far from the goal of 80 %.
+- Limits: one training seed per arm; gold paragraphs plus at most one rival; the test sets are spent.
+
+**What the system still loses: mostly the answer's form, not reading (exploratory; added 10.12.2026).** *PLAN_Z1_miss_gate.md frozen in d717d46f before any label existed;
+result RESULT_Z1_miss_gate.md, db167fc2, branch z1-levers. The classes and the labeller instructions are those of the fresh7 study above, unchanged. The coordinating session counted first; the
+recount is equal in content (canonical hash fe3d4fa2…). The files differ only in the key order of two dicts, a reproducibility flaw without numeric effect.*
+- **Setup:** the system is A1 with the code check OWN+A, falling back to S1 where the reader gives no answer. It answers 658 of the 1,000 spent gate questions. Its 342 misses were labelled by two judges and two blind answerers, all language-model instances of one family.
+
+| class of the 342 missed questions | questions |
+|---|---|
+| gold: the answer is right in another form or at another level, or the text gives another value | 145 |
+| text: a gold fact is not stated in the paragraphs | 96 |
+| read: a gold fact is not among the reader's kept facts (72 not read, 13 dropped by the check) | 85 |
+| derivation: every gold fact kept, the answer still wrong | 16 |
+
+- **The ranking is meaningful by the plan's rule:** gold first, the reader second.
+  - κ against the earlier judge is 0.974 on 292 shared facts, and the judge agrees with itself on 98.8 %.
+  - The control check is **exactly at its bar:** 4 of 40 right-answered controls got a fact labelled not stated or another value, against a limit of 4.
+- **The prediction was wrong where it matters.** It had put the reader first (100) and gold second (110).
+- **Ceilings over 658:**
+  - a blind strong answerer's right answers would add up to 775;
+  - every gold fact stated or inferable, to 891;
+  - that, and the program right on the gold facts, to 852.
+  - Even adding every miss the blind strong answerer got right gives at most 775 of 1,000, below 800. That the answer's form under the official alias match limits the gain is a reading, not a test.
+  - *Correction 10.12.2026:* an earlier version said here that "a better reader alone … does not reach 80 %". C1 bounds the union with this one answerer, not every reader.
+- **Post hoc, exploratory:**
+  - 132 of the 145 are form only. The judge calls 97 the same thing and 35 the same thing at another level.
+  - Examples: "Sofía of Spain" against gold "Queen Sofía of Spain"; "Prince Andrew of Greece" against "Prince Andrew of Greece and Denmark".
+  - The official script accepts only the gold string and the 2019 Wikidata aliases and demonyms of the answer entity (2wikimultihop_evaluate_v1.1.py, read in the source). A rule choosing among the paragraph's own forms had gained nothing (above).
+- Limits: one judge pass per item, from one model family; the judge reports its own leniency on "same"; the gate questions are spent.
+
+**The answer as Wikidata label: falsified (stage 0; added 10.12.2026).** *PLAN_Z1_wdlabel.md frozen in 98cd6d54, amended once (83807ad5, client back-off
+only, before any output was read); result RESULT_Z1_wdlabel.md, 9182e764, branch z1-levers. The coordinating session counted first; the authors' recount is
+byte-identical (7eaced8b…).*
+- **Setup:** each final answer of the system above was replaced by the English label of the Wikidata entity it names. The resolver saw no gold: it used an exact label or alias match and a coarse type table.
+- **Result:** on the 1,000 spent gate questions, 658 → 648 (4 gained, 14 lost). By the frozen bar of net ≤ +5 the lever is falsified. The prediction had been about +22.
+- **The finding is not the net.** 678 of the 1,000 answers already were today's label of a fitting entity, and only 40 were replaced, so most form misses are not a label problem.
+  - Whether gold follows today's label stays untested: the frozen check needed 10 replaced form-only misses and found 7.
+  - Nine of the 14 losses picked a wrong entity ("British" → "Welsh" six times).
+- **Where gold comes from.** The dataset paper describes span extraction: "the answer is extracted from the Wikipedia article of each entity" (Ho et al. 2020, 2WikiMultiHopQA, COLING, arXiv 2011.01060, §2.1 and §3.2, full text read 10.12.2026). It does not say which name of the entity becomes the span.
+- **Post hoc:** the gold string stands in the two gold paragraphs the reader saw for 652 of 658 right and 332 of 342 missed questions. *(Corrected 10.12.2026: an earlier version said "the question's paragraphs"; the gate items hold only the gold paragraphs.)*
+- With the paragraph-form chooser also dropped (above), both code levers on the answer form are closed.
+
+**Re-asking the second hop on its own paragraph: falsified (stage 0; added 10.12.2026).** *PLAN_Z1_reask.md frozen in 56ac4275; result RESULT_Z1_reask.md, 4a212ed2, branch z1-levers. The coordinating session counted first; the authors' recount is byte-identical (1c5f6c20…).*
+- **Setup:** 964 chain facts in 959 questions qualify: those whose subject binds to exactly one gold paragraph. The same reader read each again on that paragraph alone. The answer was started as `relation("Subject", "`, so the reader wrote only the value. A grounded new value replaced the old one, and the unchanged program ran on the changed facts. Arm B1 asked a single-hop question about the subject; arm B0 asked the original question (control).
+- **Result:**
+  - B1: 658 → 654 (20 gained, 24 lost). By the frozen bar of net ≤ +5 the lever is falsified; the prediction had been about +8.
+  - B0: 658 → 658 (22 gained, 22 lost).
+  - Of the 62 misses where hop 1 was read and hop 2 not, both arms recover the same 9.
+- **The question wording barely matters:** 17 of B1's 20 gains and 19 of its 24 losses are shared with B0.
+- **Post hoc, read by hand:** answer form +7 −7; values +13 −17. Of the 17 value losses:
+  - 7 are true statements of the paragraph that are not the gold answer ("Welsh" for British, "Istanbul" for Constantinople);
+  - 6 take a person in the wrong role (the father as the mother);
+  - 4 take a stray word.
+- **Hypothesis, untested:** on second hops the reader's value choice is unstable rather than systematically wrong, so a re-read without a selection signal reshuffles answers instead of fixing them.
+  - Challenged or repeated LLM answers flip often (Laban et al., arXiv 2311.08596; He et al., arXiv 2511.10688).
+  - Self-consistency selects by a vote over many sampled paths (Wang et al., arXiv 2203.11171). Only the abstracts were read.
+
+**Three levers of 11.12.2026: two falsified, one passed; Z1's goal reached (added 11.12.2026).** *RESULT_Z1_pdr.md (fa175c9f), RESULT_Z1_span.md
+(f81ecdb5, correction 283fd59f) and RESULT_Z1_F.md (b831ea75; prereg ec29882a, amendment 02b3e9fa), branch z1-levers. The coordinating session counted
+each first; the authors' recounts agree (§0.1). The coordinating session checked every number of this block against the scores and the result files.*
+All three use the official 2WikiMultiHopQA v1.1 alias exact match. The system S is A1's facts, then the OWN+A code check, then the clingo program, with
+S1 as the fallback.
+1. **Predicate-directed recovery (PDR): FALSIFIED** (RESULT_Z1_pdr.md, fa175c9f).
+   - The test: one directed re-read for a missing atom on 103 of the 1,000 spent gate questions.
+   - Arm D: net −2 (3 gains / 5 losses; 656 right against 658).
+   - The RE2 re-read: +2. The random-relation control: 0.
+   - Mechanism by the frozen rule: "downstream: OWN+A check" (borderline; 53 of 103 reads returned a gold fact, 24 survived the check).
+   - With the prefix, the reader practically never abstains (102 of 103).
+2. **Span chooser: FALSIFIED** (RESULT_Z1_span.md, f81ecdb5; correction 283fd59f).
+   - The test: a trained DeBERTa span head picks among clingo's candidate answers.
+   - Median seed net +3 against 658 (seeds +10 / −14 / +3; McNemar p 0.81).
+   - Descriptive: the free span without candidates reached 703–750 of 1,000.
+   - Correction: the three trained models had not been saved, so Z1-F retrained them.
+3. **Z1-F, span reader as a fallback beside clingo: PASS** (RESULT_Z1_F.md; prereg ec29882a, amendment 02b3e9fa).
+   - The test: on fresh8 (800 new questions, 200 per type, opened once), C answers with the three-seed span ensemble where S
+     gives no answer or the check dropped a fact, and keeps S elsewhere.
+   - **C 670 of 800 (83.75 %, Wilson 81.0–86.1 %) against S 639 (79.9 %)**: +31 (34 / 3), one-sided McNemar p 6.2e-8.
+   - The random-replacement control: 639. So the trigger matters (37 / 6 against it, p 8.2e-7).
+   - The comparison types are unchanged (192 and 190 of 200). Compositional 108 → 126; inference 149 → 162.
+   - **Z1's goal (≥ 80 %, 640 of 800) is reached by C. S alone misses by one question.**
+   - The span reader alone would reach 681 but does not count (user rule 09.12.2026).
+   - Limits: the gold-paragraph setting; one fresh draw; the C rule was shaped on spent data.
+   - *Added by the paper's author:* the trigger fired on 79 of the 800 questions, so those 79 answers come from the span reader and are
+     not checked by clingo. The owner chose this design on 11.12.2026 (decision "1a", relayed 17:14:31Z; RESULT_Z1_F.md, Mandate); the
+     rule of 09.12.2026 still excludes the span reader alone.
+   - Prior art: Logic-LM falls back to chain-of-thought when the solver cannot execute (2305.12295 §4.1). LINC reports
+     complementary failure modes (2310.15164).
+
 *Correction (04.12.2026): the "BabyLM teacher limit".* This section called 9B "the BabyLM teacher limit" and proposed "distillation"
 from such a teacher. The 2026 call names no parameter limit of its own. It requires external models to come from a list on the
 BabyLM website, and that list caps the Qwen 2.5/3/3.5 families at 9B (Llama 3.x at 8B, any other language model below 1B). The call
@@ -1623,6 +2135,163 @@ paraphrases).
 - **Not claimed:** that a parser of this kind cannot learn the task, that the architecture fails, or that pretraining is necessary
   (registered reading above). No capacity sweep was made.
 
+### 2.14 Rule induction with a learned prior, filter or ordering: logic core step 3 (pre-registered) and an exploratory follow-up (goal Z2)
+
+- **Step 3** (PREREG_STEP3_INDUCTION, frozen 08f32634, 2026-11-29; score sha256 44311ae9…; U, §0.1).
+  - Tasks: 1,425 locked identifiable k = 4 tasks (1,223 families). They were generated and frozen together with the document,
+    before any arm ran (08f32634), with the pilot sets and the L1S2 units excluded by rule key.
+  - Arms:
+    - S, binder-G2;
+    - N, the same 4.8 M prior (prior_s3) over binder_g3_prior, k0 3;
+    - P and R, the proposer with constrained and with rule-aware decoding.
+  - One seed per task. Every job had a 60 s wall-clock allowance that includes the prior's sampling.
+  - Gates (adopt iff d ≥ 0.05 and the lower bound of the paired family-bootstrap 97.5 % interval > 0):
+
+    | gate | solved | d | family bootstrap 97.5 % | discordant (x only / y only) | adopt |
+    |---|---|---|---|---|---|
+    | Q-N, N vs S | 236 vs 326 of 1,425 | −0.0632 | [−0.0838, −0.0428] | 39 / 129 | **false** |
+    | Q-R, R vs P | 4 vs 3 of 1,425 | +0.0007 | [−0.0028, 0.0043] | 3 / 2 | **false** |
+
+    - The sensitivities agree: task bootstrap Q-N [−0.0835, −0.0435]; Newcombe paired [−0.0835, −0.0431]; exact McNemar
+      p 1.9 × 10⁻¹².
+    - For Q-N the whole interval lies below 0: under a 60 s clock, the prior made the binder solve fewer tasks.
+    - Q-R shows no detectable effect (discordance 0.0035; MDE80 at this n 0.0513). Failing the gate is not equivalence.
+    - On the 100-task recursive diagnostic set (descriptive), S solved 9, N 5, and P and R 0.
+  - Deviations, all named in the run's DEVIATIONS.md:
+    - D1: a resume re-queued 2 timed-out jobs; scoring on the first record gives identical results.
+    - D2: about 1 minute with 9 heavy processes on the run host.
+    - O1: 4 S solves inside the solver's clock were scored as timeouts, as registered. S stays at 326.
+- **Why N lost: evaluations at the kill (exploratory, post hoc; plan fixed before the run at 2282276c).**
+  - Method: N re-ran on the 129 tasks S solves and N does not, with a SIGTERM counter. The counter left evaluations and programs
+    unchanged on 10 of 10 check tasks.
+  - Effort: in 120 of 129 tasks, N had already made at least S's evaluations-to-solve without a solution (n ≥ s). In 9 it had made
+    fewer.
+    - The re-run had less search time than the original in 127 of 129, so 120 is conservative.
+  - Stage: 122 of 129 jobs were still in stage 0, where only the prior's top-3 input predicates are active.
+  - **Separating test** (addendum 2, fixed before computing; output sha 4bdd5437…):
+    - In all 120 n ≥ s tasks, at least one predicate of S's solution lies outside N's stage-0 set (106 some, 14 none, 0 all).
+    - N's own 236 solutions lie wholly inside stage 0 in 222 cases.
+    - So the loss needs both parts: the prior's top-3 left out a needed predicate, and the stage cap kept N from reaching the
+      later stages.
+      - The cap is counted in evaluations (0.5 × 15,000) and was set for L1S3, which has no wall-clock limit. Under 60 s, N
+        makes about 900 evaluations.
+  - Reading (H): under a wall clock, an evaluation-counted stage cap turns a learned ordering into a filter. DeepCoder's
+    sort-and-add uses a hard timeout for every iteration but the last (arXiv 1611.01989v2, App. B).
+- **The pre-registered test of that change** (PREREG_STEP3_TIMECAP df1859f4 with amendment 1 f78251bc; locked set 98614524).
+  - Change: every stage but the last ends after a wall-clock cap, enforced by a timer (ITIMER_REAL).
+    - The first version checked the cap only at an evaluation. Its pilot gate failed (8 of 20 jobs not blocked).
+    - The cause was candidate-level building with no evaluation for 18.8–51.2 s. After the fix, the pilot passed 20/20 on a fresh
+      set.
+  - Tasks: 825 locked k = 4 tasks (777 families), generated after the amendment and before any arm ran.
+    - Fewer than the planned 1,425 identifiable tasks existed in [0, 30000), so the registered fallback n = 825 applied.
+  - Arms: S (binder-G2) and N_tc (the same prior and binder with the timer). One seed, 60 s per job.
+
+    | gate | solved | d | family bootstrap 97.5 % | discordant (N only / S only) | adopt |
+    |---|---|---|---|---|---|
+    | Q-N, N_tc vs S | 112 vs 137 of 825 | −0.0303 | [−0.0502, −0.0108] | 14 / 39 | **false** |
+
+    - The sensitivities agree: task bootstrap [−0.0509, −0.0109]; Newcombe paired [−0.0509, −0.0105]; exact McNemar
+      p 8.0 × 10⁻⁴. MDE80 at this n is 0.0574.
+  - The timer did its job (descriptive):
+    - 824 of 825 N_tc jobs reached their last stage, and 87.8 % had an earlier stage ended by the timer.
+    - No killed job had a clingo call over 1 s (max 0.365 s).
+  - The prior as an ordering still loses. The interval again lies wholly below 0.
+  - *Exploratory, post hoc (H):*
+    - Stage 0 has a fixed 30 s, and the prior's sampling takes a median 6.6 s inside the same 60 s. That leaves the
+      full-vocabulary stage about 23 s (Schätzung).
+    - 37 of the 39 S-only tasks took S more than 22 s.
+    - DeepCoder took its 6 s cap from the observed time to solution. The analogous figure here is the stage-0 solutions'
+      maximum, 24.4 s (median 6.4 s), so such a cap would free only about 5 s.
+    - A comparison with step 3's d −0.0632 is not paired (different task sets).
+- **With L1S3** (§2.10):
+  - Without a clock, the same prior is neutral (H-1: 78 of 80 tied).
+  - With a clock and evaluation-counted stages, it is harmful (Q-N).
+  - With a clock and **time-capped** stages (TIMECAP), it is still harmful, though the measured gap is smaller (d −0.030 against
+    −0.063 on a different set).
+  - None of the three results shows the prior helping. Z2 (fewer evaluations than gp2 on ≥ 35 of 40 blind tasks) stays missed.
+
+### 2.15 A learned rule library for the binder, one added clause shape, and the end of goal Z2 (added 08.12.2026)
+
+*Status: all three tests were registered before their counted runs. CORE3 is development, because both its sets were already spent; L-DEV's
+set g8h was development material too. The coordinating session recounted each result with its own code. The run outputs are not in the examiner
+artifact, so §3 does not use them.*
+
+**The question.** binder-G2 starts every task from the same templates. Does it search better with rules that solved other tasks?
+
+**What is counted.** Each set has 40 tasks and 10 seeds; a task with one seed is a run (400 per arm). A run's value is the number of
+evaluations until a verified program, or 15,100 if there is none within 15,000.
+- **Z2 count:** tasks whose median over the seeds is below that of gp2 U.
+- **Harm:** tasks whose median is above B's. B is binder-G2 without a library.
+- The sets differ in difficulty, so counts compare only within one table.
+
+**L-DEV: the library as it is** (PREREG_SYMLIB_LDEV, frozen 9e1b6a5d, amendment 7dc1c3cd before any counted run; docs/RESULT_SYMLIB_LDEV.md,
+6c08a947; set g8h; 2,000 runs). A library entry is a rule schema found in verified programs of at least two other tasks.
+
+| arm | library | solved runs of 400 | Z2 count of 40 |
+|---|---|---|---|
+| B | none | 328 | 18 |
+| B+L | learned, at most 6 helpers per run, each priced by its number of rules | 320 | 15 |
+| B+L1 | the same, at a flat price of one | 336 | 17 |
+| B+Lm | learned, cut to the size of B+R | 311 | 15 |
+| B+R | random, the same size as B+Lm | 299 | 13 |
+
+- **It fails:** B+L does not raise the Z2 count, and it harms 25 tasks (bound 10).
+- **The learned library is better than a random one of equal size** (311 against 299), as registered. Both are worse than none.
+- **How it harms** (descriptive): on 23 of the 25 tasks both arms solve, and B+L needs more evaluations.
+- **Why (supported by a check whose rule was fixed beforehand, not proven):** the binder builds every helper into its negated
+  sub-conjunctions. B+L generates a median 18.7 times as many of them as B (20 runs), and the price of a helper does not reach them.
+
+**W: two changes against the harm, on a fresh set** (PREREG_SYMLIB_W, frozen 1854edf9; docs/RESULT_SYMLIB_W.md, 26b653d3; set blind_z2; 1,600
+binder runs and 400 gp2 U runs). Another session wrote the set's task grammar and generator without seeing any engine output, and the
+tasks' classes stayed sealed until the result was committed.
+
+| arm | Z2 count of 40 | harmed tasks (bound 10) | solved runs of 400 |
+|---|---|---|---|
+| B | **23** | – | **331** |
+| B+L, unchanged | 16 | 29 | 289 |
+| B+L-w, helpers priced by how often they were reused (H-W) | 14 | 31 | 255 |
+| B+L-noNS, no helpers inside negated sub-conjunctions (H-N) | 20 | 23 | 320 |
+
+- **Both fail,** on the Z2 count and on the harm bound. The fresh set repeats L-DEV's harm for the unchanged library.
+- **A mistake in the registration limits H-W.** A helper in a clause body costs 1 plus its extra price in B+L, but only its weight in B+L-w.
+  The registration compared the two as if both were total costs. So in clause bodies the weights made helpers cheaper (60 % of 2,070)
+  or left them equal (40 %), never dearer. The result says nothing about helpers that cost more there. The registration had also called
+  H-W a weak intervention in advance, because the weights took only two values.
+- **Resource limits carry part of H-W's failure:** 108 of its 400 runs were stopped by memory or time. If every stopped library run had been
+  solved at once, B+L-w would reach 25, but it would still harm 25 tasks. H-N's verdict does not depend on this.
+- **A choice between B and the library** (upper bound, stored runs, a perfect choice per run): 24 against B's 23 on blind_z2. On g8h it
+  is 21 with B+L and 23 with B+L1, against 18. By a rule fixed beforehand (at least 21), the idea was therefore not dropped on the
+  evidence. The selector it would need does not exist.
+
+**CORE3: one added clause shape** (PREREG_CORE3, frozen 4633384b; docs/RESULT_CORE3.md, 2558f54a, follow-up 71f5d97d; 800 runs). In W no arm
+solves any of the 40 runs of class 4, nested negation through a derived predicate. The binder's grammar lacked the needed shape, a negated
+sub-conjunction `l1 & l2 & ~l3` over one new variable. C3 is B with that shape. Class 4 is in the set because W's registration asked for it.
+
+| set | Z2 count, B → C3 | solved runs, B → C3 | harmed tasks |
+|---|---|---|---|
+| g8h | 18 → 18 | 328 → 328 | 2 |
+| blind_z2 | 23 → 24 | 331 → 340 | 6 |
+
+- **It fails on one of three bars:** C3 solves 9 of the 40 class 4 runs, and 20 were required. It stays within the harm bound (each harm at
+  most 2.2 %), and no solved run is lost. All nine gains are in one task.
+- **Why the rest stays unsolved (H, no run isolates it):** the binder covers the examples greedily. It accepts short clauses that explain
+  some of them and then has no room for the one long clause that explains all. Of 30 runs on the three unsolved tasks, 16 ended at the
+  limit of four clauses, 11 of them with evaluations left.
+- **Two ways around it, counted without a search, missed read-outs fixed beforehand.** Without partial clauses, more than 55,000 candidates
+  stand before the reference (budget 15,000). Among candidates that could cover every example, it stands within the first
+  18,594–20,884, ties counted against it.
+
+**The end of Z2.** On 08.12.2026 the user stopped the work, on our proposal: three attempts in a row had missed bars fixed beforehand, and both
+sets are spent. No stage of the goal was met. binder-G2 without a library stays the default (docs/Z2_CLOSED.md, cfb00b28).
+
+**Against the literature (B).** Other work reports the same tension: DreamCoder says "Library learning decreases depth at the expense of
+breadth", and LILO that "inclusion of extraneous primitives can make search intractable" (§2). Both, and EC2 and Probe, weight every
+helper in the enumeration order. binder-G2 does not, and W did not test it in clause bodies, so our results do not contradict theirs. None of
+the sources we read uses a random library of equal size as a control. How much of each was read is in docs/RESULT_SYMLIB_LDEV.md.
+
+**What this does not show.** Not that libraries hurt rule search in general: it is one engine, one way of building the library and two sets of
+synthetic tasks.
+
 ## 3 Interpretation (H)
 On the verified evidence (§0.1, rows A), the models tested here did not learn derivation reliably at the tested goals and budgets: the tiny GPT of Z3-1 does not apply
 unseen rules from its prompt (§2.4), the trained 0.6B model writes the depth-7 derivation far less reliably than the clingo program
@@ -1643,10 +2312,13 @@ verified evidence does not show the binder better than the genetic program searc
 that a model cannot learn rule application or rule finding; whether larger models or longer training change it is untested. For handing derivation to the solver from inside the model's reasoning, the CT
 evidence is bounded to its set-ups. An untrained 0.6B model does not write the formal language well enough for the solver to help
 (§2.11, greedy, one prompt). Trained for one epoch, it transliterates rules the text spells out (§2.11.1). A 4.84 M from-scratch
-model learned neither the notation (§2.11.1 part A) nor prose-rule derivation at 100,000 items (§2.11.2). When the rules are only
+model wrote programs at its trained depths but not beyond them (§2.11.1 part A) and did not learn prose-rule derivation at 100,000
+items (§2.11.2). When the rules are only
 varied English (§2.11.3), the registered comparison of program and derivation does not hold on its primary seed, and the program
 arm's held-out-phrasing result swings between seeds (27 to 335 of 600) through one line of the program; translation into a formal
-language is therefore not yet robust to new phrasing at this size and budget. A 5 M parser trained from scratch did not reach its
+language is therefore not yet robust to new phrasing at this size and budget. Training on many solver-checked wordings makes it robust
+to two held-out phrasing families, but not to wordings by another author (§2.11.4, recounted within the project but not yet in the
+examiner artifact, so not part of this argument). A 5 M parser trained from scratch did not reach its
 translation gate (§2.13). No capacity, depth or duration test was made. Hence translation into clingo is the skill we train first,
 not a skill shown to be the only learnable one, and not yet a reliable one under new phrasing.
 
@@ -1662,12 +2334,15 @@ S1A rep vs perm, S1B H3B/H4B) are failures to reject, not evidence of equivalenc
 written after the seed-0 counts and frozen before seeds 1–2; Amendment 1 was decided with seed-0 data in view; the seed-0 anomaly
 reading is a hypothesis; H2 and H3 were not tested; the failure anatomy (inverse link, names, report flags) was written after the
 verdicts, classes clauses by string match on the normalised program, and compares the set of predicate names, so argument errors
-lie inside "names right" by design. Logic core step 2 (§2.13): one architecture and one budget (100 M positions);
+lie inside "names right" by design. Z12 (§2.11.4): no full-run analysis script was frozen for lever 1; its held-out family has one sentence
+per slot and an author who knew S2's failures; the teacher both wrote and formalised the training wordings; scores after repair cannot
+be rescored; the per-sentence anatomy is post hoc; lever 1b's stage 1 is one seed, its registered test covers only the five slots that got new training
+wordings, and the probe into its harm covers two adapters and one sentence's neighbourhood; lever 1b's repair is one seed, and its testD7 anatomy (inverse link) is post hoc. Logic core step 2 (§2.13): one architecture and one budget (100 M positions);
 paraphrase writers and back-mappers are one model family. A
 descriptive lead on one fresh set (R3r alone 73.0 %) did not replicate on the next (70.25 %, PREREG_R3r2). That one 2–3 point lead
 fell within noise; this does not make every difference of that size noise, and each is judged by its own registered test. For that
 reason the reader claims were confirmed on unseen questions: the Q1 levers (fresh400, §2.1), R3r2 (fresh3) and R3m (fresh4) (§2.2),
-and RAG-1 / RAG-1c (§2.6). The other strands were not: H13s g3 is exploratory (§2.5), the Z1 probes use the spent sets fresh3 and
+RAG-1 / RAG-1c (§2.6), the second reader of Z1 (fresh7, one draw, §2.12) and Z1-F (fresh8, one draw, §2.12). The other strands were not: H13s g3 is exploratory (§2.5), the Z1 probes use the spent sets fresh3 and
 fresh4 and the diagnosis the spent fresh5 (§2.12), T1 and L1 use development tasks (§2.10), the fresh2 development merge was tuned on its own data (§2.2), and the
 U rows (§0.1) are historical. Blind rule-induction sets come
 from one author each, in everyday domains; censoring at 15,100 evaluations hides how far unsolved runs were; binder-G2 runs under a
@@ -1683,14 +2358,28 @@ Z3-F (§2.4) has further limits:
 - Z3F-Z13 uses template questions only; free or paraphrased questions were not tested, and neither was the answer via clingo (a
   wrong goal is an upper bound for a wrong answer). Its bridge was chosen on development with one seed. The 5-adapter vote is post hoc.
 
+Step 3, L1S3 and the later Z2 tests have further limits:
+- Step 3 and L1S3 are scored with frozen scorers and recounted by the coordinator, but their runs are not in the examiner package
+  (U). Step 3 uses one seed per task and one 60 s allowance. Its Q-N result is specific to that clock and to the
+  evaluation-counted stage cap (§2.14).
+  - TIMECAP fixes the stage-cap mechanism but not the split of the 60 s. Its result holds for a 30 s stage 0 and one seed per task.
+  - Host limit: no period above 8 heavy processes is shown. Eight process scopes have no end line in the journal (six belong to
+    another strand), so a period above 8 cannot be excluded; the 1-min load stayed at or below 8.54.
+- Z2 (§2.15): g8h was already development material for L-DEV, and CORE3 ran on two spent sets. W's H-W did not test what it was meant to
+  (named there). Memory and time limits stopped many library runs. blind_z2 has class 4 because our registration asked for it, and the
+  binder names its negated sub-conjunctions by a short hash that can collide; the registered sensitivity for W without the affected runs
+  changes no verdict.
+
 **Reproduction limits (examiner artifact, §0.1).**
 - Several results are externally unverified and carry U.
 - L1S2 is table-verified only.
 - Z3-1 has raw generations for 24 of its 40 runs.
-- Z3-F, Z3-F A, Z3-F B, Z3F-Z13, the Z2-HY CPU counts and the Z2-HY and Z2-TR results are not yet in the examiner artifact.
+- Z3-F, Z3-F A, Z3-F B, Z3F-Z13, the Z2-HY CPU counts, the Z2-HY and Z2-TR results, L-DEV, W and CORE3 (§2.15), the Z12
+  levers (§2.11.4), Z1's second reader and the Z1 levers of 11.12.2026 (§2.12) are not yet in the examiner artifact.
   - They are recounted within the project from stored per-item files.
   - The raw hashes are committed: scores_z3f/RAW_RESULTS.sha256 and RAW_RESULTS_FS.sha256 and z3f_z13/test_runs.sha256 on
-    sr-binder, and z2_cpu/RAW_RESULTS.sha256 on symbolic-regression.
+    sr-binder, and z2_cpu/RAW_RESULTS.sha256 on symbolic-regression. For Z12, Z1's second reader and the Z1 levers of 11.12.2026 they are in the RESULT files named in §2.11.4 and §2.12; for L-DEV, W
+    and CORE3 the score files' hashes are in §0.1.
   - Z3F-Z13's per-item test outputs contain internal names and are kept off the repository under the data owner's conditions; only
     their hashes and the aggregate score are committed.
 - The §2.1 gold ceiling of 21.11.2026 (94.0 %) is a historical aggregate, not reproduced; the regenerated ceiling (93.75 %) is
@@ -1707,7 +2396,7 @@ FAQ); whether a solver and binder that are not learned on language qualify, and 
 checked, so a competition entry would first need that check.
 The teacher models of §2.10 (177B and 35B; "27B" in 06fcf830 was the 177B model's endpoint alias, corrected 04.12.2026) are not on BabyLM 2026's approved list (Qwen 2.5/3/3.5 up to 9B, Llama 3.x up to 8B,
 others below 1B; website FAQ), and text they generate would count against the word budget (CFP §4.1). A competition entry could not
-use them; a workshop paper would report them as outside the competition rules (§2.10).
+use them; a workshop paper would report them as outside the competition rules (§2.10). The same holds for §2.11.4's teacher (35B).
 
 ## Appendix P — Proposals and operational history (P.1–P.2 moved from §2.8 and §2.9 for examiner round 4, ruling §2 item 4e; P.3 for round 4; P.4 for round 5, ruling §9 item 4)
 - **P.1 and P.2 are proposals.** Nothing in them is a result; each item is a design that would need its own pre-registration.
@@ -1817,7 +2506,9 @@ result, the user chose on 02.12.2026 "A first, then B with a prereg"; three furt
 per call, retry on the solver signal) were not approved.*
 
 **Why Z1 stopped (from §2.12).** Z1 is parked until the typed-fact study (S1) is scored (owner's decision, 25.11.2026). *Resumed
-01.12.2026 by the owner's decision ("Z1 mache weiter"); step 1, the blind audit and the diagnosis are in §2.12.*
+01.12.2026 by the owner's decision ("Z1 mache weiter"); step 1, the blind audit and the diagnosis are in §2.12. After the lever test
+failed on fresh6, the owner ended the 8B teacher route on 08.12.2026 and kept the code levers (§2.12). On 09.12.2026 the owner declined a fresh test
+of the question-aware reader and ruled that a reader without facts does not count, so Z1 was not reached then (best confirmed: 604 of 800; §2.12). On 11.12.2026 the owner chose a span reader as a fallback beside clingo; that system, Z1-F, reaches Z1 on fresh8 (670 of 800; §2.12).*
 
 **The S1 plan as written after S0, before S1 (from §2.11).** The next stage (S1, to be pre-registered) teaches the notation first
 by supervised fine-tuning on gold programs and repair traces, with the 2×2 design training × test condition (with/without solver
@@ -1836,7 +2527,7 @@ the limits of S1B (§2.11.1):
 - a step-by-step derivation checked after every step (solver in the loop);
 - a difficulty calibrated by a trained pilot, so that G's first try lands at 40–70 % and repair can be measured.
 
-**Proposals after S2 (04.12.2026; none started; research/clingo_think/RESEARCH_Z12_2026-12-04.md §4).** Three levers toward goal
+**Proposals after S2 (as written on 04.12.2026, before any had started; what became of them is below; research/clingo_think/RESEARCH_Z12_2026-12-04.md §4).** Three levers toward goal
 Z12 (C1 ≥ 0.80 on fresh items, which include phrasings unseen in training by the user's decision of 04.12.2026), each with a pre-stated test and falsifier, all needing the user's decision and their own
 pre-registration:
 1. Train the program arm on many more wordings of each rule form, keeping a wording only if an independent formalisation of it
@@ -1846,7 +2537,13 @@ pre-registration:
    sampling, while goal Z12 names greedy decoding).
 3. The same recipe on a larger model (Qwen3-1.7B).
 
+*State 10.12.2026:* EI stage A on the from-scratch model is INVALID by its audit rule, and as counted expert iteration loses to SFT on gold (§2.11.5). Z1's bridge check was falsified and its rival-paragraph training was inconclusive (§2.12). *Added 11.12.2026:* Z1's PDR lever and span chooser were falsified, and Z1-F, clingo with a span-reader fallback, reached goal Z1 on fresh8 (670 of 800 against 639; §2.12). Lever 1 met goal Z12 and lever 2 did not hold; lever 1b, a follow-up to lever 1, passed its first stage with a broken guard, and its registered repair failed another guard, which ends lever 1b (§2.11.4); lever 3 has not started. A pilot of reinforcement learning with clingo as
+the reward was withdrawn before its freeze, without a scored run (PREREG_CT_Z12_RLVR_WITHDRAWN.md, 6675225f): lever 1 answers its
+question more cheaply.
+
 ## References (level B unless stated)
+- Kirichenko, Ibrahim, Balestriero, Bouchacourt, Vedantam, Firooz, Wilson 2023: Understanding the Detrimental Class-level Effects of Data Augmentation,
+  NeurIPS 2023; arXiv 2401.01764 (abstract, §1, §5 and §6 read in the arXiv PDF, 08.12.2026).
 - Ho, Nguyen, Sugawara, Aizawa 2020: Constructing A Multi-hop QA Dataset for Comprehensive Evaluation of Reasoning Steps, COLING
   2020, 6609–6625; arXiv 2011.01060 (verified 21.11.2026 via arxiv.org/abs/2011.01060).
 - Zelikman, Wu, Mu, Goodman 2022: STaR: Bootstrapping Reasoning With Reasoning, arXiv 2203.14465 (metadata checked on arxiv.org/abs, 30.11.2026).
@@ -2013,7 +2710,7 @@ pre-registration:
       Models, ICLR 2026 (per its arXiv comment); arXiv 2504.04718v2.
 - Z1 (§2.12), full text read 25.11.2026: Shi, Fried, Ghazvininejad, Zettlemoyer, Wang 2022, Natural Language to Code Translation with
   Execution (MBR-EXEC), EMNLP, arXiv 2204.11454 (Table 2 and §4.4.3 checked in the PDF); Ray 2026, The Constraint Tax: Measuring
-  Validity-Correctness Tradeoffs in Structured Outputs for Small Language Models, preprint, arXiv 2605.26128 (main sections). Further sources for Z1 and their reading level: research/symbolic_regression/q1/z1/LITERATURE_Z1.md.
+  Validity-Correctness Tradeoffs in Structured Outputs for Small Language Models, preprint, arXiv 2605.26128 (main sections). Further sources for Z1 and their reading level: research/symbolic_regression/q1/z1/LITERATURE_Z1.md. Z1-F's prior art (§2.12), read by the Z1 session on 11.12.2026 (RESULT_Z1_F.md §6): Logic-LM §4.1 and LINC's abstract, in the versions listed above.
 - **Z3-F (§2.4), read 02.12.2026** (arXiv IDs checked against the downloaded title pages; what each says is in sr-binder
   docs/RESEARCH_Z3F_after.md §1):
   - PAL (Gao et al., above): Table 6 and §6, "LLM Simulating Runtime".

@@ -1,10 +1,140 @@
-# Überblick für den Nutzer: Wissen, Ziele und Entscheidungen (Stand 02.12.2026)
+# Überblick für den Nutzer: Wissen, Ziele und Entscheidungen (Stand 08.12.2026)
+
+> Neu am 06.12.2026: [Abschnitt 0, die Ziele neu durchdekliniert](#0-die-ziele-neu-durchdekliniert-06122026).
 
 Diese Seite fasst zusammen, was im Gespräch mit dem koordinierenden Claude erklärt wurde, damit es nachlesbar bleibt.
 Jede Zahl nennt ihre Quelle (Commit, Dokument oder VI-Eintrag). Die Zieltabelle mit dem aktuellen Stand steht in
 [GOALS.md](GOALS.md). Diese Seite erklärt die Hintergründe.
 
 ---
+
+## 0. Die Ziele neu durchdekliniert (06.12.2026)
+
+**Das Leitbild, wie du es am 06.12. beschrieben hast.**
+- Zu jeder Handlung soll treffsicher nützlicher Kontext vorliegen. Dafür trainieren wir eine Mini-KI, die auf Symbolen lernt, was in
+  welcher Situation nützlich ist.
+- Statt eines großen Modells, das auf Masse setzt, entsteht ein kleines, effizientes Modell. Es denkt durch symbolische Regression
+  logisch, ohne hunderte Milliarden Parameter.
+- Die Sprache des Denkens ist clingo.
+- Was gut und richtig ist, entscheidet die KI auf der Grundlage philosophischer Prinzipien.
+- Deutsch und Englisch werden aus Logik formuliert, über Grammatikregeln in clingo.
+- Am Ende steht eine spezialisierte KI, die clingo liest und schreibt, logisch schließt und das Ergebnis in Prosa sagt. Ihre
+  Denkform ist das Symbol-clingo-Objekt.
+
+**Acht Fähigkeiten und wo sie stehen.**
+
+| Fähigkeit | Ziel | Stand 08.12. (Z7, Z17 und Denkform: 06.12.) |
+|---|---|---|
+| Kontext treffsicher wählen (Router) | Z7 | nicht erreicht: noch kein gültiges Label; Feedback-Plan (Sitzung 86) fast fertig |
+| Text lesen als clingo-Fakten | Z1, Z13 | Z1 erreicht (11.12.): clingo mit einem Ersatzleser 670 von 800 neuen Fragen (83,75 %), Ziel 640; vorher bestenfalls 75,5 %; Z13-6 bestanden (4 Fehler auf 599) |
+| clingo schreiben und darin denken | Z3, Z12 | Z3 und Z12 erreicht; bei unabhängig geschriebenen Sätzen schafft Z12 erst 71 bis 77 % |
+| Regeln finden | Z2 | eingestellt: die Regelbibliothek hat der Suche nicht geholfen |
+| Werte aus Philosophie | Z4 | kleines Modell: noch kein belastbarer Gewinn; Qwen4 liest die Testsätze fast fehlerfrei (09.12.), auch fremd geschriebene und längere Texte (11.12.) |
+| Prosa aus Logik, Deutsch und Englisch | **Z17, neu** | nur Bausteine; keine Arbeit weltweit erzeugt Deutsch aus ASP |
+| klein und effizient | Nachtdestillation | Plan vor dem Training widerlegt: Der Lehrer kennt unsere Schreibweise nicht; ruht |
+| Denkform clingo-Objekt | alle | `clingo_object`, vom Solver geprüfte Gedankengänge |
+
+**Was die Recherche zeigt.**
+- **Qwen:** Die kleinen Qwen3-Modelle (0,6B bis 14B) lernen logisches Denken nicht selbst durch bestärkendes Lernen, sondern
+  durch Destillation von einem großen Lehrer. Bei 8B war das besser als bestärkendes Lernen und kostete ein Zehntel der
+  Rechenzeit (Qwen3-Bericht, arXiv 2505.09388, Tabelle 21).
+- **Bestärkendes Lernen mit prüfbarer Belohnung** schärft meist nur, was schon da ist (arXiv 2504.13837). Qwen-Modelle verbessern
+  sich sogar mit Zufallsbelohnung (arXiv 2506.10947, nur die Zusammenfassung gelesen).
+- **Kleine Modelle und ASP:** Ein feinjustiertes 2B-Modell schreibt ASP zu 89 % richtig, scheitert aber an umformulierten
+  Aufgaben (LLASP, arXiv 2407.18723). Das ist dieselbe Schwäche wie bei Z12.
+- **Unsere Nischen:** Kein Paper trainiert ein Modell bis 2B mit bestärkendem Lernen auf ASP, und keines erzeugt Deutsch aus ASP.
+
+**Deine Entscheidungen vom 06.12.**
+- **Z17 Prosa aus Logik ist ab jetzt ein Ziel:** erst Recherche und Vorregistrierung, dann ein Prototyp der Grammatik in clingo.
+- **Modellgröße:** Qwen3-0.6B bleibt Standard, 1.7B ist als Vergleich zugelassen.
+- **Z2:** Die laufende Prüfung wird zu Ende gebracht, dann im Internet recherchiert, warum eine Bibliothek die Suche verschlechtert,
+  und erst danach das Ziel neu gefasst.
+- **Trainingsweg nach dem Qwen-Vorbild im Kleinen:**
+  1. Start mit vom Solver geprüften clingo-Gedankengängen;
+  2. Destillation vom Lehrer;
+  3. ein Pilot mit bestärkendem Lernen, bei dem clingo prüft, mit einem Arm mit Zufallsbelohnung als Kontrolle.
+- **Feedback auch als Destillation, nicht nur als Belohnung:** Das große Modell, das den Kontext tatsächlich gelesen hat, gibt
+  zurück:
+  - wie nützlich jeder gezeigte Hinweis war, als abgestufte Verteilung;
+  - was gefehlt hat;
+  - warum, als clingo-Fakt.
+
+  Das wird im Moment des Feedbacks trainingsfertig gespeichert, und der Router lernt es so, wie der Schüler in der
+  Nachtdestillation die Verteilung des Lehrers lernt. Ob das besser ist, entscheidet allein der Gegentest auf den zufällig
+  gezeigten Hinweisen.
+
+Quellen und Lesestand: reports/Ziele und Weg einer kleinen clingo KI.md (im Heimatverzeichnis des Koordinators).
+
+---
+
+## 0a. Was der 07.12.2026 gebracht hat (vom Koordinator nachgezählt)
+
+- **Z12 (Denken in clingo) ist erreicht.** Das kleine Modell (0,6B) übersetzt auch Aufgaben in nie gesehenen Formulierungen richtig in clingo:
+  rund 94 % von 1.200 Aufgaben, in allen drei Läufen. Das Schließen selbst übernimmt der Solver; leitet das Modell allein her, schafft es bei
+  Tiefe 7 nur 176 bis 244 von 600. Mit unabhängig geschriebenen Sätzen
+  sinkt die Quote auf 71 bis 77 %: Das Modell versteht neue Formulierungen noch nicht allgemein. Die Fehler stecken in wenigen Sätzen.
+- **Z2 (Regeln finden): Die Regelbibliothek schadet weiterhin.** Ohne sie schlägt die Suche das Vergleichsverfahren bei 23 von 40 Aufgaben, mit
+  ihr je nach Fassung bei 14 bis 20. Ein zusätzlicher Baustein für verschachtelte Verneinungen
+  schadet kaum, löst aber nur 9 von 40 solchen Fällen statt der nötigen 20.
+- **Z7 (Hinweise der VI): Warum sie meist nicht passen.** 62 % der gezeigten Hinweise schreibt die VI selbst, und davon werden 0,3 % benutzt.
+  Hinweise, die Agenten geschrieben haben, werden zu 22 % benutzt. Allgemeiner zu speichern ist nicht der Hebel. Über das Abschalten wird nach
+  dem 13.12. entschieden.
+- **Z1 (Lesen): Ziel verfehlt.** Auf 400 frischen Fragen sind 72,5 % richtig statt 80 %; die Schätzung von 81,3 % auf dem alten Fragensatz war zu
+  optimistisch. Das größere Lehrermodell rettet 29 Fragen und verdirbt 28. Selbst die beste Wahl zwischen beiden Lesern käme nur auf 79,5 %.
+- **Z13:** Die automatischen Regelantworten waren kurz eingeschaltet und sind wieder aus, bis jede Antwort auf Modellfehler geprüft wird.
+- **Gestrichen:** der Lernversuch mit clingo als Prüfer. Es gab zu wenig Lernsignal, und Z12 ist auch ohne ihn erreicht.
+- **Destillation:** Ein großes Modell kann einem kleinen nur dann Wahrscheinlichkeiten beibringen, wenn beide denselben Wortschatz haben. Qwen4 passt
+  nicht zu Qwen3 und kann deshalb nur als Schreiber lehren, dessen Sätze ein Programm prüft.
+
+## 0b. Stand 08.12.2026 (vom Koordinator nachgezählt)
+
+- **Z4 (Werte): noch kein belastbarer Gewinn.** Das Training nur auf das Lesen bringt in einem von drei Läufen einen klaren Vorsprung (206 gegen 182
+  von 320), in den anderen beiden keinen. Schon dasselbe Training noch einmal gestartet schwankt fast genauso stark (199 gegen 182). Auch
+  gemeinsam kommen acht vorhandene Leser nur auf 69 von 160 Fällen: Die meisten Fehler machen sie gemeinsam.
+  **Das größere Modell Qwen4 liest dieselben Fälle dagegen fast fehlerfrei, ganz ohne Training (09.12.):** 160 und 159 von je 160, unsere kleinen
+  Modelle schaffen 22 bis 32. Es lag also am kleinen Modell, nicht an den Sätzen.
+  **Auch Texte eines fremden Modells und längere Texte liest Qwen4 fast fehlerfrei (11.12., vorregistriert, vom Koordinator nachgezählt):**
+  - Texte von OpenAIs Modell (über die Codex-Kommandozeile) mit 8 bis 22 Fakten: 159 von 159 exakt.
+  - Bei etwa 40 Fakten je Text: 78 von 80, bei von Claude geschriebenen Texten 76 von 80.
+  - Ob der Schreiber einen Unterschied macht, bleibt offen: Es gibt nur 6 abweichende Paare.
+  - Ungeschulte kleine Modelle derselben Familie:
+    - Qwen3-4B liest kurze, von Code erzeugte Texte an der Hürde (144 von 160). Bei den Texten des fremden Modells schafft es nur 133 von 159.
+    - Qwen3-1.7B kommt auf 109 von 160.
+    - Bei etwa 40 Fakten brechen beide ein, auf 32 bzw. 0 von 80.
+  - Freier Text ohne nummerierte Sätze und von Menschen geschriebener Text sind weiter ungeprüft.
+  - Was danach kommt, entscheidest du. Mein Vorschlag (Literatur in Artikel §5.46): ein eigener Aufruf je Satz für kleine Leser.
+  Ergebnis: RESULTS_qread3s2.md.
+- **Z12 (Denken in clingo): abwechslungsreichere Sätze helfen stark, machen aber einen Satz kaputt.** Die Prüfsätze schrieb ein fremdes Modell. Mit den
+  neuen Trainingssätzen scheitern im ersten Versuch nur noch 4 von 1.000 Aufgaben, ohne sie 114. Dafür liest das Modell jetzt einen Satz für „A oder B“
+  fast immer als „erst A, dann B“: In einem älteren Schutztest löst es nur noch 397 statt 566 von 600 Aufgaben. Bisher ist das ein einziger Lauf,
+  und geprüft sind nur die fünf Satzarten, für die es neue Trainingssätze gab. Ursache ist das Wort „wherever“, das in den neuen Sätzen fast nur bei
+  „erst A, dann B“ vorkam. Eine reparierte Fassung ist geplant.
+- **Z1 (Lesen) geht weiter.** Der Weg über das größere Lehrermodell ist beendet. Neu ist ein zweites kleines Modell, das nur gefragt wird, wenn das
+  Programm nicht weiterkommt. An 1.200 schon benutzten Fragen steigt die Zahl der richtigen Antworten von 889 auf 920, ohne dass eine verloren geht.
+  **An 800 neuen Fragen sind es 604 statt 589 (75,5 % statt 73,6 %): besser, aber das Ziel von 640 ist verfehlt.** Das Training des zweiten Modells
+  brachte dabei nichts, untrainiert schafft es 607. Schwach sind die Fragen, bei denen man zwei Angaben verketten muss (53 bis 57 % richtig).
+  Von den 196 falschen Antworten sind 67 Lesefehler, bei 64 liegt es an der Musterlösung oder der Schreibweise, bei 41 am Text, bei 24 an der Ableitung.
+  **Auch der letzte Verbesserungsvorschlag fällt weg (09.12.):** Das kleine Modell sollte aus eigenen, automatisch korrigierten Fehlern lernen. In der
+  Vorprüfung waren aber 17 von 100 Korrekturen selbst falsch, erlaubt waren 10.
+  **Z1 ist erreicht (11.12., vorregistriert, vom Koordinator nachgezählt).** Neu ist ein Ersatzleser. Er liest die Antwort direkt aus dem Text
+  und schreibt keine Fakten. Er springt nur ein, wo clingo keine Antwort findet oder die Prüfung einen gelesenen Fakt verworfen hat.
+  - An 800 neuen Fragen sind 670 richtig (83,75 %), mit clingo allein 639. Das Ziel war 640.
+  - Gegenprobe: Ersetzt man ebenso viele Antworten zufällig, bleibt es bei 639. Es kommt also darauf an, wo der Ersatzleser einspringt.
+  - 79 der 800 Antworten stammen vom Ersatzleser, und clingo prüft sie nicht. Diesen Aufbau hast du am 11.12. gewählt („1a“).
+  - Der Ersatzleser allein käme auf 681. Nach deiner Regel vom 09.12. zählt er allein aber nicht.
+  - Grenzen:
+    - Der Leser bekommt nur die beiden passenden Absätze, keine ablenkenden.
+    - Es ist ein einziger frischer Fragensatz.
+    - Die Regel, wann er einspringt, entstand an schon benutzten Fragen.
+  - Zwei andere Ansätze vom selben Tag sind gescheitert: gezieltes Nachlesen eines fehlenden Fakts und ein Modell, das unter clingos
+    Antworten die richtige auswählt.
+  Ergebnis: RESULT_Z1_F.md (Zweig z1-levers); Artikel zur Arbeitsteilung §2.12.
+- **Z13 (Regelantworten):** Der Schutz gegen Modellfehler ist geprüft und verändert die Antworten nicht messbar. Eingeschaltet wird erst nach deiner
+  Entscheidung. Von 374 echten Suchanfragen einer Woche ohne Stichwort passte keine eindeutig zu unseren Regeln, 6 blieben unklar. Die Erkennung wird
+  deshalb nicht erweitert. Nachzählen lässt sich das nicht, und die Anfragen kamen fast nur von KI-Sitzungen.
+- **Destillation: Der Plan ist widerlegt, bevor ein Schüler trainiert wurde.** Das Lehrermodell kennt unsere Schreibweise nicht. Ein Schüler, der ihm
+  wie geplant folgt, würde fast keinen Übungstext richtig schreiben (38 von 117.616). Außerdem waren nur 135.000 der 245.000 Texte verschieden.
+- **Z2 (Regeln finden) ist eingestellt.** Die Regelbibliothek hat der Suche nicht geholfen.
 
 ## 1. Trainiertes Wissen und RAG: technisch
 
@@ -99,7 +229,7 @@ Mehr Fakten passen kaum ins kleine Modell (LoRA 42 von 297). Der Engpass liegt w
 |---|---|---|
 | `vi_logic`: clingo über Objekte, Hashtags und Kanten; das Server-LLM schreibt das Programm; vierwertige Antworten | **in Produktion** | Produktionskopie 13.11.2026: 15 von 16 Beziehungsfragen exakt, mit Suche allein 2 von 16 (vi-mcp README, „Logic over the memory“; PAPER.md §5.6) |
 | `clingo-object` (Python-Paket), Philosophie-Pakete, `vi_machine` | in Produktion | vi-mcp README |
-| **Reader:** Seiten-*Inhalt* → clingo-Fakten mit Quelle | **nur Forschung** | Z1 (75,5 %), Z8 RAG-1c |
+| **Reader:** Seiten-*Inhalt* → clingo-Fakten mit Quelle | **nur Forschung** | Z1 (83,75 % mit Ersatzleser, 11.12.; vorher 75,5 %), Z8 RAG-1c |
 | Symbolischer Antwortweg mit Herkunftsnachweis | **nur Forschung** | I1 (97,2 %), I2 |
 | Faktenblock vor der AIKB-Antwort (Z5) | **verworfen** am 24.11.2026 | SUMMARY_Z5; kein inhaltlicher Gewinn |
 

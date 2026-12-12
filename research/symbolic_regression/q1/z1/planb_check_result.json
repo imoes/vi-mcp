@@ -1,0 +1,170 @@
+{
+ "counts": {
+  "held wrong-paragraph": {
+   "n": 38,
+   "label right": 38
+  },
+  "train stated": {
+   "n": 50,
+   "label right": 50
+  },
+  "held stated": {
+   "n": 136,
+   "label right": 130,
+   "label wrong": 6
+  },
+  "held N2": {
+   "n": 48,
+   "label right": 48
+  },
+  "train N1": {
+   "n": 25,
+   "label right": 24,
+   "label wrong": 1
+  },
+  "held N1": {
+   "n": 78,
+   "label right": 74,
+   "label wrong": 4
+  },
+  "train wrong-paragraph": {
+   "n": 10,
+   "label right": 10
+  },
+  "train N2": {
+   "n": 15,
+   "label right": 14,
+   "label wrong": 1
+  },
+  "train ALL": {
+   "n": 100,
+   "label right": 98,
+   "label wrong": 2
+  },
+  "held ALL": {
+   "n": 300,
+   "label right": 290,
+   "label wrong": 10
+  }
+ },
+ "wrong": [
+  {
+   "part": "held",
+   "kind": "stated",
+   "question": "Who is the mother of Una Ross, 25th Baroness de Ros?",
+   "label": [
+    "Baroness de Ros"
+   ],
+   "readers": [
+    "Mary Dawson"
+   ]
+  },
+  {
+   "part": "held",
+   "kind": "stated",
+   "question": "Who composed Catacombs?",
+   "label": [
+    "Yoshiki"
+   ],
+   "readers": []
+  },
+  {
+   "part": "held",
+   "kind": "stated",
+   "question": "Where was Catherine McGuinness educated?",
+   "label": [
+    "University of Dublin"
+   ],
+   "readers": []
+  },
+  {
+   "part": "held",
+   "kind": "N1",
+   "question": "Who is the spouse of Sri Suriyendra?",
+   "label": [],
+   "readers": [
+    "Phutthaloetla Naphalai",
+    "Prince Isarasundhorn"
+   ]
+  },
+  {
+   "part": "held",
+   "kind": "N1",
+   "question": "Who is the father of Richard Lowther?",
+   "label": [],
+   "readers": [
+    "Sir John Lowther, 1st Baronet"
+   ]
+  },
+  {
+   "part": "held",
+   "kind": "stated",
+   "question": "Which country is Mingus: Charlie Mingus 1968 from?",
+   "label": [
+    "America"
+   ],
+   "readers": [
+    "American"
+   ]
+  },
+  {
+   "part": "train",
+   "kind": "N1",
+   "question": "Who is the sibling of William of Montferrat, Count of Jaffa and Ascalon?",
+   "label": [],
+   "readers": [
+    "Azalaïs",
+    "Boniface",
+    "Conrad",
+    "Renier"
+   ]
+  },
+  {
+   "part": "train",
+   "kind": "N2",
+   "question": "What is the nationality of Ina Césaire?",
+   "label": [],
+   "readers": [
+    "Martinican"
+   ]
+  },
+  {
+   "part": "held",
+   "kind": "stated",
+   "question": "Where did John Shakespeare die?",
+   "label": [
+    "Stratford"
+   ],
+   "readers": []
+  },
+  {
+   "part": "held",
+   "kind": "N1",
+   "question": "Who is the father of Newton Booth?",
+   "label": [],
+   "readers": [
+    "Beebe"
+   ]
+  },
+  {
+   "part": "held",
+   "kind": "stated",
+   "question": "What is the nationality of Malcolm X?",
+   "label": [
+    "America"
+   ],
+   "readers": [
+    "American"
+   ]
+  },
+  {
+   "part": "held",
+   "kind": "N1",
+   "question": "Who is the father of Leopold II, Holy Roman Emperor?",
+   "label": [],
+   "readers": [
+    "Emperor Francis I"
+   ]
+  }
+ ]
+}

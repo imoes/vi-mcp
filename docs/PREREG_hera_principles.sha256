@@ -1,0 +1,4 @@
+# PREREG_hera_principles pins. REPO part: check from the vi-mcp-sr root with sha256sum -c (the first line). The other two are checked as written in their names: the PDF as fetched from the paper's URL, notation.py with git show in the vi-mcp repository.
+c0374eaeab4757e492e1aca335b50dc12de3034e1e00ff9116ff78a98eee6c2b  docs/PREREG_hera_principles.md
+a349a5a9dc7f46db2e0961b598f0adb386f3990ac4646f5d708f525c143d5b7c  source:lindner-bentzen-nebel-iros2017.pdf
+46aeaf7cbd5974983277941a9f29552b60fa4b276504af707bb5138c62c6111c  vi-mcp:10b25cdd:clingo_object/notation.py

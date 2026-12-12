@@ -1,0 +1,31 @@
+# Freeze self-test, PREREG_Z1_levers (date -u 2026-12-07T10:34:43Z); z1_levers.py 54169975c07295dc092f89e25b9339e1eb7266cc77ff24e51cfe01169f273fa6
+## selftest (every switch off, fresh5, 5 arms)
+{
+ "PREF": {
+  "n": 400,
+  "differ": 0,
+  "first": []
+ },
+ "8-P0 TFIRST": {
+  "n": 213,
+  "differ": 0,
+  "first": []
+ },
+ "8-P1 TFIRSTF": {
+  "n": 213,
+  "differ": 0,
+  "first": []
+ },
+ "L-P0 TFIRST": {
+  "n": 213,
+  "differ": 0,
+  "first": []
+ },
+ "L-P1 TFIRSTF": {
+  "n": 213,
+  "differ": 0,
+  "first": []
+ }
+}
+## run (development table of RESULT_Z1_levers_dev.md)
+levers_dev2 reproduced: d576c1327c30abc4a966698338af7db9e011a171d3cbf54625a65dc5505bdb07 (expected d576c1327c30abc4a966698338af7db9e011a171d3cbf54625a65dc5505bdb07)

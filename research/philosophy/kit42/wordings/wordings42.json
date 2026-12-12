@@ -1,0 +1,117 @@
+{
+  "author": [
+    "{I} made the statement {S}.",
+    "Statement {S} was made by {I}.",
+    "{I} asserted {S}.",
+    "{S} was put forward by {I}.",
+    "{I} voiced the claim {S}.",
+    "The claim {S} was issued by {I}.",
+    "{I} propounded {S}.",
+    "{I} is the one who stated {S}.",
+    "{I} formulated the statement {S}."
+  ],
+  "line_for": [
+    "{I} supports {S} with evidence from {O}.",
+    "{I} backs {S} with evidence drawn from {O}.",
+    "Drawing on {O}, {I} speaks in favor of {S}.",
+    "{I} corroborates {S} on the strength of {O}.",
+    "{I} bolsters {S} with evidence from {O}.",
+    "{I} presents evidence from {O} in favor of {S}.",
+    "{I} lends weight to {S} using evidence from {O}.",
+    "{I} buttresses {S} with evidence out of {O}.",
+    "{I} attests to {S} on the basis of {O}.",
+    "Based on {O}, {I} argues for {S}."
+  ],
+  "line_against": [
+    "{I} contradicts {S} with evidence from {O}.",
+    "{I} challenges {S} with evidence drawn from {O}.",
+    "Drawing on {O}, {I} speaks against {S}.",
+    "{I} undermines {S} on the strength of {O}.",
+    "{I} rebuts {S} with evidence out of {O}.",
+    "{I} presents evidence from {O} against {S}.",
+    "{I} gainsays {S} on the basis of {O}.",
+    "Based on {O}, {I} argues against {S}.",
+    "{I} undercuts {S} using evidence from {O}.",
+    "{I} impugns {S} with evidence from {O}."
+  ],
+  "closed": [
+    "The evidence about {S} is complete.",
+    "No further evidence about {S} will arrive.",
+    "Everything that bears on {S} is already in, and nothing more will come.",
+    "The record of evidence on {S} is final.",
+    "All evidence concerning {S} has been gathered, with none still to come.",
+    "No more evidence about {S} is to be expected.",
+    "The body of evidence on {S} is finished, with nothing left to come.",
+    "Evidence gathering on {S} has ended for good.",
+    "The evidence on {S} is sealed, and nothing will be added."
+  ],
+  "peer_offers": [
+    "A reachable member of the collective announces knowledge about {S}.",
+    "A collective member within reach reports knowing something about {S}.",
+    "Someone reachable in the collective says they know something about {S}.",
+    "A reachable fellow member of the collective offers what they know about {S}.",
+    "A member of the collective who can be reached has something to share about {S}.",
+    "A reachable member of the collective volunteers knowledge about {S}.",
+    "A contactable member of the collective declares that they know something about {S}.",
+    "A reachable member of the collective advertises knowledge of {S}.",
+    "A reachable member of the collective lets others know that they hold knowledge of {S}."
+  ],
+  "foreign": [
+    "{S} came from another member or another network.",
+    "{S} arrived from another member or another network.",
+    "{S} was received from a different member or a different network.",
+    "{S} originated with another member or another network.",
+    "{S} was brought in from another member or another network.",
+    "{S} was imported from another member or another network.",
+    "Another member or another network supplied {S}.",
+    "{S} was handed over by another member or another network.",
+    "{S} stems from another member or another network."
+  ],
+  "unreviewed": [
+    "{S} has not passed review yet.",
+    "{S} has not yet been reviewed.",
+    "Nobody has vetted {S} yet.",
+    "{S} is still awaiting review.",
+    "{S} still has to pass review.",
+    "{S} has not cleared review so far.",
+    "Review of {S} is still pending.",
+    "{S} remains unvetted.",
+    "{S} has yet to be signed off in review.",
+    "{S} has not gone through review yet."
+  ],
+  "source_for": [
+    "The {K} reference {R} supports {S}.",
+    "The {K} document {R} backs {S}.",
+    "{R}, a {K} reference, affirms {S}.",
+    "{S} is corroborated by the {K} document {R}.",
+    "The external {K} reference {R} endorses {S}.",
+    "{R}, found via {K}, bears out {S}.",
+    "The {K} material {R} agrees with {S}.",
+    "{S} draws support from the {K} reference {R}.",
+    "The {K} text {R} vouches for {S}.",
+    "{R}, which is a {K} reference, argues for {S}."
+  ],
+  "source_against": [
+    "The {K} reference {R} contradicts {S}.",
+    "The {K} document {R} speaks against {S}.",
+    "{R}, a {K} reference, challenges {S}.",
+    "{S} is disputed by the {K} document {R}.",
+    "The external {K} reference {R} rejects {S}.",
+    "{R}, found via {K}, tells against {S}.",
+    "The {K} material {R} disagrees with {S}.",
+    "{S} is undercut by the {K} reference {R}.",
+    "The {K} text {R} militates against {S}.",
+    "{R}, which is a {K} reference, argues against {S}."
+  ],
+  "verified": [
+    "A check found the passage stating {S} in {R}.",
+    "A check confirmed that {R} contains the passage stating {S}.",
+    "{R} was checked and holds the passage that states {S}.",
+    "The passage asserting {S} was located in {R} by a check.",
+    "Checking {R} uncovered the passage that expresses {S}.",
+    "A check against {R} pinpointed the passage that states {S}.",
+    "{S} was matched to a passage in {R} after a check.",
+    "A lookup in {R} found the passage that states {S}.",
+    "The text of {R} was searched, and the passage that states {S} turned up."
+  ]
+}

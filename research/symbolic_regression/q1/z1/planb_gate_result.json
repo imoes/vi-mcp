@@ -1,0 +1,72 @@
+{
+ "tau": {
+  "outcome": "TAU",
+  "tau": 11.826129913330078,
+  "answers_at_tau": 114,
+  "right_at_tau": 112,
+  "rows": 300,
+  "answers": 140,
+  "right": 134
+ },
+ "safety": {
+  "known_replaced_wrongly": 1,
+  "invented": 7,
+  "of_unstated": 42,
+  "wrong_paragraph_answered": 3,
+  "found_of_52": 36,
+  "found_where_list_silent_of_27": 22
+ },
+ "safety_bars_hold": false,
+ "n": 1200,
+ "lines": {
+  "L": {
+   "right": 889,
+   "wrong": 171,
+   "gained": 0,
+   "lost": 0
+  },
+  "S": {
+   "right": 914,
+   "wrong": 180,
+   "gained": 25,
+   "lost": 0
+  },
+  "S1": {
+   "right": 920,
+   "wrong": 177,
+   "gained": 31,
+   "lost": 0
+  },
+  "A1": {
+   "right": 929,
+   "wrong": 174,
+   "gained": 48,
+   "lost": 8
+  },
+  "S+b": {
+   "right": 944,
+   "wrong": 196,
+   "gained": 55,
+   "lost": 0
+  },
+  "S1+b": {
+   "right": 950,
+   "wrong": 192,
+   "gained": 61,
+   "lost": 0
+  },
+  "A1+b": {
+   "right": 958,
+   "wrong": 186,
+   "gained": 75,
+   "lost": 6
+  },
+  "L+b": {
+   "right": 927,
+   "wrong": 188,
+   "gained": 38,
+   "lost": 0
+  }
+ },
+ "N": "S1"
+}

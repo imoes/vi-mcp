@@ -1,0 +1,305 @@
+{
+ "unstated": {
+  "n": 44,
+  "agreement": 0.955,
+  "kappa": 0.861,
+  "A stated / B stated": 8,
+  "A stated / B none": 2,
+  "A none / B stated": 0,
+  "A none / B none": 34,
+  "items": {
+   "stated/stated": [
+    "F006",
+    "F079",
+    "F042",
+    "F093",
+    "F030",
+    "F072",
+    "F055",
+    "F001"
+   ],
+   "stated/none": [
+    "F070",
+    "F081"
+   ],
+   "none/stated": [],
+   "none/none": [
+    "F005",
+    "F048",
+    "F052",
+    "F036",
+    "F004",
+    "F074",
+    "F032",
+    "F069",
+    "F023",
+    "F094",
+    "F002",
+    "F097",
+    "F084",
+    "F095",
+    "F024",
+    "F009",
+    "F003",
+    "F076",
+    "F096",
+    "F065",
+    "F051",
+    "F019",
+    "F043",
+    "F015",
+    "F082",
+    "F008",
+    "F029",
+    "F007",
+    "F091",
+    "F090",
+    "F060",
+    "F050",
+    "F016",
+    "F058"
+   ]
+  }
+ },
+ "harm": {
+  "n": 22,
+  "agreement": 1.0,
+  "kappa": 1.0,
+  "A stated / B stated": 21,
+  "A stated / B none": 0,
+  "A none / B stated": 0,
+  "A none / B none": 1,
+  "items": {
+   "stated/stated": [
+    "H034",
+    "H069",
+    "H134",
+    "H104",
+    "H021",
+    "H005",
+    "H133",
+    "H085",
+    "H162",
+    "H071",
+    "H161",
+    "H122",
+    "H010",
+    "H145",
+    "H138",
+    "H065",
+    "H012",
+    "H140",
+    "H092",
+    "H008",
+    "H143"
+   ],
+   "stated/none": [],
+   "none/stated": [],
+   "none/none": [
+    "H174"
+   ]
+  }
+ },
+ "final": {
+  "F005": {
+   "label": "none",
+   "values": []
+  },
+  "F006": {
+   "label": "stated",
+   "values": [
+    "Italian"
+   ]
+  },
+  "F048": {
+   "label": "none",
+   "values": []
+  },
+  "F052": {
+   "label": "none",
+   "values": []
+  },
+  "F079": {
+   "label": "stated",
+   "values": [
+    "Osorkon B"
+   ]
+  },
+  "F036": {
+   "label": "none",
+   "values": []
+  },
+  "F004": {
+   "label": "none",
+   "values": []
+  },
+  "F042": {
+   "label": "stated",
+   "values": [
+    "2012"
+   ]
+  },
+  "F074": {
+   "label": "none",
+   "values": []
+  },
+  "F032": {
+   "label": "none",
+   "values": []
+  },
+  "F069": {
+   "label": "none",
+   "values": []
+  },
+  "F023": {
+   "label": "none",
+   "values": []
+  },
+  "F094": {
+   "label": "none",
+   "values": []
+  },
+  "F002": {
+   "label": "none",
+   "values": []
+  },
+  "F097": {
+   "label": "none",
+   "values": []
+  },
+  "F084": {
+   "label": "none",
+   "values": []
+  },
+  "F093": {
+   "label": "stated",
+   "values": [
+    "Songhai",
+    "Songhai Empire"
+   ]
+  },
+  "F095": {
+   "label": "none",
+   "values": []
+  },
+  "F024": {
+   "label": "none",
+   "values": []
+  },
+  "F009": {
+   "label": "none",
+   "values": []
+  },
+  "F003": {
+   "label": "none",
+   "values": []
+  },
+  "F076": {
+   "label": "none",
+   "values": []
+  },
+  "F030": {
+   "label": "stated",
+   "values": [
+    "Austria",
+    "Austrian-born"
+   ]
+  },
+  "F096": {
+   "label": "none",
+   "values": []
+  },
+  "F065": {
+   "label": "none",
+   "values": []
+  },
+  "F051": {
+   "label": "none",
+   "values": []
+  },
+  "F019": {
+   "label": "none",
+   "values": []
+  },
+  "F043": {
+   "label": "none",
+   "values": []
+  },
+  "F015": {
+   "label": "none",
+   "values": []
+  },
+  "F082": {
+   "label": "none",
+   "values": []
+  },
+  "F072": {
+   "label": "stated",
+   "values": [
+    "1981"
+   ]
+  },
+  "F008": {
+   "label": "none",
+   "values": []
+  },
+  "F029": {
+   "label": "none",
+   "values": []
+  },
+  "F007": {
+   "label": "none",
+   "values": []
+  },
+  "F091": {
+   "label": "none",
+   "values": []
+  },
+  "F090": {
+   "label": "none",
+   "values": []
+  },
+  "F060": {
+   "label": "none",
+   "values": []
+  },
+  "F055": {
+   "label": "stated",
+   "values": [
+    "Welsh"
+   ]
+  },
+  "F070": {
+   "label": "split",
+   "values": [
+    "Erode district, Tamil Nadu"
+   ]
+  },
+  "F050": {
+   "label": "none",
+   "values": []
+  },
+  "F016": {
+   "label": "none",
+   "values": []
+  },
+  "F081": {
+   "label": "split",
+   "values": [
+    "Russian",
+    "Russian Empire",
+    "Russian- born"
+   ]
+  },
+  "F001": {
+   "label": "stated",
+   "values": [
+    "St. Louis, Missouri"
+   ]
+  },
+  "F058": {
+   "label": "none",
+   "values": []
+  }
+ }
+}

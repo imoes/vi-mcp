@@ -1,0 +1,19 @@
+# paths relative to the data root (Dev/data); the last line names the model revision
+664013d34f169ed5223aedde0c8f013ac6be9568426966319240f722867c5b2d  2wiki/zip/data_ids.zip
+21b0a6ffef454f887b5a7a6115db443d3476e99fefeb05d4c5fb73be01582554  z1/step1/rt/ids/dev.json
+f08ffcb6c2cefca9bdbe86b4248d6ad7a7743762d3f7264c14ff0bae85726fb6  z1/step1/rt/ids/id_aliases.json
+48b9bdc69654dc580fda5f935a48b88cb89f11887587310af60d406c8d0111a6  z1/step1/rt/q1data/dev.json
+54719cf29a86a12b5d248d177a308bf5fea4cb71e91391685d68d52f86b2bbe3  z1/qread/items_gate.json
+06fbda91f500ae4c0b19dcdfd674d985e2c85302ad0e453b411904d680c7913b  z1/wdlabel/answers.json
+691d48a2800b926a19e3051def466fc2cca4f59a15e42ce4a0cf7f1b380b5e33  z1/span/model_src/pytorch_model.bin
+c679fbf93643d19aab7ee10c0b99e460bdbc02fedf34b92b05af343b4af586fd  z1/span/model_src/spm.model
+649f6a1ec33c6bdd9a6486d5c66019d461139e54957073eafe9bbc2d34c75b0b  z1/span/model_src/config.json
+f064019b7af93777c77b14920cdb1639b7e2fc1f00b44b182323f9cdd5847844  z1/span/model_src/tokenizer.json
+649f6a1ec33c6bdd9a6486d5c66019d461139e54957073eafe9bbc2d34c75b0b  z1/span/model/config.json
+cc98fb474fb1922425414065f7ebed74f341c6b4e051e75d1c8c1364b4f4b98e  z1/span/model/model.safetensors
+5762401c4d64d6153d20f00cbba32ef477e007de74b94d3ed76634c76b685071  z1/span/rows/train_rows.jsonl
+c6637737d678861a83f5ad9f1b3f53919b674863f0811fbfa1480a36a296327c  z1/span/rows/train_counts.json
+586d45a0dc7d8b23a0f78a07d12de3028264f591263943c1d1d9c3b1afc25140  z1/span/rows/gate_rows.jsonl
+b0d6967f449b8059b8fdcfac098f5a1346d2b24b9fbee5815562dc6c73ac29d1  z1/span/rows/gate_cands.json
+d728d8b9c220cfd9667051b5ecf435061b453dd2eaa17817c979c4d3262abe9d  z1/span/rows/gate_counts.json
+# microsoft/deberta-v3-base revision 8ccc9b6f36199bec6961081d44eb72fb3f7353f3 (pytorch_model.bin, spm.model, config.json fetched at that revision)

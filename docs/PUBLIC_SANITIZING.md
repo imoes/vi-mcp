@@ -50,3 +50,15 @@ above: their public bytes are identical to the 25.11 version, so they do not app
 | `research/symbolic_regression/q1/results_levers_fresh.json` | 52582e4585e66f49f7a69acbec6db7c72cce9aaf8807180bb084516e10fa1f0b | b8cbf7d81d539b1833aabc48cb01597d62d6335e4a76022667e8086cce952e48 | no (identical to 25.11) |
 | `research/symbolic_regression/q1/stated_recall_dev400.json` | 42c37f719ec5d5347e67c57c1bf229edd415f376eb05258e90d207eb0c5384c6 | 54607f9a3b9a871f71ec6b8b96de1b6c86180b16a49e6eb00ccde3f66bd7b480 | no (identical to 25.11) |
 | `research/z6/z6_hop.py` | 3526d8b2189535e8f624f4db6b76c2b218b4634a3ea0c2cc76c4511ba39f99f2 | f125094a125164ddbe1764838ebcd6a5f479aff3f2cd68b370d895413185c7c3 | no (identical to 25.11) |
+
+## Update of 12.12.2026 (research 05.12.–12.12.2026)
+
+Two local branches go into this update as one commit: the research branch (qread2, qread3 stages 1 and 2, kit41, kit42, hera stage 1,
+the division-of-labour paper with Z1's levers, goals and overview) and the Z1 lever branch (research/symbolic_regression/q1/z1 and its
+entries in docs/SYMBOLIC_REGRESSION.md). The original bytes and full histories are kept locally, not pushed. The leak scan of all added
+lines found internal names only in the two files below; every other file is byte-identical to its local original.
+
+| file | sha256 original (local) | sha256 public | in this update's diff |
+|---|---|---|---|
+| `docs/GOALS.md` | 3814ba91d90987123516482ed7cfdb4a98f6b554017b578e42670a678beeb3c1 | c8c606111f48021316d88dff349aa257739256856d96ccafb27faecaed635f58 | yes |
+| `docs/UEBERBLICK.de.md` | 76d4dbd80b7f1bad100f005ec4c830995bd3d2fd0cc36c628f50786709dee89b | 48138a2fc1f5ef8586ce233793370d750755b22d72a4b11a25375a6fed636c31 | yes |

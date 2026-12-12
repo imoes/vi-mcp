@@ -1,0 +1,30 @@
+{
+ "file": "dev_fresh8_800.json",
+ "stat_before_any_read": {
+  "size": 3564740,
+  "mtime": "2026-12-09T00:33:02.150677Z",
+  "atime": "2026-12-10T10:32:31.184929Z",
+  "ctime": "2026-12-09T00:33:02.218677Z",
+  "mode": "0o600",
+  "uid": 44311,
+  "atime_epoch": 1796898751.1849287
+ },
+ "last_known_read": "2026-12-10T23:59:59Z",
+ "stamp": "2026-12-11T20:10:27Z",
+ "atime_ok": true,
+ "sha256": "d471df7f0fc8c4ad224dcec0ce4ca9ba95d2b7d96a9aa883926b073ef05ad31c",
+ "sha_ok": true,
+ "counts": {
+  "chain_items": 400,
+  "truncated_rows": 102,
+  "paragraphs_per_item": [
+   2
+  ]
+ },
+ "outputs": {
+  "dev_fresh8_800.json": "d471df7f0fc8c4ad224dcec0ce4ca9ba95d2b7d96a9aa883926b073ef05ad31c",
+  "items_fresh8.json": "5b83add7ddca9d72844dc7d582da056a1d87956878c20238da7c312ad7903440",
+  "rows_fresh8.jsonl": "74928714e4af6c8bd19ecda1ee45e5cde808a164148969313f06b71cb456f788",
+  "ctx_fresh8.json": "019d3741e4b045be3ae506c61915ccc6c7283fda332f463edb0d3c15c67b440d"
+ }
+}
