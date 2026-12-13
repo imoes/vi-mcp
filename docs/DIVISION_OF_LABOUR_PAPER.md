@@ -15,7 +15,7 @@ the other sections carry their own earlier state, marked where it is older. Adde
 (§2.10, state 02.12.2026), the Z2-HY and Z2-TR results with the research and development after them (§2.10, state
 04.12.2026), CT S2's Qwen part, seeds 0–2 (§2.11.3, recounted 01.12.2026; an exploratory failure anatomy added and recounted
 04.12.2026), the levers toward goal Z12 (§2.11.4, state 09.12.2026), logic core step 2 (§2.13, recounted 01.12.2026), L1S3 (§2.10) and logic core
-step 3 (§2.14; both state 01.12.2026), and the end of goal Z2 (§2.15, state 08.12.2026). §2.11.1 carries a corrected table number (04.12.2026).*
+step 3 (§2.14; both state 01.12.2026), the end of goal Z2 (§2.15, state 08.12.2026), which the user corrected on 10.12.2026, and the sound prunes for binder-G2 with their window test (§2.16, state 12.12.2026). §2.11.1 carries a corrected table number (04.12.2026).*
 
 *Research questions (the sections answer them; the chronology of the work is kept in the research diaries):*
 - *RQ1 — Translation: can a small model learn to translate text into facts and goals for a solver, and where does it fail?
@@ -98,6 +98,9 @@ and budgets, the evidence points this way:
      - On a fresh set, two changes meant to stop the harm both fail: 23 without a library, 14 and 20 with the changed ones.
      - One added clause shape does little harm, but solves 9 of the 40 runs it was made for, and 20 were required.
    - **Goal Z2 was not met, and work on it was stopped on 08.12.2026 by the user.**
+     - *Added 12.12.2026:* on 10.12.2026 the user corrected this end: Z2 is not closed. Sound prunes for binder-G2 (W2N) pass stage 1
+       and a window test, which finds that the prunes help through the budget, not through the window. Both are development on spent
+       sets; the confirmatory stage on a new blind set is not opened (§2.16).
    - **Externally unverified (aggregates only; U).**
      - A fine-tuned 0.6B model writes exact rules for 17 / 300 synthetic tasks, and expert iteration does not raise that (17 → 15).
      - The original training-free binder solves 450 / 450 fresh tasks of the trained shapes (5.7 vs 83.7 solver calls), 150 / 150 of two
@@ -219,6 +222,7 @@ and budgets, the evidence points this way:
 | L-DEV: a learned rule library in binder-G2, on g8h | §2.15, §0 item 2 | — (not yet in the artifact) | **recounted by the coordinating session** with its own script: solved runs, Z2 counts, missing files, the harm count and the gains (score_ldev.json 6ebacc8d…; result 6c08a947). Not recounted: falsifier F5 and the Wilcoxon test, neither of which decides |
 | W: two library changes on the fresh set blind_z2 | §2.15, §0 item 2 | — (not yet in the artifact) | **recounted by the coordinating session**: the frozen scorer rerun byte-identically, and Z2 counts, harm and solved runs with its own code (score_w.json 5825d6e1…; result 26b653d3) |
 | CORE3: one added core shape, on two spent sets | §2.15, §0 item 2 | — (not yet in the artifact) | **development, recounted by the coordinating session**: the scorer rerun byte-identically, and Z2 counts, harm, solved runs and gained runs with its own script (score_core3.json 7e353047…; result 2558f54a) |
+| W2N: sound prunes for binder-G2, stage 1 and the window test, on three spent sets | §2.16, §0 item 2 | — (not yet in the artifact) | **development, counted first by the coordinating session** with its own run of the frozen scorer (results 35d9e967 and 21f1053e). The first window run gave no reading because of a solver defect; it is superseded by the valid rerun, not erased |
 | H13s g3 | §2.5, §0 item 4 | h13_g3/ | A, **exploratory**: the analysis recomputed; a seeded 4 of 40 runs re-scored |
 | W lab (meaning from use) | §2.7 | — | **U**; not used for any conclusion |
 | RAG-0, RAG-1, RAG-1c, reader-guided hop | §2.6, §0 item 4 | symrag/ | A: retrieval recomputed; RAG-1c per-question files and RAG-1's test file reproduce. RAG-1's per-arm files are **regenerated** from the pool reads (the November files were not found); the dense embeddings are not stored |
@@ -295,7 +299,9 @@ level A only (§0.1); U results are named as such and carry no answer.
   under one reading of the censoring rule and not under the other. The goal Z2 is missed under both. Z2-HY on g8h (§2.10,
   recounted within the project) misses it too: TH 26 of 40, TR 27 of 40, and 29 for the best arm per task.
   A learned rule library lowers the count on g8h (18 to 15 of 40) and, in three variants, on a fresh set (23 to 16, 14 and 20); one
-  added clause shape misses its own bar (§2.15, recounted within the project). Goal Z2 ended unmet on 08.12.2026.
+  added clause shape misses its own bar (§2.15, recounted within the project). Goal Z2 ended unmet on 08.12.2026. *Added 12.12.2026:*
+  the user corrected that end on 10.12.2026; sound prunes (W2N) pass their development gates on spent sets, and the blind confirmatory
+  stage is not opened (§2.16).
 - *Answer.* On the verified evidence the binder is not shown to beat gp2.
   Whether a learned proposer finds rules more reliably than the binder is **not answered by the A evidence**. The project's own later
   tests of one 4.8 M from-scratch model do not favour it: used as a search prior it was neutral or harmful in three registered tests
@@ -1188,7 +1194,7 @@ loop, then search inside the thinking, with its named risks) is a proposal, not 
       against 8 from fresh samples at the same 8 calls. The run stopped at its time limit after seeds 0–5, so there are no task medians.
 - **Answer for Z2:** missed in both registered teacher tests (TH 26, TR 27; 35 needed). No reordering of these components reaches 35
   (oracle 29). On 06.12.2026 the user replaced the target of 35 with "a rule library must not hurt the search". That was not met
-  either, and Z2 was stopped on 08.12.2026 (§2.15).
+  either, and Z2 was stopped on 08.12.2026 (§2.15). *Added 12.12.2026:* the user corrected this end on 10.12.2026 (§2.16).
 - **BabyLM suitability of these teachers (B, read 04.12.2026 by strand 72; it agrees with the reading in §2.12).**
   - BabyLM 2026 takes external models only from a list on its website (CFP arXiv 2602.20092 §4.1). The website FAQ approves Llama
     3.1 8B, 3.2 3B and 3.2 1B Instruct, any language model below 1B parameters, and the Qwen 2.5, 3 and 3.5 families up to 9B
@@ -2292,6 +2298,86 @@ the sources we read uses a random library of equal size as a control. How much o
 **What this does not show.** Not that libraries hurt rule search in general: it is one engine, one way of building the library and two sets of
 synthetic tasks.
 
+### 2.16 Where not to search: sound prunes for binder-G2, and whether their gain is a window effect (W2N; added 12.12.2026)
+
+*Status: registered before every counted run (PREREG_Z2_W2N, frozen 55c0ef84; PREREG_Z2_W2N_WINDOW, frozen 87d58527; its amendment for a
+solver defect, frozen e20fed81). Stage 1 and the window test are development: all three sets were already spent. The confirmatory test
+is stage 2 on a new blind set, which is not opened. The coordinating session counted each result first, with its own run of the frozen
+scorer. The run outputs are not in the examiner artifact, so §3 does not use them.*
+
+**Why Z2 continues.** On 10.12.2026 the user corrected the end of Z2 in §2.15: Z2 is not closed. The target of 35 of 40 stays, and two measured
+sub-goals were added: coverage and efficiency.
+
+**The question.** binder-G2 evaluates many candidates that can never be accepted. Three published, sound prunes skip such candidates
+without evaluating them:
+- p1 bans specialisations of a too-specific clause (learning from failures: Popper, Cropper & Morel 2021);
+- p2 bans generalisations of a too-general clause, with polar constraints for negation (NOPI, Cerna & Cropper 2024);
+- p3 bans bodies that are unsatisfiable by the background knowledge (Disco, Cropper & Hocquette 2023).
+
+Does the freed budget let binder-G2 solve more tasks, or the same tasks with fewer evaluations? **P** is binder-G2 with the prunes and
+**B** is binder-G2 without them. Measures and sets are those of §2.15: 40 tasks per set, the median over seeds, and CENSOR 15,100.
+- **Coverage** is the number of tasks whose median run solves.
+- **Harm** is the number of tasks P solves more slowly than B, or loses.
+- **The gate:** a gain on at least 2 of 3 sets, where a gain is coverage +1 or a median ratio P/B ≤ 0.8, and harm ≤ 3 on every set.
+
+**Stage 1 passes, by the smallest margin** (docs/RESULT_Z2_W2N_STAGE1.md, 35d9e967; gate table 26fd12d6; seeds 0–9).
+
+| set | coverage, B → P | gained task | harm | median ratio P/B |
+|---|---|---|---|---|
+| g8e | 30 → 31 | webshop_coupon_scope | 1 | 1.000 |
+| g8h | 33 → 34 | matchmaking_pairs | 2 | 0.938 |
+| blind_z2 | 34 → 35 | bonsai_queued | 0 | 0.901 |
+
+- **Soundness:** in stage 0, the prunes produced 0 violations on 119 of 120 shadow runs; 1 run was censored at the wall in both arms.
+  A shadow run evaluates every candidate and so walks B's path. On P's own path, soundness is shown for 29 of the 30 runs on the three
+  gain tasks.
+- **A confound found after the gate.** binder-G2's look-ahead window is counted in evaluations, and a skipped candidate costs no
+  window. So P looks further down the same ranking than B, and it can accept a different clause. In 11 of the 12 runs where P's path
+  differed from its full-path shadow, counting the window as P does reproduced P's path. The gain may therefore be a window effect, not
+  freed budget.
+
+**The window test** (PREREG_Z2_W2N_WINDOW; docs/RESULT_Z2_W2N_WINDOW.md, 21f1053e; seeds 0–4; 1,800 runs). It adds three arms:
+- **B-seen** and **P-seen** count the window per ranked candidate seen, whether evaluated or skipped. That makes the window neutral, and
+  the prunes then act only through the budget.
+- **B-wide** is B with the window doubled to 200.
+
+| contrast | what it isolates | g8e | g8h | blind_z2 | gate |
+|---|---|---|---|---|---|
+| **C1 (primary)** B-seen → P-seen | the prunes, budget only | 30 → 31, harm 0, ratio 0.970 | 33 → 34, harm 0, ratio 0.871 | 34 → 34, harm 0, ratio 0.852 | **passes** |
+| C2 B → B-wide | a wider window alone | 30 → 30, harm 6 | 33 → 33, harm 10 | 34 → 35, harm 10 | fails |
+| C3 B → P (check) | stage 1 on seeds 0–4 | 30 → 31, harm 1 | 33 → 34, harm 0 | 34 → 35, harm 1 | passes |
+
+- **Reading A, as registered:** the prunes help through the budget, and the window is not needed for the gain.
+  - C1 gains webshop_coupon_scope and matchmaking_pairs.
+  - P-seen is faster than B-seen on 17 of 30, 27 of 33 and 29 of 34 co-covered tasks, and slower on none.
+  - The median wall time per run is unchanged (1.75/1.75, 1.9/1.9 and 2.0/2.1 s).
+- **C2 costs evaluations without gaining tasks.** B-wide loses no task. It solves 26 tasks more slowly, and it gains only
+  bonsai_queued. *H:* stage 1's gain on bonsai_queued came from the wider effective window. C1 does not gain that task. The gate does not
+  test this per task.
+- **Path identity was checked (M1).** A prune skips only candidates that cannot become a round's best clause. So when a B-seen run
+  ends within its budget without a budget stop, P-seen must find the same program, with the same accepted clauses and counterexamples,
+  in at most as many evaluations. This held on all 518 pairs where it applies.
+
+**A solver defect, found by that check and fixed before the valid run.**
+- **The first main run** (11.12.2026) gave no reading: M1 had 3 exceptions.
+- **The cause** was in clasp, not in the binder. Clasp's timed wait returns once, also when it is woken early, and our solver wrapper read
+  that early `False` as a 10 s timeout (docs/Z2_W2N_WINDOW_M1_DIAGNOSTIC.md, 2fb6c416).
+- **The fix**, in a research copy of the wrapper, waits again until the deadline. A frozen amendment registered it with its own test:
+  - 30,000 forced early returns were all absorbed;
+  - unforced, 0 false timeouts in 3 M calls, against 2 in 3 M without the fix.
+- **The rerun went entirely through the fix.** Of 3.36 M solver calls, 3 returned early and were absorbed, and no call timed out.
+- **The first run's "no reading" is superseded by the valid rerun, not erased.**
+
+**What this does not show.**
+- **The stored arms were not rerun.** Stored B and P went through the unfixed wrapper, so C2–C5 compare with them.
+  - An exposure audit found 0 timeout flags in the stored B runs of g8h and blind_z2; for g8e B and for all P runs, hits cannot be
+    measured from the logs (docs/Z2_SOLVER_TIMEOUT_AUDIT.md, cfef0de9).
+  - Stored B and the fixed B-seen agree on every task median of every set.
+- **B-wide is one dose**, so a fail of C2 does not show that the window is irrelevant for long runs.
+- **Five seeds** are fewer than stage 1's ten.
+- **The sets are spent.** Nothing here is about the blind stage 2 set.
+- **The prunes do not reach class 4** (§2.15): on blind_z2's four class 4 tasks, P solves 0 of 40 pairs in stage 1.
+
 ## 3 Interpretation (H)
 On the verified evidence (§0.1, rows A), the models tested here did not learn derivation reliably at the tested goals and budgets: the tiny GPT of Z3-1 does not apply
 unseen rules from its prompt (§2.4), the trained 0.6B model writes the depth-7 derivation far less reliably than the clingo program
@@ -2375,11 +2461,17 @@ Step 3, L1S3 and the later Z2 tests have further limits:
 - L1S2 is table-verified only.
 - Z3-1 has raw generations for 24 of its 40 runs.
 - Z3-F, Z3-F A, Z3-F B, Z3F-Z13, the Z2-HY CPU counts, the Z2-HY and Z2-TR results, L-DEV, W and CORE3 (§2.15), the Z12
-  levers (§2.11.4), Z1's second reader and the Z1 levers of 11.12.2026 (§2.12) are not yet in the examiner artifact.
+  levers (§2.11.4), Z1's second reader, the Z1 levers of 11.12.2026 (§2.12) and W2N's stage 1 and window test (§2.16) are not yet in
+  the examiner artifact.
   - They are recounted within the project from stored per-item files.
   - The raw hashes are committed: scores_z3f/RAW_RESULTS.sha256 and RAW_RESULTS_FS.sha256 and z3f_z13/test_runs.sha256 on
     sr-binder, and z2_cpu/RAW_RESULTS.sha256 on symbolic-regression. For Z12, Z1's second reader and the Z1 levers of 11.12.2026 they are in the RESULT files named in §2.11.4 and §2.12; for L-DEV, W
     and CORE3 the score files' hashes are in §0.1.
+  - W2N, window test (result 21f1053e): the rerun's SHA256SUMS has sha256 0a62a369c0ae83b2290d637f332b2992587a0ff028379fad615b126ea02f1a32
+    (7,132 entries, `sha256sum -c` clean). window.json has sha256 9feea921a0fd8c503b507ec3b9a2d2ae11e21b54de5392c70b3297ea0f785370; the
+    coordinating session's own run of the frozen report gave a file identical except for its run stamp "written". W2N, stage 1
+    (result 35d9e967): the result records only the sha256 of the coordinating session's byte-identical scorer output (468088d2…);
+    stage 1 raw hashes: not recorded.
   - Z3F-Z13's per-item test outputs contain internal names and are kept off the repository under the data owner's conditions; only
     their hashes and the aggregate score are committed.
 - The §2.1 gold ceiling of 21.11.2026 (94.0 %) is a historical aggregate, not reproduced; the regenerated ceiling (93.75 %) is
@@ -2537,7 +2629,7 @@ pre-registration:
    sampling, while goal Z12 names greedy decoding).
 3. The same recipe on a larger model (Qwen3-1.7B).
 
-*State 10.12.2026:* EI stage A on the from-scratch model is INVALID by its audit rule, and as counted expert iteration loses to SFT on gold (§2.11.5). Z1's bridge check was falsified and its rival-paragraph training was inconclusive (§2.12). *Added 11.12.2026:* Z1's PDR lever and span chooser were falsified, and Z1-F, clingo with a span-reader fallback, reached goal Z1 on fresh8 (670 of 800 against 639; §2.12). Lever 1 met goal Z12 and lever 2 did not hold; lever 1b, a follow-up to lever 1, passed its first stage with a broken guard, and its registered repair failed another guard, which ends lever 1b (§2.11.4); lever 3 has not started. A pilot of reinforcement learning with clingo as
+*State 10.12.2026:* EI stage A on the from-scratch model is INVALID by its audit rule, and as counted expert iteration loses to SFT on gold (§2.11.5). Z1's bridge check was falsified and its rival-paragraph training was inconclusive (§2.12). *Added 11.12.2026:* Z1's PDR lever and span chooser were falsified, and Z1-F, clingo with a span-reader fallback, reached goal Z1 on fresh8 (670 of 800 against 639; §2.12). *Added 12.12.2026:* Z2 continues after the user's correction of 10.12.2026; sound prunes for binder-G2 pass stage 1 and the window test, which reads their gain as budget, not window, on spent sets (§2.16). Lever 1 met goal Z12 and lever 2 did not hold; lever 1b, a follow-up to lever 1, passed its first stage with a broken guard, and its registered repair failed another guard, which ends lever 1b (§2.11.4); lever 3 has not started. A pilot of reinforcement learning with clingo as
 the reward was withdrawn before its freeze, without a scored run (PREREG_CT_Z12_RLVR_WITHDRAWN.md, 6675225f): lever 1 answers its
 question more cheaply.
 

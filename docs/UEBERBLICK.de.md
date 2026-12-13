@@ -29,7 +29,7 @@ Jede Zahl nennt ihre Quelle (Commit, Dokument oder VI-Eintrag). Die Zieltabelle 
 | Text lesen als clingo-Fakten | Z1, Z13 | Z1 erreicht (11.12.): clingo mit einem Ersatzleser 670 von 800 neuen Fragen (83,75 %), Ziel 640; vorher bestenfalls 75,5 %; Z13-6 bestanden (4 Fehler auf 599) |
 | clingo schreiben und darin denken | Z3, Z12 | Z3 und Z12 erreicht; bei unabhängig geschriebenen Sätzen schafft Z12 erst 71 bis 77 % |
 | Regeln finden | Z2 | eingestellt: die Regelbibliothek hat der Suche nicht geholfen |
-| Werte aus Philosophie | Z4 | kleines Modell: noch kein belastbarer Gewinn; Qwen4 liest die Testsätze fast fehlerfrei (09.12.), auch fremd geschriebene und längere Texte (11.12.) |
+| Werte aus Philosophie | Z4 | kleines Modell: noch kein belastbarer Gewinn; Qwen4 liest die Testsätze fast fehlerfrei (09.12.), auch fremd geschriebene und längere Texte (11.12.); das ungeschulte Qwen3-4B auch, wenn es Satz für Satz liest (13.12.) |
 | Prosa aus Logik, Deutsch und Englisch | **Z17, neu** | nur Bausteine; keine Arbeit weltweit erzeugt Deutsch aus ASP |
 | klein und effizient | Nachtdestillation | Plan vor dem Training widerlegt: Der Lehrer kennt unsere Schreibweise nicht; ruht |
 | Denkform clingo-Objekt | alle | `clingo_object`, vom Solver geprüfte Gedankengänge |
@@ -104,6 +104,24 @@ Quellen und Lesestand: reports/Ziele und Weg einer kleinen clingo KI.md (im Heim
   - Freier Text ohne nummerierte Sätze und von Menschen geschriebener Text sind weiter ungeprüft.
   - Was danach kommt, entscheidest du. Mein Vorschlag (Literatur in Artikel §5.46): ein eigener Aufruf je Satz für kleine Leser.
   Ergebnis: RESULTS_qread3s2.md.
+  **Satz für Satz gelesen, erreicht das ungeschulte Qwen3-4B jede Hürde (13.12., vorregistriert, vom Koordinator zuerst ausgewertet):** So hast
+  du es am 12.12. gewählt („3a“). Getestet wurde an 240 neuen Welten, jeweils als von Code erzeugter Text und als Text von OpenAIs Modell.
+  - **Ein Aufruf je Satz statt des ganzen Textes:**
+    - Qwen3-4B liest 468 von 478 Texten exakt, statt 341 mit dem ganzen Text.
+    - Bei etwa 40 Fakten sind es 80 von 80 bei Code-Text und 71 von 79 beim fremden Modell; die Hürde liegt bei 68.
+    - Der Einbruch von Stufe 2 lag bei 4B also an der Leseeinheit, nicht am Modell.
+  - **Qwen3-1.7B wird besser (318 statt 150), bleibt beim fremden Modell aber weit unter der Hürde** (76 von 159 kurze, 2 von 79 lange Texte).
+    - Von Code erzeugte Sätze liest es alle richtig.
+    - Es scheitert an frei geschriebenen Sätzen mit zwei oder drei Fakten: 84 bis 93 % bzw. 57 bis 65 % richtig.
+    - Warum die Quote von kurzen zu langen Texten fällt, obwohl jeder Aufruf nur einen Satz sieht, ist nicht gemessen.
+  - **Abstimmen hilft nicht:** drei Lesungen je Satz, mit vertauschten Beispielen oder in Dreierfenstern, ohne Zufall beim Erzeugen.
+    - Die Abstimmung über vertauschte Beispiele liegt nie über ihrer besten Einzellesung.
+    - Die Abstimmung über Dreierfenster macht in beiden Modellen mehr richtige Sätze falsch als umgekehrt.
+    - Der einfachste Weg, ein Aufruf je Satz, genügt für 4B.
+  - **Eine benannte Abweichung:** Das Serverprotokoll des 1.7B-Laufs wurde gelöscht, bevor ich es gelesen hatte. Die Gültigkeit berührt das nicht:
+    Alle Aufrufe wurden beantwortet, und die festgelegten Einstellungen hielten in jedem Block.
+  - **Was danach kommt, entscheidest du.** Zum Beispiel ein trainierter 0.6B-Leser, der Satz für Satz liest.
+  Ergebnis: RESULTS_qread3s3.md; Artikel §5.47 und F23.
 - **Z12 (Denken in clingo): abwechslungsreichere Sätze helfen stark, machen aber einen Satz kaputt.** Die Prüfsätze schrieb ein fremdes Modell. Mit den
   neuen Trainingssätzen scheitern im ersten Versuch nur noch 4 von 1.000 Aufgaben, ohne sie 114. Dafür liest das Modell jetzt einen Satz für „A oder B“
   fast immer als „erst A, dann B“: In einem älteren Schutztest löst es nur noch 397 statt 566 von 600 Aufgaben. Bisher ist das ein einziger Lauf,

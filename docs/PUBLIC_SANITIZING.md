@@ -62,3 +62,15 @@ lines found internal names only in the two files below; every other file is byte
 |---|---|---|---|
 | `docs/GOALS.md` | 3814ba91d90987123516482ed7cfdb4a98f6b554017b578e42670a678beeb3c1 | c8c606111f48021316d88dff349aa257739256856d96ccafb27faecaed635f58 | yes |
 | `docs/UEBERBLICK.de.md` | 76d4dbd80b7f1bad100f005ec4c830995bd3d2fd0cc36c628f50786709dee89b | 48138a2fc1f5ef8586ce233793370d750755b22d72a4b11a25375a6fed636c31 | yes |
+
+## Update of 13.12.2026 (research 12.12.–13.12.2026)
+
+This update brings qread3 stage 3 (prereg, amendment 1, text record, code, results), the overview, the division-of-labour paper's §2.16
+(the Z2 W2N window test) and the Z2 window result `docs/RESULT_Z2_W2N_WINDOW.md`. The Z2 W2N prereg, its amendments and the window code
+live on a local branch that is not public; the result document names their commits. The leak scan of all added lines was clean. Every
+file is byte-identical to its local original except the overview, whose earlier public bytes were already sanitized; only this update's
+lines were applied to it.
+
+| file | sha256 original (local) | sha256 public | in this update's diff |
+|---|---|---|---|
+| `docs/UEBERBLICK.de.md` | aae517b97c7d90719446b82cc54d27a16f8c10854e964c1603ad4895e16b0dff | 1c2f172ef4b73a7ca85a606fdd6560e4ca5bcaf5d7ed1e2e39bf61683468518e | yes |
