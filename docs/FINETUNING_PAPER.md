@@ -536,10 +536,12 @@ from the 3060 channel (vi-ft-kits 2830bd7, 2235fde, 689e433).
   - the note "Done" after §5.47's proposal;
   - reference 125.
   - Source: RESULTS_qread3s4, vi-mcp-sr 3b29ff53. The coordinator scored first; my score is byte-identical (8a1c4a02…).
-- **Added later the same day (DRAFT, pending the coordinator's check):** §5.49, qread3 stage 5 (a) halted. The training texts could not reach
+- **Added later the same day:** §5.49, qread3 stage 5 (a) halted. The training texts could not reach
   the frozen multi-fact floors, so no kit was built.
   - Source: RECORD_qread3_stage5_q (vi-mcp-sr 51866bb5) and amendment 2 (023c6e06), both verified by the coordinator.
   - No F row yet: it is a negative run result, not a reader finding.
+  - The coordinator checked the draft (f1feb627) and asked for two fixes, both applied: the failure shares per rung replace
+    "83–90 %", and the claim about what it changes is narrowed to this writer and this run.
 
 
 ## 3 The runs
@@ -2588,7 +2590,10 @@ code checks and given up to three attempts.
 | Q | L40 (probe) | 60 | 0 | 0 % |
 | Q3 | L10 / L20 / L40 | 28 / 31 / 16 | 13 / 1 / 0 | 46 % / 3.2 % / 0 % |
 
-- At every rung the dominant failure is "not every fact exactly once". It causes 83–90 % of the failures in the probes.
+- At every rung the most frequent failure is "not every fact exactly once". Its share of the failed worlds, last attempt:
+  - Q: L10 212 of 450 (47.1 %, the most frequent but not a majority), L20 206 of 248 (83.1 %), L40 54 of 60 (90.0 %).
+  - Q3: L10 12 of 15 (80.0 %), L20 25 of 30 (83.3 %), L40 14 of 16 (87.5 %). These cover all of failed_Q3, block b1_q3 included.
+  - Amendment 2's "83–90 %" counted only the two probes. The cells above replace it.
 - The pre-audit pool reached 73.2 % (two or three facts) and 7.7 % (three facts) in Tq, and 82.4 % and 15.2 % in Tw. Both floors are missed in both arms.
 
 **The stop** (amendment 2; the coordinator recomputed both grounds).
@@ -2602,8 +2607,11 @@ code checks and given up to three attempts.
   1,360 worlds, sha a2393ec5…).
 
 **What it changes.**
-- **A capable writer does not produce multi-fact training text to a fixed mix by prompting alone.** Here that writer was Qwen4. The
-  exactly-once bookkeeping that the 0.6B reader is meant to learn is the writer's own weak point: yield fell from 55 % at 10 facts to 0 % at 40.
+- **In this run, prompting alone did not get Qwen4-35B-A3B to write multi-fact training text to the frozen mix within the booked
+  windows.** The conditions were two prompts, temperature 0.7 and up to three attempts per world.
+  - The most frequent failure was the exactly-once check, which is the bookkeeping the 0.6B reader is meant to learn.
+  - Yield fell from 55 % at 10 facts to 0 % at 40 (n = 60).
+  - That this bookkeeping is a general weak point of LLM writers is a hypothesis; one writer and one run do not test it.
 - **What follows is the user's choice:**
   - a writer prompt or checker that demands the mix;
   - a mechanical joiner of checked sentences by code;
