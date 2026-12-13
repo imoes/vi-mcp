@@ -63,7 +63,10 @@ evaluation sets, mostly with one training seed and bundled changes, so these num
   read 2–10 (§5.45). On I5's free wording it reaches its gate on the count only (583 of 600 right verdicts, gate 580). It also reads fresh
   text written by a model of another family (OpenAI's, through the Codex CLI): 159 of 159 items on 8–22 facts, and no length
   bar was missed at about 40 facts (36–44, mean 39; §5.46). Untrained Qwen3-4B reaches the bar on code-rendered text of 8–22 facts (144 of 160) but not on the other
-  writer's (133 of 159). Both small readers collapse at about 40 facts (exploratory).
+  writer's (133 of 159). Both small readers collapse at about 40 facts when they read the whole text in one call (exploratory).
+  **Read one sentence per call (pre-registered, §5.47), the same untrained Qwen3-4B reaches every bar**, also at about 40 facts and on the other
+  writer's text (468 of 478 items exact, against 341). Qwen3-1.7B improves (318 against 150) but stays far below the bar on the other writer's
+  sentences with two or three facts. Voting over example orders or windows at temperature 0 adds nothing.
 
 **The contribution is bounded policy approximation and a set of tests that locate its failures.** It is not a semantic reading of
 English, nor a demonstration of learned training-data selection, which remains the project's goal. §1b lists each finding with its
@@ -117,8 +120,8 @@ Each finding carries one status:
 
 The locked test of the final recipe on an independent world sampler is kit 40 (§5.38, scored 02.12.2026, F11). The findings
 F1–F10 were made before it; F11 states what kit 40 adds to them. F12–F16 come from the follow-up candidates after kit 40
-(§5.39), F17 and F18 from kit 42 (§5.40, §5.41). F19 is an earlier test that this paper had left out (§5.42). F20–F22 use no
-training (§5.44–§5.46).
+(§5.39), F17 and F18 from kit 42 (§5.40, §5.41). F19 is an earlier test that this paper had left out (§5.42). F20–F23 use no
+training (§5.44–§5.47).
 
 **Limit added on 08.12.2026: one training per recipe.** A comparison of two recipes with one training each compares two adapters. Run
 scatter alone can produce a significant difference over items (F18). Among the findings this limits F8, F9's "about as good as" and F10. It
@@ -154,6 +157,7 @@ format, last row) already had. Kit 40's finding is now F11; the development find
 | F20 | An untrained larger model reads the sentences that the 0.6B readers fail on | qread2: Qwen4-35B-A3B exact on 160 and 159 of 160 items of V and T (bar 136; 0.6B readers 22–32); without examples 148 and 145 (§5.44) | confirmatory (PREREG_qread2): "readable" | one fact per sentence, fixed names, an output grammar; the repeat gave identical facts, so it is no second reading; says nothing about free prose or about what a 0.6B could learn |
 | F21 | The larger reader also reads sentences with two or three facts | qread3: Qwen4-35B-A3B exact on 311 of 320 items of M (bar 272; 0.6B readers 2–10); control 157 of 160; without the grammar 155 against 154 on the same 160 (§5.45) | confirmatory (PREREG_qread3): "reads several facts per sentence" | Claude agents wrote the sentences, mostly one sentence form; free wording (P) passes its gate on the count only (583 of 600, gate 580, no statistical margin); says nothing about text from outside the project |
 | F22 | The larger reader also reads fresh text by another model family, up to about 40 facts per item | qread3 stage 2: Qwen4-35B-A3B exact on 159 of 159 items written by OpenAI's gpt-6.1-sol (Codex CLI) on 8–22 facts (bar 136); at 36–44 facts (mean 39) 78/80, Claude's 76/80, code-rendered 79/80 (bar 68); untrained Qwen3-4B 144/160 on code-rendered and 133/159 on OpenAI-written text at 8–22 facts, 32/80 at 36–44; Qwen3-1.7B 109/160, 0/80 at 36–44 (§5.46) | confirmatory (PREREG_qread3_stage2): "reads text of another family", "length not shown to hurt"; writer effect undetermined (6 discordant pairs); small readers' length collapse exploratory | numbered sentences and verbatim names only; one writer per family, one prompt, one reader run; the audit is Claude's; the Qwen4 GGUF is not pinned by sha256; says nothing about what a 0.6B could learn |
+| F23 | Read one sentence per call, an untrained 4B reaches every bar; a 1.7B does not on the other family's text | qread3 stage 3: Qwen3-4B one call per sentence 468 of 478 items exact against 341 for the whole text; at 36–44 facts 80/80 code-rendered and 71/79 OpenAI-written (bars 68); 1.7B 318 against 150, but on OpenAI-written text 76/159 and 2/79; two-fact sentences 84–93 %, three-fact 57–65 %; votes over example orders or windows at temperature 0 add nothing, and the window vote is harmful in both readers (§5.47) | confirmatory (PREREG_qread3_stage3): E1 "helps" for S, V and C in both readers; E2 4B "reads" with S and C, 1.7B "does not read"; the 1.7B sentence breakdown is descriptive | numbered sentences, no splitter; one run per reader, Q8_0, temperature 0; one writer per family; Claude's audit; one server log lost before inspection (named deviation); says nothing about what a 0.6B could learn |
 
 ## 2 Setup
 
@@ -301,7 +305,8 @@ verdict (a hypothesis from counts, §5.38).
 
 **A better reader is enough to make the division work on these sentences** (F20, §5.44). With Qwen4 reading and the solver deriving, 319 of 320
 verdicts on V and T are right. With the 0.6B readers s44–s46 it is 129, 129 and 138 of 320. With two or three facts per sentence (F21, §5.45)
-it is 315 of 320 with Qwen4 and 2–20 with the six 0.6B readers. On fresh text by OpenAI's model (F22, §5.46) it is 238 of 239 over 8–44 facts per item, and Qwen4 misses no length bar at about 40 facts.
+it is 315 of 320 with Qwen4 and 2–20 with the six 0.6B readers. On fresh text by OpenAI's model (F22, §5.46) it is 238 of 239 over 8–44 facts per item, and Qwen4 misses no length bar at about 40 facts. An untrained Qwen3-4B that reads one sentence per call
+also passes every reading bar there (F23, §5.47): with the solver, 476 of 478 verdicts are right (reported, not a decision of that stage).
 
 ### R5 Does it transfer to real provenance? (F7)
 
@@ -508,6 +513,17 @@ from the 3060 channel (vi-ft-kits 2830bd7, 2235fde, 689e433).
   sets, not on stage 2's worlds (coordinator's check).
 - **Added later the same day:** §5.43, a pointer to Z1's three levers of 11.12.2026: PDR and the span chooser falsified, Z1-F passed, Z1's goal reached
   (RESULT_Z1_F.md, vi-mcp-z1 b831ea75, checked by the coordinator; DoL §2.12, vi-mcp-sr b34aaeb9).
+
+**Change of 13.12.2026.**
+- **Added:** qread3 stage 3. Small untrained readers, one sentence or a window at a time:
+  - §5.47 and F23;
+  - two sentences in the abstract's qread2 bullet;
+  - a sentence in R4 and a clause in open point 1;
+  - the note "Done" at the end of §5.46;
+  - in §5.47, "Literature after the result" (references 117–124) and a proposal.
+  - Source: RESULTS_qread3s3, vi-mcp-sr 4076bf50; the coordinator scored first, score 61db115c….
+- **Rewritten, as stage 3's prereg required:** §5.46's distance sentence. The original stays, and the rewrite follows it.
+- **Unchanged:** every frozen decision; the abstract's other bullets.
 
 
 ## 3 The runs
@@ -2276,6 +2292,9 @@ sha256 a122ff1e…): **"reads text of another family"; "length not shown to hurt
 - Its length bound rises from about 22 to about 40 facts per item.
 - The distance question sharpens. An untrained 4B already reads short code-rendered text at the bar, which the trained 0.6B readers of §5.44 did not come
   near (22–32 of 160, on C8's sets; the 0.6B readers were not run on stage 2's worlds). The gap opens with length and with free writing.
+  - *Rewritten after stage 3 (§5.47, 13.12.2026), as its prereg required for this case:* **for Qwen3-4B the gap at about 40 facts was the reading
+    unit, not the model.** With one call per sentence, the same untrained 4B reads 80/80 code-rendered and 71/79 OpenAI-written items at 36–44 facts,
+    and passes every bar. For Qwen3-1.7B the gap on the other writer's text remains (F23).
 
 **Literature after the result.** A subagent read the full texts as WebFetch digests, so the section numbers come from those digests.
 - **Many facts per sentence lose recall in other extractors too.** In sentence-level triple extraction, recall falls on sentences with five or more
@@ -2299,6 +2318,7 @@ sha256 a122ff1e…): **"reads text of another family"; "length not shown to hurt
     digest) through about a million steps without error [116, §3.1, Eq. 8 and 13];
   - chunk-wise extraction raised recall by 28.2 points, while carrying state across the chunks brought error accumulation back [114, §4.2, §5.3].
   - **Proposal only.** What follows stage 2 is the user's decision; no run or prereg has started.
+  - **Done** (stage 3, §5.47): the user chose per-sentence and window reads with voting on 12.12.2026 ("3a"), and stage 3 ran on 12–13.12.2026.
 
 **Bounds.**
 - Numbered sentences with names kept verbatim; one writer per family, one prompt, one reader run.
@@ -2310,10 +2330,147 @@ sha256 a122ff1e…): **"reads text of another family"; "length not shown to hurt
   in; frozen code was not changed.
 - As in §5.44 and §5.45, it does not show whether a 0.6B reader could learn this.
 
+### 5.47 qread3 stage 3 — small untrained readers, one sentence or a short window at a time (pre-registered; scored 13.12.2026)
+
+**Question.** In stage 2 both small readers collapse at about 40 facts per item when they read the whole text in one call (§5.46). Does reading
+in shorter units bring them to the bar? If so, does the gain come from the shorter input, from voting over several readings, or from both? Nothing
+is trained.
+
+**Design** (PREREG_qread3_stage3, frozen in vi-mcp-sr be54a443; amendment 1, 29bb3fbe, only stops an endless draw without clingo).
+
+- **Worlds and texts.** 240 new worlds (seed 51212; L10, L20, L40 as in stage 2), excluding every earlier world.
+  - Each world is written as T (code, one fact per sentence) and as W (OpenAI `gpt-6.1-sol` through the Codex CLI, stage 2's command).
+  - W passed the code check and a blind Claude audit. 2 of 240 W worlds failed the audit and were reported apart (run record vi-mcp-sr 2d21a271).
+- **Readers.** Untrained Qwen3-4B and Qwen3-1.7B (Q8_0, stage 2's pinned GGUFs and server image), temperature 0, stage 2's prompt, grammar and
+  examples.
+- **Arms on the same 480 texts per reader:**
+  - **A**: the whole text, stage 2's baseline.
+  - **S**: one call per sentence.
+  - **V**: cyclic windows of three sentences, so every sentence is read three times, once at each position, then a per-sentence majority vote.
+  - **C**: one sentence per call, three times with the five examples in three orders (o0 = S's call), then the same vote.
+- **The vote picks one whole reading** that at least two of three share; it never merges facts. When all three readings differ, it falls back to
+  V's position-2 reading or C's o0 reading.
+- **Decisions:**
+  - E1, each arm against A: exact McNemar, Holm over three.
+  - E2, whether an arm "reads": all four of stage 2's cells reach their bars (T L10 + L20 136 of 160, T L40 68 of 80; W ⌈0.85 n⌉).
+  - E3, reported only: C vs S (the vote) and V vs C (the window).
+  - Masking counts for every vote: coverage, unanimous wrong lines, flips against S. A vote that flips more right sentences to wrong than the
+    reverse is called harmful.
+
+**Run.** 33,852 calls per reader on the RTX 3070, in a slot from the coordinator. Pilot first for each reader.
+- Qwen3-4B: 12.12.2026 13:19–22:15Z.
+- Qwen3-1.7B: 22:16–03:15Z.
+- Every block was complete at its first attempt, with 0 void answers; every answer has finish=stop.
+- The 40 repeated calls were byte-identical for both readers.
+- **A named process deviation:** the 1.7B server log was removed before it had been read. A check with a pattern other than the 4B check's had
+  counted 904 lines, which stay unexplained. Every call was answered, and the pins held at every block's start and end, so validity is not touched
+  (coordinator).
+
+**Result** (RESULTS_qread3s3, vi-mcp-sr 4076bf50; the scorer's output is byte-identical in the coordinator's two runs, made first, and the author's
+two, sha256 61db115c…).
+
+**Qwen3-4B reads with S and with C. Qwen3-1.7B: every arm helps, none reads.**
+
+| Reader | Arm | T L10 + L20 (bar 136/160) | T L40 (bar 68/80) | W L10 + L20 (bar 136/159) | W L40 (bar 68/79) | Exact, all 478 |
+|---|---|---|---|---|---|---|
+| 4B | A | 141 | 31 | 138 | 31 | 341 |
+| 4B | **S** | **160** | **80** | **157** | **71** | **468** |
+| 4B | V | 159 | 80 | 158 | 67 (partly) | 464 |
+| 4B | **C** | **160** | **80** | **158** | **72** | **470** |
+| 1.7B | A | 93 | 1 | 56 | 0 | 150 |
+| 1.7B | S | 160 | 80 | 76 | 2 | 318 |
+| 1.7B | V | 155 | 77 | 62 | 1 | 295 |
+| 1.7B | C | 160 | 80 | 79 | 4 | 323 |
+
+- **E1:** S, V and C each help against A in both readers (Holm p ≤ 3.6e-29).
+- **E2:**
+  - 4B reads with S and C.
+  - 4B's V misses one cell by one item (W L40 67 of 79, bar 68).
+  - 1.7B reads T with S, V and C, but fails W in every arm.
+- **E3:**
+  - The vote (C vs S) is undetermined for 4B (4 discordant pairs) and not shown for 1.7B (11 pairs, p 0.227).
+  - The window (V vs C) is not shown for 4B (18 pairs, p 0.238); for 1.7B V is below C (54 pairs, p 1.8e-4).
+- **Per sentence after the arm** (T / W):
+  - 4B: S 1.0000 / 0.9956, C 1.0000 / 0.9967, A 0.9797 / 0.9417.
+  - 1.7B: S 1.0000 / 0.8383, C 1.0000 / 0.8563, A 0.8883 / 0.7232.
+- **The votes:**
+  - **The order vote C is never above its best single member.** 4B: 8294 against 8299 of 8,303 sentences; 1.7B: 7911 against 7917.
+  - **The window vote V is harmful by the prereg's rule in both readers.** Right→wrong against wrong→right flips relative to S: 4B 11 against 9,
+    1.7B 167 against 116.
+  - For 1.7B, 228 C sentences are unanimous wrong lines, which no vote can fix.
+- **Predictions:**
+  - The author gave 4B "reads with S" 30 %, "with C" 35 % and "with V" 35 %.
+  - 1.7B "reads with some arm" 10 %, and it does not.
+  - The falsifier "C helps but V does not beat C" was triggered for both readers: **a window of three sentences adds nothing beyond the vote here.**
+
+**A finding without an explanation: 1.7B and the other writer's sentences (descriptive, not preregistered as a test).** With S, 1.7B reads
+5,575 of 5,575 code-rendered sentences and 399 of 401 one-fact W sentences.
+- Two-fact W sentences: 93.2 % at L10, 88.2 % at L20, 84.2 % at L40.
+- Three-fact W sentences: 65 %, 60.0 % and 57.1 %.
+- Facts left out far outnumber facts too many (W L40: 335 against 33).
+- The rate falls from L10 to L40 within the same class of sentence, although every S call holds one sentence and the same prompt head. So the fall
+  is not the call's input length.
+- What else differs between the rungs' W sentences was not measured.
+- 4B reads the same two- and three-fact sentences at ≥ 98.3 % in every rung (lowest: three facts at L40, 360 of 366).
+
+**What it changes.**
+- **For 4B, F22's length collapse was the reading unit, not the model** (F23). The rewritten sentence is in §5.46.
+- **The cheapest arm is enough.** S has no vote: one call per sentence, 0.78 s per call for 4B and 0.43 s for 1.7B on the 3070.
+- **Voting at temperature 0 buys nothing measurable here.** The order vote ends below its best member, and the window vote locks in wrong
+  majorities.
+- **The 1.7B limit is the multi-fact sentence of a free writer**, not length. A mechanical clause splitter removed multi-fact omissions for the
+  trained 0.6B readers in kit 40 (F14). Whether it does so for 1.7B on W was not tested.
+- **The next step is the user's decision; no prereg exists.** The prereg names a trained 0.6B reader per sentence as an example.
+
+**Literature after the result.**
+- **How it was read.** A subagent downloaded the PDFs and read them as `pdftotext` full text on 13.12.2026.
+- **Spot check.** The author checked these numbers against the saved texts: [117] Table 6, [118] Table 11, [119] Table 1, [121] the results table,
+  [122] Table 2, [120] §1, [123] Table 5 and the quoted sentence of [124].
+- **What was searched for and not found.** No source gives exact match per sentence by facts per sentence for a reader of 2B or less. No source
+  measures a vote at temperature 0 over example orders or window positions with right→wrong flips counted.
+
+- **Multi-fact sentences.**
+  - With a plain prompt, ChatGPT's F1 falls with the number of triples per sentence on NYT, from 31.3 at one triple to 7.7 at five or more. The
+    authors' explanation: the model tends to output only one relation [117, Table 6].
+  - Asking one question per entity pair, then voting, keeps F1 flat from one to four triples, for GPT-J-6B as well (39.5 / 36.9 / 39.3 / 39.8).
+    It drops only at five or more (30.3).
+  - Rewriting complex sentences into simple ones before extraction carries recall: 92.9 % with the rewrite, 46.2 % without it, on 398 gold triples
+    [118, Table 11].
+  - Neither tests a reader below 3B. Both point the same way as F14 and the 1.7B finding: the multi-fact sentence, not the length.
+- **Small models and free wording.** Fine-tuned T5 text-to-SQL parsers lose 12–16 points of exact match on synonym-substituted questions at every
+  size from base to 3B. Only the relative loss shrinks with size [123, Table 5].
+  - **Counter-evidence:** across 23 LLMs from 0.27B to 235B, robustness to rephrasing "did not consistently scale with model size" [124].
+  - So the 1.7B–4B gap on W is not predicted by a size law in these sources.
+- **Voting can lock in errors in small models.**
+  - Self-consistency over five samples turned 3–10.5 % of right greedy answers wrong. For Qwen-2.5-0.5B (4-bit) on MATH-500, the vote ends 3 points
+    below greedy (12.5 → 9.5 %) [119, Table 1].
+  - In 42–67 % of the harmful flips the right answer was among the samples and lost the vote [119, §4.3].
+  - On HELM, two models that are both wrong pick the same wrong answer about 60 % of the time; a uniform choice would give one third
+    [120, §1]. Correlated errors bound what any vote
+    can fix. Here that is the 228 unanimous wrong 1.7B lines.
+  - Neither source votes at temperature 0 over example orders or windows. That variant is first measured here.
+- **Proposal: train the small reader per sentence rather than vote.**
+  - Flan-T5-base trained on synthetic text generated from fact sets reaches micro-F1 91.41 on text by a different generator; trained on REBEL it
+    reaches 34.58 [121].
+  - Fine-tuning Qwen3-4B-Instruct-2507 on GPT-4o-made logic translations raises ProofWriter accuracy from 35.50 % (5-shot) to 92.83 % [122, Table 2].
+  - Our proposal from these: a Qwen3-0.6B reader trained one sentence at a time, on fact sets rendered by another model family, with two- and
+    three-fact sentences over-sampled. It would be scored by exact match on held-out text from a third writer.
+  - A mechanical split of multi-fact sentences (F14) is the cheaper lever to test first on 1.7B.
+  - **Proposal only;** the user decides.
+
+**Bounds.**
+- Numbered sentences with names kept verbatim; no sentence splitter.
+- One run per reader, one quantization (Q8_0), one writer per family; Claude-written examples; temperature 0, so no sampled vote.
+- The audit is Claude's; 2 of 240 W worlds were excluded.
+- E3 has little power for 4B, because S and C are almost always right.
+- The 1.7B finding on W is descriptive; its cause is not measured.
+- One server log was lost before inspection (the deviation above).
+- As in §5.44–§5.46, it does not show whether a 0.6B reader could learn this.
+
 ## 6 Open points
 
 1. **Reading unseen phrasings** — solved for this seed's test phrasings by run 19 (§5.11), **not solved** at 0.6B for wordings by independent writers (C8
-   in §5.39, N in §5.41, I5 in §5.42). A larger model reads C8's sets untrained (§5.44), also with two or three facts per sentence (§5.45) and on fresh text by another model family up to about 40 facts (§5.46); on I5's free wording it reaches its gate on the count only. Text without numbered sentences and verbatim names, and human-written text, are open. Still open: the held-out phrasings come from
+   in §5.39, N in §5.41, I5 in §5.42). A larger model reads C8's sets untrained (§5.44), also with two or three facts per sentence (§5.45) and on fresh text by another model family up to about 40 facts (§5.46); an untrained Qwen3-4B does too when it reads one sentence per call (§5.47); on I5's free wording it reaches its gate on the count only. Text without numbered sentences and verbatim names, and human-written text, are open. Still open: the held-out phrasings come from
    one generator; a set written by a third generator family (generated, not yet used) and 50–100 human-written sentences must confirm
    it, together with the minimal-pair set (30 sentences whose type flips with one cue word) that run 19 and 20 are measured on.
 2. **Pressure** must be measured separately from reading: a pressure set with *training* phrasings is needed, so the two failures can
@@ -2548,3 +2705,11 @@ verbatim and are not quoted.*
 114. Dou, Mamut, Xu. Gavel: Agent Meets Checklist for Evaluating LLMs on Long-Context Legal Summarization (EMNLP 2026, per the authors' arXiv comment). https://arxiv.org/abs/2601.04424 *(arXiv HTML read as a WebFetch digest by a subagent on 11.12.2026)*
 115. Sinha, Arun, Goel, et al. The Illusion of Diminishing Returns: Measuring Long Horizon Execution in LLMs (ICLR 2026, per the authors' arXiv comment). https://arxiv.org/abs/2509.09677 *(arXiv HTML read as a WebFetch digest by a subagent on 11.12.2026; about the last fifth of the page not processed)*
 116. Meyerson, Paolo, Dailey, et al. Solving a Million-Step LLM Task with Zero Errors (arXiv 2025). https://arxiv.org/abs/2511.09030 *(arXiv HTML read as a WebFetch digest by a subagent on 11.12.2026; about the last third of the page not processed)*
+117. Li, Wang, Ke. Revisiting Large Language Models as Zero-shot Relation Extractors (Findings of EMNLP 2023). https://arxiv.org/abs/2310.05028 *(PDF text read by a subagent on 13.12.2026: §4, §5.4, Table 6, Limitations; Table 6 checked by the author)*
+118. Anuyah, Kaushik, Dwarampudi, et al. Automated Knowledge Graph Construction using Large Language Models and Sentence Complexity Modelling (CoDe-KG; EMNLP 2025). https://arxiv.org/abs/2509.17289 *(PDF text read by a subagent on 13.12.2026: §4.4–§6, Tables 4–6 and 9–11; Table 11 checked by the author)*
+119. Yang, Li, Zhang, Wojtczak. When Self-Consistency Hurts: The Hidden Cost of Majority Voting in Small Language Models (ICONIP 2026, per the PDF's title page). https://arxiv.org/abs/2611.11201 *(PDF text read by a subagent on 13.12.2026: abstract, §3, Table 1, §4.3; Table 1 checked by the author)*
+120. Kim, Garg, Peng, Garg. Correlated Errors in Large Language Models (ICML 2025). https://arxiv.org/abs/2506.07962 *(PDF text read by a subagent on 13.12.2026: abstract, §1–§3, Table 1)*
+121. Josifoski, Šakota, Peyrard, West. Exploiting Asymmetry for Synthetic Training Data Generation: SynthIE and the Case of Information Extraction (EMNLP 2023). https://arxiv.org/abs/2303.04132 *(PDF text read by a subagent on 13.12.2026: §3, §3.5, Table 3, §4.3.3, §5; the results table checked by the author)*
+122. Thatikonda, Han, Buntine, Shareghi. Improving Symbolic Translation of Language Models for Logical Reasoning (NeusymBridge workshop at AAAI 2026, per the arXiv comment). https://arxiv.org/abs/2601.09446 *(PDF text read by a subagent on 13.12.2026: §4–§6, Tables 2–3, Appendix E; Table 2 checked by the author; the verifier's gain is in a figure only and not used)*
+123. Gao, Li, Zhang, et al. Towards Generalizable and Robust Text-to-SQL Parsing (Findings of EMNLP 2022). https://arxiv.org/abs/2210.12674 *(PDF text read by a subagent on 13.12.2026: §4.3, Table 5)*
+124. Kostić, Fallon, Risch, Löser. Same Meaning, Different Scores: Lexical and Syntactic Sensitivity in LLM Evaluation (LREC 2026). https://arxiv.org/abs/2602.17316 *(PDF text read by a subagent on 13.12.2026: abstract, §3, Table 2, findings 1–3)*
