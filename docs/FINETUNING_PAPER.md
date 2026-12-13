@@ -67,6 +67,9 @@ evaluation sets, mostly with one training seed and bundled changes, so these num
   **Read one sentence per call (pre-registered, §5.47), the same untrained Qwen3-4B reaches every bar**, also at about 40 facts and on the other
   writer's text (468 of 478 items exact, against 341). Qwen3-1.7B improves (318 against 150) but stays far below the bar on the other writer's
   sentences with two or three facts. Voting over example orders or windows at temperature 0 adds nothing.
+  **A mechanical clause split helps Qwen3-1.7B but does not bring it to the bar (pre-registered, §5.48):** 109 against 71 of 240 items exact
+  on fresh OpenAI-written text (p 4.5e-7), but 97/160 and 12/80 against bars of 136 and 68. One-fact pieces cut from two-fact sentences are
+  read at 92.8 %, sentences written with one fact at 99.7 %.
 
 **The contribution is bounded policy approximation and a set of tests that locate its failures.** It is not a semantic reading of
 English, nor a demonstration of learned training-data selection, which remains the project's goal. §1b lists each finding with its
@@ -120,8 +123,8 @@ Each finding carries one status:
 
 The locked test of the final recipe on an independent world sampler is kit 40 (§5.38, scored 02.12.2026, F11). The findings
 F1–F10 were made before it; F11 states what kit 40 adds to them. F12–F16 come from the follow-up candidates after kit 40
-(§5.39), F17 and F18 from kit 42 (§5.40, §5.41). F19 is an earlier test that this paper had left out (§5.42). F20–F23 use no
-training (§5.44–§5.47).
+(§5.39), F17 and F18 from kit 42 (§5.40, §5.41). F19 is an earlier test that this paper had left out (§5.42). F20–F24 use no
+training (§5.44–§5.48).
 
 **Limit added on 08.12.2026: one training per recipe.** A comparison of two recipes with one training each compares two adapters. Run
 scatter alone can produce a significant difference over items (F18). Among the findings this limits F8, F9's "about as good as" and F10. It
@@ -158,6 +161,7 @@ format, last row) already had. Kit 40's finding is now F11; the development find
 | F21 | The larger reader also reads sentences with two or three facts | qread3: Qwen4-35B-A3B exact on 311 of 320 items of M (bar 272; 0.6B readers 2–10); control 157 of 160; without the grammar 155 against 154 on the same 160 (§5.45) | confirmatory (PREREG_qread3): "reads several facts per sentence" | Claude agents wrote the sentences, mostly one sentence form; free wording (P) passes its gate on the count only (583 of 600, gate 580, no statistical margin); says nothing about text from outside the project |
 | F22 | The larger reader also reads fresh text by another model family, up to about 40 facts per item | qread3 stage 2: Qwen4-35B-A3B exact on 159 of 159 items written by OpenAI's gpt-6.1-sol (Codex CLI) on 8–22 facts (bar 136); at 36–44 facts (mean 39) 78/80, Claude's 76/80, code-rendered 79/80 (bar 68); untrained Qwen3-4B 144/160 on code-rendered and 133/159 on OpenAI-written text at 8–22 facts, 32/80 at 36–44; Qwen3-1.7B 109/160, 0/80 at 36–44 (§5.46) | confirmatory (PREREG_qread3_stage2): "reads text of another family", "length not shown to hurt"; writer effect undetermined (6 discordant pairs); small readers' length collapse exploratory | numbered sentences and verbatim names only; one writer per family, one prompt, one reader run; the audit is Claude's; the Qwen4 GGUF is not pinned by sha256; says nothing about what a 0.6B could learn |
 | F23 | Read one sentence per call, an untrained 4B reaches every bar; a 1.7B does not on the other family's text | qread3 stage 3: Qwen3-4B one call per sentence 468 of 478 items exact against 341 for the whole text; at 36–44 facts 80/80 code-rendered and 71/79 OpenAI-written (bars 68); 1.7B 318 against 150, but on OpenAI-written text 76/159 and 2/79; two-fact sentences 84–93 %, three-fact 57–65 %; votes over example orders or windows at temperature 0 add nothing, and the window vote is harmful in both readers (§5.47) | confirmatory (PREREG_qread3_stage3): E1 "helps" for S, V and C in both readers; E2 4B "reads" with S and C, 1.7B "does not read"; the 1.7B sentence breakdown is descriptive | numbered sentences, no splitter; one run per reader, Q8_0, temperature 0; one writer per family; Claude's audit; one server log lost before inspection (named deviation); says nothing about what a 0.6B could learn |
+| F24 | A mechanical clause split helps the 1.7B reader on the other family's text, but not to the bar; the facts per call are only part of the cause | qread3 stage 4: on 240 fresh worlds written by gpt-6.1-sol, untrained Qwen3-1.7B one call per piece (P) 109 of 240 items exact against 71 one call per sentence (S), discordant 48 vs 10, p 4.5e-7; P 97/160 (bar 136) and 12/80 (bar 68), S 70/160 and 1/80, so stage 3's gap reproduced; per sentence P 0.943 / 0.904 against needs ≈ 0.981 / 0.992; fully split two-fact sentences P 92.8 %, S 83.5 %, one-fact sentences 99.7 %; facts left out 221 against 515 (§5.48) | confirmatory (PREREG_qread3_stage4): E1 "helps", E2 "does not read" for P and S; falsifier 2 not falsified (1,652 vs 1,444 on 1,815 fully split sentences); falsifier 3 "points to wording" is reported and decides nothing; the per-rule rows and the wording hypothesis are descriptive | numbered sentences, closed format the guards use; rules developed and tested on one writer; one run, Q8_0, temperature 0; Claude's audit passed all 240; one splitter defect on new data (s4:L40:75); says nothing about what a 0.6B could learn |
 
 ## 2 Setup
 
@@ -307,6 +311,7 @@ verdict (a hypothesis from counts, §5.38).
 verdicts on V and T are right. With the 0.6B readers s44–s46 it is 129, 129 and 138 of 320. With two or three facts per sentence (F21, §5.45)
 it is 315 of 320 with Qwen4 and 2–20 with the six 0.6B readers. On fresh text by OpenAI's model (F22, §5.46) it is 238 of 239 over 8–44 facts per item, and Qwen4 misses no length bar at about 40 facts. An untrained Qwen3-4B that reads one sentence per call
 also passes every reading bar there (F23, §5.47): with the solver, 476 of 478 verdicts are right (reported, not a decision of that stage).
+For Qwen3-1.7B on the other family's text, neither one call per sentence nor a mechanical clause split reaches the reading bar (F24, §5.48).
 
 ### R5 Does it transfer to real provenance? (F7)
 
@@ -524,6 +529,13 @@ from the 3060 channel (vi-ft-kits 2830bd7, 2235fde, 689e433).
   - Source: RESULTS_qread3s3, vi-mcp-sr 4076bf50; the coordinator scored first, score 61db115c….
 - **Rewritten, as stage 3's prereg required:** §5.46's distance sentence. The original stays, and the rewrite follows it.
 - **Unchanged:** every frozen decision; the abstract's other bullets.
+- **Added later the same day:** qread3 stage 4, a mechanical clause split in front of Qwen3-1.7B:
+  - §5.48 and F24;
+  - three sentences in the abstract's qread2 bullet;
+  - a sentence in R4 and a clause in open point 1;
+  - the note "Done" after §5.47's proposal;
+  - reference 125.
+  - Source: RESULTS_qread3s4, vi-mcp-sr 3b29ff53. The coordinator scored first; my score is byte-identical (8a1c4a02…).
 
 
 ## 3 The runs
@@ -2457,6 +2469,8 @@ two, sha256 61db115c…).
     three-fact sentences over-sampled. It would be scored by exact match on held-out text from a third writer.
   - A mechanical split of multi-fact sentences (F14) is the cheaper lever to test first on 1.7B.
   - **Proposal only;** the user decides.
+  - **Done (13.12.2026):** the user chose the split first ("5b"). It helps 1.7B but does not reach the bar (§5.48, F24). By 5b, the trained 0.6B
+    reader comes next, with its own prereg.
 
 **Bounds.**
 - Numbered sentences with names kept verbatim; no sentence splitter.
@@ -2467,10 +2481,91 @@ two, sha256 61db115c…).
 - One server log was lost before inspection (the deviation above).
 - As in §5.44–§5.46, it does not show whether a 0.6B reader could learn this.
 
+### 5.48 qread3 stage 4 — a mechanical clause split in front of the 1.7B reader (pre-registered; scored 13.12.2026)
+
+**Question.** In stage 3, untrained Qwen3-1.7B read every code-rendered sentence with one call per sentence and failed on OpenAI-written
+sentences with two or three facts (§5.47). Code now splits each W sentence into clauses that stand alone, and 1.7B reads each piece in its own
+call. Does 1.7B then reach the bar on W? **Hypothesis** (stated so that it can fail): the failure is the number of facts per call, not the
+other family's wording. Nothing is trained.
+
+**Design** (PREREG_qread3_stage4, frozen in vi-mcp-sr c6b56692; run record 984c4f11).
+- **The splitter** is code without a model or access to the facts.
+  - Six rules: "; ", clause connectors and lists, a bare "and" before a verb or determiner, ", which" after a statement name, a copied subject,
+    and a statement name for "it". Five guards keep a split only if both sides stand alone.
+  - Coordinated noun phrases are left whole.
+  - Rules developed on stage 2's W texts only, frozen by sha256. On code-rendered text it changes no sentence.
+- **Material.** 240 new worlds (seed 51215; L10, L20, L40), written by OpenAI `gpt-6.1-sol` through the Codex CLI with stage 2's command, code
+  check and blind Claude audit. All 240 passed the audit. Stage 3's W texts are replayed and decide nothing.
+- **Arms**, Qwen3-1.7B Q8_0, stage 3's call (temperature 0, thinking off, grammar, examples):
+  - **S**: one call per sentence, the control in the same run.
+  - **P**: one call per piece. An unsplit sentence uses its S call. A sentence's line is the sum of its pieces' lines.
+- **Decisions:**
+  - E1: exact McNemar, P against S, all deciding new W items.
+  - E2: whether P reads both W cells (⌈0.85 n⌉).
+  - Falsifier 2 (fixed before any call): on the sentences the code calls "fully split" (as many one-fact pieces as facts), P must have more
+    exact sentences than S.
+  - Falsifier 3, reported only: P on fully split two-fact sentences below 95 % while one-fact sentences are at or above 99 %.
+  - Two readings: lenient (a duplicate atom within one sentence's line kept once) and strict. Each decision under both.
+
+**Run.** 11,396 calls on the RTX 3070, 13.12.2026 10:30:58–11:48:44Z. Every block was complete at its first attempt, and every answer has
+finish=stop. 40 repeats of stage 3's S calls and 40 repeats of new S calls were byte-identical. The server log was saved before the container
+was removed: 0 error lines.
+
+**Result** (RESULTS_qread3s4, vi-mcp-sr 3b29ff53; the coordinator scored first, and the author's output is byte-identical, sha256 8a1c4a02…).
+**Splitting helps, but not enough.** Strict reverses no decision.
+
+| Arm | W L10 + L20 (bar 136/160) | W L40 (bar 68/80) | Exact, all 240 | Per sentence L10 + L20 / L40 |
+|---|---|---|---|---|
+| S | 70 | 1 | 71 | 0.894 / 0.777 |
+| **P** | **97** ("partly") | **12** | **109** | **0.943 / 0.904** |
+| needed (stage 3's estimate) | | | | ≈ 0.981 / ≈ 0.992 |
+
+- **E1 helps:** 48 items exact only with P, 10 only with S; p 4.5e-7.
+- **E2:** neither arm reads. S fails again on the new draw (stage 3: 76/159, 2/79), so **stage 3's gap reproduced**.
+- **Facts left out:** 221 with P against 515 with S; too many 36 against 55.
+- **Falsifier 2 not falsified:** 1,652 against 1,444 exact on 1,815 fully split sentences.
+- **Falsifier 3 triggered:** fully split two-fact sentences are 92.8 % with P (S 83.5 %), one-fact sentences 99.7 %.
+  - A two-fact sentence cut into two one-fact pieces is read clearly worse than a sentence the writer wrote with one fact.
+  - By the prereg this points to the wording of the pieces. It decides nothing.
+- **The rung gradient stays inside the fully split class:** two-fact P 99.3 % at L10, 91.0 % at L20, 91.6 % at L40, although every call holds one
+  piece.
+- **Three-fact sentences gain most** (fully split 61.8 → 82.9 %).
+- **Per rule that fired** (P against S, overlapping rows):
+  - The rules that build wording are read worst with P: ", which" → name 74.5 % (S 25.5 %), subject copy 81.9 %.
+  - The plain clause connectors are read best: 92.4 %.
+  - Rule splits of relative clauses are also the least accurate in Niklaus et al. [125, Table 9]. That measures the split, not a reader, so it
+    is a parallel only.
+- **Replay on stage 3's texts:** the same picture.
+  - P 112/159 and 14/79 against stage 3's S 76/159 and 2/79.
+  - E1 p 1.2e-9.
+- **Splitter errors on new data.** 3 sentences lose a fact:
+  - two with a fronted origin, a case the prereg names;
+  - **`s4:L40:75`, a defect:** a coordinated noun phrase ("both the evidence for it from y and the evidence against it from z come from fam_a")
+    was split into fragments.
+  - The splitter stays frozen, and the three count against P.
+- **Predictions:** E1 helps (80 %) held. "P reads" (5 %), "P ≥ 97 % on fully split two-fact sentences" (55 %) and "the gradient disappears" (40 %) did
+  not.
+
+**What it changes.**
+- **The 1.7B gap on the other writer's text is not a draw effect, and not only the facts per call** (F24).
+  - Splitting removes 57 % of the facts S leaves out.
+  - One-fact pieces stay about 7 points below one-fact sentences.
+  - Inside them the L10 → L20 fall remains.
+- **A rule-based split is not the lever that brings 1.7B to the bar here.** It costs 1.86 times S's calls (5,060 against 2,722).
+- **Next, by the user's 5b:** the trained 0.6B reader (§5.47's proposal), with its own prereg.
+
+**Bounds.**
+- Numbered sentences, the closed format the guards rely on.
+- One writer: the rules were developed and tested on the same writer's style.
+- One run, Q8_0, temperature 0.
+- The audit is Claude's and passed all 240; this was not re-audited, because a second audit chosen after an all-pass would select by outcome.
+- The per-rule rows overlap. What makes a piece hard is not measured.
+- It does not show what a 0.6B reader could learn.
+
 ## 6 Open points
 
 1. **Reading unseen phrasings** — solved for this seed's test phrasings by run 19 (§5.11), **not solved** at 0.6B for wordings by independent writers (C8
-   in §5.39, N in §5.41, I5 in §5.42). A larger model reads C8's sets untrained (§5.44), also with two or three facts per sentence (§5.45) and on fresh text by another model family up to about 40 facts (§5.46); an untrained Qwen3-4B does too when it reads one sentence per call (§5.47); on I5's free wording it reaches its gate on the count only. Text without numbered sentences and verbatim names, and human-written text, are open. Still open: the held-out phrasings come from
+   in §5.39, N in §5.41, I5 in §5.42). A larger model reads C8's sets untrained (§5.44), also with two or three facts per sentence (§5.45) and on fresh text by another model family up to about 40 facts (§5.46); an untrained Qwen3-4B does too when it reads one sentence per call (§5.47), an untrained Qwen3-1.7B not even with a mechanical clause split (§5.48); on I5's free wording it reaches its gate on the count only. Text without numbered sentences and verbatim names, and human-written text, are open. Still open: the held-out phrasings come from
    one generator; a set written by a third generator family (generated, not yet used) and 50–100 human-written sentences must confirm
    it, together with the minimal-pair set (30 sentences whose type flips with one cue word) that run 19 and 20 are measured on.
 2. **Pressure** must be measured separately from reading: a pressure set with *training* phrasings is needed, so the two failures can
@@ -2713,3 +2808,4 @@ verbatim and are not quoted.*
 122. Thatikonda, Han, Buntine, Shareghi. Improving Symbolic Translation of Language Models for Logical Reasoning (NeusymBridge workshop at AAAI 2026, per the arXiv comment). https://arxiv.org/abs/2601.09446 *(PDF text read by a subagent on 13.12.2026: §4–§6, Tables 2–3, Appendix E; Table 2 checked by the author; the verifier's gain is in a figure only and not used)*
 123. Gao, Li, Zhang, et al. Towards Generalizable and Robust Text-to-SQL Parsing (Findings of EMNLP 2022). https://arxiv.org/abs/2210.12674 *(PDF text read by a subagent on 13.12.2026: §4.3, Table 5)*
 124. Kostić, Fallon, Risch, Löser. Same Meaning, Different Scores: Lexical and Syntactic Sensitivity in LLM Evaluation (LREC 2026). https://arxiv.org/abs/2602.17316 *(PDF text read by a subagent on 13.12.2026: abstract, §3, Table 2, findings 1–3)*
+125. Niklaus, Cetto, Freitas, Handschuh. Transforming Complex Sentences into a Semantic Hierarchy (ACL 2019). https://arxiv.org/abs/1906.01038 *(PDF text read by a subagent on 13.12.2026 for PREREG_qread3_stage4; Table 9's key numbers checked by the author)*
