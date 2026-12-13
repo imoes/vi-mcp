@@ -536,6 +536,10 @@ from the 3060 channel (vi-ft-kits 2830bd7, 2235fde, 689e433).
   - the note "Done" after §5.47's proposal;
   - reference 125.
   - Source: RESULTS_qread3s4, vi-mcp-sr 3b29ff53. The coordinator scored first; my score is byte-identical (8a1c4a02…).
+- **Added later the same day (DRAFT, pending the coordinator's check):** §5.49, qread3 stage 5 (a) halted. The training texts could not reach
+  the frozen multi-fact floors, so no kit was built.
+  - Source: RECORD_qread3_stage5_q (vi-mcp-sr 51866bb5) and amendment 2 (023c6e06), both verified by the coordinator.
+  - No F row yet: it is a negative run result, not a reader finding.
 
 
 ## 3 The runs
@@ -2561,6 +2565,56 @@ was removed: 0 error lines.
 - The audit is Claude's and passed all 240; this was not re-audited, because a second audit chosen after an all-pass would select by outcome.
 - The per-rule rows overlap. What makes a piece hard is not measured.
 - It does not show what a 0.6B reader could learn.
+
+### 5.49 qread3 stage 5 (a) — the training texts for a 0.6B reader could not be written to the frozen mix (pre-registered; halted 13.12.2026)
+
+**Design** (PREREG_qread3_stage5, frozen in vi-mcp-sr 813e12e5; amendment 1, 61e42c87, capped the rungs and fixed the probes; amendment 2,
+023c6e06, the stop).
+- The goal was to train Qwen3-0.6B with LoRA as a one-sentence reader, by the user's exception to "the small model first".
+- The training texts were to come from Qwen4-35B-A3B (Q: one to three facts per sentence; Q3: "two or three facts into most sentences"),
+  plus Claude's stage 2 texts.
+- A kit was allowed only if the training sentences carry at least the test's share of multi-fact sentences, cumulatively:
+  - two or three facts: 2,374 of 2,722 (87.2 %);
+  - three facts: 532 of 2,722 (19.5 %).
+- The rule had to hold in both arms: Tq (Qwen4 + Claude) and Tw (Tq plus the spent gpt-6.1-sol texts).
+
+**Run** (RECORD_qread3_stage5_q, vi-mcp-sr 51866bb5). Qwen4 wrote from 12:54 to 18:22Z, at 3 parallel. Each world was checked by stage 2's
+code checks and given up to three attempts.
+
+| Writer | Rung | Decided | Kept | Yield |
+|---|---|---|---|---|
+| Q | L10 | 1,000 | 550 | 55 % |
+| Q | L20 (cap 300) | 300 | 52 | 17.3 % |
+| Q | L40 (probe) | 60 | 0 | 0 % |
+| Q3 | L10 / L20 / L40 | 28 / 31 / 16 | 13 / 1 / 0 | 46 % / 3.2 % / 0 % |
+
+- At every rung the dominant failure is "not every fact exactly once". It causes 83–90 % of the failures in the probes.
+- The pre-audit pool reached 73.2 % (two or three facts) and 7.7 % (three facts) in Tq, and 82.4 % and 15.2 % in Tw. Both floors are missed in both arms.
+
+**The stop** (amendment 2; the coordinator recomputed both grounds).
+- **Composition.** The Q3 probe's deduplicated increment, +10 / +44 / +5, has 83.1 % and 8.5 %. A pooled share only approaches the share of
+  what is added, so at this composition neither floor is reachable.
+  - With 59 sentences from 12 worlds this is uncertain. The Clopper–Pearson 95 % upper bounds are 91.6 % and 18.7 %, and the first lies above its floor.
+- **Throughput, the decisive ground.** Even if every added sentence had two or three facts, Tq would need at least 6,776 more sentences. At the
+  measured 152 deduplicated sentences per hour that is about 45 h; within them at least 2,058 three-fact sentences, about 160 h at the
+  measured rate. The booked windows held about 26.5 h.
+- **Consequences.** No kit, no audit, no training. The floors are not lowered. The decided worlds are kept for the record (q_set,
+  1,360 worlds, sha a2393ec5…).
+
+**What it changes.**
+- **A capable writer does not produce multi-fact training text to a fixed mix by prompting alone.** Here that writer was Qwen4. The
+  exactly-once bookkeeping that the 0.6B reader is meant to learn is the writer's own weak point: yield fell from 55 % at 10 facts to 0 % at 40.
+- **What follows is the user's choice:**
+  - a writer prompt or checker that demands the mix;
+  - a mechanical joiner of checked sentences by code;
+  - ending the strand.
+
+**Bounds.**
+- One writer, one prompt per writer, temperature 0.7.
+- The pool is counted before the audit; the audit could only lower it.
+- No L40 text exists in the sources, so any later L40 rung measures a reader that has seen no writer text at that length.
+- The calls in flight at the stop (at most 3) could not be counted, because the frozen writer logs no call starts.
+- It says nothing about what a 0.6B reader would learn from such texts.
 
 ## 6 Open points
 
