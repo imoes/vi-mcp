@@ -2692,6 +2692,8 @@ scoring give the same decision and the same median-seed numbers.
 - **In this run, the sentence-by-sentence formulas did not share one name per concept** (exploratory, above). Two explanations fit
   the counts and predict different fixes.
   - (i) Per-sentence translation itself gives no reason for two sentences to agree; a shared inventory would fix that.
+    The contrast with §5.47 fits (i) without testing it: there one call per sentence helped the untrained 4B, but the sentences
+    were numbered with their names kept verbatim and a fixed set of names (§5.44, §5.47 bounds), so no reader had to coin a name.
   - (ii) Training coverage: only 21 of 21,544 training sentences have the plural-subject form that breaks most often (122 of 171
     lines, against 6 of 157 for "Each X is …"); rewriting "Xs are Y" to "Every X is Y" by code would fix that.
   - The breaks at the statement on ProverQA-hard and FOLIO point beyond (ii).
