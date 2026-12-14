@@ -543,6 +543,14 @@ from the 3060 channel (vi-ft-kits 2830bd7, 2235fde, 689e433).
   - The coordinator checked the draft (f1feb627) and asked for two fixes, both applied: the failure shares per rung replace
     "83–90 %", and the claim about what it changes is narrowed to this writer and this run.
 
+**Change of 14.12.2026.**
+- **Added:** §5.49 continued. The mechanical joiner (amendment 3) and the stop rule (addendum 2), which fired. No kit, no training.
+  - Source: amendment 3 (vi-mcp-sr b9b8aa5e), its addendum (3dd88b09), addendum 2 (14a2e27e).
+  - Stop rule output d82efa53…, audit report b9769f24…; the coordinator recounted both inputs and the output.
+  - References 128–130, as context only.
+  - No F row: it stops a training source and is not a reader finding.
+- **Unchanged:** every frozen decision; the abstract.
+
 
 ## 3 The runs
 
@@ -2624,6 +2632,54 @@ code checks and given up to three attempts.
 - The calls in flight at the stop (at most 3) could not be counted, because the frozen writer logs no call starts.
 - It says nothing about what a 0.6B reader would learn from such texts.
 
+**Continued 14.12.2026: the mechanical joiner, and the stop rule that fired** (amendment 3, frozen in vi-mcp-sr b9b8aa5e; its code-only
+addendum 3dd88b09; addendum 2, the stop rule, 14a2e27e; all accepted by the coordinator before the data they govern).
+- **The user's choice.** Of the options above, the user chose the mechanical joiner by code.
+  - It joins two code-checked sentences of the same world with ", and " until both floors hold. The measure and the floors are unchanged.
+  - A control arm Tn trains on the same sentences, unjoined.
+  - On the pre-audit pool the joiner reaches both floors: Tq 87.24 % and 20.05 %, Tw 89.26 % and 21.43 %.
+- **A second audit before any kit.** Claude (Opus 5.5, four blind subagents) audited a seeded sample of 200 Qwen4 worlds (L10 187, L20 13).
+  - It passed 120 and failed 80. Mostly the roles in line(S, P, O, I) were swapped; then authorship reversed, polarity wrong, facts omitted.
+  - Under the frozen F7 this audit removes nothing. Addendum 2 therefore added a stop rule, fixed before Qwen4's own audit existed:
+    - code classed Claude's fails as strict (78) or borderline (2);
+    - r = strict fails among the sample worlds Qwen4 passes / the sample worlds Qwen4 passes;
+    - the stage stops if r > 0.10.
+- **Run** (14.12.2026, 16:00:00–16:56:02Z on the shared server; every step exited 0).
+  - Qwen4 audited its 602 Q texts (pass 441, fail 154, unreadable 7) and 14 Q3 texts, and wrote 120 dev worlds.
+- **The stop rule fired.** Qwen4 passed 153 of the 200 sample worlds. Claude had classed 55 of them strict and 1 borderline.
+  - r = 55/153 = 0.360, Wilson 95 % upper bound 0.438.
+  - The frozen code, the author's separate recount and the coordinator's own recount agree; the coordinator's rerun of the frozen code is
+    byte-identical (d82efa53…).
+
+  | Qwen4's verdict | Claude pass | Claude strict | Claude borderline |
+  |---|---|---|---|
+  | pass | 97 | 55 | 1 |
+  | fail | 22 | 23 | 1 |
+  | unreadable | 1 | 0 | 0 |
+
+  - The frozen audit report, a report only (b9769f24…): Claude failed 56 of the 153 worlds Qwen4 kept (0.366), and 24 of the 47 it dropped (51.1 %).
+- **Consequences, as frozen.** The verdict: "training source invalid: role errors not caught by the writer's own audit".
+  - No join build, no kit, no training.
+  - The user's release of a 3060 run, conditional on r ≤ 0.10, lapses.
+
+**What it changes.**
+- **In this run, Qwen4's audit of its own texts did not catch most of the role errors a second auditor found.** It passed 55 of the 78
+  worlds Claude classed strict, and it failed 22 worlds Claude passed.
+- What fired is the stop rule. It does not show that the writer's audit is useless for the faults it was written for.
+- Claude's verdicts are not ground truth: they are the blind reading of one other model, and code did not check them.
+- **Context, not tested here:**
+  - without external feedback, LLMs struggle to self-correct their reasoning, and performance sometimes drops [128];
+  - LLMs locate reasoning mistakes poorly, but correct them once given the location [129];
+  - LLM evaluators favour their own generations [130].
+
+**Bounds.**
+- The reference is one model family's blind audit, not a code check. The strict and borderline classes come from fixed patterns over
+  its stated reasons.
+- The sample is 200 worlds from L10 and L20 only.
+- A foreign request held one of the server's slots at four of six snapshots. That affects throughput only; that it does not affect the
+  content is a hypothesis.
+- It says nothing about what a 0.6B reader would learn.
+
 ### 5.50 Z18 — a ≤ 1.7B reader that writes logic sentence by sentence, with clingo deciding, against a fine-tuned 4B translator (pre-registered; scored 14.12.2026)
 
 **Question.** Thatikonda et al. fine-tune Qwen3-4B to translate a whole problem into first-order logic for Prover9 and report
@@ -3021,3 +3077,6 @@ verbatim and are not quoted.*
 125. Niklaus, Cetto, Freitas, Handschuh. Transforming Complex Sentences into a Semantic Hierarchy (ACL 2019). https://arxiv.org/abs/1906.01038 *(PDF text read by a subagent on 13.12.2026 for PREREG_qread3_stage4; Table 9's key numbers checked by the author)*
 126. Ryu et al. Divide and Translate: Compositional First-Order Logic Translation and Verification for Complex Logical Reasoning. https://arxiv.org/abs/2410.08047 *(arXiv HTML read by a subagent on 14.12.2026: §2, §3.2–3.3; the rest via a model summary)*
 127. Saparov, He. Language Models Are Greedy Reasoners: A Systematic Formal Analysis of Chain-of-Thought (ProntoQA). https://arxiv.org/abs/2210.01240 *(cited for the generator only; not reread on 14.12.2026)*
+128. Huang, Chen, Mishra, Zheng, Yu, Song, Zhou. Large Language Models Cannot Self-Correct Reasoning Yet (ICLR 2024). https://arxiv.org/abs/2310.01798 *(abstract only, read on 14.12.2026 for §5.49; full text not read)*
+129. Tyen, Mansoor, Cărbune, Chen, Mak. LLMs cannot find reasoning errors, but can correct them given the error location (Findings of ACL 2024). https://arxiv.org/abs/2311.08516 *(abstract only, read on 14.12.2026 for §5.49; full text not read)*
+130. Panickssery, Bowman, Feng. LLM Evaluators Recognize and Favor Their Own Generations (NeurIPS 2024). https://arxiv.org/abs/2404.13076 *(abstract only, read on 14.12.2026 for §5.49; full text not read)*
