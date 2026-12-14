@@ -2706,6 +2706,58 @@ scoring give the same decision and the same median-seed numbers.
 - **Contamination rule for any follow-up:** these diagnostics steer the next design, so all 500 ProntoQA test items count as
   design-touched. A follow-up must test on freshly generated ProntoQA items (the generator of [127], a new seed) or another split.
 
+**Follow-up Z18b: the code rewrite that tests (ii)** (PREREG_Z18B, frozen in vi-mcp-z18 1b344e6e; Amendments 1 and 2, 1379aba0
+and f4e4b011, both code-only and accepted before the steps they change; scored 14.12.2026).
+- **Design.**
+  - Items: 500 fresh ProntoQA items from the generator of [127] (v1, commit 066f73fc), with a new recorded seed and the spent
+    contexts excluded by code.
+  - Readers: the nine Z18 adapters, unchanged, for inference only.
+  - Conditions, built by code from the same items:
+    - U: the items as generated;
+    - W: every "Xs are [not] Y" rewritten to "Every X is [not] Y";
+    - A: the same sentences as "All Xs are [not] Y", a frequent frame in training (2,284 of 21,544 reader sentences, against 13
+      for "Every") that keeps the plural.
+  - Gate G1, before any GPU use, for W and for A:
+    - meaning equal by the generator's own parser on all 8,670 sentence pairs;
+    - 4,018 sentences rewritten, 0 unrewritable;
+    - the clingo label on gold formulas equals gold on 500 of 500 items in each of U, W and A.
+  - Decision on R1.7's median seed, chosen by Δ(W − U): "supported" needs Δ ≥ +20 points, exact McNemar p < 0.01 and a gain in
+    all three seeds.
+- **Result** (RESULT_Z18B; the coordinator and I scored byte-identically): **(ii) SUPPORTED**, as frozen. (ii) is supported in its
+  core: the plural surface form is the main break. Its coverage wording above is not supported: the frequent "All" frame with
+  invented plurals also fails (arm A).
+
+| R1.7, 500 fresh items | U | W ("Every X is …") | A ("All Xs are …") |
+|---|---|---|---|
+| seed 1 (median) | 37 (7.4 %) | **344 (68.8 %)**, Δ +61.4, p 1.2 × 10⁻⁸⁹ | 32 (6.4 %), Δ −1.0 |
+| seeds 2, 3 | 55, 48 | 413, 346 | 31, 27 |
+| names agreeing on the 701 rewritten lines (median seed) | 0.29 (as "Xs are") | **0.94** | 0.24 |
+
+- **The other arms.**
+  - R0.6 moves the same way: seed 1 goes from 36 to 232.
+  - The end-to-end control E1.7 does not move: Δ(W − U) is between −3.8 and −1.0 points. So the rewrite does not make the task
+    easier in general; it makes the sentences readable for the per-sentence reader.
+  - U on fresh items (7.4–11.0 %) matches the spent items (9.0 %).
+- **What it changes.**
+  - On ProntoQA the plural-subject form was the main break. With it removed by code, R1.7's formulas share one name per concept
+    (0.94) and the chains connect.
+  - Arm A does not gain, and the fixed reading of that cell is "invented-noun plural morphology". The frequent "All" frame does
+    not carry invented plurals ("wumpuses" → `wumpuse`).
+  - In this design, frame frequency is neither needed (W's rare frame works) nor enough (A's frequent frame fails). The bundle
+    caveat under Bounds applies: W and A also differ in "is" against "are" and in the article.
+  - **Hypothesis:** the readers have plural forms for real English nouns only.
+- **Bounds.**
+  - 68.8 % is on rewritten items, not on the ProntoQA test file and not a pipeline result on unaltered input. It is no claim that
+    the bar of 64.40 % [122] is met.
+  - The rewrite was chosen after looking at the spent items, and it fits one generator and one sentence form.
+  - W and A differ in more than the noun suffix: "is" against "are", and the article. "Plural morphology" names that bundle.
+  - (i) is not tested. ProverQA-hard and FOLIO, which broke earlier at the statement, are untouched.
+  - The remaining 31 % of W errors are not analysed.
+  - Both amendments fixed launch bugs, not rules:
+    - Amendment 1: the generator call with `python -I` failed at import and generated nothing. The `-E -s` call is guarded by
+      pinning every generator file before the call.
+    - Amendment 2: the slot script passed three item files to a label mode that takes one. It failed before any model loaded.
+
 **Bounds.**
 - This recipe, these models, this run: LoRA r16, three seeds, Qwen3-1.7B and -0.6B, the 4B's two training sources, one solver
   encoding (a finite-model check over the named constants plus fresh ones, not full first-order entailment).
@@ -2780,10 +2832,13 @@ scoring give the same decision and the same median-seed numbers.
       prefixes again. Neither can occur in C6's rows.
     - The first kit that trains the reader only, kit 42, is scored and seed-dependent (§5.40). Content and amount of training are not
       separated.
-17. **Shared names for a per-sentence reader** (§5.50) — two candidates, no claim yet, which separate its explanations (i) and (ii):
+17. **Shared names for a per-sentence reader** (§5.50) — two candidates, which separate its explanations (i) and (ii):
    an inventory-conditioned reader (the predicate list of the whole problem first, then each sentence with that list in the prompt
    and the names enforced by constrained decoding) tests (i); a code-only rewrite of "Xs are Y" to "Every X is Y" before reading
-   tests (ii). Any ProntoQA test needs freshly generated items.
+   tests (ii). Any ProntoQA test needs freshly generated items. **(ii) is tested** (§5.50, follow-up Z18b: 37 → 344 of 500 fresh
+   items): supported in its core, since the plural surface form is the main break; its coverage wording is not supported, since the
+   frequent "All Xs are" frame with invented plurals also fails. **(i) stays open**, and so do the earlier breaks on ProverQA-hard
+   and FOLIO.
 
 ## 7 Threats to validity
 
