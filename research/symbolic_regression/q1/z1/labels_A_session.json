@@ -1,0 +1,402 @@
+[
+{
+"item": "F001",
+"label": "N"
+},
+{
+"item": "F002",
+"label": "N"
+},
+{
+"item": "F003",
+"label": "N"
+},
+{
+"item": "F004",
+"label": "N"
+},
+{
+"item": "F005",
+"label": "N"
+},
+{
+"item": "F006",
+"label": "N"
+},
+{
+"item": "F007",
+"label": "N"
+},
+{
+"item": "F008",
+"label": "N"
+},
+{
+"item": "F009",
+"label": "N"
+},
+{
+"item": "F010",
+"label": "Y"
+},
+{
+"item": "F011",
+"label": "Y"
+},
+{
+"item": "F012",
+"label": "I"
+},
+{
+"item": "F013",
+"label": "I"
+},
+{
+"item": "F014",
+"label": "Y"
+},
+{
+"item": "F015",
+"label": "N"
+},
+{
+"item": "F016",
+"label": "N"
+},
+{
+"item": "F017",
+"label": "Y"
+},
+{
+"item": "F018",
+"label": "Y"
+},
+{
+"item": "F019",
+"label": "N"
+},
+{
+"item": "F020",
+"label": "I"
+},
+{
+"item": "F021",
+"label": "Y"
+},
+{
+"item": "F022",
+"label": "Y"
+},
+{
+"item": "F023",
+"label": "N"
+},
+{
+"item": "F024",
+"label": "N"
+},
+{
+"item": "F025",
+"label": "Y"
+},
+{
+"item": "F026",
+"label": "I"
+},
+{
+"item": "F027",
+"label": "Y"
+},
+{
+"item": "F028",
+"label": "I"
+},
+{
+"item": "F029",
+"label": "N"
+},
+{
+"item": "F030",
+"label": "N"
+},
+{
+"item": "F031",
+"label": "I"
+},
+{
+"item": "F032",
+"label": "N"
+},
+{
+"item": "F033",
+"label": "I"
+},
+{
+"item": "F034",
+"label": "I"
+},
+{
+"item": "F035",
+"label": "Y"
+},
+{
+"item": "F036",
+"label": "N"
+},
+{
+"item": "F037",
+"label": "Y"
+},
+{
+"item": "F038",
+"label": "Y"
+},
+{
+"item": "F039",
+"label": "Y"
+},
+{
+"item": "F040",
+"label": "Y"
+},
+{
+"item": "F041",
+"label": "Y"
+},
+{
+"item": "F042",
+"label": "N"
+},
+{
+"item": "F043",
+"label": "N"
+},
+{
+"item": "F044",
+"label": "Y"
+},
+{
+"item": "F045",
+"label": "Y"
+},
+{
+"item": "F046",
+"label": "Y"
+},
+{
+"item": "F047",
+"label": "Y"
+},
+{
+"item": "F048",
+"label": "N"
+},
+{
+"item": "F049",
+"label": "Y"
+},
+{
+"item": "F050",
+"label": "N"
+},
+{
+"item": "F051",
+"label": "N"
+},
+{
+"item": "F052",
+"label": "N"
+},
+{
+"item": "F053",
+"label": "Y"
+},
+{
+"item": "F054",
+"label": "Y"
+},
+{
+"item": "F055",
+"label": "N"
+},
+{
+"item": "F056",
+"label": "Y"
+},
+{
+"item": "F057",
+"label": "Y"
+},
+{
+"item": "F058",
+"label": "N"
+},
+{
+"item": "F059",
+"label": "Y"
+},
+{
+"item": "F060",
+"label": "N"
+},
+{
+"item": "F061",
+"label": "Y"
+},
+{
+"item": "F062",
+"label": "Y"
+},
+{
+"item": "F063",
+"label": "I"
+},
+{
+"item": "F064",
+"label": "Y"
+},
+{
+"item": "F065",
+"label": "N"
+},
+{
+"item": "F066",
+"label": "Y"
+},
+{
+"item": "F067",
+"label": "Y"
+},
+{
+"item": "F068",
+"label": "Y"
+},
+{
+"item": "F069",
+"label": "N"
+},
+{
+"item": "F070",
+"label": "N"
+},
+{
+"item": "F071",
+"label": "I"
+},
+{
+"item": "F072",
+"label": "N"
+},
+{
+"item": "F073",
+"label": "Y"
+},
+{
+"item": "F074",
+"label": "N"
+},
+{
+"item": "F075",
+"label": "Y"
+},
+{
+"item": "F076",
+"label": "N"
+},
+{
+"item": "F077",
+"label": "Y"
+},
+{
+"item": "F078",
+"label": "I"
+},
+{
+"item": "F079",
+"label": "N"
+},
+{
+"item": "F080",
+"label": "Y"
+},
+{
+"item": "F081",
+"label": "N"
+},
+{
+"item": "F082",
+"label": "N"
+},
+{
+"item": "F083",
+"label": "Y"
+},
+{
+"item": "F084",
+"label": "N"
+},
+{
+"item": "F085",
+"label": "N"
+},
+{
+"item": "F086",
+"label": "Y"
+},
+{
+"item": "F087",
+"label": "Y"
+},
+{
+"item": "F088",
+"label": "Y"
+},
+{
+"item": "F089",
+"label": "Y"
+},
+{
+"item": "F090",
+"label": "N"
+},
+{
+"item": "F091",
+"label": "N"
+},
+{
+"item": "F092",
+"label": "Y"
+},
+{
+"item": "F093",
+"label": "N"
+},
+{
+"item": "F094",
+"label": "N"
+},
+{
+"item": "F095",
+"label": "N"
+},
+{
+"item": "F096",
+"label": "N"
+},
+{
+"item": "F097",
+"label": "N"
+},
+{
+"item": "F098",
+"label": "Y"
+},
+{
+"item": "F099",
+"label": "Y"
+},
+{
+"item": "F100",
+"label": "I"
+}
+]

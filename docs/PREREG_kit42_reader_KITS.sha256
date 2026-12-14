@@ -1,0 +1,7 @@
+# PREREG_kit42_reader pins, KITS part (6 of 16). Check from the root of a vi-ft-kits checkout (main; holds kit40-train/ and kit41-c6/): sha256sum -c PREREG_kit42_reader_KITS.sha256
+4dedd2985f879d6df1e4124f05c14b9f7cde93cd7af30a54399f8bdca9022c08  kit41-c6/eval_kit40.jsonl
+da1da2afb59c360f06a0039404bbfed2666564642afacc0dd23dfab82e9d4d04  kit40-train/kit35/split/train.jsonl
+863f69708e255f9806c1037ba04be69a6e8d9f69ea6662293f400642033f3c91  kit40-train/kit35/split/logic.train.jsonl
+d5acfc3b581d6c2565e739521735b3254014d0ce14ebb8e2d403428a4443432c  kit40-train/kit35/train.py
+34e18797d8de617e6b710fdaeb9c671ee79d48d483a0893a1d3118eded35930b  kit40-train/kit35/training_runtime.py
+6e5c2ae9cc5024cc8d9f375b0749d1c1852678032885ede252200ca0d3423ab3  kit40-train/kit35/run.json

@@ -1,0 +1,8 @@
+# PREREG_kit42_reader pins, REPO part (7 of 16). Check from the vi-mcp-sr repository root (branch symbolic-regression): sha256sum -c docs/PREREG_kit42_reader_REPO.sha256
+0b860dd8292b2b6ccf6c82ab81a3b386dd6e152ac07d7e0206aec54eafc2a496  docs/PREREG_kit42_reader.md
+25c7b29e85ea785c6b272ce33e5e95861855aedf7fa1cb3b387b453ac8a366be  research/philosophy/kit40/phil_answers_k40.py
+4573f6ccd8699c3080b831fe1423072dd05c9525f2954a7c1ff19742a90215f6  research/philosophy/kit40/score_k40.py
+4ec1054e42a2d4dad25c0ef98d0c504b453a4569cd334b83d6805569616b9041  research/philosophy/kit40/run_kit40.py
+1305c66ecdfbea765f7f4cb4824fd71bfd48bc3c564447ce4dec0b80d28b33b5  research/philosophy/kit41/c7/dedupe_c7.py
+acb1fa5f3acce95208bf103b763dde2a8a07691322b1d4f0f82418c7d91a1e56  research/philosophy/kit41/check_kit_clean.py
+baf289d22f35b3358f86b25e72521de44fcff4ad389d262cdcf19394da8e1c1f  research/philosophy/kit41/items/eval_c8_T.jsonl

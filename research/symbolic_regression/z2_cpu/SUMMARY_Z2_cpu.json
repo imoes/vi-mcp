@@ -1,0 +1,70 @@
+{
+ "TB": {
+  "hours": 6.59,
+  "missing_task_seed": [
+   "standards_citations s2"
+  ],
+  "result_files": 399,
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "solved": 328,
+  "tasks": 40,
+  "unsolved_per_task": {
+   "consent_data_flows": 10,
+   "dye_workshop_orders": 10,
+   "grant_fundable": 10,
+   "magazine_missed_issues": 10,
+   "matchmaking_pairs": 10,
+   "scuba_dive_permission": 2,
+   "space_station_escape": 10,
+   "standards_citations": 9
+  }
+ },
+ "gp2U": {
+  "hours": 14.85,
+  "missing_task_seed": [
+   "bookbinding_leather s2",
+   "bookbinding_leather s8"
+  ],
+  "result_files": 398,
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "solved": 312,
+  "tasks": 40,
+  "unsolved_per_task": {
+   "accessibility_audit": 2,
+   "bookbinding_leather": 8,
+   "calibration_traceability": 9,
+   "dye_workshop_orders": 10,
+   "grant_fundable": 10,
+   "hvac_filter_warnings": 1,
+   "magazine_missed_issues": 1,
+   "matchmaking_pairs": 5,
+   "microscopy_induction": 8,
+   "recruitment_interviews": 6,
+   "smart_home_inverters": 8,
+   "space_station_escape": 10,
+   "standards_citations": 8
+  }
+ }
+}

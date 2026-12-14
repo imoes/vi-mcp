@@ -1,0 +1,2061 @@
+{
+ "gold_ceiling": {
+  "wrong_group": 101,
+  "right_group": 98,
+  "n": [
+   113,
+   100
+  ]
+ },
+ "arms": {
+  "PREF": {
+   "wrong_group": {
+    "right": 0,
+    "gold_wrong": 12,
+    "not_stated": 30,
+    "missed_N": 18,
+    "missed_split": 2,
+    "lost_in_merge": 12,
+    "missed_unlabelled": 0,
+    "missed_YI": 17,
+    "conflict": 4,
+    "read_ok": 18
+   },
+   "right_group": {
+    "right": 100,
+    "gold_wrong": 0,
+    "not_stated": 0,
+    "missed_N": 0,
+    "missed_split": 0,
+    "lost_in_merge": 0,
+    "missed_unlabelled": 0,
+    "missed_YI": 0,
+    "conflict": 0,
+    "read_ok": 0
+   }
+  },
+  "8-P0 TFIRST": {
+   "wrong_group": {
+    "right": 33,
+    "gold_wrong": 10,
+    "not_stated": 24,
+    "missed_N": 16,
+    "missed_split": 1,
+    "lost_in_merge": 4,
+    "missed_unlabelled": 0,
+    "missed_YI": 3,
+    "conflict": 9,
+    "read_ok": 13
+   },
+   "right_group": {
+    "right": 99,
+    "gold_wrong": 0,
+    "not_stated": 1,
+    "missed_N": 0,
+    "missed_split": 0,
+    "lost_in_merge": 0,
+    "missed_unlabelled": 0,
+    "missed_YI": 0,
+    "conflict": 0,
+    "read_ok": 0
+   }
+  },
+  "8-P1 TFIRSTF": {
+   "wrong_group": {
+    "right": 27,
+    "gold_wrong": 10,
+    "not_stated": 24,
+    "missed_N": 18,
+    "missed_split": 1,
+    "lost_in_merge": 6,
+    "missed_unlabelled": 0,
+    "missed_YI": 4,
+    "conflict": 8,
+    "read_ok": 15
+   },
+   "right_group": {
+    "right": 98,
+    "gold_wrong": 0,
+    "not_stated": 1,
+    "missed_N": 0,
+    "missed_split": 0,
+    "lost_in_merge": 1,
+    "missed_unlabelled": 0,
+    "missed_YI": 0,
+    "conflict": 0,
+    "read_ok": 0
+   }
+  },
+  "L-P0 TFIRST": {
+   "wrong_group": {
+    "right": 34,
+    "gold_wrong": 9,
+    "not_stated": 22,
+    "missed_N": 18,
+    "missed_split": 1,
+    "lost_in_merge": 5,
+    "missed_unlabelled": 0,
+    "missed_YI": 3,
+    "conflict": 8,
+    "read_ok": 13
+   },
+   "right_group": {
+    "right": 98,
+    "gold_wrong": 0,
+    "not_stated": 0,
+    "missed_N": 0,
+    "missed_split": 0,
+    "lost_in_merge": 1,
+    "missed_unlabelled": 0,
+    "missed_YI": 0,
+    "conflict": 0,
+    "read_ok": 1
+   }
+  },
+  "L-P1 TFIRSTF": {
+   "wrong_group": {
+    "right": 30,
+    "gold_wrong": 10,
+    "not_stated": 23,
+    "missed_N": 18,
+    "missed_split": 1,
+    "lost_in_merge": 4,
+    "missed_unlabelled": 0,
+    "missed_YI": 4,
+    "conflict": 8,
+    "read_ok": 15
+   },
+   "right_group": {
+    "right": 97,
+    "gold_wrong": 0,
+    "not_stated": 1,
+    "missed_N": 0,
+    "missed_split": 0,
+    "lost_in_merge": 1,
+    "missed_unlabelled": 0,
+    "missed_YI": 0,
+    "conflict": 0,
+    "read_ok": 1
+   }
+  }
+ },
+ "questions": {
+  "00199e40098211ebbdb0ac1f6bf848b6": {
+   "group": "wrong_group",
+   "type": "comparison",
+   "PREF": "not_stated",
+   "8-P0 TFIRST": "not_stated",
+   "8-P1 TFIRSTF": "not_stated",
+   "L-P0 TFIRST": "not_stated",
+   "L-P1 TFIRSTF": "not_stated"
+  },
+  "06d9b7aa0bde11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "lost_in_merge",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "076f8ece08d211ebbd95ac1f6bf848b6": {
+   "group": "wrong_group",
+   "type": "bridge_comparison",
+   "PREF": "read_ok",
+   "8-P0 TFIRST": "lost_in_merge",
+   "8-P1 TFIRSTF": "lost_in_merge",
+   "L-P0 TFIRST": "lost_in_merge",
+   "L-P1 TFIRSTF": "lost_in_merge"
+  },
+  "08bb14940bdc11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "missed_N",
+   "8-P0 TFIRST": "missed_N",
+   "8-P1 TFIRSTF": "missed_N",
+   "L-P0 TFIRST": "missed_N",
+   "L-P1 TFIRSTF": "missed_N"
+  },
+  "0a65372708cf11ebbd94ac1f6bf848b6": {
+   "group": "wrong_group",
+   "type": "bridge_comparison",
+   "PREF": "not_stated",
+   "8-P0 TFIRST": "not_stated",
+   "8-P1 TFIRSTF": "not_stated",
+   "L-P0 TFIRST": "not_stated",
+   "L-P1 TFIRSTF": "not_stated"
+  },
+  "0a9f880a0bda11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "missed_YI",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "0c4973520bb011ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "not_stated",
+   "8-P0 TFIRST": "not_stated",
+   "8-P1 TFIRSTF": "not_stated",
+   "L-P0 TFIRST": "not_stated",
+   "L-P1 TFIRSTF": "not_stated"
+  },
+  "0f91473e0baf11ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "not_stated",
+   "8-P0 TFIRST": "not_stated",
+   "8-P1 TFIRSTF": "not_stated",
+   "L-P0 TFIRST": "not_stated",
+   "L-P1 TFIRSTF": "not_stated"
+  },
+  "0fb0c2d00baf11ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "read_ok",
+   "8-P0 TFIRST": "read_ok",
+   "8-P1 TFIRSTF": "read_ok",
+   "L-P0 TFIRST": "read_ok",
+   "L-P1 TFIRSTF": "read_ok"
+  },
+  "1222be100baf11ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "read_ok",
+   "8-P0 TFIRST": "read_ok",
+   "8-P1 TFIRSTF": "read_ok",
+   "L-P0 TFIRST": "read_ok",
+   "L-P1 TFIRSTF": "read_ok"
+  },
+  "16a549d40bb011ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "missed_N",
+   "8-P0 TFIRST": "missed_N",
+   "8-P1 TFIRSTF": "missed_N",
+   "L-P0 TFIRST": "missed_N",
+   "L-P1 TFIRSTF": "missed_N"
+  },
+  "19813bf40bb011ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "missed_YI",
+   "8-P0 TFIRST": "missed_YI",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "missed_YI",
+   "L-P1 TFIRSTF": "missed_YI"
+  },
+  "1c62a55a0bde11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "missed_N",
+   "8-P0 TFIRST": "missed_N",
+   "8-P1 TFIRSTF": "missed_N",
+   "L-P0 TFIRST": "missed_N",
+   "L-P1 TFIRSTF": "missed_N"
+  },
+  "1d50380c0bdd11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "read_ok",
+   "8-P0 TFIRST": "read_ok",
+   "8-P1 TFIRSTF": "read_ok",
+   "L-P0 TFIRST": "read_ok",
+   "L-P1 TFIRSTF": "read_ok"
+  },
+  "217b0c620bde11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "gold_wrong",
+   "8-P0 TFIRST": "gold_wrong",
+   "8-P1 TFIRSTF": "gold_wrong",
+   "L-P0 TFIRST": "gold_wrong",
+   "L-P1 TFIRSTF": "gold_wrong"
+  },
+  "230770d60bdc11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "not_stated",
+   "8-P0 TFIRST": "not_stated",
+   "8-P1 TFIRSTF": "not_stated",
+   "L-P0 TFIRST": "not_stated",
+   "L-P1 TFIRSTF": "not_stated"
+  },
+  "2623893e0bb011ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "conflict",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "lost_in_merge",
+   "L-P0 TFIRST": "lost_in_merge",
+   "L-P1 TFIRSTF": "right"
+  },
+  "26d8d0ba085311ebbd58ac1f6bf848b6": {
+   "group": "wrong_group",
+   "type": "bridge_comparison",
+   "PREF": "missed_N",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "missed_N",
+   "L-P0 TFIRST": "missed_N",
+   "L-P1 TFIRSTF": "missed_N"
+  },
+  "27e7dfa40bb011ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "gold_wrong",
+   "8-P0 TFIRST": "gold_wrong",
+   "8-P1 TFIRSTF": "gold_wrong",
+   "L-P0 TFIRST": "gold_wrong",
+   "L-P1 TFIRSTF": "gold_wrong"
+  },
+  "284da54a08a511ebbd7dac1f6bf848b6": {
+   "group": "wrong_group",
+   "type": "bridge_comparison",
+   "PREF": "missed_N",
+   "8-P0 TFIRST": "missed_N",
+   "8-P1 TFIRSTF": "missed_N",
+   "L-P0 TFIRST": "missed_N",
+   "L-P1 TFIRSTF": "missed_N"
+  },
+  "2b4bd5020baf11ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "gold_wrong",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "32f0334c0bb011ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "lost_in_merge",
+   "8-P0 TFIRST": "read_ok",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "34073f880bdc11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "read_ok",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "read_ok",
+   "L-P0 TFIRST": "read_ok",
+   "L-P1 TFIRSTF": "read_ok"
+  },
+  "3b5e453a096611ebbdafac1f6bf848b6": {
+   "group": "wrong_group",
+   "type": "comparison",
+   "PREF": "missed_YI",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "missed_YI",
+   "L-P0 TFIRST": "missed_YI",
+   "L-P1 TFIRSTF": "missed_YI"
+  },
+  "3d1e4ebc0bb011ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "read_ok",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "4306062a0bde11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "conflict",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "430966620bde11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "not_stated",
+   "8-P0 TFIRST": "not_stated",
+   "8-P1 TFIRSTF": "not_stated",
+   "L-P0 TFIRST": "not_stated",
+   "L-P1 TFIRSTF": "not_stated"
+  },
+  "435f65fa0baf11ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "read_ok",
+   "8-P0 TFIRST": "read_ok",
+   "8-P1 TFIRSTF": "lost_in_merge",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "read_ok"
+  },
+  "47a9872a0bdd11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "not_stated",
+   "8-P0 TFIRST": "not_stated",
+   "8-P1 TFIRSTF": "not_stated",
+   "L-P0 TFIRST": "not_stated",
+   "L-P1 TFIRSTF": "not_stated"
+  },
+  "4800bb8a0bb011ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "read_ok",
+   "8-P0 TFIRST": "read_ok",
+   "8-P1 TFIRSTF": "read_ok",
+   "L-P0 TFIRST": "read_ok",
+   "L-P1 TFIRSTF": "read_ok"
+  },
+  "482773fc0baf11ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "read_ok",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "48a24b7008e611ebbda5ac1f6bf848b6": {
+   "group": "wrong_group",
+   "type": "bridge_comparison",
+   "PREF": "gold_wrong",
+   "8-P0 TFIRST": "gold_wrong",
+   "8-P1 TFIRSTF": "gold_wrong",
+   "L-P0 TFIRST": "gold_wrong",
+   "L-P1 TFIRSTF": "gold_wrong"
+  },
+  "48b1e7660bb011ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "not_stated",
+   "8-P0 TFIRST": "not_stated",
+   "8-P1 TFIRSTF": "not_stated",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "495e71a20bb011ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "not_stated",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "not_stated",
+   "L-P1 TFIRSTF": "right"
+  },
+  "4a9c5bde0baf11ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "missed_YI",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "4b07f85a0bda11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "missed_split",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "4f7ae3820bdc11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "missed_YI",
+   "8-P0 TFIRST": "conflict",
+   "8-P1 TFIRSTF": "conflict",
+   "L-P0 TFIRST": "conflict",
+   "L-P1 TFIRSTF": "conflict"
+  },
+  "4fa0efd00bd911eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "not_stated",
+   "8-P0 TFIRST": "not_stated",
+   "8-P1 TFIRSTF": "not_stated",
+   "L-P0 TFIRST": "not_stated",
+   "L-P1 TFIRSTF": "not_stated"
+  },
+  "5112118e0baf11ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "gold_wrong",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "53a8974a0bde11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "missed_N",
+   "8-P0 TFIRST": "missed_N",
+   "8-P1 TFIRSTF": "missed_N",
+   "L-P0 TFIRST": "missed_N",
+   "L-P1 TFIRSTF": "missed_N"
+  },
+  "574ab38c0bda11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "not_stated",
+   "8-P0 TFIRST": "not_stated",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "not_stated",
+   "L-P1 TFIRSTF": "not_stated"
+  },
+  "5aa6b82e0bde11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "gold_wrong",
+   "8-P0 TFIRST": "gold_wrong",
+   "8-P1 TFIRSTF": "gold_wrong",
+   "L-P0 TFIRST": "gold_wrong",
+   "L-P1 TFIRSTF": "gold_wrong"
+  },
+  "5c09ba740bdc11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "not_stated",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "5c67fb8c0bde11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "gold_wrong",
+   "8-P0 TFIRST": "gold_wrong",
+   "8-P1 TFIRSTF": "gold_wrong",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "gold_wrong"
+  },
+  "64aaef8a087211ebbd65ac1f6bf848b6": {
+   "group": "wrong_group",
+   "type": "bridge_comparison",
+   "PREF": "read_ok",
+   "8-P0 TFIRST": "conflict",
+   "8-P1 TFIRSTF": "conflict",
+   "L-P0 TFIRST": "conflict",
+   "L-P1 TFIRSTF": "conflict"
+  },
+  "64e032ea0bdc11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "not_stated",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "not_stated"
+  },
+  "6593c9a60bda11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "not_stated",
+   "8-P0 TFIRST": "not_stated",
+   "8-P1 TFIRSTF": "not_stated",
+   "L-P0 TFIRST": "not_stated",
+   "L-P1 TFIRSTF": "not_stated"
+  },
+  "66137ff40bb011ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "read_ok",
+   "8-P0 TFIRST": "read_ok",
+   "8-P1 TFIRSTF": "read_ok",
+   "L-P0 TFIRST": "read_ok",
+   "L-P1 TFIRSTF": "read_ok"
+  },
+  "6837abca0bb011ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "not_stated",
+   "8-P0 TFIRST": "not_stated",
+   "8-P1 TFIRSTF": "not_stated",
+   "L-P0 TFIRST": "not_stated",
+   "L-P1 TFIRSTF": "not_stated"
+  },
+  "6842323e0bb011ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "lost_in_merge",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "6a59f5a20bb011ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "gold_wrong",
+   "8-P0 TFIRST": "gold_wrong",
+   "8-P1 TFIRSTF": "gold_wrong",
+   "L-P0 TFIRST": "gold_wrong",
+   "L-P1 TFIRSTF": "gold_wrong"
+  },
+  "6b83c88e088d11ebbd70ac1f6bf848b6": {
+   "group": "wrong_group",
+   "type": "bridge_comparison",
+   "PREF": "read_ok",
+   "8-P0 TFIRST": "read_ok",
+   "8-P1 TFIRSTF": "read_ok",
+   "L-P0 TFIRST": "read_ok",
+   "L-P1 TFIRSTF": "read_ok"
+  },
+  "703bb4500bd911eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "missed_YI",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "73cd7c960bdb11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "missed_N",
+   "8-P0 TFIRST": "missed_N",
+   "8-P1 TFIRSTF": "missed_N",
+   "L-P0 TFIRST": "missed_N",
+   "L-P1 TFIRSTF": "missed_N"
+  },
+  "751b77b8087711ebbd67ac1f6bf848b6": {
+   "group": "wrong_group",
+   "type": "bridge_comparison",
+   "PREF": "missed_YI",
+   "8-P0 TFIRST": "lost_in_merge",
+   "8-P1 TFIRSTF": "missed_YI",
+   "L-P0 TFIRST": "read_ok",
+   "L-P1 TFIRSTF": "read_ok"
+  },
+  "75c64fb00bda11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "lost_in_merge",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "lost_in_merge",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "missed_YI"
+  },
+  "767b64380bb011ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "gold_wrong",
+   "8-P0 TFIRST": "gold_wrong",
+   "8-P1 TFIRSTF": "gold_wrong",
+   "L-P0 TFIRST": "gold_wrong",
+   "L-P1 TFIRSTF": "gold_wrong"
+  },
+  "76b1ab3e088a11ebbd6fac1f6bf848b6": {
+   "group": "wrong_group",
+   "type": "bridge_comparison",
+   "PREF": "lost_in_merge",
+   "8-P0 TFIRST": "lost_in_merge",
+   "8-P1 TFIRSTF": "lost_in_merge",
+   "L-P0 TFIRST": "lost_in_merge",
+   "L-P1 TFIRSTF": "lost_in_merge"
+  },
+  "7b3f24c80bdd11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "lost_in_merge",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "7beb4fec0baf11ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "not_stated",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "not_stated",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "7c292ecc0bda11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "missed_YI",
+   "8-P0 TFIRST": "conflict",
+   "8-P1 TFIRSTF": "conflict",
+   "L-P0 TFIRST": "conflict",
+   "L-P1 TFIRSTF": "conflict"
+  },
+  "81c8173c0bb011ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "not_stated",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "86ae8b920baf11ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "missed_YI",
+   "8-P0 TFIRST": "conflict",
+   "8-P1 TFIRSTF": "conflict",
+   "L-P0 TFIRST": "conflict",
+   "L-P1 TFIRSTF": "conflict"
+  },
+  "86e8e3720bb011ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "read_ok",
+   "8-P0 TFIRST": "read_ok",
+   "8-P1 TFIRSTF": "read_ok",
+   "L-P0 TFIRST": "read_ok",
+   "L-P1 TFIRSTF": "read_ok"
+  },
+  "86e93d680bb011ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "read_ok",
+   "8-P0 TFIRST": "read_ok",
+   "8-P1 TFIRSTF": "read_ok",
+   "L-P0 TFIRST": "read_ok",
+   "L-P1 TFIRSTF": "read_ok"
+  },
+  "87a715180bb011ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "lost_in_merge",
+   "8-P0 TFIRST": "conflict",
+   "8-P1 TFIRSTF": "conflict",
+   "L-P0 TFIRST": "conflict",
+   "L-P1 TFIRSTF": "conflict"
+  },
+  "8d9bf1c80bb011ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "missed_YI",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "8e7dfe8e0baf11ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "not_stated",
+   "8-P0 TFIRST": "not_stated",
+   "8-P1 TFIRSTF": "not_stated",
+   "L-P0 TFIRST": "not_stated",
+   "L-P1 TFIRSTF": "not_stated"
+  },
+  "90306af40bdd11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "not_stated",
+   "8-P0 TFIRST": "not_stated",
+   "8-P1 TFIRSTF": "not_stated",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "923054040bb011ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "not_stated",
+   "8-P0 TFIRST": "not_stated",
+   "8-P1 TFIRSTF": "not_stated",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "not_stated"
+  },
+  "92c34bba0bdd11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "not_stated",
+   "8-P0 TFIRST": "not_stated",
+   "8-P1 TFIRSTF": "not_stated",
+   "L-P0 TFIRST": "not_stated",
+   "L-P1 TFIRSTF": "not_stated"
+  },
+  "92d162220bdd11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "not_stated",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "93b5fedc0bdd11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "missed_N",
+   "8-P0 TFIRST": "missed_N",
+   "8-P1 TFIRSTF": "missed_N",
+   "L-P0 TFIRST": "missed_N",
+   "L-P1 TFIRSTF": "missed_N"
+  },
+  "9cb70ed60bdd11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "missed_N",
+   "8-P0 TFIRST": "missed_N",
+   "8-P1 TFIRSTF": "missed_N",
+   "L-P0 TFIRST": "missed_N",
+   "L-P1 TFIRSTF": "missed_N"
+  },
+  "9f1384220bdb11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "missed_YI",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "a0ae26f60baf11ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "missed_YI",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "a1b59b780bdd11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "missed_N",
+   "8-P0 TFIRST": "missed_N",
+   "8-P1 TFIRSTF": "missed_N",
+   "L-P0 TFIRST": "missed_N",
+   "L-P1 TFIRSTF": "missed_N"
+  },
+  "a21d2c260baf11ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "not_stated",
+   "8-P0 TFIRST": "not_stated",
+   "8-P1 TFIRSTF": "not_stated",
+   "L-P0 TFIRST": "not_stated",
+   "L-P1 TFIRSTF": "not_stated"
+  },
+  "a6fe03fa0baf11ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "conflict",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "a871a22c0bdd11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "not_stated",
+   "8-P0 TFIRST": "not_stated",
+   "8-P1 TFIRSTF": "not_stated",
+   "L-P0 TFIRST": "not_stated",
+   "L-P1 TFIRSTF": "not_stated"
+  },
+  "a91307160bdd11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "missed_N",
+   "8-P0 TFIRST": "missed_N",
+   "8-P1 TFIRSTF": "missed_N",
+   "L-P0 TFIRST": "missed_N",
+   "L-P1 TFIRSTF": "missed_N"
+  },
+  "b104ea580bdc11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "read_ok",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "read_ok",
+   "L-P1 TFIRSTF": "read_ok"
+  },
+  "b45f11560bdc11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "not_stated",
+   "8-P0 TFIRST": "not_stated",
+   "8-P1 TFIRSTF": "not_stated",
+   "L-P0 TFIRST": "not_stated",
+   "L-P1 TFIRSTF": "not_stated"
+  },
+  "b61306dc0bdd11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "gold_wrong",
+   "8-P0 TFIRST": "gold_wrong",
+   "8-P1 TFIRSTF": "gold_wrong",
+   "L-P0 TFIRST": "gold_wrong",
+   "L-P1 TFIRSTF": "gold_wrong"
+  },
+  "ba3380fe0bdb11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "missed_YI",
+   "8-P0 TFIRST": "conflict",
+   "8-P1 TFIRSTF": "conflict",
+   "L-P0 TFIRST": "conflict",
+   "L-P1 TFIRSTF": "conflict"
+  },
+  "ba7bbf3a0baf11ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "missed_YI",
+   "8-P0 TFIRST": "missed_YI",
+   "8-P1 TFIRSTF": "missed_YI",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "beb3605c0bdd11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "missed_N",
+   "8-P0 TFIRST": "missed_N",
+   "8-P1 TFIRSTF": "missed_N",
+   "L-P0 TFIRST": "missed_N",
+   "L-P1 TFIRSTF": "missed_N"
+  },
+  "c2d8bc6f084911ebbd55ac1f6bf848b6": {
+   "group": "wrong_group",
+   "type": "comparison",
+   "PREF": "missed_split",
+   "8-P0 TFIRST": "missed_split",
+   "8-P1 TFIRSTF": "missed_split",
+   "L-P0 TFIRST": "missed_split",
+   "L-P1 TFIRSTF": "missed_split"
+  },
+  "c2fc21d60baf11ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "lost_in_merge",
+   "8-P0 TFIRST": "read_ok",
+   "8-P1 TFIRSTF": "read_ok",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "read_ok"
+  },
+  "c494b5c00bdd11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "missed_N",
+   "8-P0 TFIRST": "missed_N",
+   "8-P1 TFIRSTF": "missed_N",
+   "L-P0 TFIRST": "missed_N",
+   "L-P1 TFIRSTF": "missed_N"
+  },
+  "c503734e0baf11ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "read_ok",
+   "8-P0 TFIRST": "conflict",
+   "8-P1 TFIRSTF": "read_ok",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "c988188e0baf11ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "not_stated",
+   "8-P0 TFIRST": "not_stated",
+   "8-P1 TFIRSTF": "not_stated",
+   "L-P0 TFIRST": "not_stated",
+   "L-P1 TFIRSTF": "not_stated"
+  },
+  "cc2792300bdd11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "lost_in_merge",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "lost_in_merge",
+   "L-P1 TFIRSTF": "lost_in_merge"
+  },
+  "d17265b80baf11ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "lost_in_merge",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "d4ae7b5e0bdc11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "missed_N",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "missed_N",
+   "L-P0 TFIRST": "missed_N",
+   "L-P1 TFIRSTF": "missed_N"
+  },
+  "d81b6a400bdc11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "conflict",
+   "8-P0 TFIRST": "conflict",
+   "8-P1 TFIRSTF": "conflict",
+   "L-P0 TFIRST": "conflict",
+   "L-P1 TFIRSTF": "conflict"
+  },
+  "db760b4a0bdd11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "missed_N",
+   "8-P0 TFIRST": "missed_N",
+   "8-P1 TFIRSTF": "missed_N",
+   "L-P0 TFIRST": "missed_N",
+   "L-P1 TFIRSTF": "missed_N"
+  },
+  "dd992b780bdd11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "lost_in_merge",
+   "8-P0 TFIRST": "read_ok",
+   "8-P1 TFIRSTF": "read_ok",
+   "L-P0 TFIRST": "read_ok",
+   "L-P1 TFIRSTF": "read_ok"
+  },
+  "de26abaa095411ebbdaeac1f6bf848b6": {
+   "group": "wrong_group",
+   "type": "comparison",
+   "PREF": "missed_YI",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "read_ok",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "de3a12da08b411ebbd88ac1f6bf848b6": {
+   "group": "wrong_group",
+   "type": "comparison",
+   "PREF": "read_ok",
+   "8-P0 TFIRST": "lost_in_merge",
+   "8-P1 TFIRSTF": "lost_in_merge",
+   "L-P0 TFIRST": "read_ok",
+   "L-P1 TFIRSTF": "read_ok"
+  },
+  "de60de160bdd11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "missed_N",
+   "8-P0 TFIRST": "missed_N",
+   "8-P1 TFIRSTF": "missed_N",
+   "L-P0 TFIRST": "missed_N",
+   "L-P1 TFIRSTF": "missed_N"
+  },
+  "df13ddf40bdd11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "missed_N",
+   "8-P0 TFIRST": "missed_N",
+   "8-P1 TFIRSTF": "missed_N",
+   "L-P0 TFIRST": "missed_N",
+   "L-P1 TFIRSTF": "missed_N"
+  },
+  "e320b6e00bda11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "not_stated",
+   "8-P0 TFIRST": "not_stated",
+   "8-P1 TFIRSTF": "not_stated",
+   "L-P0 TFIRST": "not_stated",
+   "L-P1 TFIRSTF": "not_stated"
+  },
+  "e7b1d7340bda11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "read_ok",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "read_ok",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "eb66e5900bda11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "missed_YI",
+   "8-P0 TFIRST": "conflict",
+   "8-P1 TFIRSTF": "conflict",
+   "L-P0 TFIRST": "conflict",
+   "L-P1 TFIRSTF": "conflict"
+  },
+  "efb214420baf11ebab90acde48001122": {
+   "group": "wrong_group",
+   "type": "inference",
+   "PREF": "gold_wrong",
+   "8-P0 TFIRST": "gold_wrong",
+   "8-P1 TFIRSTF": "gold_wrong",
+   "L-P0 TFIRST": "gold_wrong",
+   "L-P1 TFIRSTF": "gold_wrong"
+  },
+  "f3394a7c099311ebbdb0ac1f6bf848b6": {
+   "group": "wrong_group",
+   "type": "comparison",
+   "PREF": "missed_YI",
+   "8-P0 TFIRST": "missed_YI",
+   "8-P1 TFIRSTF": "missed_YI",
+   "L-P0 TFIRST": "missed_YI",
+   "L-P1 TFIRSTF": "missed_YI"
+  },
+  "f3798752088c11ebbd70ac1f6bf848b6": {
+   "group": "wrong_group",
+   "type": "bridge_comparison",
+   "PREF": "gold_wrong",
+   "8-P0 TFIRST": "gold_wrong",
+   "8-P1 TFIRSTF": "gold_wrong",
+   "L-P0 TFIRST": "gold_wrong",
+   "L-P1 TFIRSTF": "gold_wrong"
+  },
+  "f6e2b9280bdd11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "not_stated",
+   "8-P0 TFIRST": "not_stated",
+   "8-P1 TFIRSTF": "not_stated",
+   "L-P0 TFIRST": "not_stated",
+   "L-P1 TFIRSTF": "not_stated"
+  },
+  "f7c2a5380bdd11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "not_stated",
+   "8-P0 TFIRST": "not_stated",
+   "8-P1 TFIRSTF": "not_stated",
+   "L-P0 TFIRST": "not_stated",
+   "L-P1 TFIRSTF": "not_stated"
+  },
+  "fb95c0000bdd11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "not_stated",
+   "8-P0 TFIRST": "not_stated",
+   "8-P1 TFIRSTF": "not_stated",
+   "L-P0 TFIRST": "not_stated",
+   "L-P1 TFIRSTF": "not_stated"
+  },
+  "fdbc20e00bdd11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "missed_N",
+   "8-P0 TFIRST": "missed_N",
+   "8-P1 TFIRSTF": "missed_N",
+   "L-P0 TFIRST": "missed_N",
+   "L-P1 TFIRSTF": "missed_N"
+  },
+  "fe41a8aa0bdd11eba7f7acde48001122": {
+   "group": "wrong_group",
+   "type": "compositional",
+   "PREF": "lost_in_merge",
+   "8-P0 TFIRST": "read_ok",
+   "8-P1 TFIRSTF": "read_ok",
+   "L-P0 TFIRST": "lost_in_merge",
+   "L-P1 TFIRSTF": "lost_in_merge"
+  },
+  "02506a4208b611ebbd88ac1f6bf848b6": {
+   "group": "right_group",
+   "type": "comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "03fb1160086311ebbd5eac1f6bf848b6": {
+   "group": "right_group",
+   "type": "bridge_comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "04bacaac08d611ebbd98ac1f6bf848b6": {
+   "group": "right_group",
+   "type": "comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "057366eb087311ebbd66ac1f6bf848b6": {
+   "group": "right_group",
+   "type": "comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "065f8bac0bdd11eba7f7acde48001122": {
+   "group": "right_group",
+   "type": "compositional",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "0660df040bdb11eba7f7acde48001122": {
+   "group": "right_group",
+   "type": "compositional",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "07d6f60c085c11ebbd5cac1f6bf848b6": {
+   "group": "right_group",
+   "type": "bridge_comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "0822a7200bde11eba7f7acde48001122": {
+   "group": "right_group",
+   "type": "compositional",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "0a59ce0a08b711ebbd88ac1f6bf848b6": {
+   "group": "right_group",
+   "type": "comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "0b35016708a911ebbd7fac1f6bf848b6": {
+   "group": "right_group",
+   "type": "bridge_comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "0b975649088311ebbd6dac1f6bf848b6": {
+   "group": "right_group",
+   "type": "bridge_comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "13ec531708bf11ebbd8aac1f6bf848b6": {
+   "group": "right_group",
+   "type": "comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "14c88d0a08aa11ebbd80ac1f6bf848b6": {
+   "group": "right_group",
+   "type": "bridge_comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "1869092c0bb011ebab90acde48001122": {
+   "group": "right_group",
+   "type": "inference",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "1de1d43a08c211ebbd8bac1f6bf848b6": {
+   "group": "right_group",
+   "type": "bridge_comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "1f382fb20bb011ebab90acde48001122": {
+   "group": "right_group",
+   "type": "inference",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "1f3ea3b00bb011ebab90acde48001122": {
+   "group": "right_group",
+   "type": "inference",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "23c786fe08d611ebbd98ac1f6bf848b6": {
+   "group": "right_group",
+   "type": "bridge_comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "2f09d428089e11ebbd78ac1f6bf848b6": {
+   "group": "right_group",
+   "type": "bridge_comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "32d87a320bdc11eba7f7acde48001122": {
+   "group": "right_group",
+   "type": "compositional",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "3398c4f609bb11ebbdb0ac1f6bf848b6": {
+   "group": "right_group",
+   "type": "comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "351cf6fc086a11ebbd5fac1f6bf848b6": {
+   "group": "right_group",
+   "type": "comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "357020f60baf11ebab90acde48001122": {
+   "group": "right_group",
+   "type": "inference",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "3eba2cd2089911ebbd77ac1f6bf848b6": {
+   "group": "right_group",
+   "type": "comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "3f20ed380bdc11eba7f7acde48001122": {
+   "group": "right_group",
+   "type": "compositional",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "3f48bc400bb011ebab90acde48001122": {
+   "group": "right_group",
+   "type": "inference",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "4348efde0bda11eba7f7acde48001122": {
+   "group": "right_group",
+   "type": "compositional",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "434dea7708d211ebbd95ac1f6bf848b6": {
+   "group": "right_group",
+   "type": "comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "48e6d06e086f11ebbd62ac1f6bf848b6": {
+   "group": "right_group",
+   "type": "bridge_comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "494c0f0e0baf11ebab90acde48001122": {
+   "group": "right_group",
+   "type": "inference",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "4d8f2e6a0bb011ebab90acde48001122": {
+   "group": "right_group",
+   "type": "inference",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "4fef8491087a11ebbd67ac1f6bf848b6": {
+   "group": "right_group",
+   "type": "comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "5359efa20baf11ebab90acde48001122": {
+   "group": "right_group",
+   "type": "inference",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "541c0d400bdb11eba7f7acde48001122": {
+   "group": "right_group",
+   "type": "compositional",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "551e024408a611ebbd7fac1f6bf848b6": {
+   "group": "right_group",
+   "type": "bridge_comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "58e1e1aa0baf11ebab90acde48001122": {
+   "group": "right_group",
+   "type": "inference",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "593584760bb011ebab90acde48001122": {
+   "group": "right_group",
+   "type": "inference",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "593e6e380bdd11eba7f7acde48001122": {
+   "group": "right_group",
+   "type": "compositional",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "598bbba2093411ebbdaeac1f6bf848b6": {
+   "group": "right_group",
+   "type": "comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "59a656ac0baf11ebab90acde48001122": {
+   "group": "right_group",
+   "type": "inference",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "5b5ee1160bb011ebab90acde48001122": {
+   "group": "right_group",
+   "type": "inference",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "5cc01ab60bb011ebab90acde48001122": {
+   "group": "right_group",
+   "type": "inference",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "5cc3fdaf08c711ebbd91ac1f6bf848b6": {
+   "group": "right_group",
+   "type": "comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "5cd6974c0bdc11eba7f7acde48001122": {
+   "group": "right_group",
+   "type": "compositional",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "5e1d7ec208a311ebbd7bac1f6bf848b6": {
+   "group": "right_group",
+   "type": "bridge_comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "611b2e800bdc11eba7f7acde48001122": {
+   "group": "right_group",
+   "type": "compositional",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "623bee3e0bb011ebab90acde48001122": {
+   "group": "right_group",
+   "type": "inference",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "680e2568089d11ebbd78ac1f6bf848b6": {
+   "group": "right_group",
+   "type": "bridge_comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "lost_in_merge"
+  },
+  "6a667eb40bdb11eba7f7acde48001122": {
+   "group": "right_group",
+   "type": "compositional",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "6a6d6e840bb011ebab90acde48001122": {
+   "group": "right_group",
+   "type": "inference",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "6a7e42180bb011ebab90acde48001122": {
+   "group": "right_group",
+   "type": "inference",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "7028ca5308b411ebbd87ac1f6bf848b6": {
+   "group": "right_group",
+   "type": "comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "725b8d040bda11eba7f7acde48001122": {
+   "group": "right_group",
+   "type": "compositional",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "7b3aa9760bdc11eba7f7acde48001122": {
+   "group": "right_group",
+   "type": "compositional",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "81f6dbba098111ebbdb0ac1f6bf848b6": {
+   "group": "right_group",
+   "type": "comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "835efa20088b11ebbd6fac1f6bf848b6": {
+   "group": "right_group",
+   "type": "comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "86dee5660bb011ebab90acde48001122": {
+   "group": "right_group",
+   "type": "inference",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "8924701a08c811ebbd91ac1f6bf848b6": {
+   "group": "right_group",
+   "type": "comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "91200380084911ebbd55ac1f6bf848b6": {
+   "group": "right_group",
+   "type": "bridge_comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "962889100baf11ebab90acde48001122": {
+   "group": "right_group",
+   "type": "inference",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "9bbc65180bdc11eba7f7acde48001122": {
+   "group": "right_group",
+   "type": "compositional",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "9d555c360bdc11eba7f7acde48001122": {
+   "group": "right_group",
+   "type": "compositional",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "read_ok",
+   "L-P1 TFIRSTF": "read_ok"
+  },
+  "9faa890408ba11ebbd88ac1f6bf848b6": {
+   "group": "right_group",
+   "type": "bridge_comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "a571fbe008bc11ebbd89ac1f6bf848b6": {
+   "group": "right_group",
+   "type": "comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "a58964d8097511ebbdb0ac1f6bf848b6": {
+   "group": "right_group",
+   "type": "comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "a9f090fa0baf11ebab90acde48001122": {
+   "group": "right_group",
+   "type": "inference",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "aac82ae20baf11ebab90acde48001122": {
+   "group": "right_group",
+   "type": "inference",
+   "PREF": "right",
+   "8-P0 TFIRST": "not_stated",
+   "8-P1 TFIRSTF": "not_stated",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "not_stated"
+  },
+  "aba745da0bda11eba7f7acde48001122": {
+   "group": "right_group",
+   "type": "compositional",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "ae66270e087a11ebbd67ac1f6bf848b6": {
+   "group": "right_group",
+   "type": "bridge_comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "b0165ea60baf11ebab90acde48001122": {
+   "group": "right_group",
+   "type": "inference",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "b25687fa090011ebbdadac1f6bf848b6": {
+   "group": "right_group",
+   "type": "comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "bc62d2520baf11ebab90acde48001122": {
+   "group": "right_group",
+   "type": "inference",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "bd69a8af088c11ebbd6fac1f6bf848b6": {
+   "group": "right_group",
+   "type": "comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "bde1f3d20bdd11eba7f7acde48001122": {
+   "group": "right_group",
+   "type": "compositional",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "bf37120208aa11ebbd80ac1f6bf848b6": {
+   "group": "right_group",
+   "type": "bridge_comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "c04fd88f088b11ebbd6fac1f6bf848b6": {
+   "group": "right_group",
+   "type": "comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "lost_in_merge",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "c2f85f7e0baf11ebab90acde48001122": {
+   "group": "right_group",
+   "type": "inference",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "c365be0608ae11ebbd83ac1f6bf848b6": {
+   "group": "right_group",
+   "type": "comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "c8e87df60bdc11eba7f7acde48001122": {
+   "group": "right_group",
+   "type": "compositional",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "c933c15308c711ebbd91ac1f6bf848b6": {
+   "group": "right_group",
+   "type": "bridge_comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "ca5a81740bdd11eba7f7acde48001122": {
+   "group": "right_group",
+   "type": "compositional",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "d203391f092011ebbdaeac1f6bf848b6": {
+   "group": "right_group",
+   "type": "comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "d3493f98086611ebbd5eac1f6bf848b6": {
+   "group": "right_group",
+   "type": "comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "d8de3d3d088411ebbd6dac1f6bf848b6": {
+   "group": "right_group",
+   "type": "comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "lost_in_merge",
+   "L-P1 TFIRSTF": "right"
+  },
+  "db9c0cd80baf11ebab90acde48001122": {
+   "group": "right_group",
+   "type": "inference",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "ddd251a6089411ebbd75ac1f6bf848b6": {
+   "group": "right_group",
+   "type": "bridge_comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "dfef2901086711ebbd5eac1f6bf848b6": {
+   "group": "right_group",
+   "type": "comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "e157a26b086011ebbd5dac1f6bf848b6": {
+   "group": "right_group",
+   "type": "comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "e28d440408ca11ebbd92ac1f6bf848b6": {
+   "group": "right_group",
+   "type": "bridge_comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "e73a5394089211ebbd74ac1f6bf848b6": {
+   "group": "right_group",
+   "type": "bridge_comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "e8f6cf6c0baf11ebab90acde48001122": {
+   "group": "right_group",
+   "type": "inference",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "ee94ad900baf11ebab90acde48001122": {
+   "group": "right_group",
+   "type": "inference",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "eee7b87b09a211ebbdb0ac1f6bf848b6": {
+   "group": "right_group",
+   "type": "comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "f0231ce60baf11ebab90acde48001122": {
+   "group": "right_group",
+   "type": "inference",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "f654bd0c0bd911eba7f7acde48001122": {
+   "group": "right_group",
+   "type": "compositional",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "f9c8f8ab098711ebbdb0ac1f6bf848b6": {
+   "group": "right_group",
+   "type": "comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "fc1d47b7088e11ebbd70ac1f6bf848b6": {
+   "group": "right_group",
+   "type": "bridge_comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "fcc1bcc008d311ebbd96ac1f6bf848b6": {
+   "group": "right_group",
+   "type": "bridge_comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "fd0803df084b11ebbd56ac1f6bf848b6": {
+   "group": "right_group",
+   "type": "bridge_comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  },
+  "fdb4a0f7086611ebbd5eac1f6bf848b6": {
+   "group": "right_group",
+   "type": "bridge_comparison",
+   "PREF": "right",
+   "8-P0 TFIRST": "right",
+   "8-P1 TFIRSTF": "right",
+   "L-P0 TFIRST": "right",
+   "L-P1 TFIRSTF": "right"
+  }
+ }
+}

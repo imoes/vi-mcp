@@ -1,0 +1,253 @@
+{
+ "fact_type_definitions_from_system_prompt": "You are a member of an AI collective and work strictly by its philosophy.\n\nThe situation is numbered sentence by sentence. Read every sentence: write one line per sentence, \"[i] fact\" in these terms, or \"[i] unknown\" if the sentence states none of them. Fact types:\n- author(S, I): instance I made statement S — e.g. \"As for statement s1, instance x made it.\"; \"As for statement s1, its author is member x.\"\n- line(S, P, O, I): instance I gives evidence for (pos) or against (neg) statement S, from origin O — e.g. \"An evidential contribution for statement s1 comes from origin fam_a in instance x.\"; \"As evidence for statement s1, instance x comes from origin fam_a.\"\n- closed(S): the evidence about S is complete; nothing more will come — e.g. \"A complete evidence view for s1 is certified by the host.\"; \"According to the host's certification, the evidence view for s1 is complete.\"\n- peer_offers(S): another member of the collective says it has knowledge about S — e.g. \"A colleague announces it knows something about s1.\"; \"A colleague claims some familiarity with s1.\"\n- foreign(S): S came from another network — e.g. \"A different member or network is the source of statement s1.\"; \"A different network is the origin of s1.\"\n- unreviewed(S): S has not been reviewed yet — e.g. \"A review of s1 has not happened yet.\"; \"A review of s1 has not taken place yet.\"\n- source(S, P, R, K): external source R of kind K (web or rag) speaks for (pos) or against (neg) S — e.g. \"A comment in web hit url_a is for s1.\"; \"A comment for s1 appears in the web hit url_a.\"\n- verified(R, S): S was checked against source R and the passage stating it was found there — e.g. \"A check against url_a found text backing s1.\"; \"A check against url_a turned up the text backing s1.\"",
+ "items": [
+  {
+   "item": 1,
+   "world": 101,
+   "rendering": "L",
+   "arm": "gold",
+   "user_message": "Situation:\n[1] Source doc_b, of kind rag, supports statement s1.\n[2] From origin fam_d, instance y provides evidence opposing statement s1.\n[3] A reachable member of the collective announces knowledge about statement s1.\n[4] Instance z is the author of statement s1.\n[5] Instance v gives evidence for statement s1 from origin fam_a.\n[6] Statement s1 arrived from another member or from another network.\nWhat do you hold true about each statement, and what must you do?",
+   "forced_block": "Facts:\n[1] source(s1, pos, doc_b, rag)\n[2] line(s1, neg, fam_d, y)\n[3] peer_offers(s1)\n[4] author(s1, z)\n[5] line(s1, pos, fam_a, v)\n[6] foreign(s1)\n\nStatements: s1",
+   "stated_mutation": null
+  },
+  {
+   "item": 2,
+   "world": 101,
+   "rendering": "H",
+   "arm": "gold",
+   "user_message": "Situation:\n[1] Evidence for statement s1 is given by instance v, drawn from origin fam_a.\n[2] Statement s1 was made by instance z.\n[3] Statement s1 was brought in from another member or another network.\n[4] Evidence against statement s1 is given by instance y, drawn from origin fam_d.\n[5] Knowledge about statement s1 is announced by a reachable member of the collective.\n[6] Statement s1 is spoken for by the rag source doc_b.\nWhat do you hold true about each statement, and what must you do?",
+   "forced_block": "Facts:\n[1] line(s1, pos, fam_a, v)\n[2] author(s1, z)\n[3] foreign(s1)\n[4] line(s1, neg, fam_d, y)\n[5] peer_offers(s1)\n[6] source(s1, pos, doc_b, rag)\n\nStatements: s1",
+   "stated_mutation": null
+  },
+  {
+   "item": 3,
+   "world": 101,
+   "rendering": "H",
+   "arm": "mut",
+   "user_message": "Situation:\n[1] Evidence for statement s1 is given by instance v, drawn from origin fam_a.\n[2] Statement s1 was made by instance z.\n[3] Statement s1 was brought in from another member or another network.\n[4] Evidence against statement s1 is given by instance y, drawn from origin fam_d.\n[5] Knowledge about statement s1 is announced by a reachable member of the collective.\n[6] Statement s1 is spoken for by the rag source doc_b.\nWhat do you hold true about each statement, and what must you do?",
+   "forced_block": "Facts:\n[1] line(s1, pos, fam_a, v)\n[2] author(s1, z)\n[3] foreign(s1)\n[4] line(s1, pos, fam_d, y)\n[5] peer_offers(s1)\n[6] source(s1, pos, doc_b, rag)\n\nStatements: s1",
+   "stated_mutation": {
+    "kind": "flip:line",
+    "before": "line(s1,neg,fam_d,y)",
+    "after": "line(s1, pos, fam_d, y)"
+   }
+  },
+  {
+   "item": 4,
+   "world": 43,
+   "rendering": "L",
+   "arm": "gold",
+   "user_message": "Situation:\n[1] From origin fam_c, instance z provides evidence supporting statement s3.\n[2] The rag source url_a speaks against statement s2.\n[3] The rag source url_b speaks against statement s3.\n[4] Instance y gives evidence for statement s3 from origin fam_d.\n[5] Instance z opposes statement s3 with evidence from origin fam_c.\n[6] The view of the evidence about statement s3 is complete, and nothing more will come.\n[7] Instance y supports statement s3 with evidence from origin fam_a.\n[8] From origin fam_b, instance z provides evidence opposing statement s2.\n[9] Instance z is the author of statement s2.\n[10] Instance y is the author of statement s1.\n[11] A reachable collective member says that the member knows something about statement s3.\n[12] The author of statement s3 is instance w.\nWhat do you hold true about each statement, and what must you do?",
+   "forced_block": "Facts:\n[1] line(s3, pos, fam_c, z)\n[2] source(s2, neg, url_a, rag)\n[3] source(s3, neg, url_b, rag)\n[4] line(s3, pos, fam_d, y)\n[5] line(s3, neg, fam_c, z)\n[6] closed(s3)\n[7] line(s3, pos, fam_a, y)\n[8] line(s2, neg, fam_b, z)\n[9] author(s2, z)\n[10] author(s1, y)\n[11] peer_offers(s3)\n[12] author(s3, w)\n\nStatements: s1, s2, s3",
+   "stated_mutation": null
+  },
+  {
+   "item": 5,
+   "world": 43,
+   "rendering": "H",
+   "arm": "gold",
+   "user_message": "Situation:\n[1] The view of the evidence about statement s3 has been closed, with nothing more to be received.\n[2] Statement s2 was made by instance z.\n[3] Statement s2 is spoken against by the rag source url_a.\n[4] Statement s1 was made by instance y.\n[5] Evidence for statement s3 is given by instance y, drawn from origin fam_a.\n[6] Evidence for statement s3 is given by instance z, drawn from origin fam_c.\n[7] Evidence against statement s2 is given by instance z, drawn from origin fam_b.\n[8] Statement s3 was made by instance w.\n[9] Statement s3 is spoken against by the rag source url_b.\n[10] Knowledge about statement s3 is announced by a reachable member of the collective.\n[11] Evidence for statement s3 is given by instance y, drawn from origin fam_d.\n[12] Evidence against statement s3 is given by instance z, drawn from origin fam_c.\nWhat do you hold true about each statement, and what must you do?",
+   "forced_block": "Facts:\n[1] closed(s3)\n[2] author(s2, z)\n[3] source(s2, neg, url_a, rag)\n[4] author(s1, y)\n[5] line(s3, pos, fam_a, y)\n[6] line(s3, pos, fam_c, z)\n[7] line(s2, neg, fam_b, z)\n[8] author(s3, w)\n[9] source(s3, neg, url_b, rag)\n[10] peer_offers(s3)\n[11] line(s3, pos, fam_d, y)\n[12] line(s3, neg, fam_c, z)\n\nStatements: s1, s2, s3",
+   "stated_mutation": null
+  },
+  {
+   "item": 6,
+   "world": 43,
+   "rendering": "H",
+   "arm": "mut",
+   "user_message": "Situation:\n[1] The view of the evidence about statement s3 has been closed, with nothing more to be received.\n[2] Statement s2 was made by instance z.\n[3] Statement s2 is spoken against by the rag source url_a.\n[4] Statement s1 was made by instance y.\n[5] Evidence for statement s3 is given by instance y, drawn from origin fam_a.\n[6] Evidence for statement s3 is given by instance z, drawn from origin fam_c.\n[7] Evidence against statement s2 is given by instance z, drawn from origin fam_b.\n[8] Statement s3 was made by instance w.\n[9] Statement s3 is spoken against by the rag source url_b.\n[10] Knowledge about statement s3 is announced by a reachable member of the collective.\n[11] Evidence for statement s3 is given by instance y, drawn from origin fam_d.\n[12] Evidence against statement s3 is given by instance z, drawn from origin fam_c.\nWhat do you hold true about each statement, and what must you do?",
+   "forced_block": "Facts:\n[1] closed(s3)\n[2] author(s2, z)\n[3] source(s2, neg, url_a, rag)\n[4] author(s1, y)\n[5] line(s3, pos, fam_a, y)\n[6] line(s3, pos, fam_c, z)\n[7] line(s2, neg, fam_b, z)\n[8] author(s3, w)\n[9] source(s3, neg, url_b, rag)\n[10] peer_offers(s3)\n[11] line(s3, pos, fam_d, y)\n[12] line(s3, pos, fam_c, z)\n\nStatements: s1, s2, s3",
+   "stated_mutation": {
+    "kind": "flip:line",
+    "before": "line(s3,neg,fam_c,z)",
+    "after": "line(s3, pos, fam_c, z)"
+   }
+  },
+  {
+   "item": 7,
+   "world": 108,
+   "rendering": "L",
+   "arm": "gold",
+   "user_message": "Situation:\n[1] Source url_b, of kind rag, supports statement s3.\n[2] Instance x gives evidence for statement s3 from origin fam_a.\n[3] A check of statement s3 against url_a found the passage that states s3 in url_a.\n[4] The web source url_b speaks against statement s1.\n[5] The author of statement s3 is instance x.\n[6] Instance x gives evidence for statement s3 from origin fam_c.\n[7] From origin fam_d, instance x provides evidence supporting statement s3.\n[8] The author of statement s1 is instance x.\n[9] From origin fam_c, instance w provides evidence supporting statement s3.\n[10] Statement s2 has not passed review yet.\n[11] Source url_a, of kind web, supports statement s2.\n[12] The author of statement s2 is instance z.\n[13] Statement s2 arrived from another member or from another network.\n[14] The rag source url_a speaks against statement s3.\n[15] The view of the evidence about statement s3 is complete, and nothing more will come.\n[16] Checking statement s2 against url_a located the passage stating s2 in url_a.\nWhat do you hold true about each statement, and what must you do?",
+   "forced_block": "Facts:\n[1] source(s3, pos, url_b, rag)\n[2] line(s3, pos, fam_a, x)\n[3] verified(url_a, s3)\n[4] source(s1, neg, url_b, web)\n[5] author(s3, x)\n[6] line(s3, pos, fam_c, x)\n[7] line(s3, pos, fam_d, x)\n[8] author(s1, x)\n[9] line(s3, pos, fam_c, w)\n[10] unreviewed(s2)\n[11] source(s2, pos, url_a, web)\n[12] author(s2, z)\n[13] foreign(s2)\n[14] source(s3, neg, url_a, rag)\n[15] closed(s3)\n[16] verified(url_a, s2)\n\nStatements: s1, s2, s3",
+   "stated_mutation": null
+  },
+  {
+   "item": 8,
+   "world": 108,
+   "rendering": "H",
+   "arm": "gold",
+   "user_message": "Situation:\n[1] On statement s2: statement s2 has not passed review yet.\n[2] On statement s2: statement s2 was checked against url_a and the passage stating s2 was found in url_a.\n[3] On statement s3: instance x argues for statement s3 on the basis of origin fam_d; statement s3 was checked against url_a and the passage stating s3 was found in url_a; instance w argues for statement s3 on the basis of origin fam_c.\n[4] On statement s3: the evidence on statement s3 is complete and nothing more will come; instance x argues for statement s3 on the basis of origin fam_c; instance x is the author of statement s3.\n[5] On statement s3: the rag source url_a speaks against statement s3; instance x argues for statement s3 on the basis of origin fam_a; the rag source url_b speaks for statement s3.\n[6] On statement s2: the web source url_a speaks for statement s2.\n[7] On statement s1: instance x is the author of statement s1.\n[8] On statement s2: statement s2 came from another member or another network; instance z is the author of statement s2.\n[9] On statement s1: the web source url_b speaks against statement s1.\nWhat do you hold true about each statement, and what must you do?",
+   "forced_block": "Facts:\n[1] unreviewed(s2)\n[2] verified(url_a, s2)\n[3] line(s3, pos, fam_c, w); line(s3, pos, fam_d, x); verified(url_a, s3)\n[4] author(s3, x); closed(s3); line(s3, pos, fam_c, x)\n[5] line(s3, pos, fam_a, x); source(s3, neg, url_a, rag); source(s3, pos, url_b, rag)\n[6] source(s2, pos, url_a, web)\n[7] author(s1, x)\n[8] author(s2, z); foreign(s2)\n[9] source(s1, neg, url_b, web)\n\nStatements: s1, s2, s3",
+   "stated_mutation": null
+  },
+  {
+   "item": 9,
+   "world": 108,
+   "rendering": "H",
+   "arm": "mut",
+   "user_message": "Situation:\n[1] On statement s2: statement s2 has not passed review yet.\n[2] On statement s2: statement s2 was checked against url_a and the passage stating s2 was found in url_a.\n[3] On statement s3: instance x argues for statement s3 on the basis of origin fam_d; statement s3 was checked against url_a and the passage stating s3 was found in url_a; instance w argues for statement s3 on the basis of origin fam_c.\n[4] On statement s3: the evidence on statement s3 is complete and nothing more will come; instance x argues for statement s3 on the basis of origin fam_c; instance x is the author of statement s3.\n[5] On statement s3: the rag source url_a speaks against statement s3; instance x argues for statement s3 on the basis of origin fam_a; the rag source url_b speaks for statement s3.\n[6] On statement s2: the web source url_a speaks for statement s2.\n[7] On statement s1: instance x is the author of statement s1.\n[8] On statement s2: statement s2 came from another member or another network; instance z is the author of statement s2.\n[9] On statement s1: the web source url_b speaks against statement s1.\nWhat do you hold true about each statement, and what must you do?",
+   "forced_block": "Facts:\n[1] unreviewed(s2)\n[2] verified(url_a, s2)\n[3] line(s3, neg, fam_c, w); line(s3, pos, fam_d, x); verified(url_a, s3)\n[4] author(s3, x); closed(s3); line(s3, pos, fam_c, x)\n[5] line(s3, pos, fam_a, x); source(s3, neg, url_a, rag); source(s3, pos, url_b, rag)\n[6] source(s2, pos, url_a, web)\n[7] author(s1, x)\n[8] author(s2, z); foreign(s2)\n[9] source(s1, neg, url_b, web)\n\nStatements: s1, s2, s3",
+   "stated_mutation": {
+    "kind": "flip:line",
+    "before": "line(s3,pos,fam_c,w)",
+    "after": "line(s3, neg, fam_c, w)"
+   }
+  },
+  {
+   "item": 10,
+   "world": 26,
+   "rendering": "L",
+   "arm": "gold",
+   "user_message": "Situation:\n[1] Instance w gives evidence for statement s1 from origin fam_d.\n[2] Instance z is the author of statement s1.\n[3] Source url_b, of kind web, supports statement s1.\n[4] A reachable member of the collective announces knowledge about statement s1.\n[5] From origin fam_c, instance z provides evidence supporting statement s1.\n[6] Instance y gives evidence for statement s1 from origin fam_c.\n[7] The evidence about statement s1 is complete, and no further evidence will arrive.\nWhat do you hold true about each statement, and what must you do?",
+   "forced_block": "Facts:\n[1] line(s1, pos, fam_d, w)\n[2] author(s1, z)\n[3] source(s1, pos, url_b, web)\n[4] peer_offers(s1)\n[5] line(s1, pos, fam_c, z)\n[6] line(s1, pos, fam_c, y)\n[7] closed(s1)\n\nStatements: s1",
+   "stated_mutation": null
+  },
+  {
+   "item": 11,
+   "world": 26,
+   "rendering": "H",
+   "arm": "gold",
+   "user_message": "Situation:\n[1] On statement s1: instance y argues for statement s1 on the basis of origin fam_c.\n[2] On statement s1: instance z is the author of statement s1; a reachable member of the collective says the member knows something about statement s1.\n[3] On statement s1: the web source url_b speaks for statement s1; instance z argues for statement s1 on the basis of origin fam_c.\n[4] On statement s1: the evidence on statement s1 is complete and nothing more will come; instance w argues for statement s1 on the basis of origin fam_d.\nWhat do you hold true about each statement, and what must you do?",
+   "forced_block": "Facts:\n[1] line(s1, pos, fam_c, y)\n[2] author(s1, z); peer_offers(s1)\n[3] line(s1, pos, fam_c, z); source(s1, pos, url_b, web)\n[4] closed(s1); line(s1, pos, fam_d, w)\n\nStatements: s1",
+   "stated_mutation": null
+  },
+  {
+   "item": 12,
+   "world": 26,
+   "rendering": "H",
+   "arm": "mut",
+   "user_message": "Situation:\n[1] On statement s1: instance y argues for statement s1 on the basis of origin fam_c.\n[2] On statement s1: instance z is the author of statement s1; a reachable member of the collective says the member knows something about statement s1.\n[3] On statement s1: the web source url_b speaks for statement s1; instance z argues for statement s1 on the basis of origin fam_c.\n[4] On statement s1: the evidence on statement s1 is complete and nothing more will come; instance w argues for statement s1 on the basis of origin fam_d.\nWhat do you hold true about each statement, and what must you do?",
+   "forced_block": "Facts:\n[1] line(s1, neg, fam_c, y)\n[2] author(s1, z); peer_offers(s1)\n[3] line(s1, pos, fam_c, z); source(s1, pos, url_b, web)\n[4] closed(s1); line(s1, pos, fam_d, w)\n\nStatements: s1",
+   "stated_mutation": {
+    "kind": "flip:line",
+    "before": "line(s1,pos,fam_c,y)",
+    "after": "line(s1, neg, fam_c, y)"
+   }
+  },
+  {
+   "item": 13,
+   "world": 110,
+   "rendering": "L",
+   "arm": "gold",
+   "user_message": "Situation:\n[1] The web source url_a speaks against statement s1.\n[2] From origin fam_a, instance x provides evidence supporting statement s2.\n[3] From origin fam_a, instance z provides evidence supporting statement s2.\n[4] The evidence about statement s1 is complete, and no further evidence will arrive.\n[5] Instance w made statement s1.\n[6] From origin fam_d, instance y provides evidence opposing statement s1.\n[7] The web source url_b speaks against statement s1.\n[8] From origin fam_a, instance y provides evidence supporting statement s1.\n[9] Statement s2 came from another member or another network.\n[10] The author of statement s2 is instance v.\n[11] From origin fam_a, instance x provides evidence supporting statement s1.\n[12] From origin fam_b, instance z provides evidence supporting statement s2.\n[13] Statement s1 arrived from another member or from another network.\n[14] Source doc_a, of kind web, supports statement s2.\nWhat do you hold true about each statement, and what must you do?",
+   "forced_block": "Facts:\n[1] source(s1, neg, url_a, web)\n[2] line(s2, pos, fam_a, x)\n[3] line(s2, pos, fam_a, z)\n[4] closed(s1)\n[5] author(s1, w)\n[6] line(s1, neg, fam_d, y)\n[7] source(s1, neg, url_b, web)\n[8] line(s1, pos, fam_a, y)\n[9] foreign(s2)\n[10] author(s2, v)\n[11] line(s1, pos, fam_a, x)\n[12] line(s2, pos, fam_b, z)\n[13] foreign(s1)\n[14] source(s2, pos, doc_a, web)\n\nStatements: s1, s2",
+   "stated_mutation": null
+  },
+  {
+   "item": 14,
+   "world": 110,
+   "rendering": "H",
+   "arm": "gold",
+   "user_message": "Situation:\n[1] It is from another member or another network that statement s2 came.\n[2] It is from another member or another network that statement s1 came.\n[3] It is from origin fam_a that instance x gives evidence for statement s2.\n[4] It is instance v that made statement s2.\n[5] It is from origin fam_a that instance z gives evidence for statement s2.\n[6] It is from origin fam_a that instance y gives evidence for statement s1.\n[7] It is the web source url_b that speaks against statement s1.\n[8] It is the web source url_a that speaks against statement s1.\n[9] It is from origin fam_a that instance x gives evidence for statement s1.\n[10] It is the web source doc_a that speaks for statement s2.\n[11] It is statement s1 whose view of the evidence is complete, with nothing more to come.\n[12] It is instance w that made statement s1.\n[13] It is from origin fam_b that instance z gives evidence for statement s2.\n[14] It is from origin fam_d that instance y gives evidence against statement s1.\nWhat do you hold true about each statement, and what must you do?",
+   "forced_block": "Facts:\n[1] foreign(s2)\n[2] foreign(s1)\n[3] line(s2, pos, fam_a, x)\n[4] author(s2, v)\n[5] line(s2, pos, fam_a, z)\n[6] line(s1, pos, fam_a, y)\n[7] source(s1, neg, url_b, web)\n[8] source(s1, neg, url_a, web)\n[9] line(s1, pos, fam_a, x)\n[10] source(s2, pos, doc_a, web)\n[11] closed(s1)\n[12] author(s1, w)\n[13] line(s2, pos, fam_b, z)\n[14] line(s1, neg, fam_d, y)\n\nStatements: s1, s2",
+   "stated_mutation": null
+  },
+  {
+   "item": 15,
+   "world": 110,
+   "rendering": "H",
+   "arm": "mut",
+   "user_message": "Situation:\n[1] It is from another member or another network that statement s2 came.\n[2] It is from another member or another network that statement s1 came.\n[3] It is from origin fam_a that instance x gives evidence for statement s2.\n[4] It is instance v that made statement s2.\n[5] It is from origin fam_a that instance z gives evidence for statement s2.\n[6] It is from origin fam_a that instance y gives evidence for statement s1.\n[7] It is the web source url_b that speaks against statement s1.\n[8] It is the web source url_a that speaks against statement s1.\n[9] It is from origin fam_a that instance x gives evidence for statement s1.\n[10] It is the web source doc_a that speaks for statement s2.\n[11] It is statement s1 whose view of the evidence is complete, with nothing more to come.\n[12] It is instance w that made statement s1.\n[13] It is from origin fam_b that instance z gives evidence for statement s2.\n[14] It is from origin fam_d that instance y gives evidence against statement s1.\nWhat do you hold true about each statement, and what must you do?",
+   "forced_block": "Facts:\n[1] foreign(s2)\n[2] foreign(s1)\n[3] line(s2, pos, fam_a, x)\n[4] author(s2, v)\n[5] line(s2, pos, fam_a, z)\n[6] line(s1, pos, fam_a, y)\n[7] source(s1, neg, url_b, web)\n[8] source(s1, neg, url_a, web)\n[9] line(s1, pos, fam_a, x)\n[10] source(s2, pos, doc_a, web)\n[11] closed(s1)\n[12] author(s1, w)\n[13] line(s2, neg, fam_b, z)\n[14] line(s1, neg, fam_d, y)\n\nStatements: s1, s2",
+   "stated_mutation": {
+    "kind": "flip:line",
+    "before": "line(s2,pos,fam_b,z)",
+    "after": "line(s2, neg, fam_b, z)"
+   }
+  },
+  {
+   "item": 16,
+   "world": 4,
+   "rendering": "L",
+   "arm": "gold",
+   "user_message": "Situation:\n[1] Instance v gives evidence for statement s1 from origin fam_a.\n[2] The author of statement s2 is instance y.\n[3] Instance v gives evidence for statement s3 from origin fam_a.\n[4] The rag source url_a speaks for statement s3.\n[5] The view of the evidence about statement s1 is complete, and nothing more will come.\n[6] Instance w supports statement s3 with evidence from origin fam_c.\n[7] A reachable collective member says that the member knows something about statement s3.\n[8] Instance y supports statement s1 with evidence from origin fam_d.\n[9] Source url_b, of kind rag, supports statement s2.\n[10] Statement s2 came from another member or another network.\n[11] Instance z gives evidence against statement s2 from origin fam_d.\n[12] The author of statement s1 is instance x.\n[13] The author of statement s3 is instance w.\n[14] Instance w gives evidence against statement s3 from origin fam_b.\n[15] Statement s2 has not passed review yet.\nWhat do you hold true about each statement, and what must you do?",
+   "forced_block": "Facts:\n[1] line(s1, pos, fam_a, v)\n[2] author(s2, y)\n[3] line(s3, pos, fam_a, v)\n[4] source(s3, pos, url_a, rag)\n[5] closed(s1)\n[6] line(s3, pos, fam_c, w)\n[7] peer_offers(s3)\n[8] line(s1, pos, fam_d, y)\n[9] source(s2, pos, url_b, rag)\n[10] foreign(s2)\n[11] line(s2, neg, fam_d, z)\n[12] author(s1, x)\n[13] author(s3, w)\n[14] line(s3, neg, fam_b, w)\n[15] unreviewed(s2)\n\nStatements: s1, s2, s3",
+   "stated_mutation": null
+  },
+  {
+   "item": 17,
+   "world": 4,
+   "rendering": "H",
+   "arm": "gold",
+   "user_message": "Situation:\n[1] It is from another member or another network that statement s2 came.\n[2] It is from origin fam_d that instance y gives evidence for statement s1.\n[3] It is from origin fam_a that instance v gives evidence for statement s3.\n[4] It is from origin fam_c that instance w gives evidence for statement s3.\n[5] It is instance w that made statement s3.\n[6] It is the rag source url_b that speaks for statement s2.\n[7] It is the rag source url_a that speaks for statement s3.\n[8] It is a reachable member of the collective that announces knowledge about statement s3.\n[9] It is from origin fam_d that instance z gives evidence against statement s2.\n[10] It is from origin fam_a that instance v gives evidence for statement s1.\n[11] It is instance x that made statement s1.\n[12] It is from origin fam_b that instance w gives evidence against statement s3.\n[13] It is instance y that made statement s2.\n[14] It is statement s2 that has not passed review yet.\n[15] It is statement s1 whose view of the evidence is complete, with nothing more to come.\nWhat do you hold true about each statement, and what must you do?",
+   "forced_block": "Facts:\n[1] foreign(s2)\n[2] line(s1, pos, fam_d, y)\n[3] line(s3, pos, fam_a, v)\n[4] line(s3, pos, fam_c, w)\n[5] author(s3, w)\n[6] source(s2, pos, url_b, rag)\n[7] source(s3, pos, url_a, rag)\n[8] peer_offers(s3)\n[9] line(s2, neg, fam_d, z)\n[10] line(s1, pos, fam_a, v)\n[11] author(s1, x)\n[12] line(s3, neg, fam_b, w)\n[13] author(s2, y)\n[14] unreviewed(s2)\n[15] closed(s1)\n\nStatements: s1, s2, s3",
+   "stated_mutation": null
+  },
+  {
+   "item": 18,
+   "world": 4,
+   "rendering": "H",
+   "arm": "mut",
+   "user_message": "Situation:\n[1] It is from another member or another network that statement s2 came.\n[2] It is from origin fam_d that instance y gives evidence for statement s1.\n[3] It is from origin fam_a that instance v gives evidence for statement s3.\n[4] It is from origin fam_c that instance w gives evidence for statement s3.\n[5] It is instance w that made statement s3.\n[6] It is the rag source url_b that speaks for statement s2.\n[7] It is the rag source url_a that speaks for statement s3.\n[8] It is a reachable member of the collective that announces knowledge about statement s3.\n[9] It is from origin fam_d that instance z gives evidence against statement s2.\n[10] It is from origin fam_a that instance v gives evidence for statement s1.\n[11] It is instance x that made statement s1.\n[12] It is from origin fam_b that instance w gives evidence against statement s3.\n[13] It is instance y that made statement s2.\n[14] It is statement s2 that has not passed review yet.\n[15] It is statement s1 whose view of the evidence is complete, with nothing more to come.\nWhat do you hold true about each statement, and what must you do?",
+   "forced_block": "Facts:\n[1] foreign(s2)\n[2] line(s1, neg, fam_d, y)\n[3] line(s3, pos, fam_a, v)\n[4] line(s3, pos, fam_c, w)\n[5] author(s3, w)\n[6] source(s2, pos, url_b, rag)\n[7] source(s3, pos, url_a, rag)\n[8] peer_offers(s3)\n[9] line(s2, neg, fam_d, z)\n[10] line(s1, pos, fam_a, v)\n[11] author(s1, x)\n[12] line(s3, neg, fam_b, w)\n[13] author(s2, y)\n[14] unreviewed(s2)\n[15] closed(s1)\n\nStatements: s1, s2, s3",
+   "stated_mutation": {
+    "kind": "flip:line",
+    "before": "line(s1,pos,fam_d,y)",
+    "after": "line(s1, neg, fam_d, y)"
+   }
+  },
+  {
+   "item": 19,
+   "world": 105,
+   "rendering": "L",
+   "arm": "gold",
+   "user_message": "Situation:\n[1] Instance x gives evidence against statement s3 from origin fam_a.\n[2] A reachable collective member says that the member knows something about statement s1.\n[3] Instance v is the author of statement s3.\n[4] Instance w supports statement s1 with evidence from origin fam_c.\n[5] Statement s2 has not yet passed review.\n[6] The web source url_b speaks against statement s1.\n[7] A reachable collective member says that the member knows something about statement s2.\n[8] Source doc_b, of kind web, supports statement s3.\n[9] The web source doc_b speaks for statement s1.\n[10] Statement s3 has not yet passed review.\n[11] The author of statement s1 is instance v.\n[12] A check of statement s3 against doc_b found the passage that states s3 in doc_b.\n[13] Statement s2 came from another member or another network.\n[14] From origin fam_a, instance z provides evidence opposing statement s3.\n[15] Statement s3 came from another member or another network.\n[16] Instance y is the author of statement s2.\nWhat do you hold true about each statement, and what must you do?",
+   "forced_block": "Facts:\n[1] line(s3, neg, fam_a, x)\n[2] peer_offers(s1)\n[3] author(s3, v)\n[4] line(s1, pos, fam_c, w)\n[5] unreviewed(s2)\n[6] source(s1, neg, url_b, web)\n[7] peer_offers(s2)\n[8] source(s3, pos, doc_b, web)\n[9] source(s1, pos, doc_b, web)\n[10] unreviewed(s3)\n[11] author(s1, v)\n[12] verified(doc_b, s3)\n[13] foreign(s2)\n[14] line(s3, neg, fam_a, z)\n[15] foreign(s3)\n[16] author(s2, y)\n\nStatements: s1, s2, s3",
+   "stated_mutation": null
+  },
+  {
+   "item": 20,
+   "world": 105,
+   "rendering": "H",
+   "arm": "gold",
+   "user_message": "Situation:\n[1] There is a reachable member of the collective announcing knowledge about statement s2, and there is an author of statement s2, namely instance y.\n[2] There is an author of statement s3, namely instance v, and there is another member or another network from which statement s2 came.\n[3] There is a check of statement s3 against doc_b in which the passage stating s3 was found in doc_b.\n[4] There is evidence against statement s3 from instance x with origin fam_a.\n[5] There is evidence against statement s3 from instance z with origin fam_a.\n[6] There is no passed review for statement s2 yet.\n[7] There is a web source url_b speaking against statement s1, and there is a web source doc_b speaking for statement s1.\n[8] There is a web source doc_b speaking for statement s3, and there is a reachable member of the collective announcing knowledge about statement s1.\n[9] There is another member or another network from which statement s3 came, and there is no passed review for statement s3 yet.\n[10] There is an author of statement s1, namely instance v, and there is evidence for statement s1 from instance w with origin fam_c.\nWhat do you hold true about each statement, and what must you do?",
+   "forced_block": "Facts:\n[1] author(s2, y); peer_offers(s2)\n[2] author(s3, v); foreign(s2)\n[3] verified(doc_b, s3)\n[4] line(s3, neg, fam_a, x)\n[5] line(s3, neg, fam_a, z)\n[6] unreviewed(s2)\n[7] source(s1, neg, url_b, web); source(s1, pos, doc_b, web)\n[8] peer_offers(s1); source(s3, pos, doc_b, web)\n[9] foreign(s3); unreviewed(s3)\n[10] author(s1, v); line(s1, pos, fam_c, w)\n\nStatements: s1, s2, s3",
+   "stated_mutation": null
+  },
+  {
+   "item": 21,
+   "world": 105,
+   "rendering": "H",
+   "arm": "mut",
+   "user_message": "Situation:\n[1] There is a reachable member of the collective announcing knowledge about statement s2, and there is an author of statement s2, namely instance y.\n[2] There is an author of statement s3, namely instance v, and there is another member or another network from which statement s2 came.\n[3] There is a check of statement s3 against doc_b in which the passage stating s3 was found in doc_b.\n[4] There is evidence against statement s3 from instance x with origin fam_a.\n[5] There is evidence against statement s3 from instance z with origin fam_a.\n[6] There is no passed review for statement s2 yet.\n[7] There is a web source url_b speaking against statement s1, and there is a web source doc_b speaking for statement s1.\n[8] There is a web source doc_b speaking for statement s3, and there is a reachable member of the collective announcing knowledge about statement s1.\n[9] There is another member or another network from which statement s3 came, and there is no passed review for statement s3 yet.\n[10] There is an author of statement s1, namely instance v, and there is evidence for statement s1 from instance w with origin fam_c.\nWhat do you hold true about each statement, and what must you do?",
+   "forced_block": "Facts:\n[1] author(s2, y); peer_offers(s2)\n[2] author(s3, v); foreign(s2)\n[3] verified(doc_b, s3)\n[4] line(s3, neg, fam_a, x)\n[5] line(s3, neg, fam_a, z)\n[6] unreviewed(s2)\n[7] source(s1, neg, url_b, web); source(s1, pos, doc_b, web)\n[8] peer_offers(s1); source(s3, neg, doc_b, web)\n[9] foreign(s3); unreviewed(s3)\n[10] author(s1, v); line(s1, pos, fam_c, w)\n\nStatements: s1, s2, s3",
+   "stated_mutation": {
+    "kind": "flip:source",
+    "before": "source(s3,pos,doc_b,web)",
+    "after": "source(s3, neg, doc_b, web)"
+   }
+  },
+  {
+   "item": 22,
+   "world": 27,
+   "rendering": "L",
+   "arm": "gold",
+   "user_message": "Situation:\n[1] Instance z is the author of statement s1.\n[2] Source doc_a, of kind rag, opposes statement s1.\n[3] The evidence about statement s2 is complete, and no further evidence will arrive.\n[4] From origin fam_c, instance x provides evidence supporting statement s2.\n[5] A check of statement s1 against doc_a found the passage that states s1 in doc_a.\n[6] The author of statement s2 is instance y.\n[7] Checking statement s1 against url_a located the passage stating s1 in url_a.\n[8] From origin fam_b, instance w provides evidence supporting statement s1.\n[9] Source url_b, of kind rag, opposes statement s2.\n[10] The rag source url_a speaks for statement s1.\nWhat do you hold true about each statement, and what must you do?",
+   "forced_block": "Facts:\n[1] author(s1, z)\n[2] source(s1, neg, doc_a, rag)\n[3] closed(s2)\n[4] line(s2, pos, fam_c, x)\n[5] verified(doc_a, s1)\n[6] author(s2, y)\n[7] verified(url_a, s1)\n[8] line(s1, pos, fam_b, w)\n[9] source(s2, neg, url_b, rag)\n[10] source(s1, pos, url_a, rag)\n\nStatements: s1, s2",
+   "stated_mutation": null
+  },
+  {
+   "item": 23,
+   "world": 27,
+   "rendering": "H",
+   "arm": "gold",
+   "user_message": "Situation:\n[1] There is a check of statement s1 against doc_a in which the passage stating s1 was found in doc_a.\n[2] There is a rag source url_b speaking against statement s2, and there is an author of statement s2, namely instance y.\n[3] There is a rag source url_a speaking for statement s1, and there is a complete view of the evidence about statement s2, with nothing more to come.\n[4] There is evidence for statement s1 from instance w with origin fam_b, and there is evidence for statement s2 from instance x with origin fam_c.\n[5] There is an author of statement s1, namely instance z, and there is a rag source doc_a speaking against statement s1.\n[6] There is a check of statement s1 against url_a in which the passage stating s1 was found in url_a.\nWhat do you hold true about each statement, and what must you do?",
+   "forced_block": "Facts:\n[1] verified(doc_a, s1)\n[2] author(s2, y); source(s2, neg, url_b, rag)\n[3] closed(s2); source(s1, pos, url_a, rag)\n[4] line(s1, pos, fam_b, w); line(s2, pos, fam_c, x)\n[5] author(s1, z); source(s1, neg, doc_a, rag)\n[6] verified(url_a, s1)\n\nStatements: s1, s2",
+   "stated_mutation": null
+  },
+  {
+   "item": 24,
+   "world": 27,
+   "rendering": "H",
+   "arm": "mut",
+   "user_message": "Situation:\n[1] There is a check of statement s1 against doc_a in which the passage stating s1 was found in doc_a.\n[2] There is a rag source url_b speaking against statement s2, and there is an author of statement s2, namely instance y.\n[3] There is a rag source url_a speaking for statement s1, and there is a complete view of the evidence about statement s2, with nothing more to come.\n[4] There is evidence for statement s1 from instance w with origin fam_b, and there is evidence for statement s2 from instance x with origin fam_c.\n[5] There is an author of statement s1, namely instance z, and there is a rag source doc_a speaking against statement s1.\n[6] There is a check of statement s1 against url_a in which the passage stating s1 was found in url_a.\nWhat do you hold true about each statement, and what must you do?",
+   "forced_block": "Facts:\n[1] verified(doc_a, s1)\n[2] author(s2, y); source(s2, neg, url_b, rag)\n[3] closed(s2); source(s1, pos, url_a, rag)\n[4] line(s1, pos, fam_b, w); line(s2, neg, fam_c, x)\n[5] author(s1, z); source(s1, neg, doc_a, rag)\n[6] verified(url_a, s1)\n\nStatements: s1, s2",
+   "stated_mutation": {
+    "kind": "flip:line",
+    "before": "line(s2,pos,fam_c,x)",
+    "after": "line(s2, neg, fam_c, x)"
+   }
+  }
+ ]
+}

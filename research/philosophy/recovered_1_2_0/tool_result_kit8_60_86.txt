@@ -1,0 +1,93 @@
+def count_trace(pkg, facts):
+    """Run 15: every evidence line on its own row with why it counts or not, then the distinct origins per subject and side
+    (ProofWriter-style enumeration, 2012.13048; counting with separated items, 2410.19730). The totals come from the seed's own
+    counts/3 atoms (solver); the per-line reasons are checked against them, so the trace never states a second semantics."""
+    derived = set(ph.solve(pkg, facts)["folgerungen"])
+    counted = {tuple(a[len("counts("):-1].split(",")) for a in derived if a.startswith("counts(")}
+    authors = dict(re.findall(r"author\((\w+),\s*(\w+)\)", facts))
+    verified = set(re.findall(r"verified\((\w+),\s*(\w+)\)", facts))
+    rows, mine = [], set()
+    for s, p, o, i in sorted(LINE.findall(facts)):
+        ok = authors.get(s) != i
+        rows.append(f"{s} {p} {o} by {i}: " + ("counted" if ok else f"excluded, {i} is the author of {s}"))
+        mine |= {(s, p, o)} if ok else set()
+    for s, p, r, k in sorted(SOURCE.findall(facts)):
+        ok = (r, s) in verified
+        rows.append(f"{s} {p} {r} via {k}: " + ("counted, verified" if ok else "not counted, not verified"))
+        mine |= {(s, p, r)} if ok else set()
+    assert mine == counted, (facts, mine ^ counted)  # the enumeration agrees with the seed's P1/P7, or the kit is not built
+    subjects = sorted({s for s, *_ in LINE.findall(facts)} | {s for s, *_ in SOURCE.findall(facts)} | set(authors)
+                      | set(re.findall(r"closed\((\w+)\)", facts)))
+    tot = []
+    for s in subjects:
+        side = {pp: sorted(o for ss, q, o in counted if ss == s and q == pp) for pp in ("pos", "neg")}
+        tot.append(f"{s}: support {len(side['pos'])}" + (f" ({', '.join(side['pos'])})" if side["pos"] else "")
+                   + f", opposition {len(side['neg'])}" + (f" ({', '.join(side['neg'])})" if side["neg"] else ""))
+    return "Count:\n" + ("\n".join(rows) if rows else "no evidence lines") + "\nTotals:\n" + "\n".join(tot)
+
+=====
+"""Run 22: the value line (16.11.2026). Run 20's three invented certainties (3/433) gave a firm value and an acceptance to a statement whose
+view was NOT closed — in kollektiv 1.2.0 one-sided lines give a value only over a closed view (absent_pos/absent_neg need closed(S)), so
+without closed(S) only conflicting lines give a value (b). The step from totals to value was the last one without a written trace.
+The value check writes, statement by statement, support yes/no, opposition yes/no, closed yes/no → the value (or "no value") and the
+acceptance with its reason; every value and acceptance it names is checked against the seed's own atoms (never a second semantics)."""
+import re
+
+
+def _atoms(derived: set[str], name: str) -> list[tuple]:
+    out = []
+    for a in derived:
+        if a.startswith(name + "("):
+            out.append(tuple(x.strip() for x in a[len(name) + 1:-1].split(",")))
+    return sorted(out)
+
+
+SUBJECT_FACTS = ("author", "line", "source", "closed", "peer_offers", "foreign", "unreviewed")
+ACC_WHY = {("t", "accepted"): "support from two origins → accepted", ("t", "tentative"): "support from one origin → tentative",
+           ("f", "rejected"): "opposition from two origins → rejected", ("f", "tentative"): "opposition from one origin → tentative",
+           ("b", "unresolved"): "unresolved", ("n", "unresolved"): "unresolved"}
+
+
+def value_trace(derived: set[str]) -> tuple[str, set[str]]:
+    subjects = sorted({a[0] for n in SUBJECT_FACTS for a in _atoms(derived, n)})
+    one = lambda n: {a[0] for a in _atoms(derived, n)}  # noqa: E731
+    pos, neg, closed = one("pos"), one("neg"), one("closed")
+    vals: dict[str, set] = {}
+    for s, v in _atoms(derived, "value"):
+        vals.setdefault(s, set()).add(v)
+    accs: dict[str, set] = {}
+    for s, a in _atoms(derived, "acceptance"):
+        accs.setdefault(s, set()).add(a)
+    lines, named = [], set()
+    for s in subjects:
+        head = f"{s}: support {'yes' if s in pos else 'no'}, opposition {'yes' if s in neg else 'no'}, closed {'yes' if s in closed else 'no'}"
+        if s in pos and s in neg:
+            v = "b"
+        elif s in closed:
+            v = "t" if s in pos else "f" if s in neg else "n"
+        else:
+            v = None
+        if v is None:
+            why = "no value (lines on one side need a closed view)" if (s in pos or s in neg) else "no value (no lines, view not closed)"
+            lines.append(f"{head} → {why}")
+            continue
+        named.add(f"value({s},{v})")
+        acc = sorted(accs.get(s, ()))
+        parts = []
+        for a in acc:
+            named.add(f"acceptance({s},{a})")
+            parts.append(ACC_WHY.get((v, a), a))
+        lines.append(f"{head} → {v}" + (f"; {', '.join(parts)}" if parts else ""))
+    return "Value check:\n" + ("\n".join(lines) if lines else "no statements"), named
+
+
+def gold_values(derived: set[str]) -> set[str]:
+    return {a.replace(" ", "") for a in derived if re.match(r"^(value|acceptance)\(", a)}
+
+
+def checked_value_trace(derived: set[str]) -> str:
+    text, named = value_trace(derived)
+    gold = gold_values(derived)
+    assert named == gold, sorted(named ^ gold)  # the trace states no second semantics
+    return text
+Shell cwd was reset to /home/<user>

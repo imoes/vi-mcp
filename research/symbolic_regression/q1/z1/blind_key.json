@@ -1,0 +1,933 @@
+{
+ "F001": {
+  "set": "step0b",
+  "id": "de7c73480bdc11eba7f7acde48001122",
+  "s": "Gordon Wiles",
+  "p": "place of birth",
+  "o": "Jerseyville",
+  "covered_by": []
+ },
+ "F002": {
+  "set": "step1",
+  "id": "beb3605c0bdd11eba7f7acde48001122",
+  "s": "Pilar del Río",
+  "p": "spouse",
+  "o": "José Saramago",
+  "covered_by": []
+ },
+ "F003": {
+  "set": "step1",
+  "id": "a91307160bdd11eba7f7acde48001122",
+  "s": "Arthur Lee",
+  "p": "place of death",
+  "o": "Memphis, Tennessee",
+  "covered_by": []
+ },
+ "F004": {
+  "set": "step0b",
+  "id": "2c5930fa096011ebbdafac1f6bf848b6",
+  "s": "Santiago Files",
+  "p": "country of origin",
+  "o": "American",
+  "covered_by": []
+ },
+ "F005": {
+  "set": "step0b",
+  "id": "0e1ee0ce0bdb11eba7f7acde48001122",
+  "s": "Kaari Utrio",
+  "p": "place of birth",
+  "o": "Helsinki",
+  "covered_by": []
+ },
+ "F006": {
+  "set": "step1",
+  "id": "26d8d0ba085311ebbd58ac1f6bf848b6",
+  "s": "Monty Banks",
+  "p": "country of citizenship",
+  "o": "US",
+  "covered_by": []
+ },
+ "F007": {
+  "set": "step1",
+  "id": "53a8974a0bde11eba7f7acde48001122",
+  "s": "William Randolph",
+  "p": "place of death",
+  "o": "Colony of Virginia",
+  "covered_by": []
+ },
+ "F008": {
+  "set": "step0b",
+  "id": "a8fd65140bdd11eba7f7acde48001122",
+  "s": "Jerry Della Femina",
+  "p": "educated at",
+  "o": "Brooklyn",
+  "covered_by": []
+ },
+ "F009": {
+  "set": "step1",
+  "id": "73cd7c960bdb11eba7f7acde48001122",
+  "s": "Willi Forst",
+  "p": "place of death",
+  "o": "Viennese",
+  "covered_by": []
+ },
+ "F010": {
+  "set": "step0b",
+  "id": "1bb1993c0bb011ebab90acde48001122",
+  "s": "Al-Walid I",
+  "p": "father",
+  "o": "Abd al-Malik ibn Marwan",
+  "covered_by": [
+   "8B-0b"
+  ]
+ },
+ "F011": {
+  "set": "step1",
+  "id": "9f1384220bdb11eba7f7acde48001122",
+  "s": "Fons Rademakers",
+  "p": "cause of death",
+  "o": "emphysema",
+  "covered_by": [
+   "8-P0",
+   "8-P1",
+   "L-P0",
+   "L-P1"
+  ]
+ },
+ "F012": {
+  "set": "step1",
+  "id": "4b07f85a0bda11eba7f7acde48001122",
+  "s": "Abu Sufyan ibn Harb",
+  "p": "place of birth",
+  "o": "Mecca",
+  "covered_by": [
+   "8-P0",
+   "8-P1",
+   "L-P0",
+   "L-P1"
+  ]
+ },
+ "F013": {
+  "set": "step1",
+  "id": "90306af40bdd11eba7f7acde48001122",
+  "s": "Abraham",
+  "p": "place of burial",
+  "o": "Cave of the Patriarchs",
+  "covered_by": [
+   "L-P0",
+   "L-P1"
+  ]
+ },
+ "F014": {
+  "set": "step0b",
+  "id": "c8c985900baf11ebab90acde48001122",
+  "s": "Charles, Duke of Orléans",
+  "p": "father",
+  "o": "Louis I, Duke of Orléans",
+  "covered_by": [
+   "8B-0b"
+  ]
+ },
+ "F015": {
+  "set": "step1",
+  "id": "c494b5c00bdd11eba7f7acde48001122",
+  "s": "Arindam Chaudhuri",
+  "p": "educated at",
+  "o": "IIPM",
+  "covered_by": []
+ },
+ "F016": {
+  "set": "step0b",
+  "id": "9cdcbb3e0bda11eba7f7acde48001122",
+  "s": "Alexander Korda",
+  "p": "place of death",
+  "o": "London",
+  "covered_by": []
+ },
+ "F017": {
+  "set": "step1",
+  "id": "a0ae26f60baf11ebab90acde48001122",
+  "s": "Adam Coleman Howard",
+  "p": "mother",
+  "o": "Margo Howard",
+  "covered_by": [
+   "8-P0",
+   "8-P1",
+   "L-P0",
+   "L-P1"
+  ]
+ },
+ "F018": {
+  "set": "step1",
+  "id": "75c64fb00bda11eba7f7acde48001122",
+  "s": "Aphex Twin",
+  "p": "award received",
+  "o": "Grammy Award for Best Dance/Electronic Album",
+  "covered_by": [
+   "8-P0",
+   "8-P1",
+   "L-P0"
+  ]
+ },
+ "F019": {
+  "set": "step0b",
+  "id": "0c491a740bb011ebab90acde48001122",
+  "s": "Scipio Africanus",
+  "p": "father",
+  "o": "Publius Cornelius Scipio",
+  "covered_by": []
+ },
+ "F020": {
+  "set": "step1",
+  "id": "3b5e453a096611ebbdafac1f6bf848b6",
+  "s": "Chorion (company)",
+  "p": "country",
+  "o": "British",
+  "covered_by": [
+   "8-P0"
+  ]
+ },
+ "F021": {
+  "set": "step1",
+  "id": "de26abaa095411ebbdaeac1f6bf848b6",
+  "s": "The Christmas Candle",
+  "p": "country of origin",
+  "o": "British",
+  "covered_by": [
+   "8-P1",
+   "L-P1"
+  ]
+ },
+ "F022": {
+  "set": "step1",
+  "id": "0a9f880a0bda11eba7f7acde48001122",
+  "s": "Paul Bern",
+  "p": "spouse",
+  "o": "Jean Harlow",
+  "covered_by": [
+   "8-P0",
+   "8-P1",
+   "L-P0",
+   "L-P1"
+  ]
+ },
+ "F023": {
+  "set": "step1",
+  "id": "d4ae7b5e0bdc11eba7f7acde48001122",
+  "s": "Maha Chakkraphat",
+  "p": "place of death",
+  "o": "Ayutthaya",
+  "covered_by": [
+   "8-P0"
+  ]
+ },
+ "F024": {
+  "set": "step1",
+  "id": "16a549d40bb011ebab90acde48001122",
+  "s": "Charles, Duke of Vendôme",
+  "p": "father",
+  "o": "Francis",
+  "covered_by": []
+ },
+ "F025": {
+  "set": "step1",
+  "id": "7c292ecc0bda11eba7f7acde48001122",
+  "s": "Millard Webb",
+  "p": "spouse",
+  "o": "Mary Eaton",
+  "covered_by": [
+   "8-P0",
+   "8-P1",
+   "L-P0",
+   "L-P1"
+  ]
+ },
+ "F026": {
+  "set": "step1",
+  "id": "a871a22c0bdd11eba7f7acde48001122",
+  "s": "UBM plc",
+  "p": "country",
+  "o": "British",
+  "covered_by": []
+ },
+ "F027": {
+  "set": "step0b",
+  "id": "25e4cbcc086811ebbd5eac1f6bf848b6",
+  "s": "Ab Dilli Dur Nahin",
+  "p": "producer",
+  "o": "Raj Kapoor",
+  "covered_by": [
+   "8B-0b"
+  ]
+ },
+ "F028": {
+  "set": "step0b",
+  "id": "f7bae9100bdd11eba7f7acde48001122",
+  "s": "Fulgencio Batista",
+  "p": "place of death",
+  "o": "Marbella",
+  "covered_by": []
+ },
+ "F029": {
+  "set": "step1",
+  "id": "a1b59b780bdd11eba7f7acde48001122",
+  "s": "Batu Khan",
+  "p": "place of burial",
+  "o": "Mongol",
+  "covered_by": []
+ },
+ "F030": {
+  "set": "step1",
+  "id": "fb95c0000bdd11eba7f7acde48001122",
+  "s": "Maximilian Schell",
+  "p": "place of birth",
+  "o": "Vienna",
+  "covered_by": []
+ },
+ "F031": {
+  "set": "step1",
+  "id": "f6e2b9280bdd11eba7f7acde48001122",
+  "s": "Zhu Chen",
+  "p": "country of citizenship",
+  "o": "China",
+  "covered_by": []
+ },
+ "F032": {
+  "set": "step0b",
+  "id": "d5ca529208b711ebbd88ac1f6bf848b6",
+  "s": "Terri Hooley",
+  "p": "country of citizenship",
+  "o": "British",
+  "covered_by": []
+ },
+ "F033": {
+  "set": "step1",
+  "id": "b45f11560bdc11eba7f7acde48001122",
+  "s": "Cezaria Jędrzejewiczowa",
+  "p": "father",
+  "o": "Baudouin de Courtenay",
+  "covered_by": []
+ },
+ "F034": {
+  "set": "step1",
+  "id": "5e1d7ec208a311ebbd7bac1f6bf848b6",
+  "s": "Lesley Selander",
+  "p": "country of citizenship",
+  "o": "America",
+  "covered_by": []
+ },
+ "F035": {
+  "set": "step1",
+  "id": "8d9bf1c80bb011ebab90acde48001122",
+  "s": "Duke Georg Alexander of Mecklenburg-Strelitz",
+  "p": "mother",
+  "o": "Grand Duchess Catherine Mikhailovna of Russia",
+  "covered_by": [
+   "8-P0",
+   "8-P1",
+   "L-P0",
+   "L-P1"
+  ]
+ },
+ "F036": {
+  "set": "step1",
+  "id": "00199e40098211ebbdb0ac1f6bf848b6",
+  "s": "NoBody's Perfect",
+  "p": "country of origin",
+  "o": "German",
+  "covered_by": []
+ },
+ "F037": {
+  "set": "step0b",
+  "id": "e522a9a20bae11ebab90acde48001122",
+  "s": "Olof Skötkonung",
+  "p": "mother",
+  "o": "Sigrid the Haughty",
+  "covered_by": [
+   "8B-0b"
+  ]
+ },
+ "F038": {
+  "set": "step1",
+  "id": "beb3605c0bdd11eba7f7acde48001122",
+  "s": "José Saramago",
+  "p": "place of death",
+  "o": "Lanzarote",
+  "covered_by": [
+   "8-P0",
+   "8-P1"
+  ]
+ },
+ "F039": {
+  "set": "step0b",
+  "id": "2ec80f4c0bb011ebab90acde48001122",
+  "s": "Amalaric",
+  "p": "sibling",
+  "o": "Gesalec",
+  "covered_by": []
+ },
+ "F040": {
+  "set": "step0b",
+  "id": "049f6dbe0bb011ebab90acde48001122",
+  "s": "Al-Walid I",
+  "p": "father",
+  "o": "Abd al-Malik ibn Marwan",
+  "covered_by": [
+   "8B-0b"
+  ]
+ },
+ "F041": {
+  "set": "step0b",
+  "id": "887d949e0bb011ebab90acde48001122",
+  "s": "Claude Françoise de Lorraine",
+  "p": "sibling",
+  "o": "Nicole, Duchess of Lorraine",
+  "covered_by": [
+   "8B-0b"
+  ]
+ },
+ "F042": {
+  "set": "step0b",
+  "id": "bf71fcfd092411ebbdaeac1f6bf848b6",
+  "s": "Watermark (film)",
+  "p": "publication date",
+  "o": "2013",
+  "covered_by": []
+ },
+ "F043": {
+  "set": "step1",
+  "id": "93b5fedc0bdd11eba7f7acde48001122",
+  "s": "John Tufton, 2nd Earl of Thanet",
+  "p": "place of death",
+  "o": "English",
+  "covered_by": []
+ },
+ "F044": {
+  "set": "step0b",
+  "id": "80c2cafa08d911ebbd9cac1f6bf848b6",
+  "s": "Emir Kusturica",
+  "p": "country of citizenship",
+  "o": "French",
+  "covered_by": [
+   "8B-0b"
+  ]
+ },
+ "F045": {
+  "set": "step1",
+  "id": "86ae8b920baf11ebab90acde48001122",
+  "s": "Grand Duchess Xenia Alexandrovna of Russia",
+  "p": "father",
+  "o": "Alexander III of Russia",
+  "covered_by": [
+   "8-P0",
+   "8-P1",
+   "L-P0",
+   "L-P1"
+  ]
+ },
+ "F046": {
+  "set": "step0b",
+  "id": "89a7b0660bb011ebab90acde48001122",
+  "s": "Wuzi of Han",
+  "p": "sibling",
+  "o": "Zhuang Bo of Quwo",
+  "covered_by": [
+   "8B-0b"
+  ]
+ },
+ "F047": {
+  "set": "step0b",
+  "id": "41611f820baf11ebab90acde48001122",
+  "s": "Harriet Holter",
+  "p": "child",
+  "o": "Øystein Gullvåg Holter",
+  "covered_by": [
+   "8B-0b"
+  ]
+ },
+ "F048": {
+  "set": "step0b",
+  "id": "080aff1c0bde11eba7f7acde48001122",
+  "s": "Empress Matilda",
+  "p": "place of birth",
+  "o": "Westminster",
+  "covered_by": []
+ },
+ "F049": {
+  "set": "step0b",
+  "id": "c30408c40baf11ebab90acde48001122",
+  "s": "Alan Rufus",
+  "p": "father",
+  "o": "Odo, Count of Penthièvre",
+  "covered_by": []
+ },
+ "F050": {
+  "set": "step1",
+  "id": "db760b4a0bdd11eba7f7acde48001122",
+  "s": "Abdülaziz",
+  "p": "place of death",
+  "o": "Constantinople",
+  "covered_by": []
+ },
+ "F051": {
+  "set": "step1",
+  "id": "230770d60bdc11eba7f7acde48001122",
+  "s": "George Vane-Tempest, 5th Marquess of Londonderry",
+  "p": "father",
+  "o": "Charles William Vane",
+  "covered_by": []
+ },
+ "F052": {
+  "set": "step1",
+  "id": "1c62a55a0bde11eba7f7acde48001122",
+  "s": "Archduke Karl Salvator of Austria",
+  "p": "country of citizenship",
+  "o": "Italian",
+  "covered_by": []
+ },
+ "F053": {
+  "set": "step0b",
+  "id": "55803cfe0bdd11eba7f7acde48001122",
+  "s": "The Secret of Christmas",
+  "p": "performer",
+  "o": "Bing Crosby",
+  "covered_by": [
+   "8B-0b"
+  ]
+ },
+ "F054": {
+  "set": "step0b",
+  "id": "839996120bb011ebab90acde48001122",
+  "s": "Anne Lennard, Countess of Sussex",
+  "p": "father",
+  "o": "Charles II",
+  "covered_by": []
+ },
+ "F055": {
+  "set": "step1",
+  "id": "92c34bba0bdd11eba7f7acde48001122",
+  "s": "William Morgan",
+  "p": "country of citizenship",
+  "o": "England",
+  "covered_by": []
+ },
+ "F056": {
+  "set": "step0b",
+  "id": "4c070b620bb011ebab90acde48001122",
+  "s": "Felipe de Marichalar y Borbón",
+  "p": "mother",
+  "o": "Infanta Elena",
+  "covered_by": [
+   "8B-0b"
+  ]
+ },
+ "F057": {
+  "set": "step1",
+  "id": "eee7b87b09a211ebbdb0ac1f6bf848b6",
+  "s": "I Left My Heart in San Francisco",
+  "p": "publication date",
+  "o": "1962",
+  "covered_by": [
+   "L-P0",
+   "L-P1"
+  ]
+ },
+ "F058": {
+  "set": "step0b",
+  "id": "686c70060bda11eba7f7acde48001122",
+  "s": "H. R. Bhargava",
+  "p": "place of birth",
+  "o": "Hunsur",
+  "covered_by": []
+ },
+ "F059": {
+  "set": "step1",
+  "id": "f3394a7c099311ebbdb0ac1f6bf848b6",
+  "s": "Turbaza \"Katun\"",
+  "p": "country",
+  "o": "Russia",
+  "covered_by": []
+ },
+ "F060": {
+  "set": "step0b",
+  "id": "5cce8eec0bde11eba7f7acde48001122",
+  "s": "Branko Mladenović",
+  "p": "place of death",
+  "o": "Serbian Empire",
+  "covered_by": []
+ },
+ "F061": {
+  "set": "step1",
+  "id": "4a9c5bde0baf11ebab90acde48001122",
+  "s": "Ernest Louis, Landgrave of Hesse-Darmstadt",
+  "p": "mother",
+  "o": "Elisabeth Dorothea of Saxe-Gotha-Altenburg",
+  "covered_by": [
+   "8-P0",
+   "8-P1",
+   "L-P0",
+   "L-P1"
+  ]
+ },
+ "F062": {
+  "set": "step1",
+  "id": "7beb4fec0baf11ebab90acde48001122",
+  "s": "Caroline Kennedy",
+  "p": "spouse",
+  "o": "Edwin Schlossberg",
+  "covered_by": [
+   "8-P0",
+   "8-P1",
+   "L-P0",
+   "L-P1"
+  ]
+ },
+ "F063": {
+  "set": "step1",
+  "id": "48a24b7008e611ebbda5ac1f6bf848b6",
+  "s": "The Indian Fighter",
+  "p": "producer",
+  "o": "Kirk Douglas",
+  "covered_by": []
+ },
+ "F064": {
+  "set": "step0b",
+  "id": "a70548900baf11ebab90acde48001122",
+  "s": "Caroline Kennedy",
+  "p": "spouse",
+  "o": "Edwin Schlossberg",
+  "covered_by": [
+   "8B-0b"
+  ]
+ },
+ "F065": {
+  "set": "step1",
+  "id": "df13ddf40bdd11eba7f7acde48001122",
+  "s": "Sher Shah Suri",
+  "p": "place of birth",
+  "o": "Sasaram",
+  "covered_by": []
+ },
+ "F066": {
+  "set": "step1",
+  "id": "703bb4500bd911eba7f7acde48001122",
+  "s": "Georges Lautner",
+  "p": "mother",
+  "o": "Renée Saint-Cyr",
+  "covered_by": [
+   "8-P0",
+   "8-P1",
+   "L-P0",
+   "L-P1"
+  ]
+ },
+ "F067": {
+  "set": "step1",
+  "id": "eb66e5900bda11eba7f7acde48001122",
+  "s": "Billy Joel",
+  "p": "spouse",
+  "o": "Alexis Roderick",
+  "covered_by": [
+   "8-P0",
+   "8-P1",
+   "L-P0",
+   "L-P1"
+  ]
+ },
+ "F068": {
+  "set": "step1",
+  "id": "4f7ae3820bdc11eba7f7acde48001122",
+  "s": "Mithoon",
+  "p": "award received",
+  "o": "Filmfare Award",
+  "covered_by": [
+   "8-P0",
+   "8-P1",
+   "L-P0",
+   "L-P1"
+  ]
+ },
+ "F069": {
+  "set": "step1",
+  "id": "fdbc20e00bdd11eba7f7acde48001122",
+  "s": "Edmund Piątkowski",
+  "p": "place of death",
+  "o": "Warsaw",
+  "covered_by": []
+ },
+ "F070": {
+  "set": "step1",
+  "id": "b61306dc0bdd11eba7f7acde48001122",
+  "s": "K. B. Sundarambal",
+  "p": "place of birth",
+  "o": "Kodumudi",
+  "covered_by": []
+ },
+ "F071": {
+  "set": "step0b",
+  "id": "55803cfe0bdd11eba7f7acde48001122",
+  "s": "Bing Crosby",
+  "p": "country of citizenship",
+  "o": "America",
+  "covered_by": []
+ },
+ "F072": {
+  "set": "step1",
+  "id": "b25687fa090011ebbdadac1f6bf848b6",
+  "s": "Taxi zum Klo",
+  "p": "publication date",
+  "o": "1980",
+  "covered_by": []
+ },
+ "F073": {
+  "set": "step1",
+  "id": "92d162220bdd11eba7f7acde48001122",
+  "s": "Paul Vincent Carroll",
+  "p": "educated at",
+  "o": "St Patrick's College",
+  "covered_by": [
+   "8-P0",
+   "8-P1",
+   "L-P0",
+   "L-P1"
+  ]
+ },
+ "F074": {
+  "set": "step1",
+  "id": "f7c2a5380bdd11eba7f7acde48001122",
+  "s": "Richard Brinsley Sheridan",
+  "p": "place of death",
+  "o": "London",
+  "covered_by": []
+ },
+ "F075": {
+  "set": "step0b",
+  "id": "d14fc3cc0bdd11eba7f7acde48001122",
+  "s": "Say It Isn't So",
+  "p": "performer",
+  "o": "George Olsen",
+  "covered_by": [
+   "8B-0b"
+  ]
+ },
+ "F076": {
+  "set": "step1",
+  "id": "de60de160bdd11eba7f7acde48001122",
+  "s": "Mehmed V",
+  "p": "place of death",
+  "o": "Constantinople",
+  "covered_by": []
+ },
+ "F077": {
+  "set": "step0b",
+  "id": "36157ef00bde11eba7f7acde48001122",
+  "s": "Victor Amadeus II of Sardinia",
+  "p": "place of burial",
+  "o": "Basilica of Superga",
+  "covered_by": [
+   "8B-0b"
+  ]
+ },
+ "F078": {
+  "set": "step0b",
+  "id": "952c943508a311ebbd7bac1f6bf848b6",
+  "s": "Leverian collection",
+  "p": "inception",
+  "o": "1775",
+  "covered_by": [
+   "8B-0b"
+  ]
+ },
+ "F079": {
+  "set": "step1",
+  "id": "27e7dfa40bb011ebab90acde48001122",
+  "s": "Takelot II",
+  "p": "child",
+  "o": "Shoshenq III",
+  "covered_by": []
+ },
+ "F080": {
+  "set": "step0b",
+  "id": "9b08d2780bdc11eba7f7acde48001122",
+  "s": "Pre",
+  "p": "has part",
+  "o": "Akiko Matsuura",
+  "covered_by": []
+ },
+ "F081": {
+  "set": "step1",
+  "id": "284da54a08a511ebbd7dac1f6bf848b6",
+  "s": "Marc Sorkin",
+  "p": "country of citizenship",
+  "o": "United States",
+  "covered_by": []
+ },
+ "F082": {
+  "set": "step0b",
+  "id": "2e17069c0bde11eba7f7acde48001122",
+  "s": "Naayudamma",
+  "p": "composer",
+  "o": "Deva",
+  "covered_by": []
+ },
+ "F083": {
+  "set": "step1",
+  "id": "751b77b8087711ebbd67ac1f6bf848b6",
+  "s": "Oh, Kay! (film)",
+  "p": "director",
+  "o": "Mervyn LeRoy",
+  "covered_by": [
+   "8-P0",
+   "L-P0",
+   "L-P1"
+  ]
+ },
+ "F084": {
+  "set": "step0b",
+  "id": "2e17069c0bde11eba7f7acde48001122",
+  "s": "Deva",
+  "p": "place of birth",
+  "o": "Tamil",
+  "covered_by": []
+ },
+ "F085": {
+  "set": "step1",
+  "id": "c2d8bc6f084911ebbd55ac1f6bf848b6",
+  "s": "Kim Polese",
+  "p": "country of citizenship",
+  "o": "America",
+  "covered_by": []
+ },
+ "F086": {
+  "set": "step1",
+  "id": "19813bf40bb011ebab90acde48001122",
+  "s": "Ole Paus",
+  "p": "sibling",
+  "o": "Hedevig Christine Paus",
+  "covered_by": [
+   "8-P1"
+  ]
+ },
+ "F087": {
+  "set": "step0b",
+  "id": "6c7fb9160bb011ebab90acde48001122",
+  "s": "Jacquetta of Luxembourg",
+  "p": "mother",
+  "o": "Margherita del Balzo",
+  "covered_by": []
+ },
+ "F088": {
+  "set": "step0b",
+  "id": "57bfca9a095d11ebbdaeac1f6bf848b6",
+  "s": "The Sailor's Song",
+  "p": "director",
+  "o": "Günter Reisch",
+  "covered_by": [
+   "8B-0b"
+  ]
+ },
+ "F089": {
+  "set": "step1",
+  "id": "ba3380fe0bdb11eba7f7acde48001122",
+  "s": "Zhang Yang",
+  "p": "educated at",
+  "o": "Central Academy of Drama",
+  "covered_by": [
+   "8-P0",
+   "8-P1",
+   "L-P0",
+   "L-P1"
+  ]
+ },
+ "F090": {
+  "set": "step0b",
+  "id": "6dd4cdf00bd911eba7f7acde48001122",
+  "s": "Yesugei",
+  "p": "place of death",
+  "o": "Khamag Mongol",
+  "covered_by": []
+ },
+ "F091": {
+  "set": "step0b",
+  "id": "8007e9aa0bdc11eba7f7acde48001122",
+  "s": "T. S. Nagabharana",
+  "p": "place of birth",
+  "o": "Bangalore",
+  "covered_by": []
+ },
+ "F092": {
+  "set": "step0b",
+  "id": "41611f820baf11ebab90acde48001122",
+  "s": "Paal Bog",
+  "p": "spouse",
+  "o": "Harriet Holter",
+  "covered_by": []
+ },
+ "F093": {
+  "set": "step1",
+  "id": "9cb70ed60bdd11eba7f7acde48001122",
+  "s": "Sonni Ali",
+  "p": "country of citizenship",
+  "o": "Niger",
+  "covered_by": []
+ },
+ "F094": {
+  "set": "step0b",
+  "id": "c20c5dda0bdd11eba7f7acde48001122",
+  "s": "DVD by Sexy",
+  "p": "director",
+  "o": "Liam Lynch",
+  "covered_by": []
+ },
+ "F095": {
+  "set": "step1",
+  "id": "6593c9a60bda11eba7f7acde48001122",
+  "s": "Thomas Lincoln",
+  "p": "place of burial",
+  "o": "Illinois",
+  "covered_by": []
+ },
+ "F096": {
+  "set": "step0b",
+  "id": "3ac2e9920bde11eba7f7acde48001122",
+  "s": "Boghos Nubar",
+  "p": "father",
+  "o": "Nubar Pasha",
+  "covered_by": []
+ },
+ "F097": {
+  "set": "step1",
+  "id": "08bb14940bdc11eba7f7acde48001122",
+  "s": "Bogislaw IV, Duke of Pomerania",
+  "p": "place of burial",
+  "o": "Szczecin",
+  "covered_by": []
+ },
+ "F098": {
+  "set": "step1",
+  "id": "ba7bbf3a0baf11ebab90acde48001122",
+  "s": "Shah Jahan",
+  "p": "father",
+  "o": "Jahangir",
+  "covered_by": [
+   "L-P0",
+   "L-P1"
+  ]
+ },
+ "F099": {
+  "set": "step0b",
+  "id": "67d605640bb011ebab90acde48001122",
+  "s": "Eunseong Kim",
+  "p": "doctoral advisor",
+  "o": "Moses H. W. Chan",
+  "covered_by": []
+ },
+ "F100": {
+  "set": "step1",
+  "id": "76b1ab3e088a11ebbd6fac1f6bf848b6",
+  "s": "Khoa Do",
+  "p": "country of citizenship",
+  "o": "Australian",
+  "covered_by": []
+ }
+}
