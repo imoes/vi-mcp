@@ -3,6 +3,31 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
+## 0.83.2 — 2026-12-15 — a question to an ended conversation reaches the successor
+
+### What was fixed
+
+- **A question sent to one conversation stayed open for good once that conversation had ended.** `vi_ask(to="claude-code#<serial>")`
+  binds a question to one conversation. When that session ended, the question was shown to no other conversation, `vi_questions` did not
+  list it, and `vi_answer` from the successor was refused ("the question went to conversation …, not to this one").
+  - Measured 15.12.2026: four questions from another instance, from 9. and 10.12., were still open five to six days later. Their
+    target conversations had ended; the coordinating session that took over could neither see nor close them.
+  - **Now**, once the target conversation has ended, any conversation of the target instance sees the question at its next action,
+    finds it in `vi_questions` and may answer it. The delivered line says "sent to the ended conversation … — shown here so it is not
+    lost". This mirrors what answers already did for an asker that has ended.
+  - While the target conversation is still open, only it may answer, as before. The refusal now says when the question becomes
+    answerable by the others.
+  - An answered question stays quiet: it is not shown to anyone else.
+- Evidence: `tests/test_ask_same_instance.py` — `test_a_question_to_an_ended_conversation_reaches_the_successor` and
+  `test_an_answered_question_to_an_ended_conversation_stays_quiet`. Full suite 15.12.2026: 1,768 passed, 8 skipped, 1 xfailed; the
+  9 failures are the known ones of the test workstation's Python environment (subprocesses import a numpy built for another Python;
+  the same 9 tests also failed on a clean checkout of an earlier main on 04.12.2026).
+
+### What is still missing
+
+- Questions are still delivered only when a session acts (vi_before, vi_prompt_context, vi_questions). A session that sits idle
+  learns of a new question only at its next action; there is no push to an idle client.
+
 ## 0.83.1 — 2026-12-10 — an alias no longer sticks to a silent connection; every stage-C model use in the journal
 
 ### What was fixed

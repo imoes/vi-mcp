@@ -241,3 +241,32 @@ def test_an_idle_holder_gives_its_alias_up(gd, monkeypatch):
     out = call(b, "vi_questions", {"alias": "z17"})
     assert f"taken over from the conversation {I}#{a.serial}: no request for 0 min" in out
     assert questions.alias_holder(I, "z17")[0] == b.serial
+
+
+def test_a_question_to_an_ended_conversation_reaches_the_successor(gd):
+    """0.83.2 (measured 15.12.2026): four questions to ended conversations stayed open for days — unlisted for the successor session,
+    and vi_answer refused it. Once the target has ended, any conversation of the instance sees, lists and answers it."""
+    a, c, succ = (session.begin(I, "claude-code 1") for _ in range(3))
+    qid = _qid(call(a, "vi_ask", {**ASK, "to": f"{I}#{c.serial}"}))
+    assert not asked(succ) and qid not in call(succ, "vi_questions").split("Own questions")[0]  # c is still open: only c
+    with pytest.raises(tools.Rejected, match="once that conversation has ended"):
+        call(succ, "vi_answer", {"id": qid, "text": "the successor answers too early", "evidence": "c still open"})
+    session.finish(c.id)
+    got = asked(succ)
+    assert len(got) == 1 and qid in got[0] and f"ended conversation {I}#{c.serial}" in got[0]
+    assert not asked(succ)  # once per conversation, as before
+    assert qid in call(succ, "vi_questions").split("Own questions")[0]
+    call(succ, "vi_answer", {"id": qid, "text": "the successor answers for the ended one", "evidence": "session c finished"})
+    assert g.load(qid).data["state"] == "answered"
+    assert answered(a)  # the answer goes back to the asker as always
+    later = session.begin(I, "claude-code 1")
+    assert not asked(later)  # answered: not shown to anyone else
+    assert not asked(a)  # never to the asker
+
+
+def test_an_answered_question_to_an_ended_conversation_stays_quiet(gd):
+    a, c, other = (session.begin(I, "claude-code 1") for _ in range(3))
+    qid = _qid(call(a, "vi_ask", {**ASK, "to": f"{I}#{c.serial}"}))
+    call(c, "vi_answer", {"id": qid, "text": "c answers while it is open", "evidence": "the question named c"})
+    session.finish(c.id)
+    assert not asked(other) and qid not in call(other, "vi_questions").split("Own questions")[0]

@@ -187,6 +187,15 @@ def _who(d: dict, a: dict | None = None) -> str:
     return d["from"] + (f"#{d['from_conversation']}" if d.get("from_conversation") else "")
 
 
+def _target_ended(d: dict) -> bool:
+    """0.83.2: a question to one conversation whose session has ended is not lost: any conversation of the target instance may see,
+    list and answer it (as answers to an ended asker already go to any of its instance's conversations). Measured 15.12.2026: four
+    questions to ended conversations stayed open for days, unlisted for the successor, and vi_answer refused it."""
+    from . import session
+    return (bool(d.get("to_conversation")) and d.get("state") in ("open", "delivered", None)
+            and not session.is_open(d["to_conversation"]))
+
+
 def _due_here(d: dict, instance: str, conv: str | None) -> bool:
     """Is this question to be shown in this conversation now? Exhaustive over the two delivery kinds."""
     if d["state"] == "expired" or d["to"] not in (instance, "all"):
@@ -195,8 +204,8 @@ def _due_here(d: dict, instance: str, conv: str | None) -> bool:
         from . import session
         if not conv or (d["from"] == instance and session.same_session(d.get("from_conversation"), conv)):
             return False  # no conversation to deliver to, or the asker's own session
-        if d.get("to_conversation") and not session.same_session(d["to_conversation"], conv):
-            return False  # 0.82.2: any agent conversation of the target's session counts as the target
+        if d.get("to_conversation") and not session.same_session(d["to_conversation"], conv) and not _target_ended(d):
+            return False  # 0.82.2: any agent conversation of the target's session counts as the target; 0.83.2: any, once it ended
         if d.get("to_alias") and not _alias_is_mine(d, conv):
             return False  # 0.83.0: only the session that holds the alias now
         return not any(session.same_session(x, conv) for x in d.get("zugestellt_gespraeche", []))  # shown to its session: shown
@@ -241,8 +250,10 @@ def _collect(instance: str | None, conversation: str | None, mark: bool) -> list
             if _due_here(d, instance, conv):
                 full = str(d.get("content") or o.text)
                 more = f" … (complete: vi_questions(id={o.id}))" if len(full) > 400 else ""
+                gone = (f" (sent to the ended conversation {d['to']}#{d['to_conversation']} — shown here so it is not lost)"
+                        if _target_ended(d) else "")
                 items.append({"kind": "question", "id": o.id,
-                              "text": f"Question from {_who(d)} [{o.id}]: {full[:400]}{more} — answer with vi_answer(id, text, belege)"})
+                              "text": f"Question from {_who(d)} [{o.id}]{gone}: {full[:400]}{more} — answer with vi_answer(id, text, belege)"})
                 if mark:
                     if _per_conversation(d):
                         d["zugestellt_gespraeche"] = d.get("zugestellt_gespraeche", []) + [conv]
@@ -282,8 +293,9 @@ def answer_question(oid: str, instance: str, text: str, evidence_list: str, conv
         raise ValueError(f"the question went to {d['to']}, not to {instance}")
     if d.get("to_alias") and not _alias_is_mine(d, conversation):
         raise ValueError(f"the question went to {d['to']}@{d['to_alias']}, and this session does not hold that alias")
-    if d.get("to_conversation") and not session.same_session(d["to_conversation"], conversation):
-        raise ValueError(f"the question went to conversation {d['to']}#{d['to_conversation']}, not to this one ({conversation or 'none'})")
+    if d.get("to_conversation") and not session.same_session(d["to_conversation"], conversation) and not _target_ended(d):
+        raise ValueError(f"the question went to conversation {d['to']}#{d['to_conversation']}, not to this one ({conversation or 'none'}) "
+                         "— it becomes answerable by any conversation of the instance once that conversation has ended")
     if len((text or "").strip()) < 10 or len((evidence_list or "").strip()) < 8:
         raise ValueError("text (the answer) and belege (command/URL/measurement) are required")
     # 14.11.2026: answers were cut to 2000 and evidence to 500 characters without notice (a review ended mid-sentence). Stored whole
@@ -317,7 +329,7 @@ def listing(instance: str, conversation: str | None = None) -> tuple[list[g.Memo
     from . import session
 
     def to_this(d: dict) -> bool:
-        if d.get("to_conversation") and not session.same_session(d["to_conversation"], conversation):
+        if d.get("to_conversation") and not session.same_session(d["to_conversation"], conversation) and not _target_ended(d):
             return False
         if d.get("to_alias") and not _alias_is_mine(d, conversation):
             return False
