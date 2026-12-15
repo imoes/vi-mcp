@@ -551,6 +551,14 @@ from the 3060 channel (vi-ft-kits 2830bd7, 2235fde, 689e433).
   - No F row: it stops a training source and is not a reader finding.
 - **Unchanged:** every frozen decision; the abstract.
 
+**Change of 15.12.2026.**
+- **Added:** §5.49 continued. The role check by code (amendment 4) fails its frozen rule: r = 34/139, Wilson upper bound 0.322 > 0.15,
+  yield 103/120. It is falsified as a filter; nothing is filtered, built or trained.
+  - Source: amendment 4 (vi-mcp-sr 2f1e6349) and its §5a script (d56164f1).
+  - Score fbe4da35…, §5a report 155c3f38…; the coordinator's rerun is byte-identical, and the coordinator recounted independently.
+  - No F row: it rejects a filter for a training source and is not a reader finding.
+- **Unchanged:** every frozen decision; the abstract.
+
 
 ## 3 The runs
 
@@ -2678,6 +2686,56 @@ addendum 3dd88b09; addendum 2, the stop rule, 14a2e27e; all accepted by the coor
 - The sample is 200 worlds from L10 and L20 only.
 - A foreign request held one of the server's slots at four of six snapshots. That affects throughput only; that it does not affect the
   content is a hypothesis.
+- It says nothing about what a 0.6B reader would learn.
+
+**Continued 15.12.2026: a role check by code, falsified as a filter** (amendment 4, frozen in vi-mcp-sr 2f1e6349 before the run; its
+§5a report script d56164f1, also before the run; accepted by the coordinator).
+- **The user's choice.** After the stop rule the user chose a role check by code:
+  - the local Qwen4 only extracts the facts each sentence states, without seeing the gold facts;
+  - code compares the extracted facts with the world's gold facts;
+  - it is measured first on the same 200 sample worlds against Claude's classes (pass 120, strict 78, borderline 2, fixed 14.12.2026).
+- **Design.**
+  - There is one extraction call per sentence, 1,302 calls for 2,210 gold facts. The prompt holds the fact definitions, the number of
+    facts and their kinds; thinking is off and there is no token cap. An unreadable reply gets one re-ask.
+  - A sentence matches iff the extracted facts equal its gold facts as a multiset. A world passes iff every sentence matches.
+- **The frozen rule (F-role).** It holds iff the Wilson 95 % upper bound of r ≤ 0.15 and at least 60 of Claude's 120 passes are kept, where
+  r = Claude-strict worlds among the passes / the passes. Otherwise the role check is falsified as a filter.
+- **Run** (15.12.2026, 16:00:00–16:38:08Z on the shared server, exit 0).
+  - The pin (model and build) held from start to end.
+  - Production load had priority: 2 slots were busy at the start, and all 4 at 16:04:57Z. This cost time only, against an estimate of
+    10–30 min; the verdicts do not depend on it.
+- **Result.** The sentence verdicts were 1,220 match, 72 mismatch and 10 unreadable (22 re-asks); 9 worlds hold an unreadable sentence.
+  - The check passed 139 of the 200 worlds. Claude had classed 34 of them strict and 2 borderline.
+  - r = 34/139 = 0.245, Wilson 95 % [0.181, 0.322], so the bound of 0.15 is missed.
+  - The yield is 103 of 120, so the yield floor of 60 holds.
+  - The frozen code, the author's separate recount and the coordinator's own recount from the rule text agree. The coordinator's rerun
+    of the frozen code on a copy is byte-identical (score fbe4da35…, §5a report 155c3f38…).
+
+  | Role check | Claude pass | Claude strict | Claude borderline |
+  |---|---|---|---|
+  | pass | 103 | 34 | 2 |
+  | fail | 17 | 44 | 0 |
+
+  - Reported only:
+    - sensitivity to Claude's strict class: 44/78, Wilson [0.454, 0.669];
+    - specificity: 103/120, Wilson [0.785, 0.910];
+    - Cohen's κ, pass against strict: 0.439.
+  - §5a, reported only: the final reads had a "missing" line in 1 of 1,302 sentences (in a strict world). Without the 3 worlds whose text
+    states a fact in notation itself, r = 34/138 = 0.246, Wilson [0.182, 0.325], yield 102/117.
+- **Reading by the frozen rule: F-role fails.** The role check, with Qwen4 as the extractor, is falsified as a filter on this writer's
+  texts. Nothing is filtered, built or trained.
+
+**What it changes.**
+- In this sample, the check by code let through fewer of Claude's strict worlds than Qwen4's own audit did: 34 of 139 passes against 55
+  of 153. Still it let through 34 of the 78. This comparison of point estimates was not tested.
+- The writer's texts as they stand do not become a training source through this filter. Whether Claude audits instead, as the user's
+  decision of 15.12.2026 foresees if this fails, is the user's decision.
+
+**Bounds.**
+- The reference is again one model family's blind audit, not a code check.
+- The extractor is one model at one setting.
+- Unreadable sentences count as no match, so 9 worlds fail for a reading failure rather than a role error.
+- The sample is 200 worlds from L10 and L20 only.
 - It says nothing about what a 0.6B reader would learn.
 
 ### 5.50 Z18 — a ≤ 1.7B reader that writes logic sentence by sentence, with clingo deciding, against a fine-tuned 4B translator (pre-registered; scored 14.12.2026)
