@@ -2909,7 +2909,8 @@ coordinator check; RESULT_Z18C2 2bbd79b4; CPU only, no model; counted 15.12.2026
   - K1, as frozen: its one disagreement is an original-gold normaliser failure (equality in story 292) against a decided corrected
     label, not two decided labels that differ; the 30 items decided in both arms all agree. The prereg's wording ("decided labels")
     and the frozen code (outcomes including failures) differ — a finding about our own prereg; the code's verdict stands.
-  - 30 corrected conclusions stay undecided for our scorer (`unnormalized`, mostly equality).
+  - 30 corrected conclusions stay undecided for our scorer (`unnormalized`; 24 of the 30 contain equality in one of their
+    formulas — a presence count, not a cause analysis).
 - **Exploratory, after the result** (not preregistered): 12 of the 128 conclusions flagged as uncorrected carry a different formula
   text in the release; 5 are equal after our normaliser (parentheses), 7 differ in substance or cannot be compared (one changes
   ¬(A ∧ B) into ¬A ∧ B). Story 292, also flagged uncorrected, changed as well. The release's definition of the flag (whether the new
