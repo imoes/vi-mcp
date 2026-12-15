@@ -2924,6 +2924,42 @@ coordinator check; RESULT_Z18C2 2bbd79b4; CPU only, no model; counted 15.12.2026
   hoc. Licences as found and not resolved: the release's README states CC BY 4.0 for the curated data (no licence file); the FOLIO
   GitHub repository carries CC BY-SA 4.0; the Hugging Face card metadata states MIT. Nothing was redistributed.
 
+**Follow-up Z18 A: can a code-only rewrite of the reader's formulas repair the ProverQA-hard breaks?** (development protocol written
+and committed before any trial, vi-mcp-z18 95020daf; RESULT_Z18A 4cf0d995 with a clarification a310595d; CPU only, in-sample on
+ProverQA-hard, R1.7 seed 3; counted 15.12.2026; the coordinator reran it byte-identically.)
+- **Design.** The user approved a code-only normaliser tested on fresh ProverGen-style items. ProverGen writes its sentences with
+  an LLM, so fresh items would need a model run. The coordinator replaced "fresh" with "held out from the design": develop on
+  ProverQA-hard, then test once on ProverQA easy and medium, but only if the best rewrite gains at least 10 items net on
+  ProverQA-hard without changing any gold label. Each rewrite is applied identically to the reader's lines and to the gold lines.
+- **An error inventory by code first** (276 wrong items with gold, 5,119 line pairs): dropped arguments or modifiers in 244 items,
+  a wrong constant in 209, a fact written as a universal in 196, ⊕ and ∨ swapped in 182, a dropped conjunct in 125, a verb phrase
+  split into a relation with an object constant (the Z18c hypothesis) in 113. The classes co-occur: a wrong item carries on
+  average 4.58 of them, and 222 of 276 carry four or more.
+- **Prediction, written before the trials:** a rewrite that fixes one class will rarely make a whole item right, so no variant
+  passes the gate.
+- **Result** (base: 156 of 500 right; gold changes counted on the 487 eligible items):
+
+| rewrite | targets | net items | gold labels changed |
+|---|---|---|---|
+| fold object into the predicate, stem (developed first) | decomposition | +1 | 0 |
+| reduce predicate names to their head word | dropped modifiers, names | −5 | 74 |
+| restore facts, snap near-identical constants | fact → universal, constants | 0 | 0 |
+| both | all of these | −7 | 74 |
+
+- **Reading.**
+  - In-sample null: no rewrite gains a net item without breaking gold. The gate failed, so **there is no held-out test, by the
+    frozen gate**; no easy or medium line was read or scored. The prediction held.
+  - The head-word rewrite merges distinct gold predicates that share a head word: 74 gold labels change. These are false
+    merges, which the gold control was there to catch.
+  - The few items such a rewrite makes right are no evidence of better reading: their lines agree with gold no more often than
+    those of the other decided items (0.316 against 0.357 for the head-word rewrite).
+  - The base is right almost only on Uncertain (152 of 156), which fits premise sets that do not connect to the conclusion.
+  - **Hypothesis:** the lever is the reader, not a rewrite. Reading each sentence without the item's vocabulary (predicate names
+    with their arity, and the constants) would produce dropped modifiers, invented constants and facts turned universal together.
+    This is the parked inventory-conditioned reader (explanation (i)); Z18 A does not test it.
+- **Bounds.** One run, one benchmark, all in-sample. The rewrites were chosen after a first look and after the inventory (both
+  recorded). The inventory's classes are heuristics by code, not exclusive, and not checked against a human reading.
+
 **Bounds.**
 - This recipe, these models, this run: LoRA r16, three seeds, Qwen3-1.7B and -0.6B, the 4B's two training sources, one solver
   encoding (a finite-model check over the named constants plus fresh ones, not full first-order entailment).
