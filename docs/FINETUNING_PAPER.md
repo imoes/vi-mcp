@@ -2953,7 +2953,8 @@ ProverQA-hard, R1.7 seed 3; counted 15.12.2026; the coordinator reran it byte-id
     merges, which the gold control was there to catch.
   - The few items such a rewrite makes right are no evidence of better reading: their lines agree with gold no more often than
     those of the other decided items (0.316 against 0.357 for the head-word rewrite).
-  - The base is right almost only on Uncertain (152 of 156), which fits premise sets that do not connect to the conclusion.
+  - The base is right almost only on Uncertain (152 of 156); that its premise sets do not connect to the conclusion is a
+    **hypothesis**, not counted.
   - **Hypothesis:** the lever is the reader, not a rewrite. Reading each sentence without the item's vocabulary (predicate names
     with their arity, and the constants) would produce dropped modifiers, invented constants and facts turned universal together.
     This is the parked inventory-conditioned reader (explanation (i)); Z18 A does not test it.
