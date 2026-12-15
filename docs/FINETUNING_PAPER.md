@@ -2870,7 +2870,58 @@ CPU only, on the existing Z18 outputs; counted 15.12.2026.)
   - FOLIO's gold list is not always aligned with its premises: 10 of 204 records have lists of different length (3 of them
     eligible), and one equal-length shift was seen, which code cannot detect. An audit of the FOLIO validation split reports that
     about 42.5 % of its entries contain incorrect FOL formalizations ("approximately 42.5%" in the abstract) and releases
-    corrected ground truths [131]. Its FOLIO version was not checked against the v0.0 file used here.
+    corrected ground truths [131]. Its FOLIO version was not checked against the v0.0 file used here (checked since, in
+    follow-up C-b below: it is the Hugging Face version, and 13 of the 204 v0.0 rows align).
+
+**Follow-up Z18 C-b: a gold-and-scorer check on the corrected FOLIO release.** (PREREG_Z18C2, frozen in vi-mcp-z18 547152ea after a
+coordinator check; RESULT_Z18C2 2bbd79b4; CPU only, no model; counted 15.12.2026.)
+- **Scope.** This checks gold formulas and our frozen scorer, not the reader: no reader output enters it, and **nothing here is a
+  claim about R1.7 or R0.6.**
+- **Why not a re-score of the Z18 reader.** The corrected release of [131] (repository [132] at commit bac88aa1) is built on the
+  Hugging Face FOLIO validation split, whose premise text was revised. Of the 204 v0.0 rows used in Z18, 13 align (story
+  sentences and conclusion equal after case folding, whitespace collapse, a stripped final period and splitting the old premises
+  into sentences; 10 by exact string matching). With a floor of 30, re-scoring the frozen reader outputs could not decide anything,
+  so it was not run. This answers the open question in the Z18c bounds above: the audit's FOLIO version is not the v0.0 file.
+- **Design.**
+  - 202 conclusions joined to their 73 stories, in two arms: original FOL and labels ("old"), corrected FOL and labels ("new").
+  - Every formula goes through the frozen normaliser and solver of Z18 (bounded domain, no equality); 10 s per solver call, 120 s
+    per item in its own process; two full passes for determinism.
+  - The new stories come as one conjunction; they are split at every top-level ∧. The 6 conclusions whose label needs extra
+    background knowledge (given only in the new arm) are excluded from the primary analyses (196 remain) and reported apart.
+  - H1: our scorer agrees with the release's own Z3 labels on at least 95 % of the jointly decided corrected conclusions (point
+    estimate decides). H2: "decided and equal to the label" is more frequent on the corrected than on the original gold (paired
+    exact McNemar), with a frozen split of the gain into coverage (old gold not decided) and content (old gold decided and wrong).
+- **Result** (the coordinator reran the code byte-identically and recounted with own code):
+
+| | value | verdict |
+|---|---|---|
+| H1: new arm = Z3 label | 154 / 159 = 0.969, Wilson 95 % [0.929, 0.987]; jointly decided 159 / 196 | SUPPORTED (point estimate); the lower bound is below 0.95 |
+| H1, original gold (descriptive) | 117 / 123 = 0.951 | — |
+| H2: new vs old, = label | 154 / 196 against 105 / 196; discordant 58 : 9, p = 3.4 × 10⁻¹⁰ | SUPPORTED |
+| H2 carrier | 42 from old undecided, 16 from old decided-and-wrong | **coverage**, not gold content |
+| K1: split rule, uncorrected items | 31 items, 1 differing outcome | NOT label-preserving (frozen code) |
+
+- **Reading.**
+  - The margin of H1 is small: all 5 disagreements are ours Uncertain against a decided Z3 label (**hypothesis**: our bounded domain
+    or the plural/name merge; not read).
+  - H2 is mainly a coverage result: most of the gain comes from conclusions whose original gold our normaliser rejected (42), a
+    smaller part from decided wrong labels that the corrected formulas set right (16). It is not read as a measure of gold noise.
+  - K1, as frozen: its one disagreement is an original-gold normaliser failure (equality in story 292) against a decided corrected
+    label, not two decided labels that differ; the 30 items decided in both arms all agree. The prereg's wording ("decided labels")
+    and the frozen code (outcomes including failures) differ — a finding about our own prereg; the code's verdict stands.
+  - 30 corrected conclusions stay undecided for our scorer (`unnormalized`, mostly equality).
+- **Exploratory, after the result** (not preregistered): 12 of the 128 conclusions flagged as uncorrected carry a different formula
+  text in the release; 5 are equal after our normaliser (parentheses), 7 differ in substance or cannot be compared (one changes
+  ¬(A ∧ B) into ¬A ∧ B). Story 292, also flagged uncorrected, changed as well. The release's definition of the flag (whether the new
+  formula differs from the original) does not hold for these records. Why is not known; we did not ask the authors.
+- **What it changes for the reader test on the release (C-c, planned inside the next GPU prereg).** The top-level ∧ split does not
+  give one formula per sentence: 4 of the 15 uncorrected stories hold premises that are themselves conjunctions and over-split. A
+  per-sentence reader comparison needs another alignment or whole-story scoring, and the 30 undecided conclusions cap what any
+  reader can reach under this scorer.
+- **Bounds.** The release is not the split Z18 used, so nothing transfers item by item. The Z3 labels are the authors' encoding,
+  not run here; agreement is agreement of two tools. Our scorer is not a complete first-order prover. The exploratory part is post
+  hoc. Licences as found and not resolved: the release's README states CC BY 4.0 for the curated data (no licence file); the FOLIO
+  GitHub repository carries CC BY-SA 4.0; the Hugging Face card metadata states MIT. Nothing was redistributed.
 
 **Bounds.**
 - This recipe, these models, this run: LoRA r16, three seeds, Qwen3-1.7B and -0.6B, the 4B's two training sources, one solver
@@ -3140,4 +3191,5 @@ verbatim and are not quoted.*
 128. Huang, Chen, Mishra, Zheng, Yu, Song, Zhou. Large Language Models Cannot Self-Correct Reasoning Yet (ICLR 2024). https://arxiv.org/abs/2310.01798 *(abstract only, read on 14.12.2026 for §5.49; full text not read)*
 129. Tyen, Mansoor, Cărbune, Chen, Mak. LLMs cannot find reasoning errors, but can correct them given the error location (Findings of ACL 2024). https://arxiv.org/abs/2311.08516 *(abstract only, read on 14.12.2026 for §5.49; full text not read)*
 130. Panickssery, Bowman, Feng. LLM Evaluators Recognize and Favor Their Own Generations (NeurIPS 2024). https://arxiv.org/abs/2404.13076 *(abstract only, read on 14.12.2026 for §5.49; full text not read)*
-131. Brunello, Curaba, Geatti, Mignani, Montanari, Saccomanno. Fixing FOLIO and MALLS: Verified Annotations and an LLM-assisted Framework to Focus Human Relabeling (EMNLP 2026). https://arxiv.org/abs/2606.02837 *(abstract only, read on 15.12.2026 by a subagent for §5.50; full text not read)*
+131. Brunello, Curaba, Geatti, Mignani, Montanari, Saccomanno. Fixing FOLIO and MALLS: Verified Annotations and an LLM-assisted Framework to Focus Human Relabeling (EMNLP 2026). https://arxiv.org/abs/2606.02837 *(v2; abstract read on 15.12.2026 by a subagent for §5.50; for follow-up C-b the full text was extracted and read verbatim: Introduction with Contributions, §2–2.1, Table 1, Appendices B and D and the start of E; the rest of E and F–N not read. Its "17 such labels (∼8.4% of the dataset)" is quoted as found: 17/275 = 6.2 %, 17/202 = 8.4 %)*
+132. dslab-uniud. Fixing-FOLIO-and-MALLS (code and curated FOLIO/MALLS data for [131]). https://github.com/dslab-uniud/Fixing-FOLIO-and-MALLS, commit bac88aa1ca01c4b2fcf7ca05dad0a2c5623b2588 (13.11.2026) *(README and FOLIO data file read on 15.12.2026 for §5.50, follow-up C-b; data file sha256 9265b6d3…)*
