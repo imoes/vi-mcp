@@ -14,7 +14,7 @@ the other sections carry their own earlier state, marked where it is older. Adde
 (§2.12), the Z1 lever test, the end of its teacher route, the second-reader test, a stopped pre-check and the question-aware reader (§2.12, state 09.12.2026), the bridge check and the rival-paragraph training (§2.12, state 10.12.2026), the PDR lever, the span chooser and Z1-F, which reaches goal Z1 (§2.12, state 11.12.2026), Z3-F, Z3-F A, the exploratory Z3-F research note, Z3-F B and Z3F-Z13 (§2.4, state 02.12.2026), the Z2-HY CPU arms
 (§2.10, state 02.12.2026), the Z2-HY and Z2-TR results with the research and development after them (§2.10, state
 04.12.2026), CT S2's Qwen part, seeds 0–2 (§2.11.3, recounted 01.12.2026; an exploratory failure anatomy added and recounted
-04.12.2026), the levers toward goal Z12 (§2.11.4, state 09.12.2026), logic core step 2 (§2.13, recounted 01.12.2026), L1S3 (§2.10) and logic core
+04.12.2026), the levers toward goal Z12 (§2.11.4, state 09.12.2026), expert iteration on the from-scratch model, stage A and its valid rerun EI-A1 (§2.11.5, state 13.12.2026), logic core step 2 (§2.13, recounted 01.12.2026), L1S3 (§2.10) and logic core
 step 3 (§2.14; both state 01.12.2026), the end of goal Z2 (§2.15, state 08.12.2026), which the user corrected on 10.12.2026, and the sound prunes for binder-G2 with their window test (§2.16, state 12.12.2026). §2.11.1 carries a corrected table number (04.12.2026).*
 
 *Research questions (the sections answer them; the chronology of the work is kept in the research diaries):*
@@ -165,6 +165,11 @@ and budgets, the evidence points this way:
      because 86 % of the verifier's 20 random fact sets give the gold program no answer. As counted, expert iteration loses to
      equally costly SFT on the code's gold programs (−9.85 points, ahead in 1 of 10 seeds): seven seeds were already at the
      ceiling, and on two weak seeds the control, trained twice as many final steps, jumped (0.129 → 0.977 on one).
+     - *Added 13.12.2026:* the valid rerun EI-A1 (a stronger verifier, 8 eligible of 20 seeds, pre-registered; recounted
+       within the project, not yet in the examiner artifact; §2.11.5). Expert iteration beats SFT on gold at equal final steps:
+       +2.263 points, ahead in 5 of 8 seeds, which is the registered minimum. The variants arm fails (4 of 8). Reported only:
+       the same gold data with as many total steps is +24.488 points over the control, so steps matter more than the source of
+       the programs.
    - When the rules are only varied English, depth lives in the facts and one phrasing family is held out (CT S2, §2.11.3), the
      registered primary test does **not** hold: on held-out-template depth-7 items, seed 0's program arm is right alone on 22 items
      and the derivation arm on 106 (p 2.2e-14). Seeds 1 and 2 point the other way (174 vs 51, 229 vs 29), which the registered rule
@@ -201,6 +206,7 @@ and budgets, the evidence points this way:
 | CT S0, S1A, S1B, A2 (program vs derivation; gate) | §2.11–2.11.2, §0 item 5 | ct/ | A: all analyses recomputed byte-identically from stored per-item records; checker mutation tests |
 | CT S2, Qwen part, seeds 0–2 (01.12.2026; failure anatomy 04.12.2026) | §2.11.3, §0 item 5 | — (branch clingo-think, research/clingo_think/results_s2/; not yet packaged) | A: analysis recomputed byte-identically by the coordinating session from 20 hash-checked per-item files; failure anatomy (z12_anatomy.json) likewise, exploratory; the per-item eval files are on the local data store, not yet in the artifact |
 | Z12: lever 2 (vote), lever 1 (many wordings), Amendment 2 (80 new wordings), balance check, lever 1b stage 1 and repair (state 09.12.2026) | §2.11.4, §0 item 5 | — (branch clingo-think, research/clingo_think/results_z12/; not yet packaged) | **recounted by the coordinating session**: lever 1, Amendment 2, the balance check and lever 1b's stage 1 and repair with its own code before the authors read them, lever 2 by a byte-identical rerun plus an independent count of testD7. **Rescored** are only first-try programs: lever 1's on testD7F4, testD5F4 and testD7 (9 of 5,400 differ, each more lenient in the rerun) and the balance check's and lever 1b's (0 differ each). GR-P's C1 and D-P's trace-valid counts rest on the stored flags: the repaired programs were not stored, and D-P's traces were rescored only by the authors, with the frozen scorer (0 of 9,000 differ). Per-sentence counts and error classes are post hoc. EI stage A (RESULT_CT_EI_A.md, 875b0b24; §2.11.5): counted first by the coordinating session, the authors' recount byte-identical (82ba04ad…); the run is INVALID by its frozen audit rule; the audit-failure kinds, the empty-gold share of the fact sets and the loss comparison are post hoc |
+| EI-A1: verifier-filtered expert iteration on the from-scratch model, the valid rerun | §2.11.5, §0 | — (branch clingo-think, research/clingo_think/RESULT_CT_EI_A1.md; not yet packaged) | **recounted**: the coordinating session counted first with the frozen scorer; the authors' recount is byte-identical (ei_a1_94.json 33b10a41…; result 8d1c3c6c). The run outputs' SHA256SUMS (e7308bd6…) check 148 of 148 |
 | Logic core step 2 (01.12.2026) | §2.13, §0 item 6 | — (branch clingo-think, research/logic_core/results_step2/; runs in the exchange repository b5f897d; not yet packaged) | A: analysis recomputed byte-identically by the coordinating session from the hash-checked run files |
 | T1 teacher measurement | §2.10 | l1/ | A: all 1,278 answered rows re-scored with the solver; teacher re-sampling not possible |
 | L1 pilot; L1S2 gate | §2.10 | l1/ | pilot: frozen documents only; L1S2: A, **table-verified** (the gate table aggregates exactly; the loops and checkpoints are absent) |
@@ -1699,6 +1705,38 @@ authors' recount is byte-identical (82ba04ad…). Run on one RTX 3060, 2026-12-1
   - The two P3 seeds hid the ceiling.
   - The invalid run cannot support any claim about expert iteration under a strong oracle.
 
+**The valid rerun: EI-A1 (PREREG_CT_EI_A_AMEND1.md and _AMEND2.md, frozen at 0fd39c16; added 13.12.2026).** *Result
+RESULT_CT_EI_A1.md, 8d1c3c6c, branch clingo-think. The coordinating session counted first with the frozen ei_a1_score.py
+(571c89af…); the authors' recount is byte-identical (33b10a41…). Run on one RTX 3060 from 2026-12-11 15:49Z; it was
+interrupted by an operating-system restart in the last seed and resumed on 2026-12-13 with the runner unchanged.*
+- **What the amendments changed:**
+  - **The verifier** (the next step named above): a program must agree with gold on the item and on informative fact sets,
+    those where gold answers something. A mutation test with a registered ceiling was a precondition of the run (Amendment 1
+    §1.1–1.2).
+  - **Pre-check E:** a start model runs only if its greedy accuracy on 200 eligibility questions is at most 0.90.
+  - **Ten more start models** were trained by the same recipe.
+  - **A new sealed blind set** with 1,000 questions.
+  - **Arm a** is matched to b's final steps, and a reported-only arm **a2** gets as many total steps as b's two rounds.
+- **Seeds:** E admitted 8 of 20 (s0, s1, s9, s10, s11, s13, s17, s19). The frozen values for S = 8 are X = 1.6 points and at
+  least 5 seeds ahead.
+- **Verdict: valid.** The audit refuses 0 of the 17,050 kept programs.
+  - **H1 holds**, at the margin. b − a is +2.263 points pooled (595 against 414 of 8,000; p 1e-8), and b is ahead in 5 of 8
+    seeds. Three of those five lead by 1, 4 and 10 items, and two seeds favour a significantly.
+  - **H1c does not hold.** c′ − b is +1.975 points, but c′ is ahead in only 4 of 8 seeds.
+  - **Reported only.** a2 − a is +24.488 points, and b falls 22.225 points short of a2. By the reading registered before the
+    data, steps matter here, not the source of the programs: expert iteration beats SFT at equal final steps, not at equal
+    total steps.
+  - **The pre-registered hand check is empty.** It covers items solved at a depth where the start model solved none, and every
+    eligible start model solves some items at every depth.
+- **For the division of labour:** with an informative oracle, self-written programs filtered by clingo are worth slightly more
+  than the gold programs at the same final step count. More training on gold is worth far more.
+- **Limits** (RESULT_CT_EI_A1.md):
+  - Verifier and audit draw their fact sets from the same family of random worlds, so a program that is wrong only outside that
+    family is invisible to both.
+  - Only depths 1–3, in distribution.
+  - One blind set.
+  - The start models do not reproduce bit-exactly from their recipe, even on the same card, so they are identified by sha256.
+
 ### 2.12 Where reading still loses: an oracle intervention, a sampling probe, two teacher probes and a blind audit of the measure (goal Z1)
 *Development evidence on the spent sets fresh3 and fresh4. Both probes were planned and frozen before their reads
 (PLAN_Z1_step0.md, PLAN_Z1_step0b.md, sha files next to them). Branch z1-reader, research/symbolic_regression/q1/z1/ (A). Step 0 was frozen
@@ -2368,11 +2406,33 @@ Does the freed budget let binder-G2 solve more tasks, or the same tasks with few
 - **The rerun went entirely through the fix.** Of 3.36 M solver calls, 3 returned early and were absorbed, and no call timed out.
 - **The first run's "no reading" is superseded by the valid rerun, not erased.**
 
+**The stored arms rerun under the fix** (amendment 2, frozen 9eb9c39f; docs/RESULT_Z2_W2N_BP_FIX.md; seeds 0–4; 1,200 runs). Stored B and
+P went through the unfixed wrapper, so the user had them rerun with the fix. The plan also stated in advance a test of *H*.
+- **Validity:** every ok run went through the fix, and M1 again held on 518 of 518 pairs.
+- **Case A again, now with every arm fixed.** Every gate, coverage, gained task, harm count and median ratio of C2–C5 equals the window
+  test above. The stage 1 contrast on seeds 0–4 (C3) passes as stored.
+- **H is not falsified.** H would have been falsified if fixed B covered bonsai_queued (a defect artifact) or if fixed P did not.
+  Neither happened:
+  - fixed B solves the task in 2 of 5 seeds, with median 15,100;
+  - fixed P solves it in 5 of 5 seeds, with median 938.
+  - Both equal the stored runs seed by seed.
+  - This is not a confirmation: the window part of H rests on B-wide and P-seen, which were known before the test, and B's margin is one
+    seed.
+- **The reruns reproduce the stored runs almost exactly.**
+  - Of 1,175 rows with both files, 1,173 are identical.
+  - The two exceptions are stored P runs: g8h matchmaking_pairs s0 and blind_z2 sheepfarm_listed s4.
+    - The stored run accepted the right clause and then restarted until its budget was spent, with 11 and 82 counterexamples.
+    - The fixed run solved at once, at 1,284 and 187 evaluations.
+  - *Hypothese:* these two stored runs were hit by the defect. The stored P runs recorded no solver counters, so this is not counted as
+    a hit.
+  - Neither row moves a task median.
+- **The solver counters:** 7 early returns in 2.27 M calls, all absorbed, and no real timeout.
+
 **What this does not show.**
-- **The stored arms were not rerun.** Stored B and P went through the unfixed wrapper, so C2–C5 compare with them.
-  - An exposure audit found 0 timeout flags in the stored B runs of g8h and blind_z2; for g8e B and for all P runs, hits cannot be
-    measured from the logs (docs/Z2_SOLVER_TIMEOUT_AUDIT.md, cfef0de9).
-  - Stored B and the fixed B-seen agree on every task median of every set.
+- **Seeds 5–9 of stage 1 stay unfixed.** Only seeds 0–4 of stored B and P were rerun under the fix. The stage 1 gate on seeds 0–9
+  stands as counted, and so do the stage 0 shadow runs and the stage 1 diagnostics.
+- **Missing runs.** In both reruns, 20 runs of the gate's two excluded g8e tasks were killed at the memory limit, and 5 hit the wall.
+  One wall, blind_z2 scriptorium_chosen s2, falls in B only, as it did in the stored runs. A missing run counts as CENSOR.
 - **B-wide is one dose**, so a fail of C2 does not show that the window is irrelevant for long runs.
 - **Five seeds** are fewer than stage 1's ten.
 - **The sets are spent.** Nothing here is about the blind stage 2 set.
@@ -2629,7 +2689,7 @@ pre-registration:
    sampling, while goal Z12 names greedy decoding).
 3. The same recipe on a larger model (Qwen3-1.7B).
 
-*State 10.12.2026:* EI stage A on the from-scratch model is INVALID by its audit rule, and as counted expert iteration loses to SFT on gold (§2.11.5). Z1's bridge check was falsified and its rival-paragraph training was inconclusive (§2.12). *Added 11.12.2026:* Z1's PDR lever and span chooser were falsified, and Z1-F, clingo with a span-reader fallback, reached goal Z1 on fresh8 (670 of 800 against 639; §2.12). *Added 12.12.2026:* Z2 continues after the user's correction of 10.12.2026; sound prunes for binder-G2 pass stage 1 and the window test, which reads their gain as budget, not window, on spent sets (§2.16). Lever 1 met goal Z12 and lever 2 did not hold; lever 1b, a follow-up to lever 1, passed its first stage with a broken guard, and its registered repair failed another guard, which ends lever 1b (§2.11.4); lever 3 has not started. A pilot of reinforcement learning with clingo as
+*State 10.12.2026:* EI stage A on the from-scratch model is INVALID by its audit rule, and as counted expert iteration loses to SFT on gold (§2.11.5). *Added 13.12.2026:* its valid rerun EI-A1 holds H1 at the registered minimum (+2.263 points, 5 of 8 seeds) and fails H1c; more steps on gold data give +24.488 points, reported only (§2.11.5). Z1's bridge check was falsified and its rival-paragraph training was inconclusive (§2.12). *Added 11.12.2026:* Z1's PDR lever and span chooser were falsified, and Z1-F, clingo with a span-reader fallback, reached goal Z1 on fresh8 (670 of 800 against 639; §2.12). *Added 12.12.2026:* Z2 continues after the user's correction of 10.12.2026; sound prunes for binder-G2 pass stage 1 and the window test, which reads their gain as budget, not window, on spent sets (§2.16). Lever 1 met goal Z12 and lever 2 did not hold; lever 1b, a follow-up to lever 1, passed its first stage with a broken guard, and its registered repair failed another guard, which ends lever 1b (§2.11.4); lever 3 has not started. A pilot of reinforcement learning with clingo as
 the reward was withdrawn before its freeze, without a scored run (PREREG_CT_Z12_RLVR_WITHDRAWN.md, 6675225f): lever 1 answers its
 question more cheaply.
 
