@@ -2814,6 +2814,64 @@ and f4e4b011, both code-only and accepted before the steps they change; scored 1
       pinning every generator file before the call.
     - Amendment 2: the slot script passed three item files to a label mode that takes one. It failed before any model loaded.
 
+**Follow-up Z18c: does the plural break carry over to ProverQA-hard and FOLIO?** (PREREG_Z18C, frozen in vi-mcp-z18 74b9f6f0;
+addendum 1, 955b487f, accepted before step 0; addendum 2, 49f64439, exploratory and written after the result; RESULT_Z18C 7619ccf6;
+CPU only, on the existing Z18 outputs; counted 15.12.2026.)
+- **Design.**
+  - Both benchmarks ship gold FOL per sentence. Each reader line is aligned to its gold line by exact text (ProverQA `nl2fol`,
+    FOLIO `premises-FOL`). An item is eligible when every line has a parsed gold line and the gold formulas reproduce the label
+    under the same clingo solver.
+  - Every line is classified by code three ways:
+    - failure class: structure against gold, naming against the item's majority name map, constant, unparsed, or clean;
+    - surface form: fact, existential, or universal, the universal split into plural, singular or unmarked by the first
+      be/have/do form;
+    - rule shape of the gold formula.
+  - **Line repair:** the broken lines of one class get the gold formula, written in the reader's own names, and clingo decides
+    again. An item is "recovered" if it was wrong and becomes right.
+  - The hypothesis, "the plural universal form is the main break", is falsified if its repair is not strictly ahead of every
+    other surface class (F1), or if plural lines break no more often than singular ones (F2).
+  - Decided on R1.7's median seed; the other five reader runs are reported beside.
+- **Result** (RESULT_Z18C; the coordinator reran the code byte-identically and recounted the decision with its own code):
+  **FALSIFIED on both benchmarks**, by F1, in all six reader runs. This holds for the frozen verb rule. A read-check of 40 sampled
+  lines found that rule's grammatical number wrong on 5 of 16 universal lines; plurals with a lexical verb ("Vampires suck.")
+  count as unmarked.
+
+| R1.7 median seed | eligible | wrong, eligible | recovered: all lines | fact lines | plural universal | plural ∪ unmarked* | all universal* | plural vs singular break rate (Wilson 95 %) |
+|---|---|---|---|---|---|---|---|---|
+| ProverQA-hard | 487 / 500 | 333 | 304 | **104** | 2 | 3 | 4 | 0.65 [0.58, 0.71] vs 0.57 [0.53, 0.62] |
+| FOLIO | 177 / 204 | 108 | 108 | **15** | 5 | 12 | 19 | 0.40 [0.34, 0.47] vs 0.50 [0.42, 0.58] |
+
+\* Exploratory union repairs (addendum 2, post-result, decide nothing).
+
+- **Reading of the unions.** The plural ∪ unmarked union stays below the fact repair on both benchmarks. So no plural-specific
+  break appears under a looser number assignment either. On FOLIO all universal sentences together (19) recover more than the
+  facts (15). That is a union of three classes against one, not a like-for-like comparison.
+- **What breaks instead** (descriptive):
+  - Measured: on ProverQA-hard, fact lines are the largest single recovery class (104 of 304). They are 7,749 of its 9,195
+    eligible lines, and 55 % of them are broken.
+  - **Hypothesis**, from the read-check, two kinds of fact error:
+    - verb phrases split into a binary relation with an object constant ("Addilynn embraces challenges." →
+      `embrace(addilynn, challenges)`), not consistently across lines;
+    - "either … or" compounds with the wrong connective or negation.
+  - On FOLIO the breaks are spread: 96 of 108 wrong items have broken lines in two or more surface forms, and no
+    single-surface-class repair recovers more than 15 of them.
+  - Inflection variants, the ProntoQA form, are few on both benchmarks (79 and 4 deviating name pairs).
+  - By the same verb rule, plural universal sentences of real words are frequent in the reader's training (5,145, against 7,042
+    singular).
+- **What it changes.** The plural form does not explain the losses on the real-word benchmarks. Its break rate is not consistently
+  above the singular rate: it is higher on ProverQA-hard (0.65 against 0.57, intervals overlapping) and lower on FOLIO (0.40
+  against 0.50). The losses lie in fact lines (ProverQA-hard) and in mixed items (FOLIO).
+  - **Hypothesis:** Z18b's break was the plural morphology of invented nouns, which these benchmarks lack.
+  - The predicate-first design of [122] points at the ProverQA-hard error found here: there, the predicates of the whole problem
+    are declared before any formula. This fits the parked inventory-conditioned reader (explanation (i)) and does not test it.
+- **Bounds.**
+  - These outputs were already looked at in Z18, so this is a diagnosis, not an independent test.
+  - The structure classes count equivalent but differently shaped formulas, and gold looser than the sentence, against the reader.
+  - FOLIO's gold list is not always aligned with its premises: 10 of 204 records have lists of different length (3 of them
+    eligible), and one equal-length shift was seen, which code cannot detect. An audit of the FOLIO validation split reports that
+    about 42.5 % of its entries contain incorrect FOL formalizations ("approximately 42.5%" in the abstract) and releases
+    corrected ground truths [131]. Its FOLIO version was not checked against the v0.0 file used here.
+
 **Bounds.**
 - This recipe, these models, this run: LoRA r16, three seeds, Qwen3-1.7B and -0.6B, the 4B's two training sources, one solver
   encoding (a finite-model check over the named constants plus fresh ones, not full first-order entailment).
@@ -2893,8 +2951,10 @@ and f4e4b011, both code-only and accepted before the steps they change; scored 1
    and the names enforced by constrained decoding) tests (i); a code-only rewrite of "Xs are Y" to "Every X is Y" before reading
    tests (ii). Any ProntoQA test needs freshly generated items. **(ii) is tested** (§5.50, follow-up Z18b: 37 → 344 of 500 fresh
    items): supported in its core, since the plural surface form is the main break; its coverage wording is not supported, since the
-   frequent "All Xs are" frame with invented plurals also fails. **(i) stays open**, and so do the earlier breaks on ProverQA-hard
-   and FOLIO.
+   frequent "All Xs are" frame with invented plurals also fails. The earlier breaks on ProverQA-hard and FOLIO are **analysed**
+   (§5.50, follow-up Z18c, by code on the existing outputs): the plural universal form is not their main break; on ProverQA-hard
+   the fact lines are the largest single recovery class (104 of 304), on FOLIO the breaks are spread over mixed items. **(i) stays
+   open**; Z18c's hypothesis (inconsistent predicate–argument decomposition) points at it and does not test it.
 
 ## 7 Threats to validity
 
@@ -3080,3 +3140,4 @@ verbatim and are not quoted.*
 128. Huang, Chen, Mishra, Zheng, Yu, Song, Zhou. Large Language Models Cannot Self-Correct Reasoning Yet (ICLR 2024). https://arxiv.org/abs/2310.01798 *(abstract only, read on 14.12.2026 for §5.49; full text not read)*
 129. Tyen, Mansoor, Cărbune, Chen, Mak. LLMs cannot find reasoning errors, but can correct them given the error location (Findings of ACL 2024). https://arxiv.org/abs/2311.08516 *(abstract only, read on 14.12.2026 for §5.49; full text not read)*
 130. Panickssery, Bowman, Feng. LLM Evaluators Recognize and Favor Their Own Generations (NeurIPS 2024). https://arxiv.org/abs/2404.13076 *(abstract only, read on 14.12.2026 for §5.49; full text not read)*
+131. Brunello, Curaba, Geatti, Mignani, Montanari, Saccomanno. Fixing FOLIO and MALLS: Verified Annotations and an LLM-assisted Framework to Focus Human Relabeling (EMNLP 2026). https://arxiv.org/abs/2606.02837 *(abstract only, read on 15.12.2026 by a subagent for §5.50; full text not read)*
