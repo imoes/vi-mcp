@@ -1,0 +1,12 @@
+Correction to research/z7r/AMEND_Z7RS_1.md (sha256 66816d5c...), recorded by the coordinator 2026-12-16T16:04:26Z (date -u), before any model call of Z7R-S.
+
+The amendment says of the Z13 contrast run sharing /qwen4 tonight: "Each study uses temperature zero and at most one
+outstanding request at a time." That is wrong for the Z13 run. Its frozen script scripts/z13small_contrast_check.py
+(sha256 2316bb235c54a570b24e645a90086e6593bac8809d26e2b38478734303a59411, commit db650603 in the Z13-small worktree)
+sets CONCURRENCY = 2, and its draft says "One call per contrast, concurrency 2". The coordinator had relayed "one
+outstanding request" without checking; the run owner corrected it at ~16:05Z before its first call.
+
+Correct statement: Z13 uses temperature zero with up to two concurrent requests; Z7R-S uses at most one outstanding
+request. Together at most three of the server's four slots. The named deviation (server batching may change outputs
+in either study; no bitwise reproducibility claimed) is unchanged and, with more concurrency, applies as stated.
+The frozen amendment text itself is not edited.
