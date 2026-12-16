@@ -1,0 +1,13 @@
+# PREREG_Z7_QA_PAIRS frozen
+
+Frozen by the coordinator at 2026-12-16T12:02:04Z (date -u), on commit 8d223710842c71079563c845c2a10f2d7eab6d8e, after the independent review by Codex
+(question:1b4d3e1393745d74ee4b4d38, question:d29206bfc9ba282b06caaee1, question:404cf6a4102df6a7d7ec4578: "OK zum Einfrieren" 2026-12-16T12:01).
+Nothing was fitted or scored on real data before this freeze; only the label census and the design-only dry split ran on the read-only copy.
+
+```
+e85415902a9f864adafc11b95d6c4ff75c8fed4ce6cdf03a94a236b2c3800717  PREREG_Z7_QA_PAIRS_DRAFT.md
+f8e3f644499b97fb064896e6798bef5f9e401ac796021686410fb534375189fa  measure_judged.py
+846a57c10b6a9db78f56efb61cee62b3e2c034e055ceb9edb81212cfc6950f3c  test_measure_judged.py
+589718ef17604d33f41ddabc223543d3495a061bdb12a5188e1dd9c3023989cb  label_census.py
+c3c0d117df863b8c6f198c39f4e1238e6e8d852426abb685ecca4b660f8ffffb  dry_split.json
+```
