@@ -1,0 +1,8 @@
+FROZEN 2026-12-16. The Z19 pre-registration is docs/PREREG_Z19_DRAFT.md with scripts/z19_count.sql at commit 9afdefe8, byte for
+byte as the coordinator checked them. The words "draft, not frozen" in its header describe its history; this marker makes it the
+frozen pre-registration. Any change after this is an amendment, never an edit of these files.
+Order kept: the German-key check of z19_count.sql on a test database is recorded in 9afdefe8, before this freeze. Next: the read-only
+copy of the production database after the cutoff 2026-12-16T00:00Z, then the outcome-free count query, before any outcome.
+Decision: the user's decision sheet of 2026-12-16, item 3 "ja" (relayed by the coordinator session, read 09:34Z).
+03d3f02469a12bd1819038478be525db2354b4f6fa37a6d3f73f8221a9f7ea01  docs/PREREG_Z19_DRAFT.md
+025e2721496c4ca9faa56b20e892074a47ca9b52ce5cb8335b35cf6890a77486  scripts/z19_count.sql

@@ -74,3 +74,14 @@ lines were applied to it.
 | file | sha256 original (local) | sha256 public | in this update's diff |
 |---|---|---|---|
 | `docs/UEBERBLICK.de.md` | aae517b97c7d90719446b82cc54d27a16f8c10854e964c1603ad4895e16b0dff | 1c2f172ef4b73a7ca85a606fdd6560e4ca5bcaf5d7ed1e2e39bf61683468518e | yes |
+
+## Update of 16.12.2026 (Z19 Phase 0)
+
+The local branch `z19-prereg` (10 commits, 9afdefe8..eaae540a) goes into this update as one commit. The original bytes and the full
+history are kept locally, not pushed. The leak scan of all added lines found one internal name, the workstation's short name, twice in
+one file; it was replaced by the placeholder `workstation` as before. Every other file is byte-identical to its local original. The
+freeze marker `docs/PREREG_Z19.FROZEN` names the original sha256; a check against it uses the local copy.
+
+| file | sha256 original (local) | sha256 public |
+|---|---|---|
+| `docs/PREREG_Z19_DRAFT.md` | 03d3f02469a12bd1819038478be525db2354b4f6fa37a6d3f73f8221a9f7ea01 | f33bbf87c3e7b76d0468a2f7a7fea425f8296ab70a0cdaf4708315f9abc71e6d |
