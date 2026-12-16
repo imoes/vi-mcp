@@ -14,6 +14,8 @@ Revision 2 (Codex review, VI question:1b4d3e1393745d74ee4b4d38):
   from TRAIN and DEV texts from the inner fit; labels judged at or after a boundary are not used by a fit before that boundary;
 - `relevance.search_key` is rebuilt from `search_log` to link judged searches to conversations; TEST is resampled by clusters
   (connected components of shared conversation or shared text); the search-level bootstrap is a reported sensitivity.
+Revision 3 (Codex, question:d29206bfc9ba282b06caaee1): DEV is scored only with labels judged before the TEST start (choice of c,
+DEV MRR, DEV floor); the judged set excludes rows without a grade; the pool is the model at dimension DIM, other dimensions counted.
 """
 from __future__ import annotations
 
@@ -101,9 +103,13 @@ def load(path: str):
     obj_ts = {}
     for oid, ts in c.execute("SELECT id, ts FROM object WHERE mode = 'active' AND visibility != 'private'"):
         obj_ts[oid] = ts
-    ids, raws, vts, invalid = [], [], {}, Counter()
-    for oid, dim, raw, ts in c.execute("SELECT id, dim, raw, ts FROM vector WHERE model = ? AND dim = ? ORDER BY rowid", (MODEL, DIM)):
+    ids, raws, vts, invalid, other_dim = [], [], {}, Counter(), Counter()
+    # The pool is defined by the model AND the dimension DIM; rows of the model with another dimension are counted apart, not invalid.
+    for oid, dim, raw, ts in c.execute("SELECT id, dim, raw, ts FROM vector WHERE model = ? ORDER BY rowid", (MODEL,)):
         if oid not in obj_ts:
+            continue
+        if dim != DIM:
+            other_dim["vector"] += 1
             continue
         bad = vector_problem(raw, dim)
         if bad:
@@ -117,7 +123,10 @@ def load(path: str):
     m = canon(np.vstack(raws)) if raws else np.empty((0, DIM), dtype=np.float32)
     pos = {oid: i for i, oid in enumerate(ids)}
     qcache, qinvalid = {}, Counter()
-    for sha, dim, raw in c.execute("SELECT sha, dim, raw FROM query_vector WHERE model = ? AND dim = ?", (MODEL, DIM)):
+    for sha, dim, raw in c.execute("SELECT sha, dim, raw FROM query_vector WHERE model = ?", (MODEL,)):
+        if dim != DIM:
+            other_dim["query_vector"] += 1
+            continue
         bad = vector_problem(raw, dim)
         if bad:
             qinvalid[bad] += 1
@@ -135,7 +144,7 @@ def load(path: str):
         logmap[search_key(ts, inst, query)].append(conv)
     c.close()
     meta = {"obj_ts": obj_ts, "vec_ts": vts, "invalid_pool_vectors": dict(invalid),
-            "invalid_query_vectors": dict(qinvalid), "logmap": logmap}
+            "invalid_query_vectors": dict(qinvalid), "other_dimension_rows": dict(other_dim), "logmap": logmap}
     return ids, pos, m, qcache, dict(per), meta
 
 
@@ -168,7 +177,7 @@ def eligible(pos, qcache, per):
             why["no_cached_query_vector"] += 1
             continue
         out.append({"search": s, "ts": sts, "t": parse_ts(sts), "query": query, "pos_l": p, "neg_l": n,
-                    "pos": set(p), "neg": set(n), "all_pos": set(pos_l), "judged": {o for o, *_ in e["labels"]},
+                    "pos": set(p), "neg": set(n), "all_pos": set(pos_l), "judged": {o for o, g, *_ in e["labels"] if g is not None},
                     "versions": {v for *_, v in e["labels"]}, "q": canon(qcache[k])})
     out.sort(key=lambda r: (r["t"], r["search"]))
     return out, dict(why)
@@ -369,12 +378,12 @@ def choose_c(fit_rows, dev, m, pos, fit):
     return best[0], table
 
 
-def design(sp, meta, link_conv, pos):
+def design(sp, meta, link_conv, pos, train_fit):
     """Counts fixed before any fit or score."""
-    test, train = sp["test"], sp["train"]
+    test = sp["test"]
     groups = clusters(test, link_conv)
     size = Counter(Counter(groups).values())
-    train_pos = set().union(*(r["all_pos"] for r in train)) if train else set()
+    train_pos = set().union(*(r["pos"] for r in train_fit)) if train_fit else set()  # targets the final fit learns (after the time filter)
     test_pos = [o for r in test for o in r["pos"]]
     all_pos = sum(len(r["all_pos"]) for r in test)
     in_pool = sum(len(r["pos"]) for r in test)
@@ -389,7 +398,7 @@ def design(sp, meta, link_conv, pos):
         "test_clusters": len(set(groups)), "test_cluster_sizes": {str(k): v for k, v in sorted(size.items())},
         "test_judge_versions": len(set().union(*(r["versions"] for r in test))) if test else 0,
         "test_positive_coverage_in_pool": round(in_pool / all_pos, 5) if all_pos else None,
-        "test_positives_also_train_positive_share": round(sum(o in train_pos for o in test_pos) / len(test_pos), 5) if test_pos else None,
+        "test_positives_also_train_fit_positive_share": round(sum(o in train_pos for o in test_pos) / len(test_pos), 5) if test_pos else None,
         "test_positives_vector_newer_than_search": later_vec, "test_positives_object_newer_than_search": later_obj,
         "test_positives": len(test_pos), "pool_objects_born_at_or_after_test_start": pool_after,
     }, groups
@@ -409,14 +418,18 @@ def main(argv):
     link_elig, link_conv = linkage(rows, meta["logmap"])
     inner_fit, late_inner, drop_inner = before(sp["inner_fit"], sp["dev_start"]) if sp["dev_start"] else (sp["inner_fit"], 0, 0)
     train_fit, late_train, drop_train = before(sp["train"], sp["test_start"]) if sp["test_start"] else (sp["train"], 0, 0)
-    dsg, groups = design(sp, meta, link_conv, pos)
+    # DEV is scored for choosing c and for the DEV floor: only labels judged before the TEST start (Codex, question:d29206bf)
+    dev_eval, late_dev, drop_dev = before(sp["dev"], sp["test_start"]) if sp["test_start"] else (sp["dev"], 0, 0)
+    dsg, groups = design(sp, meta, link_conv, pos, train_fit)
     res = {"copy_sha256": got, "pool": len(ids), "eligible": len(rows), "excluded": why,
            "invalid_pool_vectors": meta["invalid_pool_vectors"], "invalid_query_vectors": meta["invalid_query_vectors"],
-           "inner": len(sp["inner"]), "inner_fit": len(inner_fit), "dev": len(sp["dev"]), "train": len(sp["train"]),
+           "inner": len(sp["inner"]), "inner_fit": len(inner_fit), "dev": len(sp["dev"]), "dev_eval": len(dev_eval), "train": len(sp["train"]),
            "train_fit": len(train_fit), "test": len(sp["test"]),
            "train_removed_same_text_as_test": sp["removed_same_text_as_test"],
            "inner_removed_same_text_as_dev": sp["removed_same_text_as_dev"],
            "labels_judged_at_or_after_dev_start_in_inner": late_inner, "inner_searches_dropped_by_label_time": drop_inner,
+           "labels_judged_at_or_after_test_start_in_dev": late_dev, "dev_searches_dropped_by_label_time": drop_dev,
+           "other_dimension_rows": meta["other_dimension_rows"],
            "labels_judged_at_or_after_test_start_in_train": late_train, "train_searches_dropped_by_label_time": drop_train,
            "dev_start_ts": sp["dev_start"], "cutoff_ts": sp["test_start"],
            "linkage_all_judged": link_all, "linkage_eligible": link_elig, "design_test": dsg,
@@ -429,7 +442,9 @@ def main(argv):
             raise StopRun("invalid stored vectors (counts in invalid_*_vectors)")
         if len(sp["test"]) < MIN_TEST:
             raise StopRun(f"not measurable: {len(sp['test'])} test searches < {MIN_TEST}")
-        dev, test = sp["dev"], sp["test"]
+        if not dev_eval:
+            raise StopRun("no usable DEV search after the label-time filter")
+        dev, test = dev_eval, sp["test"]
         fq = lambda rws, c: fit_q(rws, m, pos, c)  # noqa: E731
         fp = lambda rws, c: fit_p(rws, m, pos, c)  # noqa: E731
         cq, tq = choose_c(inner_fit, dev, m, pos, fq)

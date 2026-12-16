@@ -232,3 +232,42 @@ def test_signal_found_and_noise_not_called_better(tmp_path, monkeypatch):
             assert d == expect, r["primary_Q_minus_C"]
         else:
             assert d != "Q better", r["primary_Q_minus_C"]
+
+
+def test_late_dev_judgment_is_not_used_to_choose_c(tmp_path):
+    """Codex's counter-example (question:d29206bfc9ba282b06caaee1): a DEV label judged after the TEST start moved c_Q to 1.0."""
+    db = tmp_path / "v.db"
+    _db(str(db), seed=6)
+    c = sqlite3.connect(str(db))
+    c.execute("UPDATE relevance_judgment SET ts = '2026-12-08T12:00:00Z' WHERE query = 'query 144'")
+    c.commit()
+    c.close()
+    out = tmp_path / "o.json"
+    assert MJ.main(["x", str(db), _sha(db), str(out)]) == 0
+    r = json.loads(out.read_text())
+    assert "stop" not in r, r.get("stop")
+    assert (r["dev"], r["dev_eval"], r["dev_searches_dropped_by_label_time"]) == (30, 29, 1)
+    assert r["c_Q"] == 0.1  # with the unfiltered DEV it was 1.0
+
+
+def test_judged_set_counts_only_graded_rows(tmp_path):
+    MJ.DIM = 2
+    per = {"s": {"labels": [("a", 3, "2026-12-01T00:00:00Z", "v"), ("b", 0, "2026-12-01T00:00:00Z", "v"),
+                            ("c", None, "2026-12-01T00:00:00Z", "v"), ("d", 1, "2026-12-01T00:00:00Z", "v")],
+                 "sts": {"2026-12-01T00:00:00Z"}, "query": {"x"}}}
+    qc = {hashlib.sha256(b"embed\nx").hexdigest(): np.array([1.0, 0.0], dtype=np.float32)}
+    rows, why = MJ.eligible({"a": 0, "b": 1, "c": 2, "d": 3}, qc, per)
+    assert rows[0]["judged"] == {"a", "b", "d"}  # grade None is not judged; grade 1 is
+
+
+def test_other_dimensions_are_counted_apart_from_the_pool(tmp_path):
+    db = tmp_path / "v.db"
+    _db(str(db))
+    c = sqlite3.connect(str(db))
+    c.execute("INSERT INTO vector VALUES ('o3', 4, 'embed', '', ?, '', '')", (np.ones(4, dtype=np.float32).tobytes(),))
+    c.commit()
+    c.close()
+    out = tmp_path / "o.json"
+    assert MJ.main(["x", str(db), _sha(db), str(out), "--dry-split"]) == 0
+    r = json.loads(out.read_text())
+    assert r["pool"] == 399 and r["other_dimension_rows"] == {"vector": 1} and r["invalid_pool_vectors"] == {}

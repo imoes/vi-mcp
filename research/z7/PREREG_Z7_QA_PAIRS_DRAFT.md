@@ -1,7 +1,8 @@
-# Z7 · Pairwise query adapter on judged searches — preregistration (DRAFT rev. 2, not frozen)
+# Z7 · Pairwise query adapter on judged searches — preregistration (DRAFT rev. 3, not frozen)
 
 Status: draft by the coordinating Claude session, 2026-12-16. Revision 2 applies the review by Codex (author of
-`research/z7/query_pairs.py`), VI question `question:1b4d3e1393745d74ee4b4d38`, answered 2026-12-16T11:43Z, on draft 15c85d69. It
+`research/z7/query_pairs.py`), VI question `question:1b4d3e1393745d74ee4b4d38`, answered 2026-12-16T11:43Z, on draft 15c85d69.
+Revision 3 applies Codex's second check, `question:d29206bfc9ba282b06caaee1`, answered 2026-12-16T11:52Z, on 6014cd91. It
 is frozen only by a commit that adds `PREREG_Z7_QA_PAIRS.FROZEN` after the reviewer has checked this revision. No adapter is fitted
 and no ranking is scored on real data before that commit.
 
@@ -29,10 +30,11 @@ replay, token savings or the quality of abstention.
 - **Eligible searches:** at least one positive and one negative, both with a stored vector of the majority model
   (`embed`, dim 1024), and a cached query vector in `query_vector` (key sha256 of `"embed\n" + normalised query`). No query is
   embedded anew; a search without a cached vector is excluded and counted.
-- **Pool:** every object with a stored vector of that model whose row in `object` is `mode = 'active'` and
-  `visibility != 'private'` at copy time. Per-request permissions of the original searcher are not reconstructable from the copy
+- **Pool:** every object with a stored vector of that model **and dimension 1024** (the dimension is part of the pool definition)
+  whose row in `object` is `mode = 'active'` and `visibility != 'private'` at copy time. Rows of the model with another dimension
+  are read and counted apart (`other_dimension_rows`, 0 on the copy), not treated as invalid. Per-request permissions of the original searcher are not reconstructable from the copy
   (a named limit, § 7).
-- **Canonical input path (all arms):** every stored and every query vector is checked — dimension 1024, byte length 4096, every value
+- **Canonical input path (all arms):** every stored and every query vector of dimension 1024 is checked — byte length 4096, every value
   finite, norm positive and finite — then scaled to unit length in float64 (as `query_pairs._unit`) and cast to float32 **once**.
   C, Q and P all score these same float32 arrays. A vector that fails the check is counted by reason; in a measuring run any such
   vector stops the run (§ 6). The dry split found none.
@@ -54,15 +56,18 @@ replay, token savings or the quality of abstention.
   also occurs in DEV is removed from the inner fit only (counted).
 - **Label time (time-faithful, primary):** the judgment time (`ts`) is later than the search time (`search_ts`). A fit used before a
   boundary uses only labels judged strictly before it: the inner fit (choosing `c`, the DEV floor) only labels judged before the DEV
-  start, the final fit on TRAIN only labels judged before the TEST start. A search left without a positive or a negative drops out
-  of that fit (counted).
-- **c:** for each fitted arm separately, the `c` in {0.01, 0.1, 1.0} with the maximal **unrounded** full-pool MRR on DEV, fitted on
+  start, the final fit on TRAIN only labels judged before the TEST start. **DEV is scored** (choosing `c` for Q and for P, the
+  cosine DEV MRR and the descriptive DEV floor) **only with labels judged before the TEST start** (rev. 3; in rev. 2 the unfiltered DEV
+  could choose `c` with labels available only from the TEST start on). A search left without a positive or a negative drops out of
+  that fit or that DEV evaluation (counted); an empty usable DEV stops the run.
+- **c:** for each fitted arm separately, the `c` in {0.01, 0.1, 1.0} with the maximal **unrounded** full-pool MRR on the usable DEV, fitted on
   the inner set; on an exact tie the smallest `c`. The final model is refitted on TRAIN with that `c`.
-- **Dry split on the copy** (`measure_judged.py --dry-split`, design only, no fit, no score; 2026-12-16T11:48:24Z–11:48:42Z, copy
-  sha unchanged): pool 112,965; 316 eligible (excluded: 654 without a positive and a negative, 16 without a pool vector on one side;
-  4 searches lost a positive outside the pool and keep the others; 0 inconsistent; 0 invalid vectors); inner 176 (0 removed for DEV
-  texts, 0 labels after the DEV start), DEV 44, TRAIN 220 (1 removed for a TEST text; 4 labels judged after the TEST start, so 1
-  search drops out of the final fit, which uses 219), TEST 95. DEV start 2026-12-05T02:51:13.873Z, TEST start
+- **Dry split on the copy** (`measure_judged.py --dry-split`, design only, no fit, no score; rev. 3 run 2026-12-16T11:54:00Z–11:54:17Z,
+  copy sha unchanged): pool 112,965; 316 eligible (excluded: 654 without a positive and a negative, 16 without a pool vector on one
+  side; 4 searches lost a positive outside the pool and keep the others; 0 inconsistent; 0 invalid vectors; 0 rows of another
+  dimension); inner 176 (0 removed for DEV texts, 0 labels after the DEV start); **DEV raw 44, usable 43** (4 DEV labels judged at or
+  after the TEST start; 1 DEV search drops out); TRAIN 220 (1 removed for a TEST text; the same 4 labels, so 1 search drops out of the
+  final fit, which uses 219); TEST 95. DEV start 2026-12-05T02:51:13.873Z, TEST start
   2026-12-08T00:09:19.161Z. Output `dry_split.json` is pinned with this file.
 - TEST is scored exactly once.
 
@@ -102,14 +107,16 @@ replay, token savings or the quality of abstention.
     stable order and rescores the slice);
   - P − C with the same cluster bootstrap;
   - harm count (TEST searches where Q ranks the best positive lower than C) and gain count;
-  - per arm, the share of unjudged objects at top 1 and in the top 4;
+  - per arm, the share of unjudged objects at top 1 and in the top 4 (judged = a grade 0–3 for that search; a row with a missing
+    grade is not judged);
   - design counts (fixed by the dry split): positive coverage in the pool (1.0), number of judge versions in TEST (1), share of TEST
-    positives that are also TRAIN positives (0.329), TEST positives whose vector is newer than the search (44 of 173) or whose object
+    positives that are also positives of the final fit after its time filter (0.329), TEST positives whose vector is newer than the search (44 of 173) or whose object
     is newer (0), pool objects born at or after the TEST start (2,151);
   - abstention rates of Q on TEST, **descriptive only**: floor = 10th percentile of Q's top score on DEV with the inner fit (so a
     different fit from the one scored on TEST), and a stop on a top tie within 16 float32 eps relative (`TIE_TOL`).
 - **Interval width (a rough model, not a detectable-effect guarantee):** on the 16.11.2026 copy the paired RR difference had SE 0.0196
-  at about 100 test queries (VI insight:2811878e), other data and no clustering. With 48 clusters the interval will be wider.
+  at about 100 test queries (VI insight:2811878e), other data and no clustering. With 48 clusters a wider interval is possible, not
+  guaranteed.
 
 ## 6. Falsifiers and stop rules
 
@@ -118,7 +125,7 @@ replay, token savings or the quality of abstention.
 - Stop and report **design counts only, no measured value**, with the named reason, if:
   - the copy's sha differs;
   - any stored or query vector fails the check, or any score is not finite;
-  - fewer than 60 TEST searches remain;
+  - fewer than 60 TEST searches remain, or no usable DEV search remains after the label-time filter;
   - a judgment fails the check before `fit_pairs`;
   - any fit (Q **or** P) raises a convergence warning (treated as an error), gives non-finite weights, or returns no fit (P is never
     replaced by cosine).
@@ -133,9 +140,9 @@ replay, token savings or the quality of abstention.
   (44 of 173 TEST positives have a vector newer than their search) and changed rights. No claim about live replay.
 - Permissions per request are approximated by the visibility at copy time.
 - Query vectors come from the cache. Their pooling is assumed equal to the stored vectors' (same model name).
-- 32.9 % of TEST positives are also TRAIN positives (recurring targets); a gain may partly be memory of those objects.
-- The coordinator wrote this draft and will run it. Reviewer: Codex (question:1b4d3e1393745d74ee4b4d38 on 15c85d69; rev. 2 sent
-  back for a second check before the freeze).
+- 32.9 % of TEST positives are also positives of the final fit after its time filter (recurring targets); a gain may partly be memory of those objects.
+- The coordinator wrote this draft and will run it. Reviewer: Codex (question:1b4d3e1393745d74ee4b4d38 on 15c85d69;
+  question:d29206bfc9ba282b06caaee1 on rev. 2, 6014cd91; rev. 3 sent back for a short re-check before the freeze).
 
 ## 8. Files
 
@@ -145,6 +152,7 @@ replay, token savings or the quality of abstention.
   `Adapter._scores` on the same arrays, the review's quasi-tie, identical rows, several positives, NaN stop, vector checks, time
   blocks and text removal in the split, label time, linkage and clusters, cluster bootstrap, smallest `c` on a tie, sha guard, dry
   split, P convergence warning and missing fit stop without values, judgment checks, a planted signal is found and noise is not called
-  better).
+  better; rev. 3: a late DEV judgment through `main` no longer moves `c` (Codex's counter-example: `c_Q` 1.0 with the unfiltered DEV,
+  0.1 with the usable DEV), the judged set holds grades 3, 0 and 1 but not a missing grade, rows of another dimension are counted apart).
 - `research/z7/dry_split.json` — the design-only output above.
 - Results go to `research/z7/RESULT_Z7_QA_PAIRS.md` with the sha256 of every input and output.
