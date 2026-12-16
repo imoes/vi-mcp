@@ -24,7 +24,8 @@ Linked from [README.md](README.md).
   - A value that is not a list of names (a string, a number) is off, never on by accident.
 - Evidence: `tests/test_machine_hints_off.py`, 7 tests — off by default; left out for the named instance with the next hint moving up and
   the ids logged; the filter state logged on every action of a configured instance, also with nothing to drop; other instances unchanged; imports, network knowledge and pages are not machine-made; error hints after a failure stay;
-  the config accepts only a list of names.
+  the config accepts only a list of names. Full suite on 3a9a32a4, 16.12.2026: SQLite 1,784 passed, 8 skipped, 1 xfailed, 0 failed;
+  PostgreSQL 1,770 passed, 22 skipped, 1 xfailed, 0 failed.
 
 ### What is still missing
 
