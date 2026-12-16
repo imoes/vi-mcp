@@ -16,9 +16,11 @@ Linked from [README.md](README.md).
     to leave them out for the coding agent only, after the gate's stage-S read; that read was done on 16.12.2026.
   - Only hints before actions change. Error hints after a failure, the hints before a prompt (`vi_prompt_context`), searches and the
     objects themselves stay as they are.
-  - Nothing disappears silently: every action of a configured instance logs `data.before.machine_filter: "on"` and the ids it left
+  - Nothing disappears silently: every action of a configured instance that has a before record logs `data.before.machine_filter: "on"`
+    and the ids it left
     out (`machine_left_out`, `[]` when there was nothing to drop), and the hint line counts them ("N written by the memory itself,
-    left out for this client"). Other instances log neither field, so "on, nothing dropped" and "off" stay apart.
+    left out for this client"). Other instances log neither field, so "on, nothing dropped" and "off" stay apart. An action whose
+    client got no `vi_before` answer has no before record at all, as for the gate's units.
   - A value that is not a list of names (a string, a number) is off, never on by accident.
 - Evidence: `tests/test_machine_hints_off.py`, 7 tests — off by default; left out for the named instance with the next hint moving up and
   the ids logged; the filter state logged on every action of a configured instance, also with nothing to drop; other instances unchanged; imports, network knowledge and pages are not machine-made; error hints after a failure stay;
