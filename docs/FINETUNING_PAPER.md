@@ -559,6 +559,18 @@ from the 3060 channel (vi-ft-kits 2830bd7, 2235fde, 689e433).
   - No F row: it rejects a filter for a training source and is not a reader finding.
 - **Unchanged:** every frozen decision; the abstract.
 
+**Change of 16.12.2026.**
+- **Added:** §5.49 continued, option B. Claude's blind re-read of all 200 sample worlds meets the frozen bound against its own 14.12
+  read: n = 124, k = 5, Wilson upper 0.091 ≤ 0.15, kept 118/120. This is one run, with the guard deviation of amendment 6a named.
+  - Source:
+    - research note RESEARCH_qread3_stage5_B (vi-mcp-sr 80edad01);
+    - amendment 6 (ced08ad1), amendment 6a (62e6e74c);
+    - result RESULTS_qread3_stage5_B (bc583f0a); score ba64ecd9….
+  - The coordinator recounted independently; the result matches.
+  - References 133–140, read for the research note; [130] was read further (§§ 1–5).
+  - No F row: it measures the stability of a reference reader, not a reader finding.
+- **Unchanged:** every frozen decision; the abstract.
+
 
 ## 3 The runs
 
@@ -2738,6 +2750,58 @@ addendum 3dd88b09; addendum 2, the stop rule, 14a2e27e; all accepted by the coor
 - The sample is 200 worlds from L10 and L20 only.
 - It says nothing about what a 0.6B reader would learn.
 
+**Continued 16.12.2026: option B, Claude's own read is stable against itself** (amendment 6, frozen in vi-mcp-sr ced08ad1 before any call;
+amendment 6a, 62e6e74c, before the score; result RESULTS_qread3_stage5_B, bc583f0a; recounted by the coordinator).
+- **The user's choice.** "4B aber es soll recherchiert werden": before Claude filters the remaining texts (option A), measure whether
+  Claude's single blind read is stable. Research first; A only if B holds, otherwise stop the source (D). The user then chose all 200
+  sample worlds over a seeded 50, because on 50 the frozen bound lets no strict world through and cannot tell a moderately unstable
+  reader from a bad one.
+- **Research** (RESEARCH_qread3_stage5_B, vi-mcp-sr 80edad01).
+  - LLM judges are not self-consistent across runs, even at temperature 0 [133–135].
+  - They favour their own outputs [130, 140].
+  - Under skewed base rates kappa is paradoxically low; the remedy is to report agreement per class beside it [136, 137]. AC1 is not a
+    substitute [138].
+  - For small n the Wilson interval is recommended [139].
+  - So the decision reuses amendment 4's single quantity and bound, with the re-read as the filter and the 14.12 read as the reference.
+    Agreement, p_pos/p_neg, κ and AC1 are reported only.
+- **Design.**
+  - Four fresh subagents (Opus 5.5) read 50 worlds each, with the 14.12 brief word for word and the 14.12 prompts byte for byte. The
+    order comes from seed 20261216, so each batch mixes the 14.12 batches.
+  - A guard checks each transcript by code: only reads of its own batch and writes of its own replies, and no world id anywhere.
+  - B holds iff all guards are valid, the Wilson upper 95 % bound of r_B = k/n is ≤ 0.15, and kept ≥ 60 of 120. Here n is the re-read
+    passes, k those of them the 14.12 read classed strict, and kept those it passed.
+- **Deviation (amendment 6a).** The frozen guard allowed reads and writes only. Every transcript ended with one call returning the final
+  report the brief asks for, so all four guards were invalid.
+  - Nothing else was a violation, and no world id appeared.
+  - The coordinator decided, before any score, to allow exactly one such report as the last call; the user confirmed.
+  - The guard was thus changed after the replies existed, and after the author and the coordinator saw the per-agent counts of prompts
+    with a "no" (16, 15, 21, 24). There was no rerun.
+- **Result** (10:54–10:57Z; 200 replies, none missing).
+
+  | Re-read | 14.12 pass | 14.12 strict | 14.12 borderline |
+  |---|---|---|---|
+  | pass | 118 | 5 | 1 |
+  | strict | 2 | 73 | 1 |
+
+  - n = 124 and k = 5, so r_B = 0.040, Wilson 95 % [0.017, 0.091]. Kept 118 of 120. **B holds.**
+  - Reported only: raw agreement 0.96, Wilson [0.923, 0.980]; p_pos 0.967; p_neg 0.949; κ 0.916; AC1 0.924; prevalence index 0.22;
+    bias index 0.02.
+  - The frozen code, the author's recount and the coordinator's own recount agree. The coordinator's recount also re-checked the guards
+    from the transcripts.
+
+**What it changes.**
+- Claude's single read of these prompts reproduces itself well enough to serve as the filter amendment 4 asked for: a fresh read let 5 of
+  the 78 strict worlds through, where the role check let 34 through.
+- Option A may now follow, after its own frozen addendum. Training on filtered data needs a separate user decision.
+
+**Bounds.**
+- Agreement with itself is not correctness. Misses Claude repeats stay invisible, so B is necessary for A, not proof that A's filter is
+  valid.
+- The same model read the same prompts. Shared errors raise agreement; prompt sensitivity and other models are not measured.
+- The guard deviation above.
+- It is one run. The sampling settings of a subagent can be neither set nor read.
+- The sample is 200 worlds from L10 and L20 of one writer.
+
 ### 5.50 Z18 — a ≤ 1.7B reader that writes logic sentence by sentence, with clingo deciding, against a fine-tuned 4B translator (pre-registered; scored 14.12.2026)
 
 **Question.** Thatikonda et al. fine-tune Qwen3-4B to translate a whole problem into first-order logic for Prover9 and report
@@ -3289,3 +3353,11 @@ verbatim and are not quoted.*
 130. Panickssery, Bowman, Feng. LLM Evaluators Recognize and Favor Their Own Generations (NeurIPS 2024). https://arxiv.org/abs/2404.13076 *(abstract only, read on 14.12.2026 for §5.49; full text not read)*
 131. Brunello, Curaba, Geatti, Mignani, Montanari, Saccomanno. Fixing FOLIO and MALLS: Verified Annotations and an LLM-assisted Framework to Focus Human Relabeling (EMNLP 2026). https://arxiv.org/abs/2606.02837 *(v2; abstract read on 15.12.2026 by a subagent for §5.50; for follow-up C-b the full text was extracted and read verbatim: Introduction with Contributions, §2–2.1, Table 1, Appendices B and D and the start of E; the rest of E and F–N not read. Its "17 such labels (∼8.4% of the dataset)" is quoted as found: 17/275 = 6.2 %, 17/202 = 8.4 %)*
 132. dslab-uniud. Fixing-FOLIO-and-MALLS (code and curated FOLIO/MALLS data for [131]). https://github.com/dslab-uniud/Fixing-FOLIO-and-MALLS, commit bac88aa1ca01c4b2fcf7ca05dad0a2c5623b2588 (13.11.2026) *(README and FOLIO data file read on 15.12.2026 for §5.50, follow-up C-b; data file sha256 9265b6d3…)*
+133. Schroeder, Wood-Doughty. Can You Trust LLM Judgments? Reliability of LLM-as-a-Judge. https://arxiv.org/abs/2412.12509 *(v2, HTML §§ 1–7 read on 16.12.2026 for §5.49, option B)*
+134. Haldar, Hockenmaier. Rating Roulette: Self-Inconsistency in LLM-As-A-Judge Frameworks (EMNLP 2025). https://arxiv.org/abs/2510.27106 *(HTML §§ 1–5.2 read on 16.12.2026 for §5.49, option B)*
+135. Yagubyan. The Coin Flip Judge? Reliability and Bias in LLM-as-a-Judge Evaluation. https://arxiv.org/abs/2606.13685 *(§§ 1–5.8 read on 16.12.2026 for §5.49, option B; later sections only partly)*
+136. Cicchetti, Feinstein. High agreement but low kappa: II. Resolving the paradoxes. J Clin Epidemiol 43(6), 1990, PMID 2189948 *(abstract only, via Europe PMC, 16.12.2026)*
+137. Byrt, Bishop, Carlin. Bias, prevalence and kappa. J Clin Epidemiol 46(5), 1993, PMID 8501467 *(abstract only, via Europe PMC, 16.12.2026)*
+138. Vach, Gerke. Gwet's AC1 is not a substitute for Cohen's kappa – A comparison of basic properties. MethodsX 2023, PMID 37234937 *(abstract only, via Europe PMC, 16.12.2026)*
+139. Brown, Cai, DasGupta. Interval Estimation for a Binomial Proportion. Statistical Science 16(2):101–133, 2001, doi 10.1214/ss/1009213286 *(abstract only, via Crossref, 16.12.2026)*
+140. Zheng et al. Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena (NeurIPS 2023). https://arxiv.org/abs/2306.05685 *(v4, HTML §§ 1–4.2 and Tables 2–7 read on 16.12.2026 for §5.49, option B)*
