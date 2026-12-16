@@ -22,6 +22,8 @@ Linked from [README.md](README.md).
   `test_an_answered_question_to_an_ended_conversation_stays_quiet`. Full suite 15.12.2026: 1,768 passed, 8 skipped, 1 xfailed; the
   9 failures are the known ones of the test workstation's Python environment (subprocesses import a numpy built for another Python;
   the same 9 tests also failed on a clean checkout of an earlier main on 04.12.2026).
+  On the release commit (0.83.1 and 0.83.2 on main e902aba6), 16.12.2026, in a clean Python 3.12 environment: SQLite 1,777 passed,
+  8 skipped, 1 xfailed, 0 failed; PostgreSQL 1,763 passed, 22 skipped, 1 xfailed, 0 failed.
 
 ### What is still missing
 
