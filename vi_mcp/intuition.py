@@ -365,7 +365,8 @@ def before(tool: str, args: dict, instance: str | None = None, is_read_only: boo
     cand = p2p.without_blocked(cand)
     # Z7k (0.84.0): for the configured instances, machine-made hints are left out before the ranking, so the next candidates move up
     # (PREREG_Z7K §4 'without'). Counted and logged per action (machine_left_out), not silent.
-    machine_out = [o for o in cand if machine_made(o)] if instance and instance in MACHINE_HINTS_OFF_FOR else []
+    machine_filter = bool(instance and instance in MACHINE_HINTS_OFF_FOR)  # logged on every action of a configured instance
+    machine_out = [o for o in cand if machine_made(o)] if machine_filter else []
     if machine_out:
         cand = [o for o in cand if o not in machine_out]
     router = "heuristik"
@@ -548,7 +549,7 @@ def before(tool: str, args: dict, instance: str | None = None, is_read_only: boo
                   "idx_priority_off": sum(1 for o in shown_obj if o.idx == project_idx and o.data.get("priority_off"))} if project_idx else {}),
                **({"code_datei": code_file} if code_file else {}),
                "repeat_suppressed": [o.id for o in repeated], **({"nudge": nudge} if nudge else {}),
-               **({"machine_left_out": [o.id for o in machine_out]} if machine_out else {}),
+               **({"machine_filter": "on", "machine_left_out": [o.id for o in machine_out]} if machine_filter else {}),
                **({"archive_shown": archive_shown} if archive_shown else {}), **({"gate": gate_rec} if gate_rec else {}),
                **({"order": order} if order and answer is None else {}), **({"exploration_id": exploration_id} if exploration_id else {})})
     if answer is not None:

@@ -16,11 +16,12 @@ Linked from [README.md](README.md).
     to leave them out for the coding agent only, after the gate's stage-S read; that read was done on 16.12.2026.
   - Only hints before actions change. Error hints after a failure, the hints before a prompt (`vi_prompt_context`), searches and the
     objects themselves stay as they are.
-  - Nothing disappears silently: each action logs the ids it left out (`data.before.machine_left_out`), and the hint line counts them
-    ("N written by the memory itself, left out for this client").
+  - Nothing disappears silently: every action of a configured instance logs `data.before.machine_filter: "on"` and the ids it left
+    out (`machine_left_out`, `[]` when there was nothing to drop), and the hint line counts them ("N written by the memory itself,
+    left out for this client"). Other instances log neither field, so "on, nothing dropped" and "off" stay apart.
   - A value that is not a list of names (a string, a number) is off, never on by accident.
-- Evidence: `tests/test_machine_hints_off.py`, 6 tests — off by default; left out for the named instance with the next hint moving up and
-  the ids logged; other instances unchanged; imports, network knowledge and pages are not machine-made; error hints after a failure stay;
+- Evidence: `tests/test_machine_hints_off.py`, 7 tests — off by default; left out for the named instance with the next hint moving up and
+  the ids logged; the filter state logged on every action of a configured instance, also with nothing to drop; other instances unchanged; imports, network knowledge and pages are not machine-made; error hints after a failure stay;
   the config accepts only a list of names.
 
 ### What is still missing
@@ -28,6 +29,10 @@ Linked from [README.md](README.md).
 - The abstention gate (Z7i, shadow) now judges the coding agent's places without machine-made hints; its stage R as frozen is dropped
   (the user's choice). The time this takes effect in production is a named event for every Z7 measurement after it.
 - No randomised test of leaving them out (PREREG_Z7K §4) runs with it; the effect is not measured by this release.
+- The time it takes effect in production (T) splits five running analyses for the configured instance: the gate's shadow aggregates;
+  the whole-set hold-back (actions whose candidates were all machine-made are no longer eligible); the Z7g order shuffle (fewer
+  eligible actions); the grading request and the distilled-router A/B (actions with ≥ 2 ungated places fall from about 71 % to 19 % in
+  the plan's replay, so 1,000 graded actions take about 3.7 times as long); and L1, as a period event.
 
 ## 0.83.2 — 2026-12-15 — a question to an ended conversation reaches the successor
 

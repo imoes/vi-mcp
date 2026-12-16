@@ -21,7 +21,7 @@ def test_off_by_default_shows_machine_made_hints(gd, monkeypatch):
     m = _hint("rsync solution from an episode: --partial resumes", g.SERVER_INSTANCE, ("tool:rsync", "origin:episode"))
     assert intuition.MACHINE_HINTS_OFF_FOR == frozenset()
     z = _before(monkeypatch, "a")["zugriff"]
-    assert m.id in z["shown"] and "machine_left_out" not in z
+    assert m.id in z["shown"] and "machine_left_out" not in z and "machine_filter" not in z
 
 
 def test_left_out_for_the_named_instance_and_the_next_moves_up(gd, monkeypatch):
@@ -32,8 +32,17 @@ def test_left_out_for_the_named_instance_and_the_next_moves_up(gd, monkeypatch):
     z = r["zugriff"]
     assert not set(z["shown"]) & {o.id for o in machine}
     assert agent.id in z["shown"]  # moved up into a freed place
-    assert sorted(z["machine_left_out"]) == sorted(o.id for o in machine)  # logged per action
+    assert z["machine_filter"] == "on" and sorted(z["machine_left_out"]) == sorted(o.id for o in machine)  # logged per action
     assert any("written by the memory itself, left out for this client" in h for h in r["hinweise"])  # counted in the hint line
+
+
+def test_the_filter_state_is_logged_on_every_action_of_a_configured_instance(gd, monkeypatch):
+    agent = _hint("rsync over ssh: -e 'ssh -p 2222' for a non-standard port", "a")
+    z = _before(monkeypatch, "a", {"a"})["zugriff"]
+    assert agent.id in z["shown"]
+    assert z["machine_filter"] == "on" and z["machine_left_out"] == []  # on, nothing to drop — not a missing field
+    z = _before(monkeypatch, "b", {"a"})["zugriff"]
+    assert "machine_filter" not in z and "machine_left_out" not in z  # an unconfigured instance logs neither
 
 
 def test_other_instances_are_unchanged(gd, monkeypatch):
