@@ -32,7 +32,8 @@ and which did not occur.
 
 - Eligible judged searches 316 (excluded: 654 without both a positive and a negative, 16 with no pool vector on a side, 4 positives
   outside the pool). Every one of the 986 judged searches links to a conversation via `search_key`.
-- Split: train 220 → final fit 219 (1 removed for the same text as TEST); DEV 44, DEV_eval 43; TEST 95 searches, 95 texts,
+- Split: train 220 → final fit 219 (corrected, see §7: 221 = floor(316 × 0.7) → 220 after 1 removed for the same text as TEST →
+  219 after 1 dropped by the label-time filter); DEV 44, DEV_eval 43; TEST 95 searches, 95 texts,
   48 clusters (sizes 1: 27, 2: 9, 3: 8, 4: 1, 5: 1, 7: 1, 10: 1). Pool 112,965 objects.
 - TEST positives 173, all in the pool; 32.9 % are also positives of the final fit; 44 have a vector newer than their search, 0 an
   object newer; 2,151 pool objects were born at or after the TEST start. One judge version in TEST.
@@ -73,3 +74,31 @@ and which did not occur.
 
 One LLM grader; cosine-pooled labels; `ok`-free relevance only (no downstream success); one database copy; 48 clusters, so the
 interval is wide. The H arm is outside this pre-registration and was not tested.
+
+## 7. Corrections after Codex's read-only check (2026-12-16, codex#20261216848, answer to question:05eedbe8…, 13:29Z)
+
+Codex confirmed "Q worse" by §5 on these judgments. It found the 28 design fields of the JSON equal to `dry_split.json`, the MRR, Hit,
+DEV and interval values matching, and `git diff --stat 852fb4e9 1a5923f6` touching only the two result files. It could not redraw the
+interval from aggregates. The decision does not change. These statements above were wrong or imprecise; they are corrected here and
+not silently replaced:
+
+1. **§3, train 220 → 219: wrong cause named.** The text said "1 removed for the same text as TEST". The JSON says
+   `train_removed_same_text_as_test` 1 and `train_searches_dropped_by_label_time` 1: 221 = floor(316 × 0.7) → 220 by the same-text
+   removal → 219 by the label-time filter. Corrected inline in §3.
+2. **§3, "4 positives outside the pool":** `excluded.positives_outside_pool_dropped` = 4 counts **searches** with at least one positive
+   outside the pool, not objects. TEST coverage of positives is 1.
+3. **§2, "a repeat cannot draw a different result":** too strong. A fixed seed alone does not guarantee bitwise identity across
+   processes. Precise: the measurement was computed twice and one run is evaluable; the first wrote no value (log check above).
+4. **§5–6, "cosine-pooled labels":** the aggregates show only that the judged objects were **earlier shown** hits, of a cosine or
+   hybrid search; `search_kind` is not reported in the result. P combines explicit and implicit negatives. Read "cosine-pooled" in §5
+   and §6 as "pooled from earlier shown hits".
+5. **§5, the hypothesis "219 searches and 1,024 dimensions is underdetermined":** the number of searches alone does not prove that the
+   regularised problem is underdetermined. Codex's diagnosis instead (a provable property of the code, **not** a proven sole cause of
+   this result): the features are redundant — for x = q ⊙ h, φ = (Σx, D·x), so φ0 = mean(φ1:); the L2 solution satisfies a = mean(b), and
+   the effective weights are s = a·1 + D·b. `fit_pairs` fits a fresh regression in which the cosine solution is no prior, so c → 0
+   shrinks toward 0, not toward the all-ones weighting (vi_mcp/query_adapter.py:190–218, research/z7/query_pairs.py:136–167; checked
+   by Codex on a synthetic case against the original `Adapter.fit_pairs`, maximum deviation of the effective scales 8.2e−14).
+   Codex's proposed follow-up (a separate study, not run, no re-optimising on this TEST): centre s on its mean and normalise it to a
+   direction u (null case u = 0), score hᵀ[q ⊙ (1 + αu)], α fixed on early DEV including α = 0, fresh time-separated cases, the union
+   of both methods' top k judged blind. Its synthetic function test (10 seeds, hidden permuted diagonal) gave MRR cosine 0.51379, free
+   Q weights 0.03478, the correction 0.58619; that is a test with known truth, not evidence of benefit in production.
