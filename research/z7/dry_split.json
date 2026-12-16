@@ -1,16 +1,56 @@
 {
- "arm_H": "not testable: no judged search links to a session",
+ "arm_H": "not tested: H is outside this pre-registration (see PREREG section 4)",
  "copy_sha256": "213009354f1a1d8e3b4c5e3a1d39bca57cb864bbfed80cdc741cabc180ba3e69",
  "cutoff_ts": "2026-12-08T00:09:19.161+00:00",
+ "design_test": {
+  "pool_objects_born_at_or_after_test_start": 2151,
+  "test_cluster_sizes": {
+   "1": 27,
+   "10": 1,
+   "2": 9,
+   "3": 8,
+   "4": 1,
+   "5": 1,
+   "7": 1
+  },
+  "test_clusters": 48,
+  "test_judge_versions": 1,
+  "test_linked_conversations": 48,
+  "test_positive_coverage_in_pool": 1.0,
+  "test_positives": 173,
+  "test_positives_also_train_positive_share": 0.32948,
+  "test_positives_object_newer_than_search": 0,
+  "test_positives_vector_newer_than_search": 44,
+  "test_unique_texts": 95
+ },
  "dev": 44,
+ "dev_start_ts": "2026-12-05T02:51:13.873+00:00",
  "eligible": 316,
  "excluded": {
   "no_pool_vector_on_a_side": 16,
   "no_pos_and_neg": 654,
   "positives_outside_pool_dropped": 4
  },
+ "inner": 176,
+ "inner_fit": 176,
+ "inner_removed_same_text_as_dev": 0,
+ "inner_searches_dropped_by_label_time": 0,
+ "invalid_pool_vectors": {},
+ "invalid_query_vectors": {},
+ "labels_judged_at_or_after_dev_start_in_inner": 0,
+ "labels_judged_at_or_after_test_start_in_train": 4,
+ "linkage_all_judged": {
+  "unique": 986,
+  "unique_with_conversation": 986
+ },
+ "linkage_eligible": {
+  "unique": 316,
+  "unique_with_conversation": 316
+ },
  "pool": 112965,
  "test": 95,
- "train": 176,
- "train_removed_same_text_as_test": 1
+ "train": 220,
+ "train_fit": 219,
+ "train_removed_same_text_as_test": 1,
+ "train_searches_dropped_by_label_time": 1
 }
