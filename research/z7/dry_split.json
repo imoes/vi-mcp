@@ -1,0 +1,16 @@
+{
+ "arm_H": "not testable: no judged search links to a session",
+ "copy_sha256": "213009354f1a1d8e3b4c5e3a1d39bca57cb864bbfed80cdc741cabc180ba3e69",
+ "cutoff_ts": "2026-12-08T00:09:19.161+00:00",
+ "dev": 44,
+ "eligible": 316,
+ "excluded": {
+  "no_pool_vector_on_a_side": 16,
+  "no_pos_and_neg": 654,
+  "positives_outside_pool_dropped": 4
+ },
+ "pool": 112965,
+ "test": 95,
+ "train": 176,
+ "train_removed_same_text_as_test": 1
+}
