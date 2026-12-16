@@ -3,6 +3,13 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
+## Unreleased
+
+- **Z7 research.** An offline extension compares judged object pairs, optionally uses earlier confirmed
+  revisions and measures abstention separately from ranking. A synthetic case in
+  `research/z7/test_query_pairs.py` moves the 51st cosine hit to first place in both search entry points.
+  The existing top-50 evaluation misses the move. The production search and its gate are unchanged.
+
 ## 0.83.0 — 2026-12-10 — a session can name itself, and questions come with the prompt
 
 ### What is new
