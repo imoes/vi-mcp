@@ -1,0 +1,19 @@
+Z7R-S amendment 2: FROZEN by the coordinator, 2026-12-16T15:54:34Z (date -u), before the derivative and before any sampling.
+
+Frozen text:  research/z7r/AMEND_Z7RS_2.md
+  sha256      353836cbdb0a9563bc20c96595193fc358955d4bd5b2c16c68958b4f34cf888c
+  at commit   ac19ddb3370bff60bef007e466d0d13f948f4d07 (parent 6d8fb15c)
+Code at that commit:
+  807409c155a8b886797d20fce50f33d92944c51eb1dca097ee347a07a670107b  research/z7r/derive_fingerprints.py
+  ea741fd9b04811880766d4afdab869202b91082c47bc0b2a773d400643eec682  research/z7r/test_derive_fingerprints.py
+Reason: user instruction (in the Codex session, 2026-12-16 ~15:46Z) to create the missing text fingerprints of the
+public Q&A import; the coordinator withdrew the unused prepare grant at 15:49:26Z.
+
+Coordinator checks before freezing:
+- git diff --stat 6d8fb15c ac19ddb3: 3 new files, +348; amendment and script read in full.
+- Script: only NULL fingerprints in the original scope; three conditions (release ID, exact text sha, exact vector byte sha);
+  backup API from the immutable original into a new file, UPDATE only text_sha WHERE text_sha IS NULL, journal DELETE,
+  no sidecars, update count checked; considered count must equal the original census reason text_sha_missing.
+- Tests in the pinned fit environment (1 thread, prlimit 8 GiB / 60 s CPU): pytest research/z7r research/z7 gave 80 passed.
+- Archive asset hashes recomputed: texts_all.jsonl.gz e09fc01b..., ids_000.txt 8d69ef8f..., vectors_000.npy e067f5e8...;
+  they match the release records of 2026-11-19.
