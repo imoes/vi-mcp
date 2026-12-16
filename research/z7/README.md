@@ -18,6 +18,7 @@ See `test_history_resolves_an_otherwise_identical_query` for two requests with i
 - Keys are (object id, revision). Only the exact visible revision may contribute to scores or history. Confirmed objects are excluded from both arms. Every other visible key must have a candidate and a valid vector. Missing vectors and incomplete pools raise errors. A future adapter for real traces must count these failures, report source coverage and preserve the original search fallback.
 - A training judgment records one or more verified relevant objects and one or more verified irrelevant objects. Use separate evidence for each. Never infer negatives from position or lack of a click. Only synthetic tests have been run. A future independent review source must establish provenance outside the ranker. Keep all unanswerable cases for threshold validation and evaluation.
 - `query_adapter.examples()` aggregates by text and source at the earliest timestamp. Do not reconstruct a session prefix from it. Retain the actual event sequence, decisions, encoder identity and revisions for any future authorized replay. Keep the existing test catalogs out of training.
+- For a future approved study, independent model grades from `relevance.py` (2–3 positive, 0 negative, 1 unused) can supply noisy training pairs after checking revisions. They cannot establish correctness by themselves. A completed Z19 estimate may inform a separate hint-utility analysis if the action, candidate and exposure are identifiable. Never convert it directly into a document relevance label. Reserve separately checked references for evaluation.
 
 ## Model
 
@@ -25,7 +26,9 @@ The initial adapter is cosine. Each batch fit starts fresh. For every query the 
 
 For each positive and negative use their feature difference and the reversed pair with opposite label. The combined weight per request is one. Fit L2 logistic regression without an intercept. Prediction folds each block into the query using the original scale formula, adds the optional history contribution and scores every eligible row. A learned model can change the order of items that were never labeled. The tests retain a three-item counterexample.
 
-Keep `scope`, `encoder`, `dimension`, `history` and `coefficients` together when restoring a model. Choose regularization, minimum score and required lead on development data only. Abstain on an empty pool, a low score or an insufficient lead including numerical ties within 1e-7. The scores are ranking values. No probability calibration is claimed.
+The history mean is left at its original length. Diverse directions can cancel, weakening the learned history contribution. A later development comparison should include a normalized mean with an explicit zero-vector fallback.
+
+Keep `scope`, `encoder`, `dimension`, `history` and `coefficients` together when restoring a model. Choose regularization, minimum score and required lead on development data only. Abstain on an empty pool, a low score or an insufficient lead. The numeric floor on the lead is 16 float32 epsilons times the larger of one and the absolute values of the top two scores. Exact ties retain source matrix order for ranking metrics. The scores are ranking values. No probability calibration is claimed.
 
 ## Evaluation and remaining work
 

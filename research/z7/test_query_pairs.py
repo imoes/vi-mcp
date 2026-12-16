@@ -5,7 +5,7 @@ import json
 import numpy as np
 import pytest
 
-from research.z7.query_pairs import Adapter, Judgment, Request, measure
+from research.z7.query_pairs import Adapter, Judgment, Request, TIE_TOL, measure
 
 
 A, B, C = ("a", "1"), ("b", "1"), ("c", "1")
@@ -89,6 +89,30 @@ def test_stopping_and_missing_embeddings():
     assert choose(BASE, replace(REQ, query=(1, 1))).selected is None
     with pytest.raises(ValueError, match="missing embedding"):
         choose(BASE, replace(REQ, vectors={}))
+
+
+@pytest.mark.parametrize("scale", [1, 128])
+@pytest.mark.parametrize("steps, selected", [(15, None), (16, None), (17, A)])
+def test_float32_boundary(scale, steps, selected):
+    # Unit vectors with a representable score gap on either side of the relative guard.
+    b = 1.0 - steps * float(np.finfo(np.float32).eps)
+    req = replace(REQ, query=(1, 0), vectors={**REQ.vectors, B: (b, np.sqrt(1-b*b))})
+    model = replace(BASE, coefficients=(scale, 0, 0))
+    result = choose(model, req)
+    if steps == 16:
+        assert result.ranking[0][1] - result.ranking[1][1] == TIE_TOL * scale
+    assert result.selected == selected
+
+
+def test_rank_ties_follow_source_matrix_order_but_never_select_a_winner():
+    # The first row in the source matrix has the lower cosine and the later id.
+    req = replace(REQ, candidates=(B, A, C))
+    model = replace(BASE, coefficients=(0, 0, 0))
+    result = choose(model, req)
+    assert result.reason == "ambiguous"
+    assert [k for k, _ in result.ranking] == [B, A, C]
+    assert choose(BASE, req).selected == A
+    assert measure(model, [(req, {B})], floor=0, margin=0)["mrr_full"] == 1
 
 
 @pytest.mark.parametrize("changes", [

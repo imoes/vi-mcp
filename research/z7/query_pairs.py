@@ -12,6 +12,7 @@ from sklearn.linear_model import LogisticRegression
 from vi_mcp import query_adapter
 
 Key = tuple[str, str]  # object id and exact revision
+TIE_TOL = 16 * float(np.finfo(np.float32).eps)
 
 
 @dataclass(frozen=True)
@@ -23,7 +24,7 @@ class Request:
     query: Sequence[float]
     visible: Mapping[str, str]  # current revision per admitted id
     vectors: Mapping[Key, Sequence[float]]
-    candidates: tuple[Key, ...]
+    candidates: tuple[Key, ...]  # in source matrix order, as in vector.nearest
     confirmed: tuple[tuple[int, Key], ...] = ()
 
 
@@ -125,8 +126,11 @@ class Adapter:
         best, top = ranking[0]
         if top < floor:
             return Decision(None, "below_floor", ranking, excluded)
-        if len(ranking) > 1 and top - ranking[1][1] <= max(margin, 1e-7):
-            return Decision(None, "ambiguous", ranking, excluded)
+        if len(ranking) > 1:
+            second = ranking[1][1]
+            tolerance = TIE_TOL * max(1.0, abs(top), abs(second))
+            if top - second <= max(margin, tolerance):
+                return Decision(None, "ambiguous", ranking, excluded)
         return Decision(best, "selected", ranking, excluded)
 
     def fit_pairs(self, judgments: Sequence[Judgment], *, c: float) -> Adapter:
