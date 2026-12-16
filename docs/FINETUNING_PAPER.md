@@ -569,6 +569,13 @@ from the 3060 channel (vi-ft-kits 2830bd7, 2235fde, 689e433).
   - The coordinator recounted independently; the result matches.
   - References 133–140, read for the research note; [130] was read further (§§ 1–5).
   - No F row: it measures the stability of a reference reader, not a reader finding.
+- **Added (later the same day):** §5.49 continued, option A. Nine blind Claude subagents audited the 416 unaudited texts. Of those, 214
+  passed; 66 were not kept because two agents broke the transcript guard. The code gate then reached both share floors with each world
+  counted once (Tq 0.8723 / 0.1995, Tw 0.8954 / 0.2157), so the gate reads "ready".
+  - Source: amendment 7 (vi-mcp-sr draft 5a9e65e8, frozen 7fb62c2d); result RESULTS_qread3_stage5_A (93ef52a3); keep.json a22bad30…,
+    gate.json dd701b75….
+  - The coordinator recounted independently, and keep and gate reran byte-identically.
+  - No F row: no reader is trained yet.
 - **Unchanged:** every frozen decision; the abstract.
 
 
@@ -2801,6 +2808,44 @@ amendment 6a, 62e6e74c, before the score; result RESULTS_qread3_stage5_B, bc583f
 - The guard deviation above.
 - It is one run. The sampling settings of a subagent can be neither set nor read.
 - The sample is 200 worlds from L10 and L20 of one writer.
+
+**Continued 16.12.2026: option A, Claude's blind audit as the filter; the floors are reachable** (amendment 7, frozen in vi-mcp-sr
+7fb62c2d before any call; result RESULTS_qread3_stage5_A, 93ef52a3).
+
+**What was run.**
+- Nine fresh blind Claude subagents (Opus 5.5) audited the 416 texts Claude had not yet audited: the 402 Q texts outside the sample and
+  all 14 Q3 texts. They used the 14.12 brief and prompts, in a seeded order, 8 × 50 + 16.
+- A text is kept only if its class is pass (the frozen class rules). A sample world is kept only if both the 14.12 read and B's re-read
+  pass it: 118 of 120.
+- A code gate then ran the frozen joiner as a dry count on the kept pool, counting each world at most once per arm.
+- The transcript guard of amendment 6a ran per agent. Two agents (3 and 8) each made one Bash call (`ls`, `mkdir`), so their 66 texts
+  count as not audited and are not kept. Two invalid guards is the stop limit, so A went on; nothing was rerun.
+
+**Result.**
+- Classes of the 416: pass 214, strict 133, borderline 3, not audited 66. Kept: Q 323, Q3 9.
+- **The gate reads "ready".** Four Q3 texts were left out because their world also has a kept Q text.
+
+  | Arm | rows | two or three facts (floor 0.8722) | three facts (floor 0.1954) | joins |
+  |---|---|---|---|---|
+  | Tq | 4206 | 0.8723 | 0.1995 | 735 |
+  | Tw | 10217 | 0.8954 | 0.2157 | none beyond Tq's |
+  | Tn (control) | 4571 | 0.7388 | 0.0761 | none |
+
+- The coordinator recounted independently: shas, guards (with their own parser), the seeded order and the class totals. They reran keep
+  and gate from a clean copy, and the outputs are byte-identical.
+
+**What it changes.**
+- The Q pool, filtered by a reader that passed its own frozen stability check (B), reaches both share floors. The filter and the gate
+  were fixed before the data.
+- The coordinator released build, kit and training under the prereg. The build's keep source and the Q3 overlap in a built kit are fixed
+  in their own addendum before any build. No reader has been trained yet, so no F row changes.
+
+**Bounds.**
+- There is no independent reference: the filter's miss rate is unknown. B showed stability, not correctness.
+- One model family wrote the reference classes and is the filter.
+- 66 texts were lost to a procedural rule. That only tightens: the pool is smaller than the audit allowed.
+- The orchestrating session saw the agents' reports before the code counted; the decision is by code.
+- It is one run, and the gate is a dry count. It shows the floors can be reached, not what a trained reader learns.
 
 ### 5.50 Z18 — a ≤ 1.7B reader that writes logic sentence by sentence, with clingo deciding, against a fine-tuned 4B translator (pre-registered; scored 14.12.2026)
 
