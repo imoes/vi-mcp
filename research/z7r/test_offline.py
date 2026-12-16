@@ -175,9 +175,11 @@ def test_journal(tmp_path):
 
 
 def test_windows():
-    for day, hour, minute in [(16, 16, 0), (17, 15, 59), (18, 6, 58), (18, 8, 0)]:
+    for day, hour, minute in [(15, 16, 0), (16, 6, 0), (16, 15, 59), (17, 6, 58), (17, 8, 0), (17, 15, 59)]:
         with pytest.raises(RuntimeError):
             client.window(datetime(2026, 12, day, hour, minute, tzinfo=timezone.utc))
+    client.window(datetime(2026, 12, 16, 16, tzinfo=timezone.utc))
+    client.window(datetime(2026, 12, 17, 6, tzinfo=timezone.utc))
     client.window(datetime(2026, 12, 17, 16, tzinfo=timezone.utc))
 
 

@@ -40,7 +40,7 @@ def window(now=None):
     """Fixed winter window, conservatively end one hour earlier during summer."""
     now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
     end = 6 if 3 <= now.month <= 10 else 7
-    if (now < datetime(2026, 12, 17, 16, tzinfo=timezone.utc) or
+    if (now < datetime(2026, 12, 16, 16, tzinfo=timezone.utc) or
             now.hour < 16 and (now + timedelta(seconds=TIMEOUT + 60)).hour >= end):
         raise RuntimeError("outside research window or draining")
 

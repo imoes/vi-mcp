@@ -38,7 +38,7 @@ sha256sum research/z7r/{offline,blind_client,stages,run}.py vi_mcp/anonymize.py
 
 3. Use the private launcher with one process, one outstanding request and MemoryMax at most 8 GiB.
    Assign a fresh slot for **each** row and resumption. Only 16:00–07:00 UTC outside production
-   reservations, earliest 2026-12-17 16:00 UTC. Enforce slot end and drain externally too,
+   reservations, earliest 2026-12-16 16:00 UTC. Enforce slot end and drain externally too,
    especially for the isolated container. The client reserves 180 seconds before closing and
    conservatively ends at 06:00 UTC in March–October. Allow five minutes for a two-attempt call.
    Synthetic software tests under one minute are exempt.
