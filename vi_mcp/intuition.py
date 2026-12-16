@@ -40,6 +40,19 @@ def state_dependent(tool: str) -> bool:
 TTL_MAX = 3600
 #: 0.61.0: share of actions with hints whose hints are held back at random (config hold_back; 0 = off)
 HOLD_BACK = 0.05
+#: Z7k (0.84.0, config machine_hints_off_for): instances whose hints before actions leave out the hints the server wrote itself
+#: (solutions from episodes, repeated-error rules, other sleep products). Z7j: 62 % of the shown hints, declared used 0.3 % of the time;
+#: Z7k step 1: no benefit shown (undecided). The user's choice (b), 13.12.2026: the coding agent only. Error hints after a failure,
+#: the prompt context and the objects themselves stay. Empty = off.
+MACHINE_HINTS_OFF_FOR: frozenset = frozenset()
+#: imported reference material is not machine-made, though the server stores it (the Z7j author rule, scripts/z7j_hint_use.py)
+IMPORT_KINDS = frozenset({"knowledge_kind:external-docs", "knowledge_kind:company-docs", "knowledge_kind:manual"})
+
+
+def machine_made(o) -> bool:
+    """Z7k: written by the memory itself (instance vi), not imported and not from the network — the Z7j author rule."""
+    tags = set(o.hashtags)
+    return o.instance == g.SERVER_INSTANCE and o.kind != "page" and not tags & IMPORT_KINDS and "origin:p2p" not in tags
 #: Z7g (0.74.0, the user 29.11.2026: "Ja, Reihenfolge zufällig tauschen"; share decided 30.11.2026: "ja 30%"): with this probability an
 #: action that shows ≥ 2 hints and is not held back shows them in uniformly random order — the set never changes, only the order — so
 #: that position bias in declared use can be told apart from the ranker's skill (Joachims, Swaminathan, Schnabel 2017). Config
@@ -350,6 +363,11 @@ def before(tool: str, args: dict, instance: str | None = None, is_read_only: boo
     cand = [o for o in cand if "knowledge_kind:code" not in o.hashtags]  # 0.61.0: imported code is found by search and the file line, no hint
     from . import p2p  # sources that proved harmful are no longer shown
     cand = p2p.without_blocked(cand)
+    # Z7k (0.84.0): for the configured instances, machine-made hints are left out before the ranking, so the next candidates move up
+    # (PREREG_Z7K §4 'without'). Counted and logged per action (machine_left_out), not silent.
+    machine_out = [o for o in cand if machine_made(o)] if instance and instance in MACHINE_HINTS_OFF_FOR else []
+    if machine_out:
+        cand = [o for o in cand if o not in machine_out]
     router = "heuristik"
     # 0.61.0: the session's project (session.on_behalf) — its index comes first, and its own model ranks if it beat the shared one
     project_idx = g.current_index.get()
@@ -493,11 +511,12 @@ def before(tool: str, args: dict, instance: str | None = None, is_read_only: boo
             # the per-action label of use_rate.py) — unbound helped=[…] landed on the latest matching action within an hour
             from_memory.append(f'Did one of these help or mislead you? vi_feedback(before_id="{before_id}", used=[ids you followed or cited], '
                                'wrong=[ids that misled you]) — one call; used=[] if none, the others count as not used')
-    if remaining > 0 or only_on_request or repeated or unspecific or capped:
+    if remaining > 0 or only_on_request or repeated or unspecific or capped or machine_out:
         addendum = f" (of which {len(only_on_request)} disputed or unconfirmed hypothesis, only on request)" if only_on_request else ""
         again = " · ".join(x for x in (f"{len(repeated)} already shown in this conversation within the last hour, not repeated" if repeated else "",
                                         f"{len(unspecific)} share only the tool or generic words, not shown" if unspecific else "",
-                                        f"{len(capped)} shown {DAILY_MAX}× today already" if capped else "") if x)
+                                        f"{len(capped)} shown {DAILY_MAX}× today already" if capped else "",
+                                        f"{len(machine_out)} written by the memory itself, left out for this client" if machine_out else "") if x)
         more = remaining + len(only_on_request)
         from_memory.append((f"… {more} more hits in memory{addendum}" + (f" · {again}" if again else "") if more else f"… {again}")
                            + f" — vi_drilldown(\"{' '.join(search_triggers)}\") shows them")
@@ -529,6 +548,7 @@ def before(tool: str, args: dict, instance: str | None = None, is_read_only: boo
                   "idx_priority_off": sum(1 for o in shown_obj if o.idx == project_idx and o.data.get("priority_off"))} if project_idx else {}),
                **({"code_datei": code_file} if code_file else {}),
                "repeat_suppressed": [o.id for o in repeated], **({"nudge": nudge} if nudge else {}),
+               **({"machine_left_out": [o.id for o in machine_out]} if machine_out else {}),
                **({"archive_shown": archive_shown} if archive_shown else {}), **({"gate": gate_rec} if gate_rec else {}),
                **({"order": order} if order and answer is None else {}), **({"exploration_id": exploration_id} if exploration_id else {})})
     if answer is not None:

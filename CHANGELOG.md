@@ -3,6 +3,32 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
+## 0.84.0 — 2026-12-16 — hints the memory wrote itself can be left out for one client
+
+### What is new
+
+- **`machine_hints_off_for`** (config, a list of instance names; default `[]` = off): for these instances, the hints before an action
+  leave out what the server wrote itself — solutions from episodes, repeated-error rules and other sleep products (author instance `vi`).
+  Imported reference material, knowledge from the network and pages are not machine-made and stay. The next candidates move up into the
+  freed places.
+  - Why: in Z7j, machine-made hints were 62 % of the shown hints and were declared used 0.3 % of the time (agents' hints: 21.7 %). Z7k
+    step 1 showed no benefit for the coding agent (+0.15 points, 95 % interval −1.23 to +1.51, undecided). The user chose on 13.12.2026
+    to leave them out for the coding agent only, after the gate's stage-S read; that read was done on 16.12.2026.
+  - Only hints before actions change. Error hints after a failure, the hints before a prompt (`vi_prompt_context`), searches and the
+    objects themselves stay as they are.
+  - Nothing disappears silently: each action logs the ids it left out (`data.before.machine_left_out`), and the hint line counts them
+    ("N written by the memory itself, left out for this client").
+  - A value that is not a list of names (a string, a number) is off, never on by accident.
+- Evidence: `tests/test_machine_hints_off.py`, 6 tests — off by default; left out for the named instance with the next hint moving up and
+  the ids logged; other instances unchanged; imports, network knowledge and pages are not machine-made; error hints after a failure stay;
+  the config accepts only a list of names.
+
+### What is still missing
+
+- The abstention gate (Z7i, shadow) now judges the coding agent's places without machine-made hints; its stage R as frozen is dropped
+  (the user's choice). The time this takes effect in production is a named event for every Z7 measurement after it.
+- No randomised test of leaving them out (PREREG_Z7K §4) runs with it; the effect is not measured by this release.
+
 ## 0.83.2 — 2026-12-15 — a question to an ended conversation reaches the successor
 
 ### What was fixed
