@@ -1,0 +1,29 @@
+Z7R-S preregistration: FROZEN by the coordinator, 2026-12-16 (time of this commit, from date -u).
+
+Frozen text:  research/z7r/PREREG_Z7RS_DRAFT.md
+  sha256      90229dcd23f2c0d9373c88bf50d3ebf28f1b0316f8d352991fc716e30721c05e
+  at commit   d249a4a6a296d96e691ac600ae0744d2b50f5d9e (revision 2; earlier drafts 23ef48bb, 5c1b1b87)
+Parked, not frozen: research/z7r/PREREG_Z7R_DRAFT.md (field study), sha256 be634fc42f26f4dc5b04a3d5e5b83f6ea10489181cfc523d870342b778025635
+
+Coordinator checks before freezing:
+- Read in full, all three revisions. The review points of question:bd1b7e05, question:79071f23 and question:b1a5d1b9 are resolved.
+- Source pins: sha256sum -c, 6/6 OK.
+- System message hashes recomputed: generation ff06171a65ca7adae79c7873d9d1cf1ef69e0c3305918be79d8c50c175c97336,
+  grading 32ad4dca3c38b244b6d9522b565299241a583530d3c1759a6a22e73213f41002.
+- Fit environment pins of section 5, rechecked:
+  - interpreter sha256 e50d468e…;
+  - imported NumPy 2.5.4, scikit-learn 1.4.2, SciPy 1.18.1 on CPython 3.12.3;
+  - pip freeze stdout sha256 a5a1684a…;
+  - liblinear binary sha256 4dd6a61a….
+- Tests in the pinned fit environment with OMP, OpenBLAS and MKL at 1 thread: pytest research/z7r research/z7 gave 58 passed. A second environment (scikit-learn 1.9.1) also gave 58 passed; it is not the fit environment.
+- Feasibility census, counts only: 109,006 eligible unique sources on the 2026-12-01 copy.
+- Service identities observed 2026-12-16T14:01:19Z through /v1/models:
+  - qwen4-35b-a3b, n_params 55,518,065,792, author and TRAIN grader;
+  - Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf, n_params 35,505,251,456, blind rater.
+
+Pinned before their first real use, in the private manifest; the study is blocked until then:
+- the encoder (model, dimension, pooling);
+- the full model manifests (props/build, chat template hash);
+- the transport, the offline reader and the blinded handoff;
+- the study copy (sha256, census by reason).
+Each run needs its own coordinator slot. 16:00-07:00 UTC only. Not the night of 2026-12-16.
