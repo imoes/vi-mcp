@@ -1,0 +1,19 @@
+Z7R-S amendment 1: FROZEN by the coordinator, 2026-12-16T15:35:39Z (date -u), before any study data or model call.
+
+Frozen text:  research/z7r/AMEND_Z7RS_1.md
+  sha256      66816d5c9f9e8481a268155e77bb757b6e77d3556e0071ab7311697a15ed849f
+  at commit   094385f802a3cc1daaa7ba1caa5a261ff5bae4a4 (parent 734f0155)
+Changed code and guide at that commit:
+  e26015b0966bca484310d8c0c12df91d36876b98a3a1b98d27c51d6276392d91  research/z7r/blind_client.py
+  466d5733381d246015ee97b05258fe3b12033b786b7dbfc7ff9bde19bf9368af  research/z7r/test_offline.py
+  3399d2468eb464bb867919b5d302352854db0ec5cfecf4f571e790c51782348f  research/z7r/RUN_Z7RS.md
+The original freeze (PREREG_Z7RS.FROZEN at 03f24de0) stays unchanged; this amendment replaces only its
+scheduling sentence (FROZEN line 29, draft section 5 line 70): earliest start 2026-12-16 16:00 UTC.
+
+Coordinator checks before freezing:
+- git diff --stat 734f0155 094385f8: 4 files, +34 -3; read in full. blind_client.window changes only the earliest date.
+- Cited lines checked: PREREG_Z7RS_DRAFT.md line 70 (section 5) and PREREG_Z7RS.FROZEN line 29.
+- Tests in the pinned fit environment (OMP and OpenBLAS 1 thread, prlimit 8 GiB / 60 s CPU):
+  pytest research/z7r research/z7 gave 71 passed.
+- Named deviation: shared /qwen4 with the Z13 contrast run (D4) this night; no bitwise reproducibility claimed.
+Reason: user decision in the coordinator session, 2026-12-16 ~15:31Z, to run the study tonight.
