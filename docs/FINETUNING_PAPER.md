@@ -3157,8 +3157,11 @@ the mechanism checks are my count only.)
   - B vs K: 125 items right only for B, against 12; p = 3.5 × 10⁻²⁵.
   - B vs the baseline: 115 against 11; p = 2.6 × 10⁻²³.
   - Every B seed beats both deciding runs.
-  - B-shuf falls far below the baseline, mostly by runaway generations. B uses the vocabulary's content, not its presence. The
-    frozen red flag (B-shuf reaching half of B's gain) does not fire.
+  - B-shuf falls far below the baseline. On ProverQA-hard that is mostly by runaway generations (302 of 452 wrong on seed 2); on
+    FOLIO it is not (12 of 145). The runaway counts are my scorer's count, not recounted independently.
+  - That B uses the vocabulary's content rather than its presence rests on K: retrained on shuffled vocabularies, 147 against
+    260. B-shuf adds that B depends on a matching vocabulary.
+  - The frozen red flag (B-shuf reaching half of B's gain) does not fire.
 - **Mechanism** (descriptive, deciding runs).
   - **Right answers by gold label.** The baseline's 156 right answers were almost all "Uncertain" (152). B is right on 51 of 183
     "False" and 49 of 143 "True" items, against 3 and 1. The gain sits where a chain must connect, as the Z18 A hypothesis
