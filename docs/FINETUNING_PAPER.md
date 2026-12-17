@@ -3205,9 +3205,10 @@ the mechanism checks are my count only.)
       threw away what had been generated.
     - In this run every `runaway` row is such a row. Testable ProverQA-hard items lost this way: B 0; B-shuf 282 / 302 / 458; K 0 /
       44 / 44. On FOLIO: B-shuf 45 / 12 / 15, K 0 / 0 / 2.
-    - The code retried an out-of-memory batch inside the exception handler. PyTorch's FAQ warns against exactly this pattern: the
-      exception keeps the failed batch's tensors alive, so the retries run out of memory too [PyTorch FAQ, "My out of memory
-      exception handler can't allocate memory", docs.pytorch.org/docs/2.15/notes/faq.html].
+    - The code retried an out-of-memory batch inside the exception handler. PyTorch's FAQ warns against this pattern because the
+      exception keeps the failed batch's tensors alive [PyTorch FAQ, "My out of memory exception handler can't allocate memory",
+      docs.pytorch.org/docs/2.15/notes/faq.html, read for PyTorch 2.15; the run used torch 2.7.1]. That this caused the losses here
+      is the likely mechanism, not tested in this run.
     - The docker container itself was never OOM-killed, so the earlier "no OOM" referred to the container only.
     - B vs the baseline is unaffected: B lost nothing, and the baseline's deciding seed has no such rows. B vs K is affected
       through K's 44 lost items per seed. B vs K still holds in the worst case. In that case every lost K item is
