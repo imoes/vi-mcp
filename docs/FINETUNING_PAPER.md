@@ -3128,6 +3128,80 @@ ProverQA-hard, R1.7 seed 3; counted 15.12.2026; the coordinator reran it byte-id
 - **Bounds.** One run, one benchmark, all in-sample. The rewrites were chosen after a first look and after the inventory (both
   recorded). The inventory's classes are heuristics by code, not exclusive, and not checked against a human reading.
 
+**Follow-up Z18 B: does a reader given the item's vocabulary read ProverQA-hard better?** (PREREG_Z18INV, frozen in vi-mcp-z18
+30455d68; Amendment 1, 972f1469, accepted by the coordinator after the slot and before any output was read; RESULT_Z18INV 65289751.
+RTX 3070, 17.12.2026, 9.6 h, every step exit 0, the Z18 image unchanged. The coordinator recounted the verdicts with its own code;
+the mechanism checks are my count only.)
+- **What B tests, and what it does not.** B tests explanation (i) of Z18 A in its **upper-bound form**. Every prompt carries the
+  item's vocabulary: predicate names with arity, and constants, all taken from the item's **gold** FOL. The format is
+  "Use only these predicates and constants. Predicates: … Constants: …".
+  - No constrained decoding is used.
+  - The recipe is otherwise Z18's R1.7: Qwen3-1.7B, LoRA r16, the same 21,544 sentences, three seeds. Batch 8 × 2 instead of 16 × 1.
+  - **B is not a deployable reader.** The vocabulary leaks names and arities from gold, not structure.
+- **Controls.**
+  - **K:** retrained by the same recipe, but every training row and test item carries the vocabulary of another problem (a seeded
+    derangement). Same prompt length, same training amount. B vs K is the clean comparison.
+  - **B-shuf:** B's adapters, tested with K's shuffled vocabularies.
+  - The Z18 baseline R1.7 with no vocabulary.
+  - Decision (prereg §5): B must beat both K and the baseline, each by an exact one-sided McNemar test at α 0.05, as an
+    intersection-union test.
+- **Result, ProverQA-hard (500 of 500 items testable): SUPPORTED, stable over seeds.**
+
+| arm | s1 | s2 | s3 | deciding (median seed) |
+|---|---|---|---|---|
+| B (own vocabulary) | 283 | 260 | 239 | **260 / 500 (52.0 %)** |
+| K (another item's vocabulary, retrained) | 151 | 147 | 145 | 147 (29.4 %) |
+| Z18 baseline (no vocabulary) | 156 | 163 | 156 | 156 (31.2 %) |
+| B-shuf (B's adapters, another item's vocabulary) | 33 | 48 | 6 | — |
+
+  - B vs K: 125 items right only for B, against 12; p = 3.5 × 10⁻²⁵.
+  - B vs the baseline: 115 against 11; p = 2.6 × 10⁻²³.
+  - Every B seed beats both deciding runs.
+  - B-shuf falls far below the baseline, mostly by runaway generations. B uses the vocabulary's content, not its presence. The
+    frozen red flag (B-shuf reaching half of B's gain) does not fire.
+- **Mechanism** (descriptive, deciding runs).
+  - **Right answers by gold label.** The baseline's 156 right answers were almost all "Uncertain" (152). B is right on 51 of 183
+    "False" and 49 of 143 "True" items, against 3 and 1. The gain sits where a chain must connect, as the Z18 A hypothesis
+    predicts.
+  - **Lines equal to gold:** 0.784 for B against 0.081 for the baseline. This is partly by construction, since without the
+    vocabulary gold names cannot be hit.
+  - **Z18 A error classes** among the decided-wrong items (item share, 276 baseline vs 190 B):
+
+    | class | baseline | B |
+    |---|---|---|
+    | dropped arguments or modifiers | 0.88 | 0.05 |
+    | wrong constants | 0.76 | 0.04 |
+    | facts written as universals | 0.71 | 0.05 |
+    | dropped conjuncts | 0.45 | 0.02 |
+    | ⊕/∨ swaps | 0.66 | **0.49** |
+
+    The ⊕/∨ swap is now the dominant remaining error. A vocabulary does not carry connectives.
+  - Off-vocabulary lines: B 0.049, B-shuf 0.565.
+- **FOLIO v0.0** (secondary, 193 of 204 testable; never used to rescue the primary).
+  - Deciding runs: B 137, K 68, baseline 73. McNemar: 76 vs 7 and 71 vs 7.
+  - **Verdict by the frozen code: NOT TESTABLE.** The code applies the primary's floor of 400 testable items, and FOLIO has only
+    204. The prereg's wording "the same table with FOLIO's numbers" is ambiguous here. The frozen reading stands and is not
+    re-decided after the data.
+- **Arm C-c** (descriptive). Z18's R1.7 read the corrected FOLIO release [131, 132]:
+  - 70 of 159 right (0.440) on the conclusions decided on corrected gold, without the 2 background-knowledge items among them;
+    81 of 202 overall (0.401).
+  - FOLIO v0.0 gave 0.373. The decided-set difference (+0.068) lies outside the frozen 0.05 band; the all-items difference (+0.028)
+    lies inside.
+  - Version change and gold correction cannot be separated here.
+- **Corrections, stated as such.**
+  - The prereg's count of 581 reader calls for C-c was wrong. The correct count is 579 distinct texts: 378 story sentences +
+    202 conclusions − 1 shared.
+  - Amendment 1: the first scoring run crashed in the **baseline's** FOLIO m1 path (a gold formalisation exceeds the solver's
+    limit of fresh constants). That one call is now guarded, and the excluded item is counted (`too_big`: 1).
+  - One expectation written before the data was wrong: dropped conjuncts fell strongly, not "less".
+- **Reading and bounds.**
+  - With an oracle vocabulary, the same 1.7B recipe goes from 31 % to 52 % on ProverQA-hard. A control of equal prompt length
+    with the wrong vocabulary stays at the baseline.
+  - This **supports explanation (i)**: the chains broke mainly because the lines of one item did not share names.
+  - It is an **upper bound**. Whether a reader that writes the vocabulary itself closes the gap is the next, separate prereg (§6
+    item 17).
+  - One model size. ProverQA-hard stays out of domain for every arm.
+
 **Bounds.**
 - This recipe, these models, this run: LoRA r16, three seeds, Qwen3-1.7B and -0.6B, the 4B's two training sources, one solver
   encoding (a finite-model check over the named constants plus fresh ones, not full first-order entailment).
@@ -3209,8 +3283,10 @@ ProverQA-hard, R1.7 seed 3; counted 15.12.2026; the coordinator reran it byte-id
    items): supported in its core, since the plural surface form is the main break; its coverage wording is not supported, since the
    frequent "All Xs are" frame with invented plurals also fails. The earlier breaks on ProverQA-hard and FOLIO are **analysed**
    (§5.50, follow-up Z18c, by code on the existing outputs): the plural universal form is not their main break; on ProverQA-hard
-   the fact lines are the largest single recovery class (104 of 304), on FOLIO the breaks are spread over mixed items. **(i) stays
-   open**; Z18c's hypothesis (inconsistent predicate–argument decomposition) points at it and does not test it.
+   the fact lines are the largest single recovery class (104 of 304), on FOLIO the breaks are spread over mixed items. **(i) is
+   tested in its upper-bound form** (§5.50, follow-up Z18 B, an oracle vocabulary from gold, no constrained decoding): SUPPORTED
+   on ProverQA-hard, 156 → 260 of 500, with a retrained shuffled-vocabulary control at 147. **Open:** a reader that writes the
+   vocabulary itself (stage 1; a prereg draft is approved, no run). The ⊕/∨ swap, now B's dominant error, is a separate question.
 
 ## 7 Threats to validity
 
