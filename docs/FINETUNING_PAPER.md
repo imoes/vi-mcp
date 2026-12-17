@@ -3150,15 +3150,17 @@ the mechanism checks are my count only.)
 | arm | s1 | s2 | s3 | deciding (median seed) |
 |---|---|---|---|---|
 | B (own vocabulary) | 283 | 260 | 239 | **260 / 500 (52.0 %)** |
-| K (another item's vocabulary, retrained) | 151 | 147 | 145 | 147 (29.4 %) |
+| K (another item's vocabulary, retrained; s2 and s3 lost 44 items each to OOM, see Corrections) | 151 | 147 | 145 | 147 (29.4 %) |
 | Z18 baseline (no vocabulary) | 156 | 163 | 156 | 156 (31.2 %) |
 | B-shuf (B's adapters, another item's vocabulary) | 33 | 48 | 6 | — |
 
-  - B vs K: 125 items right only for B, against 12; p = 3.5 × 10⁻²⁵.
+  - B vs K: 125 items right only for B, against 12; p = 3.5 × 10⁻²⁵. K's numbers are lower bounds: on seeds 2 and 3, 44 items each
+    were lost to OOM and scored wrong (see Corrections).
   - B vs the baseline: 115 against 11; p = 2.6 × 10⁻²³.
   - Every B seed beats both deciding runs.
-  - B-shuf falls far below the baseline. On ProverQA-hard that is mostly by runaway generations (302 of 452 wrong on seed 2); on
-    FOLIO it is not (12 of 145). The runaway counts are my scorer's count, not recounted independently.
+  - B-shuf falls far below the baseline. On ProverQA-hard that is mostly because reader output was lost to OOM (302 of 452 wrong
+    on seed 2; see Corrections), an infrastructure failure scored as wrong. On FOLIO it is not (12 of 145). How much of B-shuf's
+    collapse is the model's own is therefore not known.
   - That B uses the vocabulary's content rather than its presence rests on K: retrained on shuffled vocabularies, 147 against
     260. B-shuf adds that B depends on a matching vocabulary.
   - The frozen red flag (B-shuf reaching half of B's gain) does not fire.
@@ -3197,6 +3199,19 @@ the mechanism checks are my count only.)
   - Amendment 1: the first scoring run crashed in the **baseline's** FOLIO m1 path (a gold formalisation exceeds the solver's
     limit of fresh constants). That one call is now guarded, and the excluded item is counted (`too_big`: 1).
   - One expectation written before the data was wrong: dropped conjuncts fell strongly, not "less".
+  - **What this section first called "runaway generations" was lost output, not looping** (found 17.12.2026 in the Z18V post-hoc
+    analysis; counted independently by the coordinator and by me; RESULT_Z18INV correction e2624c86).
+    - When a single-item batch hit a CUDA out-of-memory error, the inference code wrote the row as `runaway` with no tokens and
+      threw away what had been generated.
+    - In this run every `runaway` row is such a row. Testable ProverQA-hard items lost this way: B 0; B-shuf 282 / 302 / 458; K 0 /
+      44 / 44. On FOLIO: B-shuf 45 / 12 / 15, K 0 / 0 / 2.
+    - The code retried an out-of-memory batch inside the exception handler. PyTorch's FAQ warns against exactly this pattern: the
+      exception keeps the failed batch's tensors alive, so the retries run out of memory too [PyTorch FAQ, "My out of memory
+      exception handler can't allocate memory", docs.pytorch.org/docs/2.15/notes/faq.html].
+    - The docker container itself was never OOM-killed, so the earlier "no OOM" referred to the container only.
+    - B vs the baseline is unaffected: B lost nothing, and the baseline's deciding seed has no such rows. B vs K is affected
+      through K's 44 lost items per seed. A worst-case bound (every lost K item counted right) is being recounted by the
+      coordinator before it is stated here.
 - **Reading and bounds.**
   - With an oracle vocabulary, the same 1.7B recipe goes from 31 % to 52 % on ProverQA-hard. A control of equal prompt length
     with the wrong vocabulary stays at the baseline.
