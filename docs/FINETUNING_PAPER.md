@@ -3210,8 +3210,12 @@ the mechanism checks are my count only.)
       exception handler can't allocate memory", docs.pytorch.org/docs/2.15/notes/faq.html].
     - The docker container itself was never OOM-killed, so the earlier "no OOM" referred to the container only.
     - B vs the baseline is unaffected: B lost nothing, and the baseline's deciding seed has no such rows. B vs K is affected
-      through K's 44 lost items per seed. A worst-case bound (every lost K item counted right) is being recounted by the
-      coordinator before it is stated here.
+      through K's 44 lost items per seed. B vs K still holds in the worst case. In that case every lost K item is
+      counted right, giving K 151 / 191 / 189, and the median rule re-picks seed 3. The result is 107 : 36, p = 1.1 × 10⁻⁹.
+      - The coordinator recounted this with its own code.
+      - It is a post-hoc robustness check, not a new test.
+      - Every B seed stays above 189.
+      - The gain over K is at least +14.2 points.
 - **Reading and bounds.**
   - With an oracle vocabulary, the same 1.7B recipe goes from 31 % to 52 % on ProverQA-hard. A control of equal prompt length
     with the wrong vocabulary stays at the baseline.
