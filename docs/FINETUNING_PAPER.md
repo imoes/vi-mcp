@@ -3246,8 +3246,8 @@ only the frozen solver.)
     output makes the result NOT TESTABLE". This was the author's defect.
   - The coordinator ruled, blind and before the unseal, that the gate governs. It withdrew its own earlier "NOT TESTABLE" call
     (RESULT_Z18V §0).
-- **Gate: TESTABLE.** 0 infra rows in any file. All 52 out-of-memory rows at batch size 1 reached 37,040–37,858 tokens, so all are
-  genuine runaways.
+- **Gate: TESTABLE.** 0 infra rows in any file. There were 52 out-of-memory rows at batch size 1: 37 in the counted files and 15
+  in the cut W-other s3 file, which is used for no test. All reached 37,040–37,858 tokens, so all are genuine runaways.
 - **HV: FALSIFIED** (ProverQA-hard, n = 500):
 
   | arm | s1 | s2 | s3 | deciding |
@@ -3271,7 +3271,7 @@ only the frozen solver.)
 - **FOLIO (descriptive, no verdict):** W 109 against the baseline's 73 on the deciding seed (54 : 18). Three FOLIO sentences in V's
   training data are near duplicates of test sentences (token Jaccard ≥ 0.8, the coordinator's count). With FOLIO v0.0's known label
   errors, this is no evidence for HV.
-- **Batch size changes greedy output (descriptive, post hoc).**
+- **Batch size changes greedy output (descriptive, post hoc; my count, not recounted).**
   - Only about 60 % of V's lines were identical between batch 64 (run 1) and batch 8 (run 2).
   - 14 out-of-memory cascades ended without a single-item failure. In each, a padded batch ran to 4,471–18,906 tokens in total
     (prompts of at most 467 tokens), while every member alone stopped after at most 196 new tokens. The stopping rule is per row and padding is left-sided, so this is not a
