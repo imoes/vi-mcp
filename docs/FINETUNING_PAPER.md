@@ -3225,6 +3225,66 @@ the mechanism checks are my count only.)
     item 17).
   - One model size. ProverQA-hard stays out of domain for every arm.
 
+**Follow-up Z18V (stage 1): can the model write the vocabulary itself?** (PREREG_Z18V rev 2, frozen 5bfac438, plus Amendment 1,
+frozen 9cf216cb; RESULT_Z18V in vi-mcp-z18 a00830e5; verdict recounted by the coordinator with its own code on 19.12.2026, reusing
+only the frozen solver.)
+- **Design.**
+  - V, a Qwen3-1.7B LoRA with the Z18 recipe and three seeds, writes each item's vocabulary from its sentences: predicate names with
+    arity, and the constants.
+  - W: the B reader of the same seed reads the item with V's vocabulary.
+  - W-other, a sanity control: the same reader, given the vocabulary V wrote for another item.
+  - B, K and the baseline are reused unchanged.
+  - Hypothesis HV: W closes at least half of B's gap, i.e. W ≥ 208 of 500 on ProverQA-hard, and beats the baseline in an exact
+    one-sided McNemar test at α 0.05.
+- **The first run was NOT TESTABLE.** Its inference code retried a failed out-of-memory batch inside the exception handler, which
+  the PyTorch FAQ warns against (above). It lost V's output for 272–313 of 500 items per seed.
+  - Amendment 1 changed only the inference: recovery outside the handler, batch 8, a measured memory limit L\* = 37,928 tokens,
+    and a gate. The gate gives NOT TESTABLE if more than 5 items per seed are lost to an out-of-memory error early in a generation
+    ("infra"). A row that runs out of memory near L\* is a genuine runaway, counted wrong.
+- **The rerun hit its deadline.** It ended at its HARD_END with one sanity-control file unfinished: W-other, seed 3.
+  - The prereg contradicted itself on this case. The gate says W-other is "never gated", while the cost section says "a missing
+    output makes the result NOT TESTABLE". This was the author's defect.
+  - The coordinator ruled, blind and before the unseal, that the gate governs. It withdrew its own earlier "NOT TESTABLE" call
+    (RESULT_Z18V §0).
+- **Gate: TESTABLE.** 0 infra rows in any file. All 52 out-of-memory rows at batch size 1 reached 37,040–37,858 tokens, so all are
+  genuine runaways.
+- **HV: FALSIFIED** (ProverQA-hard, n = 500):
+
+  | arm | s1 | s2 | s3 | deciding |
+  |---|---|---|---|---|
+  | W (V's vocabulary) | 145 | 135 | 103 | **135** (s2) |
+  | W-other | 84 | 96 | missing | — |
+  | B (gold vocabulary) | 283 | 260 | 239 | 260 (s2) |
+  | baseline | 156 | 163 | 156 | 156 (s3) |
+
+  - g = (135 − 156) / 104 = **−0.20**. W vs baseline: W alone right on 65 items, the baseline alone on 86, p = 0.96.
+  - W is below the baseline on every seed.
+  - The sanity control passes: W beats W-other 135 to 96 (100 : 61, p = 0.0013). So V's vocabularies are item-specific.
+- **Where W fails (descriptive; my count).** The written vocabularies parse: 13–17 of 500 items unparsed. Constants match gold well
+  (F1 0.84–0.88), and the arity signatures mostly match (F1 0.83–0.88). The predicate names rarely match gold (F1 0.26–0.30).
+  - W's main failure is that the solver finds the translated premises contradictory: 171–183 items per seed, against 36 for B and
+    8 for the baseline.
+  - W is right on 58 True/False items, against the baseline's 4. On Uncertain items it is right on 77, against the baseline's 152.
+  - **Interpretation (a hypothesis):** the self-written vocabulary makes the reader's theories prove things, but often
+    contradictory things. Meanwhile the baseline's theories, which prove nothing, land on Uncertain by default.
+  - This agrees in direction with [141], where a predicted predicate list scored below no list.
+- **FOLIO (descriptive, no verdict):** W 109 against the baseline's 73 on the deciding seed (54 : 18). Three FOLIO sentences in V's
+  training data are near duplicates of test sentences (token Jaccard ≥ 0.8, the coordinator's count). With FOLIO v0.0's known label
+  errors, this is no evidence for HV.
+- **Batch size changes greedy output (descriptive, post hoc).**
+  - Only about 60 % of V's lines were identical between batch 64 (run 1) and batch 8 (run 2).
+  - 14 out-of-memory cascades ended without a single-item failure. In each, a padded batch ran to 4,471–18,906 tokens in total
+    (prompts of at most 467 tokens), while every member alone stopped after at most 196 new tokens. The stopping rule is per row and padding is left-sided, so this is not a
+    stopping bug.
+  - Common inference kernels are not batch-invariant, so even greedy output depends on the batch size [142]. That this explains our
+    cases is a hypothesis.
+  - Such cascades and the genuine runaways took 92.6 % of the 48-hour slot (160,138 of 172,915 s). The prereg's estimate of
+    10–25 min per runaway was too low by a factor of about 2–5.
+- **Reading.** On ProverQA-hard, this 1.7B recipe cannot replace the oracle vocabulary with one it writes itself. Explanation (i)
+  stands as an upper bound only (§6 item 17).
+- **Lesson.** The project's memory had held the exception-handler pitfall since 27.11.2026. The Z18 inference code was written later
+  without looking it up.
+
 **Bounds.**
 - This recipe, these models, this run: LoRA r16, three seeds, Qwen3-1.7B and -0.6B, the 4B's two training sources, one solver
   encoding (a finite-model check over the named constants plus fresh ones, not full first-order entailment).
@@ -3308,8 +3368,10 @@ the mechanism checks are my count only.)
    (§5.50, follow-up Z18c, by code on the existing outputs): the plural universal form is not their main break; on ProverQA-hard
    the fact lines are the largest single recovery class (104 of 304), on FOLIO the breaks are spread over mixed items. **(i) is
    tested in its upper-bound form** (§5.50, follow-up Z18 B, an oracle vocabulary from gold, no constrained decoding): SUPPORTED
-   on ProverQA-hard, 156 → 260 of 500, with a retrained shuffled-vocabulary control at 147. **Open:** a reader that writes the
-   vocabulary itself (stage 1; a prereg draft is approved, no run). The ⊕/∨ swap, now B's dominant error, is a separate question.
+   on ProverQA-hard, 156 → 260 of 500, with a retrained shuffled-vocabulary control at 147. **A vocabulary the model writes itself
+   is FALSIFIED** (§5.50, follow-up Z18V: 135 against the baseline's 156; it makes the theories contradictory rather than empty).
+   **Open:** constrained decoding against a written inventory, and a writer trained toward the names that give consistent theories
+   rather than toward gold names. The ⊕/∨ swap, now B's dominant error, is a separate question.
 
 ## 7 Threats to validity
 
@@ -3505,3 +3567,5 @@ verbatim and are not quoted.*
 138. Vach, Gerke. Gwet's AC1 is not a substitute for Cohen's kappa – A comparison of basic properties. MethodsX 2023, PMID 37234937 *(abstract only, via Europe PMC, 16.12.2026)*
 139. Brown, Cai, DasGupta. Interval Estimation for a Binomial Proportion. Statistical Science 16(2):101–133, 2001, doi 10.1214/ss/1009213286 *(abstract only, via Crossref, 16.12.2026)*
 140. Zheng et al. Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena (NeurIPS 2023). https://arxiv.org/abs/2306.05685 *(v4, HTML §§ 1–4.2 and Tables 2–7 read on 16.12.2026 for §5.49, option B)*
+141. Vossel, Mossakowski, Gehrke. arXiv 2509.22338 (predicate-conditioned NL→FOL translation; a predicted predicate list below no list: Flan-T5-XXL exact 25.96 vs 35.79). https://arxiv.org/abs/2509.22338 *(v2, HTML §§ 1–5 and Tables 1–7 read for the Z18V prereg, December 2026; one number reconstructed across a fetch boundary, marked "check" in RESEARCH_Z18_STAGE1.md)*
+142. He (Thinking Machines Lab). Defeating Nondeterminism in LLM Inference (10.09.2025). https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/ *(read in full on 19.12.2026 by a subagent for §5.50, follow-up Z18V; quoted: "our forward pass lacks 'batch invariance', causing our request's output to depend on the batch size of our forward pass")*
