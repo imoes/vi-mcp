@@ -3318,8 +3318,12 @@ coordinator with its own code on 21.12.2026, reusing only the frozen solver.)
   - Only 8–13 % of W's theories are inconsistent on medium, against 34–37 % on hard. That the shorter chains and shorter vocabulary
     prompts cause this is a hypothesis.
   - **The baseline is close to a constant answer.** R1.7 is right almost only on Uncertain items: 188–190 of 199, and 5–9 of 301
-    True/False items. A constant "Uncertain" would score 199.
+    True/False items.
   - W is right on 94–112 True/False items, and on 30–44 fewer Uncertain items than the baseline.
+- **The frozen comparator is below a constant answer.** Answering "Uncertain" to every item scores 199 (gold distribution
+  recounted by the coordinator). That is above the deciding baseline run, 195.
+  - SUPPORTED is therefore a verdict against the **preregistered comparator** only.
+  - The fallback also beats the constant answer, 272 against 199. That is descriptive, **not the preregistered test**.
 - **Cost.** 19.1 h on the RTX 3070; the prereg estimated 23–55 h.
 
 **Bounds.**
@@ -3408,8 +3412,9 @@ coordinator with its own code on 21.12.2026, reusing only the frozen solver.)
    on ProverQA-hard, 156 → 260 of 500, with a retrained shuffled-vocabulary control at 147. **A vocabulary the model writes itself
    is FALSIFIED** (§5.50, follow-up Z18V: 135 against the baseline's 156; it makes the theories contradictory rather than empty).
    **A routing rule chosen post hoc on hard is confirmed on ProverQA medium** (§5.50, follow-up Z18FB): falling back to the baseline
-   when the written theory is inconsistent gives 272 against 195, SUPPORTED. On medium, W alone already beats a baseline that is
-   close to a constant "Uncertain"; the result says nothing about hard. **Open:** constrained decoding against a written inventory, and a writer trained toward the names that give consistent theories
+   when the written theory is inconsistent gives 272 against 195, SUPPORTED against the preregistered comparator. That comparator
+   is below a constant "Uncertain" (199); beating 199 is descriptive only. On medium, W alone already beats the comparator; the
+   result says nothing about hard. **Open:** constrained decoding against a written inventory, and a writer trained toward the names that give consistent theories
    rather than toward gold names. The ⊕/∨ swap, now B's dominant error, is a separate question.
 
 ## 7 Threats to validity
