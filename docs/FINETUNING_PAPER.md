@@ -3285,6 +3285,43 @@ only the frozen solver.)
 - **Lesson.** The project's memory had held the exception-handler pitfall since 27.11.2026. The Z18 inference code was written later
   without looking it up.
 
+**Follow-up Z18FB (step 2): does the inconsistency fallback beat the baseline on ProverQA medium?** (PREREG_Z18FB, frozen in
+vi-mcp-z18 982146b3 and 41f1d89c, plus Amendment 1, 854b3f2a; RESULT_Z18FB in vi-mcp-z18 b9dc74d7. The verdict was recounted by the
+coordinator with its own code on 21.12.2026, reusing only the frozen solver.)
+- **Why.** After Z18V, an exploratory count on ProverQA-hard found a promising rule:
+  - The rule: take W's answer, unless the solver finds W's theory inconsistent; then take the baseline's answer.
+  - On hard it gave 197 / 186 / 152 against the baseline's 156.
+  - That rule was **chosen after seeing the hard data**.
+  - Z18FB froze it and tested it on a new difficulty level, ProverQA medium. That is 500 items with 3–5 steps. No Z18 model had read
+    or trained on them: training overlap 0 exact and 0 near for B, K, R1.7 and V.
+- **Scope.** This confirms a post-hoc rule on a new difficulty. It says **nothing about hard**; the hard numbers stay exploratory.
+- **A scorer defect, before any verdict data.** The first gate run gave NOT TESTABLE.
+  - Cause: the medium item ids are integers, and the gate compared them with string keys. Every vocabulary file looked partial,
+    although each had 500 of 500 rows. The out-of-memory check also counted 0 by construction.
+  - The synthetic test ids had been strings, so the tests missed it.
+  - Amendment 1 changed one line (compare both as strings). The coordinator approved it after checking the keys and before any
+    accuracy existed.
+  - With the fix, the gate passed: 0 infrastructure items; 2 / 1 / 2 vocabulary rows were genuine runaways.
+- **Verdict: SUPPORTED, stable over seeds** (n = 500; the baseline is R1.7, 193 / 195 / 199, deciding run 195):
+
+  | seed | W alone | routed (inconsistent) | fallback | fallback-only : baseline-only | one-sided McNemar p |
+  |---|---|---|---|---|---|
+  | 1 | 270 | 42 | 283 | 115 : 27 | 2.0·10⁻¹⁴ |
+  | **2 (deciding)** | 251 | 54 | **272** | **103 : 26** | **2.4·10⁻¹²** |
+  | 3 | 240 | 63 | 263 | 98 : 30 | 6.5·10⁻¹⁰ |
+
+  - The control W-other uses the vocabulary V wrote for another item, with the same routing. It stays below the baseline on every
+    seed: 158 / 181 / 176. So the gain needs the item's own vocabulary; the routing alone does not carry it.
+- **What carries the gain on medium (descriptive; my count, not recounted):**
+  - **W alone already beats the baseline:** 251 against 195 on the deciding seed. The routing adds only 13 / 21 / 23 items.
+  - On hard it was the other way round. W alone lost (135 against 156), and the routing carried the exploratory gain.
+  - Only 8–13 % of W's theories are inconsistent on medium, against 34–37 % on hard. That the shorter chains and shorter vocabulary
+    prompts cause this is a hypothesis.
+  - **The baseline is close to a constant answer.** R1.7 is right almost only on Uncertain items: 188–190 of 199, and 5–9 of 301
+    True/False items. A constant "Uncertain" would score 199.
+  - W is right on 94–112 True/False items, and on 30–44 fewer Uncertain items than the baseline.
+- **Cost.** 19.1 h on the RTX 3070; the prereg estimated 23–55 h.
+
 **Bounds.**
 - This recipe, these models, this run: LoRA r16, three seeds, Qwen3-1.7B and -0.6B, the 4B's two training sources, one solver
   encoding (a finite-model check over the named constants plus fresh ones, not full first-order entailment).
@@ -3370,7 +3407,9 @@ only the frozen solver.)
    tested in its upper-bound form** (§5.50, follow-up Z18 B, an oracle vocabulary from gold, no constrained decoding): SUPPORTED
    on ProverQA-hard, 156 → 260 of 500, with a retrained shuffled-vocabulary control at 147. **A vocabulary the model writes itself
    is FALSIFIED** (§5.50, follow-up Z18V: 135 against the baseline's 156; it makes the theories contradictory rather than empty).
-   **Open:** constrained decoding against a written inventory, and a writer trained toward the names that give consistent theories
+   **A routing rule chosen post hoc on hard is confirmed on ProverQA medium** (§5.50, follow-up Z18FB): falling back to the baseline
+   when the written theory is inconsistent gives 272 against 195, SUPPORTED. On medium, W alone already beats a baseline that is
+   close to a constant "Uncertain"; the result says nothing about hard. **Open:** constrained decoding against a written inventory, and a writer trained toward the names that give consistent theories
    rather than toward gold names. The ⊕/∨ swap, now B's dominant error, is a separate question.
 
 ## 7 Threats to validity
