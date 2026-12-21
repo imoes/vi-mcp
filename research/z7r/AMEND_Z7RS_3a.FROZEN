@@ -1,0 +1,18 @@
+Z7R-S amendment 3a · E-DL1 · FROZEN 2026-12-21T11:01:02Z (UTC)
+Recorded by the study author after capture and before content inspection.
+Independent coordinator verification is required before opening the snapshot.
+
+Frozen text:  research/z7r/AMEND_Z7RS_3a.md
+  sha256      5c6fc8cb69aa5ef4ace5ebd429064e6f57bc1fd74a75343c6aebc99c54c31309
+  at commit   06734c065dee8be45c9f6980da102cadb701a564
+  parent      19726166caef060eec8160843aa4bc122fb99fcb
+
+The timing exception applies only to the 2026-12-21 10:22:45–10:22:54 UTC
+capture bound by the private seal in the text. Amendment 3 remains unchanged
+on disk. No second capture and no study slot granted.
+
+Synthetic check on SQLite 3.46.1 before freeze: a committed row in the WAL
+survived a single-call backup. offline.snapshot read the standalone 2/2 copy.
+derive_fingerprints.write_backup produced a 1/1 derivative. Both integrity
+checks passed, no sidecars remained and the original digest was unchanged.
+This check used synthetic data only.
