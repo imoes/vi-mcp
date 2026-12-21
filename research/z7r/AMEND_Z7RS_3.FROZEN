@@ -1,0 +1,14 @@
+Z7R-S amendment 3 · E-DL1 · FROZEN 2026-12-21T10:24:13Z (UTC)
+Recorded by the study author at the coordinator's request after review of
+the draft. Independent verification by the coordinator precedes unsealing.
+
+Frozen text:  research/z7r/AMEND_Z7RS_3.md
+  sha256      a65f1b79d51d23347627367a5bf56699d9f450b6ab122bfe61839d1f6a4dbc8c
+  at commit   6c81bfa9241436fda0f726fed90f0efd3a78fbda
+  parent      2499bbd61ddcad976a8e791ff4dafd1e10e7966f
+
+Decision before replacement census or sampling: REPLACE once. The historical
+chain is unavailable. The coordinator verified the absence of study outputs
+on 2026-12-21 at 09:56:20 UTC. The replacement backup is separately authorized.
+Keep it sealed until this freeze is checked. No stage grant follows from this
+record. No protocol code, model, scoring, or decision threshold changed.
