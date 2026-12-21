@@ -3324,13 +3324,14 @@ coordinator with its own code on 21.12.2026, reusing only the frozen solver.)
   recounted by the coordinator). That is above the deciding baseline run, 195.
   - SUPPORTED is therefore a verdict against the **preregistered comparator** only.
   - The fallback also beats the constant answer, 272 against 199. That is descriptive, **not the preregistered test**.
-- **Against published numbers** (research after the result, RESEARCH_Z18FB in vi-mcp-z18; HTML read through summaries, not yet
-  checked against the PDFs). These are percentages on ProverQA medium.
+- **Against published numbers** (research after the result, RESEARCH_Z18FB in vi-mcp-z18; every cited cell re-read from the raw
+  arXiv HTML tables on 21.12.2026, with table, row and column recorded there). These are percentages on ProverQA medium.
   - The comparator R1.7 (39.0) sits near a FOLIO-trained Gemma-2-2B translator (35.9 [145]).
-  - W alone (50.2) is about the level of Mistral-7B chain of thought (51.0 [143]).
+  - W alone (50.2) is about the level of Mistral-7B chain of thought (51.0, 2-shot [143]).
   - The fallback (54.4) stays below the strongest small translator we found, Phi-3.5-mini SFT+KTO at 57.9 [145].
   - So the verdict holds against the preregistered comparator, **not against the published small-model state of the art.**
-  - Qwen3-8B with its native thinking mode reaches 96.83 [146]. Our pipeline runs with thinking off, so that row is not comparable.
+  - Qwen3-8B with its native thinking mode reaches 96.83 [146]. Our pipeline runs with thinking off, and [146]'s evaluation split
+    was not identified, so that row is not comparable.
 - **Is the routing rule new?**
   - Logic-LM falls back to chain of thought only when the program does not execute [94]. SatLM abstains on an unsatisfiable theory
     [144].
@@ -3627,7 +3628,7 @@ verbatim and are not quoted.*
 140. Zheng et al. Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena (NeurIPS 2023). https://arxiv.org/abs/2306.05685 *(v4, HTML §§ 1–4.2 and Tables 2–7 read on 16.12.2026 for §5.49, option B)*
 141. Vossel, Mossakowski, Gehrke. arXiv 2509.22338 (predicate-conditioned NL→FOL translation; a predicted predicate list below no list: Flan-T5-XXL exact 25.96 vs 35.79). https://arxiv.org/abs/2509.22338 *(v2, HTML §§ 1–5 and Tables 1–7 read for the Z18V prereg, December 2026; one number reconstructed across a fetch boundary, marked "check" in RESEARCH_Z18_STAGE1.md)*
 142. He (Thinking Machines Lab). Defeating Nondeterminism in LLM Inference (10.09.2025). https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/ *(read in full on 19.12.2026 by a subagent for §5.50, follow-up Z18V; quoted: "our forward pass lacks 'batch invariance', causing our request's output to depend on the batch size of our forward pass")*
-143. Qian et al. Large Language Models Meet Symbolic Provers for Logical Reasoning Evaluation (ProverQA; ICLR 2025). https://arxiv.org/abs/2502.06563 *(HTML Tables 2 and 4 read through a subagent's summary on 21.12.2026 for §5.50, follow-up Z18FB; the label distribution is not stated in the paper, README or dataset card)*
-144. Ye et al. SatLM: Satisfiability-Aided Language Models Using Declarative Prompting (NeurIPS 2023). https://arxiv.org/abs/2305.09656 *(HTML §3.2, §4.4 and Table 4 read through a subagent's summary on 21.12.2026: UNSAT, AMBIG and ERROR lead to abstention)*
-145. Vishwanadha, Ghosal, Aditya. LogicPO: Efficient Translation of NL-based Logical Problems to FOL using LLMs and Preference Optimization. https://arxiv.org/abs/2506.18383 *(v1 HTML Tables 10–11 and §5.2 read through two independent subagent summaries on 21.12.2026; translators trained on FOLIO; the solver used for ProverQA is not confirmed)*
-146. Zhang et al. Learning to Prove, Not Just to Answer: Reinforcement Learning from Formal Verification for Natural-Language Logical Reasoning (Proof-R1). https://arxiv.org/abs/2609.37203 *(v1 HTML Table 5 and Appendix M read through a subagent's summary on 21.12.2026; Qwen3-8B uses its native thinking mode; the last part of the page was not read)*
+143. Qi et al. Large Language Models Meet Symbolic Provers for Logical Reasoning Evaluation (ProverQA; ICLR 2025). https://arxiv.org/abs/2502.06563 *(raw HTML Tables 2, 4 and 7 read cell by cell on 21.12.2026 for §5.50, follow-up Z18FB; Table 2 is 2-shot; the label distribution is not stated in the paper, README or dataset card)*
+144. Ye, Chen, Dillig, Durrett. SatLM: Satisfiability-Aided Language Models Using Declarative Prompting (NeurIPS 2023). https://arxiv.org/abs/2305.09656 *(raw HTML §3 and §4.4 read on 21.12.2026: ERROR, UNSAT and AMBIG let SatLM "abstain from potentially incorrect predictions")*
+145. Vishwanadha et al. LogicPO: Efficient Translation of NL-based Logical Problems to FOL using LLMs and Preference Optimization. https://arxiv.org/abs/2506.18383 *(v1 raw HTML Tables 10–11 read cell by cell on 21.12.2026, Table 10 an average of 5 runs; §5.2 through a subagent's summary; translators trained on FOLIO; the solver used for ProverQA is not confirmed)*
+146. Zhang et al. Learning to Prove, Not Just to Answer: Reinforcement Learning from Formal Verification for Natural-Language Logical Reasoning (Proof-R1). https://arxiv.org/abs/2609.37203 *(id and title checked on the abs page, 29.09.2026; v1 raw HTML Tables 1 and 5 read cell by cell on 21.12.2026; §4.1 and the prompt appendix say Qwen3-8B uses its native thinking mode; the evaluation split was not identified)*
