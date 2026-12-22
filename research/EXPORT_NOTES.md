@@ -71,3 +71,9 @@ No file needed sanitising.
 | docs/PREREG_Z13_5_DRAFT.md | 81a2fcda261abe881e40fde14af2fc29dd9fe9b6b496b1b132b9af0d1e3bb91a | 963d1d1c42c569d22c5148bb65ddc944beec384a9c4f6f3fd8a7315ed94ab12d | no |
 | docs/PREREG_Z13_8_stage2.md | 159d7f91f8a0de81db41fcf5472b55981432296061576cdbe3e4fffdbbb599c9 | 0f5777380a95bc06204f7da4c1cbeda378356d760212540639ca82cd318db3f6 | yes |
 | docs/RESULT_Z13.md | f0b1f8e186b0a57dff076a0871b61faeae77866cf7ab793f13d373fa03bcc954 | abd15c6ff2b08881e932a1adb7df1aaa3f55c9146df87334631d48f99bf4085f | no |
+
+## Export 2026-12-22: z13-paper (source branch tip 5c700239)
+
+1 files, byte copies of the strand's own paths; 0 files left out (blind sets or item-level gold).
+
+No file needed sanitising.
