@@ -3352,8 +3352,8 @@ with its own parser and its own McNemar test on 22.12.2026; it reused only the f
 - **Verdict: FALSIFIED** (exact one-sided McNemar test, fallback better, n = 500):
   - fallback 272 against C-greedy 270, discordant 136 : 134, p 0.48;
   - fallback 272 against the median sampled run 274 (the sampled runs score 268 / 278 / 274), discordant 130 : 132, p 0.57.
-  - The two are **level**: two-sided p is 0.95 in both comparisons. The route does not beat plain chain of thought at this size, and
-    chain of thought does not beat the route.
+  - The route does not beat plain chain of thought at this size. **No difference was detected:** two-sided p is 0.95 in both
+    comparisons. This is not an equivalence test; n = 500 with about 265 discordant pairs cannot rule out a few points either way.
 - **R1.7 was not a fair comparator.** C beats it clearly (exact two-sided McNemar test):
   - greedy 270 against 195, discordant 192 : 117, p 2.35·10⁻⁵;
   - sampled median 274 against 195, discordant 189 : 110, p 5.74·10⁻⁶.
@@ -3375,7 +3375,9 @@ with its own parser and its own McNemar test on 22.12.2026; it reused only the f
 - **Research after the result.** Canoğlu and Qara report the same pattern for hosted models on the ProverQA hard split [147]: "The
   raw proof-tree verdict is barely better than CoT (Figure 2); validation and gated repair supply most of the gain". Their gate keeps
   a decisive True/False verdict and lets the prover act only on Uncertain. That paper gives no model sizes.
-- **Next (not run):** two routes that pass C's answers through go into the next prereg, tested on fresh items only:
+- **Next (not run):** two routes that pass C's answers through were accepted for the next prereg's draft, to be tested on fresh
+  items only, with conditions (sources read in full, post-hoc origin disclosed, one primary hypothesis, a time limit and a
+  partial-run rule, the GPU only after a checked freeze):
   - W where its theory is consistent, else C;
   - C's True/False kept, with the route replacing only C's Uncertain or runaway answers.
   Both were proposed after this result.
@@ -3468,8 +3470,9 @@ with its own parser and its own McNemar test on 22.12.2026; it reused only the f
    **A routing rule chosen post hoc on hard is confirmed on ProverQA medium** (§5.50, follow-up Z18FB): falling back to the baseline
    when the written theory is inconsistent gives 272 against 195, SUPPORTED against the preregistered comparator. That comparator
    is below a constant "Uncertain" (199); beating 199 is descriptive only. On medium, W alone already beats the comparator; the
-   result says nothing about hard. **A same-size chain-of-thought model is level with the route** (§5.50, follow-up Z18COT):
-   Qwen3-1.7B with chain of thought scores 270 / 274 against the fallback's 272 on medium, so H-C is FALSIFIED; it beats R1.7
+   result says nothing about hard. **The route does not beat a same-size chain-of-thought model** (§5.50, follow-up Z18COT):
+   Qwen3-1.7B with chain of thought scores 270 / 274 against the fallback's 272 on medium, so H-C is FALSIFIED (no difference
+   detected, two-sided p 0.95; not an equivalence test); it beats R1.7
    (two-sided p ≤ 2.35·10⁻⁵). **Open:** constrained decoding against a written inventory, and a writer trained toward the names that give consistent theories
    rather than toward gold names. The ⊕/∨ swap, now B's dominant error, is a separate question.
 
