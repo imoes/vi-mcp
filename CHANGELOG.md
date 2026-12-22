@@ -34,6 +34,8 @@ Linked from [README.md](README.md).
       running: vi-bedarf".
   - Full suite on the fix, 22.12.2026 10:52–11:02Z, Python 3.12.3, SQLite: 1,790 passed, 8 skipped, 1 xfailed, 0 failed (0.84.0:
     1,784 passed, plus the 6 new tests). It was not run against PostgreSQL, because the fix changes no SQL.
+  - Full suite on the release code (820d6ba0, version 0.84.1), 22.12.2026 11:10–11:21Z, Python 3.12.3, SQLite: 1,790 passed,
+    8 skipped, 1 xfailed, 0 failed.
 
 ## 0.84.0 — 2026-12-16 — hints the memory wrote itself can be left out for one client
 
