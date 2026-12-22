@@ -3341,6 +3341,45 @@ coordinator with its own code on 21.12.2026, reusing only the frozen solver.)
     names inconsistent predicate use [145]. We found no published per-label count of the collapse.
 - **Cost.** 19.1 h on the RTX 3070; the prereg estimated 23–55 h.
 
+**Follow-up Z18COT (step 3): does the fallback beat a same-size model that reasons in words?** (PREREG_Z18COT, frozen in
+vi-mcp-z18 1fc351dc; RESULT_Z18COT in vi-mcp-z18 2537d1a8. Gate, verdict and every count below were recounted by the coordinator
+with its own parser and its own McNemar test on 22.12.2026; it reused only the frozen fallback rebuild.)
+- **Why.** Z18FB's comparator R1.7 sits below a constant answer. A fair comparator at the same size is needed.
+- **The comparator C:** Qwen3-1.7B with thinking off, the ProverQA chain-of-thought prompt [143] and one fixed answer parser, on the
+  same 500 medium items.
+  - Two decodings: greedy, and the model card's non-thinking sampling (0.7 / 0.8 / 20 / 0) with three seeds.
+  - No token cap. An answer that only ends by running out of GPU memory counts as wrong.
+- **Verdict: FALSIFIED** (exact one-sided McNemar test, fallback better, n = 500):
+  - fallback 272 against C-greedy 270, discordant 136 : 134, p 0.48;
+  - fallback 272 against the median sampled run 274 (the sampled runs score 268 / 278 / 274), discordant 130 : 132, p 0.57.
+  - The two are **level**: two-sided p is 0.95 in both comparisons. The route does not beat plain chain of thought at this size, and
+    chain of thought does not beat the route.
+- **R1.7 was not a fair comparator.** C beats it clearly (exact two-sided McNemar test):
+  - greedy 270 against 195, discordant 192 : 117, p 2.35·10⁻⁵;
+  - sampled median 274 against 195, discordant 189 : 110, p 5.74·10⁻⁶.
+  - So Z18FB's SUPPORTED stands only against a weak comparator.
+- **Against published numbers.** C scores 53.6–55.6 % on medium, above Llama3.1-8B with the same prompt (46.60 [143]). It is close to
+  the fallback's 54.4 % and still below Phi-3.5-mini SFT+KTO (57.9 [145]).
+- **Hard, descriptive and partial.**
+  - The 24-hour slot ended during C-greedy on hard, at 448 of 500 items. The three sampled hard runs did not start.
+  - C-greedy hard: 183 of 500, with the 52 items that were not run counted as wrong. The baseline scores 156 and the constant
+    "False" 183. Two-sided p against the baseline is 0.10, which is not significant.
+  - 21 answers on hard and 9 on medium only ended by running out of memory. Those failing attempts took 14.6 of the 15.0 hours of
+    the hard run.
+- **The prereg's expectations failed in our disfavour.** It expected C at 35–50 % on medium and H-C SUPPORTED or NOT SHOWN.
+- **Three disclosures** (RESULT_Z18COT §0):
+  - the slot driver was written after the freeze; it is infrastructure only;
+  - the logged generation config is the one before transformers 5.23.0 merges in the model's defaults. For greedy decoding, the
+    merged sampling values are inactive;
+  - the model revision is pinned only by the single cached snapshot.
+- **Research after the result.** Canoğlu and Qara report the same pattern for hosted models on the ProverQA hard split [147]: "The
+  raw proof-tree verdict is barely better than CoT (Figure 2); validation and gated repair supply most of the gain". Their gate keeps
+  a decisive True/False verdict and lets the prover act only on Uncertain. That paper gives no model sizes.
+- **Next (not run):** two routes that pass C's answers through go into the next prereg, tested on fresh items only:
+  - W where its theory is consistent, else C;
+  - C's True/False kept, with the route replacing only C's Uncertain or runaway answers.
+  Both were proposed after this result.
+
 **Bounds.**
 - This recipe, these models, this run: LoRA r16, three seeds, Qwen3-1.7B and -0.6B, the 4B's two training sources, one solver
   encoding (a finite-model check over the named constants plus fresh ones, not full first-order entailment).
@@ -3429,7 +3468,9 @@ coordinator with its own code on 21.12.2026, reusing only the frozen solver.)
    **A routing rule chosen post hoc on hard is confirmed on ProverQA medium** (§5.50, follow-up Z18FB): falling back to the baseline
    when the written theory is inconsistent gives 272 against 195, SUPPORTED against the preregistered comparator. That comparator
    is below a constant "Uncertain" (199); beating 199 is descriptive only. On medium, W alone already beats the comparator; the
-   result says nothing about hard. **Open:** constrained decoding against a written inventory, and a writer trained toward the names that give consistent theories
+   result says nothing about hard. **A same-size chain-of-thought model is level with the route** (§5.50, follow-up Z18COT):
+   Qwen3-1.7B with chain of thought scores 270 / 274 against the fallback's 272 on medium, so H-C is FALSIFIED; it beats R1.7
+   (two-sided p ≤ 2.35·10⁻⁵). **Open:** constrained decoding against a written inventory, and a writer trained toward the names that give consistent theories
    rather than toward gold names. The ⊕/∨ swap, now B's dominant error, is a separate question.
 
 ## 7 Threats to validity
@@ -3632,3 +3673,4 @@ verbatim and are not quoted.*
 144. Ye, Chen, Dillig, Durrett. SatLM: Satisfiability-Aided Language Models Using Declarative Prompting (NeurIPS 2023). https://arxiv.org/abs/2305.09656 *(raw HTML §3 and §4.4 read on 21.12.2026: ERROR, UNSAT and AMBIG let SatLM "abstain from potentially incorrect predictions")*
 145. Vishwanadha et al. LogicPO: Efficient Translation of NL-based Logical Problems to FOL using LLMs and Preference Optimization. https://arxiv.org/abs/2506.18383 *(v1 raw HTML Tables 10–11 read cell by cell on 21.12.2026, Table 10 an average of 5 runs; §5.2 through a subagent's summary; translators trained on FOLIO; the solver used for ProverQA is not confirmed)*
 146. Zhang et al. Learning to Prove, Not Just to Answer: Reinforcement Learning from Formal Verification for Natural-Language Logical Reasoning (Proof-R1). https://arxiv.org/abs/2609.37203 *(id and title checked on the abs page, 29.09.2026; v1 raw HTML Tables 1 and 5 read cell by cell on 21.12.2026; §4.1 and the prompt appendix say Qwen3-8B uses its native thinking mode; the evaluation split was not identified)*
+147. Canoğlu, Qara. Prove What You Can: Hybrid Neurosymbolic Reasoning for Logical Natural Language Inference (v1, 06.11.2026; under review at ARR). https://arxiv.org/abs/2611.10319 *(abstract and HTML v1 read by a subagent on 22.12.2026 for §5.50, follow-up Z18COT: Sec. 3.2–3.4, Sec. 5 and Tables 1–3 verbatim; Table 11 and Appendices C–L only through a summary and not cited; five hosted models without stated sizes; ProverQA hard split only)*
