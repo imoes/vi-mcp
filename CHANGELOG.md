@@ -3,7 +3,7 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
-## Unreleased — the service stop no longer aborts with a core dump
+## 0.84.1 — 2026-12-22 — the service stop no longer aborts with a core dump
 
 ### What was fixed
 
