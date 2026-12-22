@@ -1,0 +1,25 @@
+Z17 MINIMAL-PAIR SUPPLEMENT BRIEF: preposition + article contraction (stage 1 of PREREG_Z17; supplement to
+scripts/z17_minpair_brief.txt, whose format, construct "clause" and rules apply unchanged)
+
+Why: the first suite avoided every contraction (its writer's note). Generated items will contain prepositional objects with masculine
+and neuter nouns, so the prototype must be tested on them before any grammar rule is written.
+
+OUTPUT: exactly one file, OUT_DIR/minpairs_contraction.jsonl, ids c001… , same line format as the first suite.
+
+QUOTA (German 16 lines, English 4 lines):
+- German, construct "clause" with verbs of frame "prep" or "sep_prep" of LEXICON and a definite NP object with a name in apposition:
+  - 6 lines where standard written German contracts preposition + dem: von+dem → "vom", in+dem → "im", bei+dem → "beim"; each of
+    the three in "main" and in "sub" order, with masculine or neuter nouns (e.g. "der Rechner alpha hängt vom Gerät beta ab",
+    "weil der Bericht alpha im Schrank beta liegt");
+  - 4 lines with a preposition + dative feminine or plural object, where nothing contracts ("von der …", "in den …n") — the control;
+  - 4 lines with "auf" + accusative masculine/neuter ("auf den Bericht beta", "auf das Handbuch beta"): write "auf das" uncontracted
+    (no colloquial "aufs");
+  - 2 lines with classical negation and a contracted object ("hängt nicht vom Gerät beta ab").
+- English: 4 clause lines with the same prepositional verbs (no contraction in English; checks "on the device beta" etc.).
+Entity names: alpha, beta, gamma, delta only. Write each gold string by hand; a script may check format and quotas only.
+
+RULES FOR THIS JOB: read only this brief, the first brief (scripts/z17_minpair_brief.txt) and LEXICON. Your own working directory is
+WORK_DIR (empty); write only there and OUT_DIR/minpairs_contraction.jsonl; never run rm outside WORK_DIR; never touch /tmp or task
+output files; no memory writes; no messages to other sessions.
+
+REPORT: the file path, its sha256, the counts, and any line you were unsure about.

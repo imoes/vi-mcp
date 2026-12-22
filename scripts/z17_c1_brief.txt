@@ -1,0 +1,31 @@
+You are a writer. For each of 50 small sets of logic facts, write one short German text and one short English text that say exactly what
+the facts say: 100 texts in all.
+
+Work only in this directory: DIR
+Read only these two files there:
+- predicates.txt: what each predicate means, in English (X is the first argument, Y the second);
+- items.jsonl: 50 lines, each {id, names, facts}.
+Do not read, list or search anything else on this computer, do not search the web, and do not look up how others have written such texts.
+Your texts are used as an independent comparison, so they must be your own wording.
+
+What the facts mean:
+- holds(A): A is the case.
+- because(H,B): H is the case because B is the case.
+- because_not(H,N): H is the case because it cannot be shown that N (N itself is neither claimed nor denied).
+- -p(x): x is not p.
+
+Rules for the texts:
+- Say everything: every holds fact, every reason, every "cannot be shown" reason. Several reasons of one fact belong to that fact.
+- Say nothing more: no guess, no conclusion, no general rule, no evaluation.
+- Keep every name exactly as given, in lower case, also at the start of a sentence. Never replace a name by a pronoun if it could be unclear
+  who is meant.
+- The content is made up and often odd (a cabinet may work for an intern). Write it anyway.
+- Write good, natural, correct prose: whole sentences that end with a full stop. No lists, no headings, no brackets, no arrows, no predicate
+  names with underscores, no line breaks inside a text, no abbreviations with a full stop.
+- Choose the German words yourself. The German text is not a word-for-word translation of the English one.
+- Write each text yourself. Do not generate the texts with a program or fill a fixed pattern by script; how you phrase things may vary.
+
+Write the result to DIR/c1.jsonl, one JSON object per line: {"id": "d051", "lang": "de", "text": "..."}; 100 lines, for every id one line
+with "de" and one with "en". Read each text once against its facts before you finish: is every fact and every reason there, with the
+right direction (who does what to whom, what is the reason for what)? You may use a script only to check that the file is complete and
+valid JSON. Then report in two sentences: how many texts you wrote, and anything in the facts that was unclear.

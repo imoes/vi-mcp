@@ -1,0 +1,122 @@
+{
+ "de": {
+  "reader": {
+   "g": {
+    "ok": 217,
+    "n": 250,
+    "pass": false
+   },
+   "c1": {
+    "ok": 35,
+    "n": 50,
+    "pass": false
+   },
+   "m1": {
+    "ok": 136,
+    "n": 136,
+    "pass": true
+   },
+   "m2": {
+    "ok": 0,
+    "n": 86,
+    "pass": false
+   }
+  },
+  "judge": {
+   "n": {
+    "ok": 163,
+    "n": 248,
+    "pass": false
+   },
+   "g_clean": {
+    "ok": 246,
+    "n": 250,
+    "pass": true
+   },
+   "n_agreement": {
+    "ok": 115,
+    "n": 148,
+    "pass": false
+   },
+   "n_case_article": {
+    "ok": 9,
+    "n": 27,
+    "pass": false
+   },
+   "n_separable_prefix": {
+    "ok": 1,
+    "n": 21,
+    "pass": false
+   },
+   "n_verb_position": {
+    "ok": 38,
+    "n": 52,
+    "pass": false
+   }
+  },
+  "reader_pass": false,
+  "judge_pass": false
+ },
+ "en": {
+  "reader": {
+   "g": {
+    "ok": 217,
+    "n": 250,
+    "pass": false
+   },
+   "c1": {
+    "ok": 34,
+    "n": 50,
+    "pass": false
+   },
+   "m1": {
+    "ok": 136,
+    "n": 136,
+    "pass": true
+   },
+   "m2": {
+    "ok": 0,
+    "n": 86,
+    "pass": false
+   }
+  },
+  "judge": {
+   "n": {
+    "ok": 198,
+    "n": 250,
+    "pass": false
+   },
+   "g_clean": {
+    "ok": 247,
+    "n": 250,
+    "pass": true
+   },
+   "n_agreement": {
+    "ok": 159,
+    "n": 208,
+    "pass": false
+   },
+   "n_article": {
+    "ok": 39,
+    "n": 42,
+    "pass": true
+   }
+  },
+  "reader_pass": false,
+  "judge_pass": false
+ },
+ "verdict": {
+  "open_test_set": false,
+  "judge_runs": {
+   "de": false,
+   "en": false
+  },
+  "measurable": {
+   "H1": false,
+   "H2": false,
+   "H3": true,
+   "H4": false,
+   "H5": false
+  }
+ }
+}

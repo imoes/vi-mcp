@@ -1,0 +1,57 @@
+Z17 MINIMAL-PAIR SUITE WRITER BRIEF (stage 1 gate of PREREG_Z17 §6, frozen ebcc8705)
+
+You write the gold strings that a German/English grammar prototype must reproduce exactly. The grammar does not exist yet and you
+will not see it. You get one lexicon file (LEXICON) with nouns, adjectives and verbs and their forms. Use only its entries and its
+forms, and standard German grammar (Duden). For any form the lexicon does not list (e.g. a dative singular of a strong masculine
+noun, which equals the nominative), derive it by standard rules and, if in doubt, check the lemma's de.wiktionary inflection table
+via https://de.wiktionary.org/w/api.php?action=parse&page=<LEMMA>&prop=wikitext&format=json .
+
+1 OUTPUT: exactly one file, OUT_DIR/minpairs.jsonl, one JSON object per line:
+  {"id": "m001", "lang": "de"|"en", "construct": <see 2>, "spec": {...}, "gold": "<the exact string>", "tests": "<what it checks>"}
+No final full stop in gold strings; lower-case first letter unless the word is a noun (German) or the sentence starts with a name.
+
+2 CONSTRUCTS AND SPECS
+(a) "np": a noun phrase.
+    spec {"noun": <pred>, "det": "def"|"indef"|"neg"|"none", "adj": <pred>|null, "case": "nom"|"acc"|"dat"|"gen",
+          "number": "sg"|"pl", "name": <entity name>|null}
+    German examples: def+adj+acc+sg → "den kritischen Server"; with "name": "beta" → "den kritischen Server beta" (apposition after
+    the noun); indef+adj+nom+sg masculine → "ein kritischer Server"; neg+dat+sg → "keinem Server"; none+adj+nom+pl → "kritische
+    Server". English: def → "the critical server beta"; indef → "a critical server" / "an …" before a vowel sound.
+(b) "clause": one present-tense clause.
+    spec {"pred": <pred>, "subj": <np spec in nom>, "obj": <np spec>|null, "order": "main"|"sub", "polarity": "pos"|"classical_neg"}
+    - pred is a noun (copula + predicative noun: "beta ist ein Server"), an adjective ("beta ist kritisch") or a verb (its frame
+      decides the object's case and preposition: acc, dat, prep, sep_prep, sep_acc).
+    - "main" = verb-second main clause: "der Server alpha hängt von der Datenbank beta ab".
+    - "sub" = the clause after "weil" / "because", written WITH the conjunction: "weil der Server alpha von der Datenbank beta
+      abhängt" (finite verb last, separable prefix attached).
+    - "classical_neg" = the sentence negation "nicht" / "kein" / English "does not"/"is not": German positions: a definite or named
+      object before "nicht" ("überwacht den Server beta nicht"), a prepositional object after it ("hängt nicht von beta ab"),
+      predicative "ist nicht kritisch", a predicative indefinite noun as "kein" ("ist kein Server").
+    - the subject is singular unless spec says plural; plural subjects take the 3rd plural verb form ("die Server alpha und beta
+      hängen …"; for plural with two names use "name": ["alpha","beta"]).
+(c) "not_derivable": a clause embedded under "es ist nicht ableitbar, dass …" / "it cannot be derived that …".
+    spec {"clause": <clause spec with order "sub" and polarity "pos">}
+    German: "es ist nicht ableitbar, dass der Server alpha kritisch ist"; English: "it cannot be derived that the server alpha is
+    critical".
+
+3 QUOTAS (German 150 lines, English 60 lines; ids m001… in one sequence)
+German:
+- np: every noun of the lexicon in all 4 cases singular with "def" (44); 8 nouns covering all 4 declension classes with "indef" in
+  nom/acc/dat (24); 4 nouns with "neg" in dat (4); 6 nouns with "def" in nom/dat plural (12, incl. the dative plural -n); 12 lines
+  with an adjective across det def/indef/none and all genders, including the adjective whose attributive stem differs (12);
+  10 lines with a name in apposition, in acc/dat/gen (10). = 106
+- clause: every verb of the lexicon once in "main" and once in "sub" with definite named NPs (26); 6 copula clauses (noun and
+  adjective, main and sub) (6); 6 "classical_neg" clauses covering acc object, prepositional object, separable verb, predicative
+  adjective, predicative noun ("kein") (6); 2 plural-subject clauses (2). = 40
+- not_derivable: 4 lines (verb with acc object, separable verb, adjective, noun). = 4
+English: 20 np (def/indef incl. "an", plural), 30 clause (every verb frame main and "because" sub, 3sg -s, "does not", "is not",
+plural "depend"), 10 not_derivable / mixed. = 60
+Entity names: use only alpha, beta, gamma, delta.
+
+4 RULES
+- Every gold string must be correct standard German / English; this suite is the reference the prototype is tested against.
+- Use only lexicon predicates; never invent a lemma.
+- Write each gold string independently from the spec; do not generate them with a script that you also use to check them. You may
+  use a script only to check the JSON format and the quotas.
+
+5 REPORT: the file path, its sha256, the counts per construct and language, and any line you were unsure about (id and why).

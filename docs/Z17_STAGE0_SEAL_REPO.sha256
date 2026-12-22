@@ -1,0 +1,3 @@
+# Z17 stage-0 seal, REPO part. Check from the repository root: sha256sum -c docs/Z17_STAGE0_SEAL_REPO.sha256
+887afdeeb6d2be901b3cd9516752a03850add3bb0050d1380444510c2174cfa4  scripts/z17_stage0.py
+0e683e9833dbbca8f388a073092d105996ae1f8375bfcd641d704d9fb5bf44ef  scripts/z17_lexicon_brief.txt

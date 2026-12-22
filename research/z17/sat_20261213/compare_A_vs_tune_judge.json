@@ -1,0 +1,54 @@
+{
+ "only_a": 584,
+ "only_b": 0,
+ "compared": 200,
+ "same": 186,
+ "by": {
+  "judge:jg:de": {
+   "compared": 50,
+   "same": 48,
+   "other_input": 0,
+   "missing": 0,
+   "differ": [
+    "d018",
+    "d049"
+   ]
+  },
+  "judge:jg:en": {
+   "compared": 50,
+   "same": 49,
+   "other_input": 0,
+   "missing": 0,
+   "differ": [
+    "d019"
+   ]
+  },
+  "judge:jn:de": {
+   "compared": 50,
+   "same": 47,
+   "other_input": 0,
+   "missing": 0,
+   "differ": [
+    "d011",
+    "d049",
+    "d050"
+   ]
+  },
+  "judge:jn:en": {
+   "compared": 50,
+   "same": 42,
+   "other_input": 0,
+   "missing": 0,
+   "differ": [
+    "d003",
+    "d012",
+    "d019",
+    "d020",
+    "d022",
+    "d025",
+    "d033",
+    "d049"
+   ]
+  }
+ }
+}

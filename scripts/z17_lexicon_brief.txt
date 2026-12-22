@@ -1,0 +1,82 @@
+Z17 LEXICON WRITER BRIEF (stage 0 of PREREG_Z17, frozen ebcc8705)
+
+You write two small bilingual (German/English) lexica, DEV and TEST, for a test of a text generator. The generator will turn
+logic atoms like depends_on(alpha,beta) into German and English sentences. You do not write any generator, grammar or sentence other
+than the template sentences asked for in section 5. Work only with the files and web sources named here.
+
+1 OUTPUT FILES (exactly these two; write nothing else anywhere)
+- DEV:  DEV_DIR/lexicon.json
+- TEST: TEST_DIR/lexicon.json
+Each file is one JSON object {"lexicon": "dev" | "test", "entries": [ ... ]}. UTF-8, no comments.
+
+2 QUOTAS (per lexicon; both lexica have exactly these counts)
+- nouns (kind "noun", a class predicate, unary): 11
+  - masculine, strong declension (genitive singular in -s/-es): 3
+  - masculine, weak declension (n-declension: der Kunde, den Kunden, dem Kunden, des Kunden): 2
+  - feminine: 3
+  - neuter: 3
+  - across the 11: at least 3 different plural endings (e.g. -e, -en, -er, -s, umlaut, none)
+- adjectives (kind "adjective", a property predicate, unary): 6; at least 1 whose attributive stem differs from the
+  predicative form (like dunkel → dunkl-, teuer → teur-)
+- verbs (kind "verb", a relation predicate, binary; subject = first argument, object = second argument): 13
+  - frame "acc" (direct accusative object, e.g. überwachen): 3, at least 1 with a vowel change in the 3rd person singular
+    present (like laufen → läuft, sehen → sieht)
+  - frame "dat" (dative object, e.g. gehören, helfen): 2
+  - frame "prep" with a preposition governing the DATIVE (e.g. liegen in + Dat): 2
+  - frame "prep" with a preposition governing the ACCUSATIVE (e.g. warten auf + Acc): 2
+  - frame "sep_prep": separable prefix + preposition (e.g. abhängen von + Dat: "hängt von … ab"): 2
+  - frame "sep_acc": separable prefix + accusative object (e.g. abschalten: "schaltet … ab"): 2
+- Domain: concrete things and roles in a technical organisation (devices, places, documents, teams, people's roles). Every noun
+  must be able to name an object that the verbs can relate (e.g. "der Server alpha hängt von der Datenbank beta ab").
+
+3 RULES
+- The two lexica are disjoint: no German lemma, no English word and no predicate name occurs in both, also not as part of a
+  compound in the other lexicon.
+- Predicate names: English, lower case, snake_case, unique across both lexica, derived from the English meaning (e.g. depends_on,
+  belongs_to, critical, server). Never a German word as a predicate name.
+- No proper names, no abbreviations. Prefer nouns whose German and English forms differ; at most 2 nouns per lexicon may be
+  written the same in both languages (like Server / server).
+- Use only standard present-day German (Duden spelling) and standard English.
+- German forms must be checked against de.wiktionary.org. For every German lemma, fetch
+  https://de.wiktionary.org/w/api.php?action=parse&page=<LEMMA>&prop=revid|wikitext&format=json
+  and copy the forms from its inflection table (Deutsch Substantiv Übersicht / Deutsch Verb Übersicht / Deutsch Adjektiv Übersicht).
+  Record the revision id (revid) in the entry. If a lemma has no such page or table, choose another lemma.
+
+4 ENTRY SCHEMA
+Common fields for every entry:
+  "pred": predicate name, "kind": "noun" | "adjective" | "verb", "doc_en": one line English meaning of the predicate,
+  "source": {"url": the api URL you fetched, "revid": integer}
+noun:
+  "de": {"lemma": nominative singular, "gender": "m"|"f"|"n", "decl": "strong"|"weak"|"fem"|"neut",
+         "gen_sg": genitive singular (the form with article removed, e.g. "Servers", "Kunden"),
+         "nom_pl": nominative plural (e.g. "Server", "Kunden"), "dat_pl": dative plural (e.g. "Servern", "Kunden")}
+  "en": {"sg": singular, "pl": plural}
+adjective:
+  "de": {"lemma": predicative form (e.g. "kritisch"), "attr_stem": stem before an ending (e.g. "kritisch", "dunkl")}
+  "en": {"form": e.g. "critical"}
+verb:
+  "frame": "acc"|"dat"|"prep"|"sep_prep"|"sep_acc"
+  "de": {"inf": infinitive with prefix (e.g. "abhängen"), "prefix": separable prefix or "" (e.g. "ab"),
+         "pres_3sg": finite 3rd singular present WITHOUT the separated prefix (e.g. "hängt", "überwacht", "läuft"),
+         "pres_3pl": finite 3rd plural present without the prefix (e.g. "hängen"),
+         "prep": preposition or "" (e.g. "von"), "case": case of the object: "acc"|"dat"}
+  "en": {"base": e.g. "depend", "pres_3sg": e.g. "depends", "prep": e.g. "on" or ""}
+  (for "sep_prep" and "prep" the object is the preposition's object; for "acc"/"dat"/"sep_acc" it is the verb's object)
+
+5 TEMPLATE SENTENCES (for a baseline; one per predicate and language, in both lexica)
+Add to every entry "templates": {"de": ..., "en": ...}: ONE German and ONE English main-clause sentence that states the
+predicate with placeholders {X} (and {Y} for verbs) for bare entity names, present tense, without a final full stop.
+  noun "server":        de "{X} ist ein Server"            en "{X} is a server"
+  adjective "critical": de "{X} ist kritisch"              en "{X} is critical"
+  verb "depends_on":    de "{X} hängt von {Y} ab"          en "{X} depends on {Y}"
+Use the bare placeholders as subject and object (no article before {X} or {Y}).
+
+6 CHECKS BEFORE YOU FINISH
+- counts per kind and class exactly as in section 2, in both files; both files parse as JSON;
+- disjointness (section 3) by a comparison of all lemmas, English words and predicate names;
+- every German form copied from the fetched page, revid recorded.
+
+7 REPORT
+Report ONLY: the two file paths, the sha256 of each file, the counts per kind/class/frame of each file, and any lemma you replaced
+because a page was missing — for the TEST file give NO lemma, no predicate name and no form, only counts and the sha256. The TEST
+file is sealed: the person who builds the generator must not learn its contents from you.

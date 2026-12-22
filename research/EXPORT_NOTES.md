@@ -77,3 +77,11 @@ No file needed sanitising.
 1 files, byte copies of the strand's own paths; 0 files left out (blind sets or item-level gold).
 
 No file needed sanitising.
+
+## Export 2026-12-22: z17 (source branch tip 245641fc)
+
+53 files, byte copies of the strand's own paths; 0 files left out (blind sets or item-level gold).
+
+| File | original sha256 | exported sha256 | original cited in the tree |
+|---|---|---|---|
+| docs/Z17_STAGE1.md | 0695afd432406787ae8ca0fe33927a748d28553f0c6d40f905da9bad2740b770 | 2004047a86e5e4fbea0a90a90327b86d8a33f46b09685d9f5c709018e1087873 | no |

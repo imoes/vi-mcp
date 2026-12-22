@@ -1,0 +1,751 @@
+{
+ "lexicon": "dev",
+ "entries": [
+  {
+   "pred": "computer",
+   "kind": "noun",
+   "doc_en": "X is a computer",
+   "source": {
+    "url": "https://de.wiktionary.org/w/api.php?action=parse&page=Rechner&prop=revid|wikitext&format=json",
+    "revid": 10800244
+   },
+   "de": {
+    "lemma": "Rechner",
+    "gender": "m",
+    "decl": "strong",
+    "gen_sg": "Rechners",
+    "nom_pl": "Rechner",
+    "dat_pl": "Rechnern"
+   },
+   "en": {
+    "sg": "computer",
+    "pl": "computers"
+   },
+   "templates": {
+    "de": "{X} ist ein Rechner",
+    "en": "{X} is a computer"
+   }
+  },
+  {
+   "pred": "cabinet",
+   "kind": "noun",
+   "doc_en": "X is a cabinet (a closed storage unit)",
+   "source": {
+    "url": "https://de.wiktionary.org/w/api.php?action=parse&page=Schrank&prop=revid|wikitext&format=json",
+    "revid": 10527849
+   },
+   "de": {
+    "lemma": "Schrank",
+    "gender": "m",
+    "decl": "strong",
+    "gen_sg": "Schranks",
+    "nom_pl": "Schränke",
+    "dat_pl": "Schränken"
+   },
+   "en": {
+    "sg": "cabinet",
+    "pl": "cabinets"
+   },
+   "templates": {
+    "de": "{X} ist ein Schrank",
+    "en": "{X} is a cabinet"
+   }
+  },
+  {
+   "pred": "report",
+   "kind": "noun",
+   "doc_en": "X is a written report",
+   "source": {
+    "url": "https://de.wiktionary.org/w/api.php?action=parse&page=Bericht&prop=revid|wikitext&format=json",
+    "revid": 10658926
+   },
+   "de": {
+    "lemma": "Bericht",
+    "gender": "m",
+    "decl": "strong",
+    "gen_sg": "Berichtes",
+    "nom_pl": "Berichte",
+    "dat_pl": "Berichten"
+   },
+   "en": {
+    "sg": "report",
+    "pl": "reports"
+   },
+   "templates": {
+    "de": "{X} ist ein Bericht",
+    "en": "{X} is a report"
+   }
+  },
+  {
+   "pred": "customer",
+   "kind": "noun",
+   "doc_en": "X is a customer",
+   "source": {
+    "url": "https://de.wiktionary.org/w/api.php?action=parse&page=Kunde&prop=revid|wikitext&format=json",
+    "revid": 10807385
+   },
+   "de": {
+    "lemma": "Kunde",
+    "gender": "m",
+    "decl": "weak",
+    "gen_sg": "Kunden",
+    "nom_pl": "Kunden",
+    "dat_pl": "Kunden"
+   },
+   "en": {
+    "sg": "customer",
+    "pl": "customers"
+   },
+   "templates": {
+    "de": "{X} ist ein Kunde",
+    "en": "{X} is a customer"
+   }
+  },
+  {
+   "pred": "intern",
+   "kind": "noun",
+   "doc_en": "X is an intern (a trainee on a work placement)",
+   "source": {
+    "url": "https://de.wiktionary.org/w/api.php?action=parse&page=Praktikant&prop=revid|wikitext&format=json",
+    "revid": 10735098
+   },
+   "de": {
+    "lemma": "Praktikant",
+    "gender": "m",
+    "decl": "weak",
+    "gen_sg": "Praktikanten",
+    "nom_pl": "Praktikanten",
+    "dat_pl": "Praktikanten"
+   },
+   "en": {
+    "sg": "intern",
+    "pl": "interns"
+   },
+   "templates": {
+    "de": "{X} ist ein Praktikant",
+    "en": "{X} is an intern"
+   }
+  },
+  {
+   "pred": "database",
+   "kind": "noun",
+   "doc_en": "X is a database",
+   "source": {
+    "url": "https://de.wiktionary.org/w/api.php?action=parse&page=Datenbank&prop=revid|wikitext&format=json",
+    "revid": 10832420
+   },
+   "de": {
+    "lemma": "Datenbank",
+    "gender": "f",
+    "decl": "fem",
+    "gen_sg": "Datenbank",
+    "nom_pl": "Datenbanken",
+    "dat_pl": "Datenbanken"
+   },
+   "en": {
+    "sg": "database",
+    "pl": "databases"
+   },
+   "templates": {
+    "de": "{X} ist eine Datenbank",
+    "en": "{X} is a database"
+   }
+  },
+  {
+   "pred": "department",
+   "kind": "noun",
+   "doc_en": "X is a department of an organisation",
+   "source": {
+    "url": "https://de.wiktionary.org/w/api.php?action=parse&page=Abteilung&prop=revid|wikitext&format=json",
+    "revid": 10659459
+   },
+   "de": {
+    "lemma": "Abteilung",
+    "gender": "f",
+    "decl": "fem",
+    "gen_sg": "Abteilung",
+    "nom_pl": "Abteilungen",
+    "dat_pl": "Abteilungen"
+   },
+   "en": {
+    "sg": "department",
+    "pl": "departments"
+   },
+   "templates": {
+    "de": "{X} ist eine Abteilung",
+    "en": "{X} is a department"
+   }
+  },
+  {
+   "pred": "invoice",
+   "kind": "noun",
+   "doc_en": "X is an invoice",
+   "source": {
+    "url": "https://de.wiktionary.org/w/api.php?action=parse&page=Rechnung&prop=revid|wikitext&format=json",
+    "revid": 10821178
+   },
+   "de": {
+    "lemma": "Rechnung",
+    "gender": "f",
+    "decl": "fem",
+    "gen_sg": "Rechnung",
+    "nom_pl": "Rechnungen",
+    "dat_pl": "Rechnungen"
+   },
+   "en": {
+    "sg": "invoice",
+    "pl": "invoices"
+   },
+   "templates": {
+    "de": "{X} ist eine Rechnung",
+    "en": "{X} is an invoice"
+   }
+  },
+  {
+   "pred": "device",
+   "kind": "noun",
+   "doc_en": "X is a technical device",
+   "source": {
+    "url": "https://de.wiktionary.org/w/api.php?action=parse&page=Gerät&prop=revid|wikitext&format=json",
+    "revid": 10715116
+   },
+   "de": {
+    "lemma": "Gerät",
+    "gender": "n",
+    "decl": "neut",
+    "gen_sg": "Geräts",
+    "nom_pl": "Geräte",
+    "dat_pl": "Geräten"
+   },
+   "en": {
+    "sg": "device",
+    "pl": "devices"
+   },
+   "templates": {
+    "de": "{X} ist ein Gerät",
+    "en": "{X} is a device"
+   }
+  },
+  {
+   "pred": "building",
+   "kind": "noun",
+   "doc_en": "X is a building",
+   "source": {
+    "url": "https://de.wiktionary.org/w/api.php?action=parse&page=Gebäude&prop=revid|wikitext&format=json",
+    "revid": 10834397
+   },
+   "de": {
+    "lemma": "Gebäude",
+    "gender": "n",
+    "decl": "neut",
+    "gen_sg": "Gebäudes",
+    "nom_pl": "Gebäude",
+    "dat_pl": "Gebäuden"
+   },
+   "en": {
+    "sg": "building",
+    "pl": "buildings"
+   },
+   "templates": {
+    "de": "{X} ist ein Gebäude",
+    "en": "{X} is a building"
+   }
+  },
+  {
+   "pred": "manual",
+   "kind": "noun",
+   "doc_en": "X is a manual (a handbook)",
+   "source": {
+    "url": "https://de.wiktionary.org/w/api.php?action=parse&page=Handbuch&prop=revid|wikitext&format=json",
+    "revid": 10700232
+   },
+   "de": {
+    "lemma": "Handbuch",
+    "gender": "n",
+    "decl": "neut",
+    "gen_sg": "Handbuches",
+    "nom_pl": "Handbücher",
+    "dat_pl": "Handbüchern"
+   },
+   "en": {
+    "sg": "manual",
+    "pl": "manuals"
+   },
+   "templates": {
+    "de": "{X} ist ein Handbuch",
+    "en": "{X} is a manual"
+   }
+  },
+  {
+   "pred": "critical",
+   "kind": "adjective",
+   "doc_en": "X is critical",
+   "source": {
+    "url": "https://de.wiktionary.org/w/api.php?action=parse&page=kritisch&prop=revid|wikitext&format=json",
+    "revid": 10807495
+   },
+   "de": {
+    "lemma": "kritisch",
+    "attr_stem": "kritisch"
+   },
+   "en": {
+    "form": "critical"
+   },
+   "templates": {
+    "de": "{X} ist kritisch",
+    "en": "{X} is critical"
+   }
+  },
+  {
+   "pred": "expensive",
+   "kind": "adjective",
+   "doc_en": "X is expensive",
+   "source": {
+    "url": "https://de.wiktionary.org/w/api.php?action=parse&page=teuer&prop=revid|wikitext&format=json",
+    "revid": 10735250
+   },
+   "de": {
+    "lemma": "teuer",
+    "attr_stem": "teur"
+   },
+   "en": {
+    "form": "expensive"
+   },
+   "templates": {
+    "de": "{X} ist teuer",
+    "en": "{X} is expensive"
+   }
+  },
+  {
+   "pred": "defective",
+   "kind": "adjective",
+   "doc_en": "X is defective",
+   "source": {
+    "url": "https://de.wiktionary.org/w/api.php?action=parse&page=defekt&prop=revid|wikitext&format=json",
+    "revid": 10358750
+   },
+   "de": {
+    "lemma": "defekt",
+    "attr_stem": "defekt"
+   },
+   "en": {
+    "form": "defective"
+   },
+   "templates": {
+    "de": "{X} ist defekt",
+    "en": "{X} is defective"
+   }
+  },
+  {
+   "pred": "public",
+   "kind": "adjective",
+   "doc_en": "X is public (openly accessible)",
+   "source": {
+    "url": "https://de.wiktionary.org/w/api.php?action=parse&page=öffentlich&prop=revid|wikitext&format=json",
+    "revid": 10537776
+   },
+   "de": {
+    "lemma": "öffentlich",
+    "attr_stem": "öffentlich"
+   },
+   "en": {
+    "form": "public"
+   },
+   "templates": {
+    "de": "{X} ist öffentlich",
+    "en": "{X} is public"
+   }
+  },
+  {
+   "pred": "active",
+   "kind": "adjective",
+   "doc_en": "X is active",
+   "source": {
+    "url": "https://de.wiktionary.org/w/api.php?action=parse&page=aktiv&prop=revid|wikitext&format=json",
+    "revid": 10537494
+   },
+   "de": {
+    "lemma": "aktiv",
+    "attr_stem": "aktiv"
+   },
+   "en": {
+    "form": "active"
+   },
+   "templates": {
+    "de": "{X} ist aktiv",
+    "en": "{X} is active"
+   }
+  },
+  {
+   "pred": "outdated",
+   "kind": "adjective",
+   "doc_en": "X is outdated",
+   "source": {
+    "url": "https://de.wiktionary.org/w/api.php?action=parse&page=veraltet&prop=revid|wikitext&format=json",
+    "revid": 10717058
+   },
+   "de": {
+    "lemma": "veraltet",
+    "attr_stem": "veraltet"
+   },
+   "en": {
+    "form": "outdated"
+   },
+   "templates": {
+    "de": "{X} ist veraltet",
+    "en": "{X} is outdated"
+   }
+  },
+  {
+   "pred": "monitors",
+   "kind": "verb",
+   "frame": "acc",
+   "doc_en": "X monitors Y",
+   "source": {
+    "url": "https://de.wiktionary.org/w/api.php?action=parse&page=überwachen&prop=revid|wikitext&format=json",
+    "revid": 10069532
+   },
+   "de": {
+    "inf": "überwachen",
+    "prefix": "",
+    "pres_3sg": "überwacht",
+    "pres_3pl": "überwachen",
+    "prep": "",
+    "case": "acc"
+   },
+   "en": {
+    "base": "monitor",
+    "pres_3sg": "monitors",
+    "prep": ""
+   },
+   "templates": {
+    "de": "{X} überwacht {Y}",
+    "en": "{X} monitors {Y}"
+   }
+  },
+  {
+   "pred": "reads",
+   "kind": "verb",
+   "frame": "acc",
+   "doc_en": "X reads Y",
+   "source": {
+    "url": "https://de.wiktionary.org/w/api.php?action=parse&page=lesen&prop=revid|wikitext&format=json",
+    "revid": 10702640
+   },
+   "de": {
+    "inf": "lesen",
+    "prefix": "",
+    "pres_3sg": "liest",
+    "pres_3pl": "lesen",
+    "prep": "",
+    "case": "acc"
+   },
+   "en": {
+    "base": "read",
+    "pres_3sg": "reads",
+    "prep": ""
+   },
+   "templates": {
+    "de": "{X} liest {Y}",
+    "en": "{X} reads {Y}"
+   }
+  },
+  {
+   "pred": "manages",
+   "kind": "verb",
+   "frame": "acc",
+   "doc_en": "X manages (administers) Y",
+   "source": {
+    "url": "https://de.wiktionary.org/w/api.php?action=parse&page=verwalten&prop=revid|wikitext&format=json",
+    "revid": 10302551
+   },
+   "de": {
+    "inf": "verwalten",
+    "prefix": "",
+    "pres_3sg": "verwaltet",
+    "pres_3pl": "verwalten",
+    "prep": "",
+    "case": "acc"
+   },
+   "en": {
+    "base": "manage",
+    "pres_3sg": "manages",
+    "prep": ""
+   },
+   "templates": {
+    "de": "{X} verwaltet {Y}",
+    "en": "{X} manages {Y}"
+   }
+  },
+  {
+   "pred": "belongs_to",
+   "kind": "verb",
+   "frame": "dat",
+   "doc_en": "X belongs to Y",
+   "source": {
+    "url": "https://de.wiktionary.org/w/api.php?action=parse&page=gehören&prop=revid|wikitext&format=json",
+    "revid": 10537899
+   },
+   "de": {
+    "inf": "gehören",
+    "prefix": "",
+    "pres_3sg": "gehört",
+    "pres_3pl": "gehören",
+    "prep": "",
+    "case": "dat"
+   },
+   "en": {
+    "base": "belong",
+    "pres_3sg": "belongs",
+    "prep": "to"
+   },
+   "templates": {
+    "de": "{X} gehört {Y}",
+    "en": "{X} belongs to {Y}"
+   }
+  },
+  {
+   "pred": "helps",
+   "kind": "verb",
+   "frame": "dat",
+   "doc_en": "X helps Y",
+   "source": {
+    "url": "https://de.wiktionary.org/w/api.php?action=parse&page=helfen&prop=revid|wikitext&format=json",
+    "revid": 10630148
+   },
+   "de": {
+    "inf": "helfen",
+    "prefix": "",
+    "pres_3sg": "hilft",
+    "pres_3pl": "helfen",
+    "prep": "",
+    "case": "dat"
+   },
+   "en": {
+    "base": "help",
+    "pres_3sg": "helps",
+    "prep": ""
+   },
+   "templates": {
+    "de": "{X} hilft {Y}",
+    "en": "{X} helps {Y}"
+   }
+  },
+  {
+   "pred": "lies_in",
+   "kind": "verb",
+   "frame": "prep",
+   "doc_en": "X lies (is located) in Y",
+   "source": {
+    "url": "https://de.wiktionary.org/w/api.php?action=parse&page=liegen&prop=revid|wikitext&format=json",
+    "revid": 10554883
+   },
+   "de": {
+    "inf": "liegen",
+    "prefix": "",
+    "pres_3sg": "liegt",
+    "pres_3pl": "liegen",
+    "prep": "in",
+    "case": "dat"
+   },
+   "en": {
+    "base": "lie",
+    "pres_3sg": "lies",
+    "prep": "in"
+   },
+   "templates": {
+    "de": "{X} liegt in {Y}",
+    "en": "{X} lies in {Y}"
+   }
+  },
+  {
+   "pred": "works_for",
+   "kind": "verb",
+   "frame": "prep",
+   "doc_en": "X works for Y",
+   "source": {
+    "url": "https://de.wiktionary.org/w/api.php?action=parse&page=arbeiten&prop=revid|wikitext&format=json",
+    "revid": 10145351
+   },
+   "de": {
+    "inf": "arbeiten",
+    "prefix": "",
+    "pres_3sg": "arbeitet",
+    "pres_3pl": "arbeiten",
+    "prep": "bei",
+    "case": "dat"
+   },
+   "en": {
+    "base": "work",
+    "pres_3sg": "works",
+    "prep": "for"
+   },
+   "templates": {
+    "de": "{X} arbeitet bei {Y}",
+    "en": "{X} works for {Y}"
+   }
+  },
+  {
+   "pred": "waits_for",
+   "kind": "verb",
+   "frame": "prep",
+   "doc_en": "X waits for Y",
+   "source": {
+    "url": "https://de.wiktionary.org/w/api.php?action=parse&page=warten&prop=revid|wikitext&format=json",
+    "revid": 10279543
+   },
+   "de": {
+    "inf": "warten",
+    "prefix": "",
+    "pres_3sg": "wartet",
+    "pres_3pl": "warten",
+    "prep": "auf",
+    "case": "acc"
+   },
+   "en": {
+    "base": "wait",
+    "pres_3sg": "waits",
+    "prep": "for"
+   },
+   "templates": {
+    "de": "{X} wartet auf {Y}",
+    "en": "{X} waits for {Y}"
+   }
+  },
+  {
+   "pred": "refers_to",
+   "kind": "verb",
+   "frame": "prep",
+   "doc_en": "X refers to Y",
+   "source": {
+    "url": "https://de.wiktionary.org/w/api.php?action=parse&page=verweisen&prop=revid|wikitext&format=json",
+    "revid": 10566172
+   },
+   "de": {
+    "inf": "verweisen",
+    "prefix": "",
+    "pres_3sg": "verweist",
+    "pres_3pl": "verweisen",
+    "prep": "auf",
+    "case": "acc"
+   },
+   "en": {
+    "base": "refer",
+    "pres_3sg": "refers",
+    "prep": "to"
+   },
+   "templates": {
+    "de": "{X} verweist auf {Y}",
+    "en": "{X} refers to {Y}"
+   }
+  },
+  {
+   "pred": "depends_on",
+   "kind": "verb",
+   "frame": "sep_prep",
+   "doc_en": "X depends on Y",
+   "source": {
+    "url": "https://de.wiktionary.org/w/api.php?action=parse&page=abhängen&prop=revid|wikitext&format=json",
+    "revid": 10540245
+   },
+   "de": {
+    "inf": "abhängen",
+    "prefix": "ab",
+    "pres_3sg": "hängt",
+    "pres_3pl": "hängen",
+    "prep": "von",
+    "case": "dat"
+   },
+   "en": {
+    "base": "depend",
+    "pres_3sg": "depends",
+    "prep": "on"
+   },
+   "templates": {
+    "de": "{X} hängt von {Y} ab",
+    "en": "{X} depends on {Y}"
+   }
+  },
+  {
+   "pred": "accesses",
+   "kind": "verb",
+   "frame": "sep_prep",
+   "doc_en": "X accesses Y",
+   "source": {
+    "url": "https://de.wiktionary.org/w/api.php?action=parse&page=zugreifen&prop=revid|wikitext&format=json",
+    "revid": 10199039
+   },
+   "de": {
+    "inf": "zugreifen",
+    "prefix": "zu",
+    "pres_3sg": "greift",
+    "pres_3pl": "greifen",
+    "prep": "auf",
+    "case": "acc"
+   },
+   "en": {
+    "base": "access",
+    "pres_3sg": "accesses",
+    "prep": ""
+   },
+   "templates": {
+    "de": "{X} greift auf {Y} zu",
+    "en": "{X} accesses {Y}"
+   }
+  },
+  {
+   "pred": "switches_off",
+   "kind": "verb",
+   "frame": "sep_acc",
+   "doc_en": "X switches Y off",
+   "source": {
+    "url": "https://de.wiktionary.org/w/api.php?action=parse&page=abschalten&prop=revid|wikitext&format=json",
+    "revid": 10659272
+   },
+   "de": {
+    "inf": "abschalten",
+    "prefix": "ab",
+    "pres_3sg": "schaltet",
+    "pres_3pl": "schalten",
+    "prep": "",
+    "case": "acc"
+   },
+   "en": {
+    "base": "switch off",
+    "pres_3sg": "switches off",
+    "prep": ""
+   },
+   "templates": {
+    "de": "{X} schaltet {Y} ab",
+    "en": "{X} switches off {Y}"
+   }
+  },
+  {
+   "pred": "sets_up",
+   "kind": "verb",
+   "frame": "sep_acc",
+   "doc_en": "X sets Y up (installs and configures Y)",
+   "source": {
+    "url": "https://de.wiktionary.org/w/api.php?action=parse&page=einrichten&prop=revid|wikitext&format=json",
+    "revid": 10271105
+   },
+   "de": {
+    "inf": "einrichten",
+    "prefix": "ein",
+    "pres_3sg": "richtet",
+    "pres_3pl": "richten",
+    "prep": "",
+    "case": "acc"
+   },
+   "en": {
+    "base": "set up",
+    "pres_3sg": "sets up",
+    "prep": ""
+   },
+   "templates": {
+    "de": "{X} richtet {Y} ein",
+    "en": "{X} sets up {Y}"
+   }
+  }
+ ]
+}

@@ -1,0 +1,86 @@
+{
+ "only_a": 584,
+ "only_b": 0,
+ "compared": 200,
+ "same": 154,
+ "by": {
+  "reader:g:de": {
+   "compared": 50,
+   "same": 43,
+   "other_input": 0,
+   "missing": 0,
+   "differ": [
+    "d007",
+    "d010",
+    "d014",
+    "d018",
+    "d027",
+    "d037",
+    "d048"
+   ]
+  },
+  "reader:g:en": {
+   "compared": 50,
+   "same": 49,
+   "other_input": 0,
+   "missing": 0,
+   "differ": [
+    "d014"
+   ]
+  },
+  "reader:t:de": {
+   "compared": 50,
+   "same": 31,
+   "other_input": 0,
+   "missing": 0,
+   "differ": [
+    "d002",
+    "d004",
+    "d007",
+    "d013",
+    "d014",
+    "d016",
+    "d019",
+    "d021",
+    "d022",
+    "d024",
+    "d027",
+    "d032",
+    "d035",
+    "d040",
+    "d041",
+    "d042",
+    "d044",
+    "d046",
+    "d048"
+   ]
+  },
+  "reader:t:en": {
+   "compared": 50,
+   "same": 31,
+   "other_input": 0,
+   "missing": 0,
+   "differ": [
+    "d005",
+    "d007",
+    "d009",
+    "d010",
+    "d012",
+    "d013",
+    "d014",
+    "d015",
+    "d019",
+    "d027",
+    "d028",
+    "d035",
+    "d036",
+    "d041",
+    "d042",
+    "d043",
+    "d045",
+    "d048",
+    "d050"
+   ]
+  }
+ }
+}

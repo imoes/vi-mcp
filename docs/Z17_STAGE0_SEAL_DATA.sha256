@@ -1,0 +1,6 @@
+# Z17 stage-0 seal, DATA part. Check from the internal data root (the directory that holds z17/ and z17-sealed/): sha256sum -c <this file>
+# Z17 stage-0 seal; paths relative to the internal data roots z17/ and z17-sealed/
+a5328db07b26c1fa0ad5948dd5e1e38d82b80a71cfa8aec8b2ea5f61bb0f48e7  z17/lex-dev/lexicon.json
+060f72a65b887a151e52c79344476934a6147cd86285e8e5a66b47cc52cf1b1f  z17-sealed/lex-test/lexicon.json
+cda5cf6d141fcd2a588451d7f8a3f11da4506e60283649819e4f8960f716d248  z17/dev_items.jsonl
+a24c3e33715f0a79697253f0fe7e621e751fcddebfd01f05cb7d85ce8d1d281b  z17-sealed/test_items.jsonl

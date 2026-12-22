@@ -1,0 +1,80 @@
+{
+ "de": {
+  "tau": 2.12685,
+  "n_found": 30,
+  "n": 50,
+  "g_flagged": 1,
+  "g": 50,
+  "neighbours": [
+   {
+    "g_flagged": 0,
+    "tau": 4.5817,
+    "n_found": 20
+   },
+   {
+    "g_flagged": 1,
+    "tau": 2.12685,
+    "n_found": 30
+   },
+   {
+    "g_flagged": 2,
+    "tau": 0.25235,
+    "n_found": 34
+   },
+   {
+    "g_flagged": 3,
+    "tau": 0.0515,
+    "n_found": 34
+   },
+   {
+    "g_flagged": 4,
+    "tau": -0.22105,
+    "n_found": 36
+   },
+   {
+    "g_flagged": 5,
+    "tau": -0.868,
+    "n_found": 37
+   }
+  ]
+ },
+ "en": {
+  "tau": 0.0094,
+  "n_found": 40,
+  "n": 50,
+  "g_flagged": 1,
+  "g": 50,
+  "neighbours": [
+   {
+    "g_flagged": 0,
+    "tau": 1.83115,
+    "n_found": 25
+   },
+   {
+    "g_flagged": 1,
+    "tau": 0.0094,
+    "n_found": 40
+   },
+   {
+    "g_flagged": 2,
+    "tau": -0.14845,
+    "n_found": 40
+   },
+   {
+    "g_flagged": 3,
+    "tau": -0.67595,
+    "n_found": 44
+   },
+   {
+    "g_flagged": 4,
+    "tau": -1.38325,
+    "n_found": 46
+   },
+   {
+    "g_flagged": 5,
+    "tau": -1.62935,
+    "n_found": 47
+   }
+  ]
+ }
+}
