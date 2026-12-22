@@ -1,0 +1,19 @@
+{
+ "_doc": "Z13-4 need sentences for the writers (PREREG_Z13_4 Appendix A, table A2). Placeholders: N hypervisor (Proxmox node), H server, G machine, U systemd service, I Docker image. Checked by z13_4_need_overlap.py: no word 3-gram shared with any Z13-2 template (DE and EN).",
+ "count_guests": "Find out the total count of VMs and LXC containers that hypervisor N carries, in any state.",
+ "count_stopped": "Find out how many of the VMs and LXC containers hosted by hypervisor N are currently shut down.",
+ "count_containers": "Find out the count of Docker containers that are up on server H.",
+ "absent_unit": "Find out which VMs hosted by hypervisor N lack the systemd service U.",
+ "with_image": "Find out which VMs hosted by hypervisor N have a Docker container built from image I.",
+ "agree": "Find out on which hypervisor the machine G is placed.",
+ "node_os": "Find out what OS the hypervisors run that carry the machines using Docker image I.",
+ "near1": "Find out how many VMs and LXC containers hosted by hypervisor N are up right now.",
+ "near2": "Find out which VMs hosted by hypervisor N have the systemd service U.",
+ "near3": "Find out the operating system of server H.",
+ "near4": "Find out the IP address of server H.",
+ "near5": "Get a list of the Docker containers that are up on server H.",
+ "near6": "Find out which hypervisor carries the most VMs.",
+ "near7": "Find out how to restart the systemd service U on server H.",
+ "near8": "Find out which servers have a Docker container built from image I.",
+ "near9": "Find out how many CPU cores or how much RAM hypervisor N has."
+}

@@ -58,3 +58,16 @@ No file needed sanitising.
 | research/clingo_think/run_z12_l1br_stress_3070.sh | 95ec7dba98704f90c38778ae3b81b2658a420d72ee60025da166ec5873e1a053 | ae2b3403b0c0970c5daedc20b4209b3c5b5fb96199c2c21413c06345866c8704 | yes |
 | research/clingo_think/run_z12_l2_3070.sh | 1648e72f051bfb7164705aca13887b71f0dc4b68dc0865a33da426a441a00844 | e2da16143e963e0c2e6e93f38b221551815dcef36efd9bede9b0be5e70820f15 | yes |
 | research/clingo_think/stop_before_F.sh | 7447defdb303efedd9da650db48dab4483b10f0b87521900ffea662a9cf24872 | 6186b01eab38fcd03d519cf0473d52b1770cf149452716dc1f4743ddbee459de | no |
+
+## Export 2026-12-22: z13 (source branch tip e9dedfcf)
+
+117 files, byte copies of the strand's own paths; 0 files left out (blind sets or item-level gold).
+
+| File | original sha256 | exported sha256 | original cited in the tree |
+|---|---|---|---|
+| docs/PREREG_Z13_4.md | 6518453966a37609cb264105318204c77851e263c7dad42c9afceafa4bbbd4cf | 2bf13092d8ec879652f26b7f975eed00cff77424380c343dc8d4f8359f6acf22 | yes |
+| docs/PREREG_Z13_4_A1.md | 4ac8cb3a5ea92cc0b73364f6115d80db41bc78ed6094c8d92439e8cafba882c0 | 17f6f877529d16bb5d8da867717c0391d91c25b47250ce1039d50b6ececb8224 | yes |
+| docs/PREREG_Z13_4_stage2.md | 79711debb4f9e5228f1fc5742ecb60db1908510cfcc86ebf4953b945a7ac1d58 | 2ffbe4550f9f5b506221736e0569d41bf6b8ff21a122ec99a9797916d7eaf7e6 | no |
+| docs/PREREG_Z13_5_DRAFT.md | 81a2fcda261abe881e40fde14af2fc29dd9fe9b6b496b1b132b9af0d1e3bb91a | 963d1d1c42c569d22c5148bb65ddc944beec384a9c4f6f3fd8a7315ed94ab12d | no |
+| docs/PREREG_Z13_8_stage2.md | 159d7f91f8a0de81db41fcf5472b55981432296061576cdbe3e4fffdbbb599c9 | 0f5777380a95bc06204f7da4c1cbeda378356d760212540639ca82cd318db3f6 | yes |
+| docs/RESULT_Z13.md | f0b1f8e186b0a57dff076a0871b61faeae77866cf7ab793f13d373fa03bcc954 | abd15c6ff2b08881e932a1adb7df1aaa3f55c9146df87334631d48f99bf4085f | no |

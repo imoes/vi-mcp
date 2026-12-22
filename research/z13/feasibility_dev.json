@@ -1,0 +1,36 @@
+{
+ "inputs": {
+  "questions": "3229c0b6833fbb512ad1fa070fdf93166d3f88e85c5fe9936b3190454765837a",
+  "searches": "9ac2b1bce46bbb0bea4de07fe361c95f880715087ec3a2dc9ccf8392fcaf219a",
+  "kb": "0dd7f5081a83be1e7b314d73a03659feb90a24dfa19dbfabb083aa85d6c3b9c9",
+  "script": "7b081fe0829a2a388b9d87fb4a61ffccb55532fdfbb2437a40018a6459587844"
+ },
+ "valid_rows": 826,
+ "placed_list_sizes": {
+  "30": 249,
+  "31": 561,
+  "32": 16
+ },
+ "cuts": {
+  "k4": {
+   "both_gold_in_cut": 699,
+   "n": 826,
+   "right": 699,
+   "unknown_host": 127
+  },
+  "k10": {
+   "both_gold_in_cut": 711,
+   "contradiction": 2,
+   "n": 826,
+   "right": 709,
+   "unknown_host": 115
+  },
+  "all": {
+   "both_gold_in_cut": 714,
+   "contradiction": 2,
+   "n": 826,
+   "right": 712,
+   "unknown_host": 112
+  }
+ }
+}

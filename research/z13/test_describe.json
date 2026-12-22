@@ -1,0 +1,84 @@
+{
+ "n": 844,
+ "F_states": {
+  "right": 844
+ },
+ "F_facts": 6117,
+ "O4_vs_Z4": {
+  "first_only": 0,
+  "second_only": 0,
+  "mcnemar_p": 1.0,
+  "first": 691,
+  "second": 691
+ },
+ "Zall_vs_Z4": {
+  "first_only": 20,
+  "second_only": 0,
+  "mcnemar_p": 1.9073486328125e-06,
+  "first": 711,
+  "second": 691
+ },
+ "F_vs_Oall": {
+  "first_only": 133,
+  "second_only": 0,
+  "mcnemar_p": 1.8367099231598242e-40,
+  "first": 844,
+  "second": 711
+ },
+ "Oall_vs_O4": {
+  "first_only": 20,
+  "second_only": 0,
+  "mcnemar_p": 1.9073486328125e-06,
+  "first": 711,
+  "second": 691
+ },
+ "goal_right_rows": {
+  "goal_right": 844,
+  "z4_state_equals_o4": 844
+ },
+ "latency": {
+  "z": {
+   "calls": 844,
+   "median_s": 5.725,
+   "p95_s": 21.79,
+   "max_s": 52.39,
+   "calls_over_30s": 18,
+   "calls_over_30s_values": [
+    30.96,
+    31.04,
+    31.78,
+    33.61,
+    34.78,
+    35.06,
+    35.94,
+    36.35,
+    36.7,
+    39.1,
+    39.38,
+    40.59,
+    40.83,
+    42.88,
+    43.95,
+    44.55,
+    47.06,
+    52.39
+   ],
+   "clingo_ground_max_s": 0.0009,
+   "clingo_solve_max_s": 0.0002,
+   "facts_max": 267
+  },
+  "u": {
+   "calls": 844,
+   "median_s": 4.12,
+   "p95_s": 11.87,
+   "max_s": 35.84,
+   "calls_over_30s": 1,
+   "calls_over_30s_values": [
+    35.84
+   ],
+   "clingo_ground_max_s": 0.0011,
+   "clingo_solve_max_s": 0.0002,
+   "facts_max": 267
+  }
+ }
+}

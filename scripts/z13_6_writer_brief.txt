@@ -1,0 +1,12 @@
+You work in the IT department of a media company. Your internal knowledge base has one documentation page per server. A hypervisor's page (Proxmox) lists the VMs and LXC containers it carries, each with its state. Other servers' pages list the Docker containers that are up, with their images, and the enabled and active systemd services.
+
+Below are 100 lines. Each line has an id, a language (de or en) and something you want to find out. For each line, write the text you would type into the knowledge base's search box to find it out, in that language.
+
+- Write it the way you really search: usually a few keywords, about 5 to 12 words; sometimes a short question. Lower case and missing articles are fine.
+- Do not copy the description; say it in your own words, and vary your wording from line to line.
+- Use server and machine names exactly as given. Image and service names you may shorten the way a colleague would (for example without a registry prefix, a tag or ".service").
+- If you want a number, your search text says so with a word for it (for example "how many", "count", "wie viele", "Anzahl"). If you want the machines themselves, it does not.
+- If what you want depends on whether a machine has a service at all, keep that difference in your words ("with", "without", "lacking", "mit", "ohne", "fehlt"). Do not use "not running" or "not active" for a service that is missing; those mean something else.
+- Write only the search text, no explanation.
+
+Answer with one JSON object per line: {"a": "<id>", "q": "<your search text>"}

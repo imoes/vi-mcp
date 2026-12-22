@@ -1,0 +1,12 @@
+{
+ "changed_tables": {
+  "object": 4,
+  "tag": 16,
+  "object_fts_data": 4,
+  "object_fts_idx": 4,
+  "object_fts_content": 4,
+  "object_fts_docsize": 4,
+  "object_fts": 4
+ },
+ "new_tables": []
+}

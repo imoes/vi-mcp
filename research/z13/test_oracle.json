@@ -1,0 +1,49 @@
+{
+ "inputs": {
+  "questions": "88cbd911cf303d3c9e4d4e8ee8a9f2b214a582d1d51969cb4974294821ff5b49",
+  "searches": "f4642c251a55b76ee83db2135dc2c3c63a00b638f3814459644c4675f3fda496",
+  "kb": "0dd7f5081a83be1e7b314d73a03659feb90a24dfa19dbfabb083aa85d6c3b9c9",
+  "rules": "9c7d3d2ffd8e91c61b8032514fe2dde56c65610bfdf45fb055f23e3cf59fe690",
+  "script": "76eefbfb30b8dff2c313c7fcb6e4ee5dfdb67633452978d199431715b25c1ac5",
+  "clingo": "5.8.3"
+ },
+ "refused": {},
+ "valid_rows": 844,
+ "cuts": {
+  "k4": {
+   "n": 844,
+   "right": 691,
+   "unknown_host": 153
+  },
+  "k10": {
+   "n": 844,
+   "right": 706,
+   "unknown_host": 138
+  },
+  "all": {
+   "n": 844,
+   "right": 711,
+   "unknown_host": 133
+  }
+ },
+ "clingo_stats": {
+  "k4": {
+   "ground_s_max": 0.0007,
+   "solve_s_max": 0.0001,
+   "facts_max": 114,
+   "rules_max": 202
+  },
+  "k10": {
+   "ground_s_max": 0.0008,
+   "solve_s_max": 0.0001,
+   "facts_max": 181,
+   "rules_max": 295
+  },
+  "all": {
+   "ground_s_max": 0.0008,
+   "solve_s_max": 0.0001,
+   "facts_max": 267,
+   "rules_max": 366
+  }
+ }
+}

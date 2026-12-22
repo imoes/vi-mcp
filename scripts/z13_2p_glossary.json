@@ -1,0 +1,10 @@
+{
+ "_doc": "Z13-2P intent glossary (PREREG_Z13_2P_DRAFT v2 §4): one plain-language intent per type, without the predicate's words. Placeholders are the item's argument names. Checked against rules 1-2 by z13_2p_pilot.py glossary-check before use. Draft for the development pilot (§4a); may be rewritten once before the freeze, with the pilot numbers as the reason.",
+ "count_guests": "the total number of virtual machines that the Proxmox server {node} has",
+ "count_stopped": "how many of the virtual machines under the Proxmox server {node} are switched off",
+ "count_containers": "how many packaged application instances are currently up on the machine {host}",
+ "absent_unit": "which virtual machines under the Proxmox server {node} lack the system service {unit}",
+ "with_image": "which virtual machines under the Proxmox server {node} have a packaged application instance built from {image} up",
+ "agree": "whether the pages that record where the virtual machine {guest} lives give the same Proxmox server for it",
+ "node_os": "which operating systems are installed on the Proxmox servers beneath the machines that have a packaged application instance built from {image} up"
+}

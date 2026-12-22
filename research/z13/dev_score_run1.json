@@ -1,0 +1,163 @@
+{
+ "z": {
+  "rows": 826,
+  "invalid": 0,
+  "reference_drift": 0,
+  "goal": {
+   "n": 826,
+   "goal_right_first": 826,
+   "goal_right": 824,
+   "repaired": 17,
+   "repair_right_to_wrong": 2,
+   "repair_wrong_to_right": 0,
+   "final_error": 15,
+   "goal_none": 0
+  },
+  "goal_by_relation_lang": {
+   "gateway/de": {
+    "n": 138,
+    "goal_right": 138
+   },
+   "gateway/en": {
+    "n": 136,
+    "goal_right": 134
+   },
+   "ip/de": {
+    "n": 138,
+    "goal_right": 138
+   },
+   "ip/en": {
+    "n": 138,
+    "goal_right": 138
+   },
+   "os/de": {
+    "n": 138,
+    "goal_right": 138
+   },
+   "os/en": {
+    "n": 138,
+    "goal_right": 138
+   }
+  },
+  "answers": {
+   "k4": {
+    "right": 701,
+    "unknown_host": 110,
+    "no_goal": 15
+   },
+   "all": {
+    "right": 714,
+    "unknown_host": 95,
+    "no_goal": 15,
+    "contradiction": 2
+   }
+  },
+  "H1": {
+   "z4_right": 701,
+   "a_both4": 699,
+   "n": 826,
+   "z4_only": 2,
+   "a_only": 0,
+   "mcnemar_p": 0.5,
+   "diff_points": 0.24,
+   "ci95_points": [
+    0.0,
+    0.61
+   ],
+   "holds": true
+  },
+  "H2": {
+   "wrong": 0,
+   "n": 826,
+   "rate": 0.0,
+   "cp_upper95": 0.0036,
+   "holds": true
+  },
+  "H3": {
+   "unexplained": 0,
+   "holds": true
+  },
+  "verbal_check_failures": 0
+ },
+ "u": {
+  "rows": 826,
+  "invalid": 0,
+  "reference_drift": 0,
+  "goal": {
+   "n": 826,
+   "goal_right_first": 0,
+   "goal_right": 0,
+   "repaired": 826,
+   "repair_right_to_wrong": 0,
+   "repair_wrong_to_right": 0,
+   "final_error": 826,
+   "goal_none": 826
+  },
+  "goal_by_relation_lang": {
+   "gateway/de": {
+    "n": 138,
+    "goal_right": 0
+   },
+   "gateway/en": {
+    "n": 136,
+    "goal_right": 0
+   },
+   "ip/de": {
+    "n": 138,
+    "goal_right": 0
+   },
+   "ip/en": {
+    "n": 138,
+    "goal_right": 0
+   },
+   "os/de": {
+    "n": 138,
+    "goal_right": 0
+   },
+   "os/en": {
+    "n": 138,
+    "goal_right": 0
+   }
+  },
+  "answers": {
+   "k4": {
+    "no_goal": 826
+   },
+   "all": {
+    "no_goal": 826
+   }
+  },
+  "H1": {
+   "z4_right": 0,
+   "a_both4": 699,
+   "n": 826,
+   "z4_only": 0,
+   "a_only": 699,
+   "mcnemar_p": 7.60436626518064e-211,
+   "diff_points": -84.62,
+   "ci95_points": [
+    -90.07,
+    -78.67
+   ],
+   "holds": false
+  },
+  "H2": {
+   "wrong": 0,
+   "n": 826,
+   "rate": 0.0,
+   "cp_upper95": 0.0036,
+   "holds": true
+  },
+  "H3": {
+   "unexplained": 0,
+   "holds": true
+  },
+  "verbal_check_failures": 0
+ },
+ "u_vs_z_goal": {
+  "n": 826,
+  "u_only": 0,
+  "z_only": 824,
+  "mcnemar_p": 1.7877779172606837e-248
+ }
+}

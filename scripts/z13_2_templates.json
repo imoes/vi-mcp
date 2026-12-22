@@ -1,0 +1,59 @@
+{
+ "_doc": "Z13-2 item templates (PREREG_Z13_2 §3.4): 3 sentence forms per type and language, frozen by sha256 before the generator runs. Placeholders: {node} {host} {guest} {unit} {image}.",
+ "count_guests": {
+  "en": ["How many guests does the Proxmox node {node} list?",
+         "Count the virtual machines on hypervisor {node}.",
+         "What is the number of VMs hosted on {node}?"],
+  "de": ["Wie viele Gäste listet der Proxmox-Knoten {node}?",
+         "Zähle die virtuellen Maschinen auf dem Hypervisor {node}.",
+         "Wie hoch ist die Zahl der VMs, die auf {node} laufen?"]
+ },
+ "count_stopped": {
+  "en": ["How many guests on the Proxmox node {node} are stopped?",
+         "Count the stopped virtual machines of hypervisor {node}.",
+         "What is the number of VMs on {node} whose status is stopped?"],
+  "de": ["Wie viele Gäste auf dem Proxmox-Knoten {node} sind gestoppt?",
+         "Zähle die gestoppten virtuellen Maschinen des Hypervisors {node}.",
+         "Wie hoch ist die Zahl der VMs auf {node} mit dem Status gestoppt?"]
+ },
+ "count_containers": {
+  "en": ["How many Docker containers run on {host}?",
+         "Count the running containers on the host {host}.",
+         "What is the number of containers running on {host}?"],
+  "de": ["Wie viele Docker-Container laufen auf {host}?",
+         "Zähle die laufenden Container auf dem Host {host}.",
+         "Wie hoch ist die Zahl der Container, die auf {host} laufen?"]
+ },
+ "absent_unit": {
+  "en": ["Which VMs on the Proxmox node {node} do not run the service {unit}?",
+         "List the guests of hypervisor {node} that have no {unit} unit.",
+         "On {node}, which virtual machines are missing the systemd unit {unit}?"],
+  "de": ["Welche VMs auf dem Proxmox-Knoten {node} haben den Dienst {unit} nicht?",
+         "Nenne die Gäste des Hypervisors {node}, auf denen die Unit {unit} fehlt.",
+         "Auf welchen virtuellen Maschinen von {node} gibt es die systemd-Unit {unit} nicht?"]
+ },
+ "with_image": {
+  "en": ["Which VMs on the Proxmox node {node} run a container from the image {image}?",
+         "List the guests of hypervisor {node} that run {image}.",
+         "On {node}, which virtual machines have a running container of {image}?"],
+  "de": ["Welche VMs auf dem Proxmox-Knoten {node} betreiben einen Container aus dem Image {image}?",
+         "Nenne die Gäste des Hypervisors {node}, auf denen {image} läuft.",
+         "Auf welchen virtuellen Maschinen von {node} läuft ein Container von {image}?"]
+ },
+ "agree": {
+  "en": ["Are the inventory pages consistent about which Proxmox node the VM {guest} runs on?",
+         "Is the hypervisor of the guest {guest} recorded consistently?",
+         "Check whether the node named for {guest} on its own page matches the nodes' guest tables."],
+  "de": ["Stimmen die Inventarseiten darin überein, auf welchem Proxmox-Knoten die VM {guest} läuft?",
+         "Ist der Hypervisor des Gasts {guest} widerspruchsfrei erfasst?",
+         "Prüfe, ob der auf der Seite von {guest} genannte Knoten zu den Gästetabellen der Knoten passt."]
+ },
+ "node_os": {
+  "en": ["Which operating systems run on the Proxmox nodes that host the machines running the image {image}?",
+         "What OS do the hypervisors use under the hosts that have a {image} container?",
+         "Name the operating systems of the nodes on which the hosts with {image} containers run."],
+  "de": ["Welche Betriebssysteme laufen auf den Proxmox-Knoten, auf denen die Maschinen mit dem Image {image} laufen?",
+         "Welches OS nutzen die Hypervisoren unter den Hosts, die einen {image}-Container haben?",
+         "Nenne die Betriebssysteme der Knoten, auf denen die Hosts mit {image}-Containern laufen."]
+ }
+}
