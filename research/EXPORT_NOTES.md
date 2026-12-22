@@ -1,7 +1,7 @@
 # Export notes
 
-This branch is a sanitised single-commit export of the research branch. Internal host, user and session
-names were replaced by placeholders (`cpu-host`, `gpu-host`, `llm-host`, `session-NN`, `<user>`, `<scratchpad>`).
+This branch is a sanitised export of research branches: one commit per strand and export date (the sections below). The source branches stay unchanged. Internal host, user and session
+names were replaced by placeholders (`cpu-host`, `gpu-host`, `llm-host`, `session-NN`, `<user>`, `<scratchpad>`; since 2026-12-22 also `workstation`, `<data root>` and `~`).
 Files rewritten this way no longer match hashes recorded for them in the original records.
 
 Each rewritten file is listed with its original sha256 (the one the records cite) and its exported sha256.
@@ -21,3 +21,9 @@ Each rewritten file is listed with its original sha256 (the one the records cite
 | research/symbolic_regression/q1/results_levers_fresh.json | 52582e4585e66f49f7a69acbec6db7c72cce9aaf8807180bb084516e10fa1f0b | b8cbf7d81d539b1833aabc48cb01597d62d6335e4a76022667e8086cce952e48 | no |
 | research/symbolic_regression/q1/stated_recall_dev400.json | 42c37f719ec5d5347e67c57c1bf229edd415f376eb05258e90d207eb0c5384c6 | 54607f9a3b9a871f71ec6b8b96de1b6c86180b16a49e6eb00ccde3f66bd7b480 | no |
 | research/z6/z6_hop.py | 3526d8b2189535e8f624f4db6b76c2b218b4634a3ea0c2cc76c4511ba39f99f2 | 73fc970ad741bd0136393f7c0d706d6dd80c094b97bab196792f43d67fcef354 | yes |
+
+## Export 2026-12-22: sr-z2-w2n (source branch tip cd2a64e7)
+
+112 files, byte copies of the strand's own paths; 0 files left out (blind sets or item-level gold).
+
+No file needed sanitising.

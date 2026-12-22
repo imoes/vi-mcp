@@ -1,0 +1,673 @@
+{
+ "violations": {
+  "p1": 0,
+  "p2": 0,
+  "p3": 0
+ },
+ "runs": 30,
+ "missing": 0,
+ "same_solved_and_program": 18,
+ "rows": [
+  {
+   "set": "g8e",
+   "task": "webshop_coupon_scope",
+   "seed": 0,
+   "budget": 79358,
+   "violations": {
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+   },
+   "same_solved": true,
+   "same_program": false,
+   "P_solved": true,
+   "P_evals": 7844,
+   "P_skipped": 66782,
+   "shadow_evals": 68883,
+   "shadow_flagged": {
+    "p1": 57889,
+    "p2": 14004,
+    "p3": 2952
+   }
+  },
+  {
+   "set": "g8e",
+   "task": "webshop_coupon_scope",
+   "seed": 1,
+   "budget": 34688,
+   "violations": {
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+   },
+   "same_solved": true,
+   "same_program": true,
+   "P_solved": false,
+   "P_evals": 3625,
+   "P_skipped": 28458,
+   "shadow_evals": 24621,
+   "shadow_flagged": {
+    "p1": 20384,
+    "p2": 3362,
+    "p3": 1041
+   }
+  },
+  {
+   "set": "g8e",
+   "task": "webshop_coupon_scope",
+   "seed": 2,
+   "budget": 52812,
+   "violations": {
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+   },
+   "same_solved": true,
+   "same_program": false,
+   "P_solved": true,
+   "P_evals": 5213,
+   "P_skipped": 44131,
+   "shadow_evals": 46546,
+   "shadow_flagged": {
+    "p1": 39103,
+    "p2": 8167,
+    "p3": 1985
+   }
+  },
+  {
+   "set": "g8e",
+   "task": "webshop_coupon_scope",
+   "seed": 3,
+   "budget": 52797,
+   "violations": {
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+   },
+   "same_solved": true,
+   "same_program": false,
+   "P_solved": true,
+   "P_evals": 5205,
+   "P_skipped": 44125,
+   "shadow_evals": 46532,
+   "shadow_flagged": {
+    "p1": 39101,
+    "p2": 8935,
+    "p3": 1985
+   }
+  },
+  {
+   "set": "g8e",
+   "task": "webshop_coupon_scope",
+   "seed": 4,
+   "budget": 25999,
+   "violations": {
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+   },
+   "same_solved": false,
+   "same_program": false,
+   "P_solved": true,
+   "P_evals": 2398,
+   "P_skipped": 21410,
+   "shadow_evals": 25999,
+   "shadow_flagged": {
+    "p1": 21406,
+    "p2": 3497,
+    "p3": 1098
+   }
+  },
+  {
+   "set": "g8e",
+   "task": "webshop_coupon_scope",
+   "seed": 5,
+   "budget": 33232,
+   "violations": {
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+   },
+   "same_solved": true,
+   "same_program": true,
+   "P_solved": false,
+   "P_evals": 3541,
+   "P_skipped": 27156,
+   "shadow_evals": 25366,
+   "shadow_flagged": {
+    "p1": 20814,
+    "p2": 3379,
+    "p3": 1056
+   }
+  },
+  {
+   "set": "g8e",
+   "task": "webshop_coupon_scope",
+   "seed": 6,
+   "budget": 25997,
+   "violations": {
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+   },
+   "same_solved": false,
+   "same_program": false,
+   "P_solved": true,
+   "P_evals": 2398,
+   "P_skipped": 21408,
+   "shadow_evals": 25997,
+   "shadow_flagged": {
+    "p1": 21219,
+    "p2": 3482,
+    "p3": 1094
+   }
+  },
+  {
+   "set": "g8e",
+   "task": "webshop_coupon_scope",
+   "seed": 7,
+   "budget": 52760,
+   "violations": {
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+   },
+   "same_solved": true,
+   "same_program": false,
+   "P_solved": true,
+   "P_evals": 5205,
+   "P_skipped": 44090,
+   "shadow_evals": 46532,
+   "shadow_flagged": {
+    "p1": 39012,
+    "p2": 9082,
+    "p3": 1985
+   }
+  },
+  {
+   "set": "g8e",
+   "task": "webshop_coupon_scope",
+   "seed": 8,
+   "budget": 54227,
+   "violations": {
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+   },
+   "same_solved": true,
+   "same_program": true,
+   "P_solved": true,
+   "P_evals": 5357,
+   "P_skipped": 45335,
+   "shadow_evals": 46532,
+   "shadow_flagged": {
+    "p1": 39012,
+    "p2": 8920,
+    "p3": 1985
+   }
+  },
+  {
+   "set": "g8e",
+   "task": "webshop_coupon_scope",
+   "seed": 9,
+   "budget": 32615,
+   "violations": {
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+   },
+   "same_solved": true,
+   "same_program": true,
+   "P_solved": false,
+   "P_evals": 3806,
+   "P_skipped": 26303,
+   "shadow_evals": 24803,
+   "shadow_flagged": {
+    "p1": 20075,
+    "p2": 3424,
+    "p3": 1059
+   }
+  },
+  {
+   "set": "g8h",
+   "task": "matchmaking_pairs",
+   "seed": 0,
+   "budget": 196231,
+   "violations": {
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+   },
+   "same_solved": false,
+   "same_program": false,
+   "P_solved": false,
+   "P_evals": 15000,
+   "P_skipped": 170934,
+   "shadow_evals": 16548,
+   "shadow_flagged": {
+    "p1": 15248,
+    "p2": 4,
+    "p3": 88
+   }
+  },
+  {
+   "set": "g8h",
+   "task": "matchmaking_pairs",
+   "seed": 1,
+   "budget": 18376,
+   "violations": {
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+   },
+   "same_solved": true,
+   "same_program": true,
+   "P_solved": true,
+   "P_evals": 1284,
+   "P_skipped": 15264,
+   "shadow_evals": 16548,
+   "shadow_flagged": {
+    "p1": 15248,
+    "p2": 4,
+    "p3": 88
+   }
+  },
+  {
+   "set": "g8h",
+   "task": "matchmaking_pairs",
+   "seed": 2,
+   "budget": 18376,
+   "violations": {
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+   },
+   "same_solved": true,
+   "same_program": true,
+   "P_solved": true,
+   "P_evals": 1284,
+   "P_skipped": 15264,
+   "shadow_evals": 16548,
+   "shadow_flagged": {
+    "p1": 15248,
+    "p2": 4,
+    "p3": 88
+   }
+  },
+  {
+   "set": "g8h",
+   "task": "matchmaking_pairs",
+   "seed": 3,
+   "budget": 18451,
+   "violations": {
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+   },
+   "same_solved": true,
+   "same_program": true,
+   "P_solved": true,
+   "P_evals": 1284,
+   "P_skipped": 15336,
+   "shadow_evals": 16620,
+   "shadow_flagged": {
+    "p1": 15320,
+    "p2": 4,
+    "p3": 88
+   }
+  },
+  {
+   "set": "g8h",
+   "task": "matchmaking_pairs",
+   "seed": 4,
+   "budget": 18307,
+   "violations": {
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+   },
+   "same_solved": true,
+   "same_program": true,
+   "P_solved": true,
+   "P_evals": 1290,
+   "P_skipped": 15192,
+   "shadow_evals": 16482,
+   "shadow_flagged": {
+    "p1": 15176,
+    "p2": 4,
+    "p3": 88
+   }
+  },
+  {
+   "set": "g8h",
+   "task": "matchmaking_pairs",
+   "seed": 5,
+   "budget": 18300,
+   "violations": {
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+   },
+   "same_solved": true,
+   "same_program": true,
+   "P_solved": true,
+   "P_evals": 1284,
+   "P_skipped": 15192,
+   "shadow_evals": 16476,
+   "shadow_flagged": {
+    "p1": 15176,
+    "p2": 4,
+    "p3": 88
+   }
+  },
+  {
+   "set": "g8h",
+   "task": "matchmaking_pairs",
+   "seed": 6,
+   "budget": 18307,
+   "violations": {
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+   },
+   "same_solved": true,
+   "same_program": true,
+   "P_solved": true,
+   "P_evals": 1290,
+   "P_skipped": 15192,
+   "shadow_evals": 16482,
+   "shadow_flagged": {
+    "p1": 15176,
+    "p2": 4,
+    "p3": 88
+   }
+  },
+  {
+   "set": "g8h",
+   "task": "matchmaking_pairs",
+   "seed": 7,
+   "budget": 18300,
+   "violations": {
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+   },
+   "same_solved": true,
+   "same_program": true,
+   "P_solved": true,
+   "P_evals": 1284,
+   "P_skipped": 15192,
+   "shadow_evals": 16476,
+   "shadow_flagged": {
+    "p1": 15176,
+    "p2": 4,
+    "p3": 88
+   }
+  },
+  {
+   "set": "g8h",
+   "task": "matchmaking_pairs",
+   "seed": 8,
+   "budget": 18300,
+   "violations": {
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+   },
+   "same_solved": true,
+   "same_program": true,
+   "P_solved": true,
+   "P_evals": 1284,
+   "P_skipped": 15192,
+   "shadow_evals": 16476,
+   "shadow_flagged": {
+    "p1": 15176,
+    "p2": 4,
+    "p3": 88
+   }
+  },
+  {
+   "set": "g8h",
+   "task": "matchmaking_pairs",
+   "seed": 9,
+   "budget": 18300,
+   "violations": {
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+   },
+   "same_solved": true,
+   "same_program": true,
+   "P_solved": true,
+   "P_evals": 1284,
+   "P_skipped": 15192,
+   "shadow_evals": 16476,
+   "shadow_flagged": {
+    "p1": 15176,
+    "p2": 4,
+    "p3": 88
+   }
+  },
+  {
+   "set": "z2",
+   "task": "bonsai_queued",
+   "seed": 0,
+   "budget": 2326,
+   "violations": {
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+   },
+   "same_solved": false,
+   "same_program": false,
+   "P_solved": true,
+   "P_evals": 921,
+   "P_skipped": 341,
+   "shadow_evals": 2326,
+   "shadow_flagged": {
+    "p1": 230,
+    "p2": 390,
+    "p3": 72
+   }
+  },
+  {
+   "set": "z2",
+   "task": "bonsai_queued",
+   "seed": 1,
+   "budget": 2332,
+   "violations": {
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+   },
+   "same_solved": false,
+   "same_program": false,
+   "P_solved": true,
+   "P_evals": 928,
+   "P_skipped": 340,
+   "shadow_evals": 2332,
+   "shadow_flagged": {
+    "p1": 205,
+    "p2": 396,
+    "p3": 75
+   }
+  },
+  {
+   "set": "z2",
+   "task": "bonsai_queued",
+   "seed": 2,
+   "budget": 2356,
+   "violations": {
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+   },
+   "same_solved": false,
+   "same_program": false,
+   "P_solved": true,
+   "P_evals": 938,
+   "P_skipped": 353,
+   "shadow_evals": 2356,
+   "shadow_flagged": {
+    "p1": 205,
+    "p2": 421,
+    "p3": 75
+   }
+  },
+  {
+   "set": "z2",
+   "task": "bonsai_queued",
+   "seed": 3,
+   "budget": 16764,
+   "violations": {
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+   },
+   "same_solved": false,
+   "same_program": false,
+   "P_solved": true,
+   "P_evals": 9845,
+   "P_skipped": 5168,
+   "shadow_evals": 3212,
+   "shadow_flagged": {
+    "p1": 256,
+    "p2": 243,
+    "p3": 105
+   }
+  },
+  {
+   "set": "z2",
+   "task": "bonsai_queued",
+   "seed": 4,
+   "budget": 5685,
+   "violations": {
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+   },
+   "same_solved": true,
+   "same_program": true,
+   "P_solved": true,
+   "P_evals": 2731,
+   "P_skipped": 1730,
+   "shadow_evals": 4461,
+   "shadow_flagged": {
+    "p1": 1089,
+    "p2": 630,
+    "p3": 266
+   }
+  },
+  {
+   "set": "z2",
+   "task": "bonsai_queued",
+   "seed": 5,
+   "budget": 27686,
+   "violations": {
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+   },
+   "same_solved": true,
+   "same_program": true,
+   "P_solved": false,
+   "P_evals": 15000,
+   "P_skipped": 10415,
+   "shadow_evals": 27686,
+   "shadow_flagged": {
+    "p1": 7342,
+    "p2": 4353,
+    "p3": 1571
+   }
+  },
+  {
+   "set": "z2",
+   "task": "bonsai_queued",
+   "seed": 6,
+   "budget": 27897,
+   "violations": {
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+   },
+   "same_solved": true,
+   "same_program": true,
+   "P_solved": false,
+   "P_evals": 15000,
+   "P_skipped": 10616,
+   "shadow_evals": 27897,
+   "shadow_flagged": {
+    "p1": 7228,
+    "p2": 4814,
+    "p3": 1579
+   }
+  },
+  {
+   "set": "z2",
+   "task": "bonsai_queued",
+   "seed": 7,
+   "budget": 27390,
+   "violations": {
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+   },
+   "same_solved": true,
+   "same_program": true,
+   "P_solved": false,
+   "P_evals": 15000,
+   "P_skipped": 10133,
+   "shadow_evals": 26632,
+   "shadow_flagged": {
+    "p1": 6869,
+    "p2": 4616,
+    "p3": 1556
+   }
+  },
+  {
+   "set": "z2",
+   "task": "bonsai_queued",
+   "seed": 8,
+   "budget": 2334,
+   "violations": {
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+   },
+   "same_solved": false,
+   "same_program": false,
+   "P_solved": true,
+   "P_evals": 930,
+   "P_skipped": 340,
+   "shadow_evals": 2334,
+   "shadow_flagged": {
+    "p1": 209,
+    "p2": 391,
+    "p3": 75
+   }
+  },
+  {
+   "set": "z2",
+   "task": "bonsai_queued",
+   "seed": 9,
+   "budget": 26593,
+   "violations": {
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+   },
+   "same_solved": true,
+   "same_program": true,
+   "P_solved": false,
+   "P_evals": 15000,
+   "P_skipped": 9374,
+   "shadow_evals": 26593,
+   "shadow_flagged": {
+    "p1": 6274,
+    "p2": 4678,
+    "p3": 1565
+   }
+  }
+ ],
+ "written": "2026-12-11T06:26:31Z"
+}

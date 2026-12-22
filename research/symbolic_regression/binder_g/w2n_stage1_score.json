@@ -1,0 +1,870 @@
+{
+ "sets": [
+  {
+   "set": "g8e",
+   "tasks": 40,
+   "coverage": {
+    "B": 30,
+    "P": 31,
+    "G": 31
+   },
+   "co_covered_PB": 30,
+   "P_below_B": [
+    "boutique_summer_clearance",
+    "callcentre_routing",
+    "cave_survey_reach",
+    "mosaic_repeated_colour",
+    "museum_on_display",
+    "observatory_targets",
+    "pcb_misplaced_part",
+    "rental_pet_loft",
+    "spa_therapist_booking",
+    "tailor_alterations",
+    "tattoo_free_slot",
+    "venue_gala_hall",
+    "volunteer_shift_roles",
+    "watch_gear_train"
+   ],
+   "P_above_B": [
+    "locksmith_master_keys"
+   ],
+   "median_ratio_P_over_B": 1.0,
+   "sign_p_P_below_B": 0.00048828125,
+   "harm": [
+    "locksmith_master_keys"
+   ],
+   "vs_G": {
+    "B": {
+     "co_covered": 28,
+     "below_G": 12,
+     "median_ratio": 2.291666666666667,
+     "Z2": 14
+    },
+    "P": {
+     "co_covered": 29,
+     "below_G": 14,
+     "median_ratio": 1.0,
+     "Z2": 16
+    }
+   },
+   "pairs_solved": {
+    "B": 295,
+    "P": 301,
+    "G": 306
+   },
+   "skipped_share": {
+    "p1": 0.7662,
+    "p2": 0.0388,
+    "p3": 0.038
+   },
+   "violations_in_P_files": {
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+   },
+   "p_unsolved_stop_evals_median": 15000,
+   "median_wall_seconds": {
+    "B": 1.8,
+    "P": 1.8
+   },
+   "missing_files": {
+    "B": [
+     [
+      "plumbing_dry_taps",
+      0
+     ],
+     [
+      "plumbing_dry_taps",
+      1
+     ],
+     [
+      "plumbing_dry_taps",
+      2
+     ],
+     [
+      "plumbing_dry_taps",
+      3
+     ],
+     [
+      "plumbing_dry_taps",
+      4
+     ],
+     [
+      "plumbing_dry_taps",
+      5
+     ],
+     [
+      "plumbing_dry_taps",
+      6
+     ],
+     [
+      "plumbing_dry_taps",
+      7
+     ],
+     [
+      "plumbing_dry_taps",
+      8
+     ],
+     [
+      "plumbing_dry_taps",
+      9
+     ],
+     [
+      "translation_pivot",
+      0
+     ],
+     [
+      "translation_pivot",
+      1
+     ],
+     [
+      "translation_pivot",
+      2
+     ],
+     [
+      "translation_pivot",
+      3
+     ],
+     [
+      "translation_pivot",
+      4
+     ],
+     [
+      "translation_pivot",
+      5
+     ],
+     [
+      "translation_pivot",
+      6
+     ],
+     [
+      "translation_pivot",
+      7
+     ],
+     [
+      "translation_pivot",
+      8
+     ],
+     [
+      "translation_pivot",
+      9
+     ]
+    ],
+    "P": [
+     [
+      "newsroom_publishable",
+      1
+     ],
+     [
+      "phone_part_substitutes",
+      9
+     ],
+     [
+      "plumbing_dry_taps",
+      0
+     ],
+     [
+      "plumbing_dry_taps",
+      1
+     ],
+     [
+      "plumbing_dry_taps",
+      2
+     ],
+     [
+      "plumbing_dry_taps",
+      3
+     ],
+     [
+      "plumbing_dry_taps",
+      4
+     ],
+     [
+      "plumbing_dry_taps",
+      5
+     ],
+     [
+      "plumbing_dry_taps",
+      6
+     ],
+     [
+      "plumbing_dry_taps",
+      7
+     ],
+     [
+      "plumbing_dry_taps",
+      8
+     ],
+     [
+      "plumbing_dry_taps",
+      9
+     ],
+     [
+      "translation_pivot",
+      0
+     ],
+     [
+      "translation_pivot",
+      1
+     ],
+     [
+      "translation_pivot",
+      2
+     ],
+     [
+      "translation_pivot",
+      3
+     ],
+     [
+      "translation_pivot",
+      4
+     ],
+     [
+      "translation_pivot",
+      5
+     ],
+     [
+      "translation_pivot",
+      6
+     ],
+     [
+      "translation_pivot",
+      7
+     ],
+     [
+      "translation_pivot",
+      8
+     ],
+     [
+      "translation_pivot",
+      9
+     ]
+    ],
+    "G": [
+     [
+      "photo_archive_levels",
+      4
+     ]
+    ]
+   },
+   "task_medians": {
+    "B": {
+     "antique_provenance": 43.0,
+     "bike_frame_fit": 5.0,
+     "boutique_summer_clearance": 135.0,
+     "callcentre_routing": 877.0,
+     "camping_gear_desk": 14.0,
+     "carpentry_sole_source": 15100.0,
+     "cave_survey_reach": 9450.0,
+     "contract_signature_deadlock": 15100.0,
+     "craft_fair_clearance": 4.0,
+     "elevator_inspection_due": 4.0,
+     "geology_strata_age": 244.5,
+     "hotel_deep_clean": 2.0,
+     "knitting_missing_yarn": 2.0,
+     "laundry_cycle": 5.0,
+     "locksmith_master_keys": 105.0,
+     "mosaic_repeated_colour": 7064.0,
+     "museum_on_display": 29.0,
+     "newsroom_publishable": 15100.0,
+     "observatory_targets": 74.0,
+     "pcb_misplaced_part": 32.0,
+     "phone_part_substitutes": 15100.0,
+     "photo_archive_levels": 15100.0,
+     "pki_trust_chain": 12.0,
+     "plumbing_dry_taps": 15100.0,
+     "pottery_kiln_plan": 15100.0,
+     "print_job_press": 13.0,
+     "recycling_sort": 112.0,
+     "rental_pet_loft": 420.0,
+     "salon_double_booking": 33.0,
+     "scaffold_stability": 15100.0,
+     "spa_therapist_booking": 764.0,
+     "tailor_alterations": 108.0,
+     "tattoo_free_slot": 20.0,
+     "translation_pivot": 15100.0,
+     "venue_gala_hall": 165.0,
+     "volunteer_shift_roles": 2411.0,
+     "watch_gear_train": 394.0,
+     "webshop_coupon_scope": 15100.0,
+     "wedding_mutual_seat": 9.0,
+     "workshop_waiting_parts": 2.0
+    },
+    "P": {
+     "antique_provenance": 43.0,
+     "bike_frame_fit": 5.0,
+     "boutique_summer_clearance": 131.0,
+     "callcentre_routing": 118.0,
+     "camping_gear_desk": 14.0,
+     "carpentry_sole_source": 15100.0,
+     "cave_survey_reach": 9134.5,
+     "contract_signature_deadlock": 15100.0,
+     "craft_fair_clearance": 4.0,
+     "elevator_inspection_due": 4.0,
+     "geology_strata_age": 244.5,
+     "hotel_deep_clean": 2.0,
+     "knitting_missing_yarn": 2.0,
+     "laundry_cycle": 5.0,
+     "locksmith_master_keys": 207.0,
+     "mosaic_repeated_colour": 938.0,
+     "museum_on_display": 28.0,
+     "newsroom_publishable": 15100.0,
+     "observatory_targets": 24.0,
+     "pcb_misplaced_part": 31.0,
+     "phone_part_substitutes": 15100.0,
+     "photo_archive_levels": 15100.0,
+     "pki_trust_chain": 12.0,
+     "plumbing_dry_taps": 15100.0,
+     "pottery_kiln_plan": 15100.0,
+     "print_job_press": 13.0,
+     "recycling_sort": 112.0,
+     "rental_pet_loft": 319.0,
+     "salon_double_booking": 33.0,
+     "scaffold_stability": 15100.0,
+     "spa_therapist_booking": 204.0,
+     "tailor_alterations": 106.0,
+     "tattoo_free_slot": 12.0,
+     "translation_pivot": 15100.0,
+     "venue_gala_hall": 163.0,
+     "volunteer_shift_roles": 506.5,
+     "watch_gear_train": 362.0,
+     "webshop_coupon_scope": 5285.0,
+     "wedding_mutual_seat": 9.0,
+     "workshop_waiting_parts": 2.0
+    },
+    "G": {
+     "antique_provenance": 6.0,
+     "bike_frame_fit": 1.5,
+     "boutique_summer_clearance": 19.5,
+     "callcentre_routing": 35.5,
+     "camping_gear_desk": 182.5,
+     "carpentry_sole_source": 15100.0,
+     "cave_survey_reach": 15100.0,
+     "contract_signature_deadlock": 539.0,
+     "craft_fair_clearance": 15100.0,
+     "elevator_inspection_due": 30.5,
+     "geology_strata_age": 8800.5,
+     "hotel_deep_clean": 2.0,
+     "knitting_missing_yarn": 8.5,
+     "laundry_cycle": 1.0,
+     "locksmith_master_keys": 1515.0,
+     "mosaic_repeated_colour": 961.5,
+     "museum_on_display": 139.0,
+     "newsroom_publishable": 15100.0,
+     "observatory_targets": 19.5,
+     "pcb_misplaced_part": 56.5,
+     "phone_part_substitutes": 3953.0,
+     "photo_archive_levels": 15100.0,
+     "pki_trust_chain": 2030.5,
+     "plumbing_dry_taps": 15100.0,
+     "pottery_kiln_plan": 15100.0,
+     "print_job_press": 1.0,
+     "recycling_sort": 286.5,
+     "rental_pet_loft": 47.5,
+     "salon_double_booking": 9024.0,
+     "scaffold_stability": 15100.0,
+     "spa_therapist_booking": 19.5,
+     "tailor_alterations": 19.0,
+     "tattoo_free_slot": 16.0,
+     "translation_pivot": 15100.0,
+     "venue_gala_hall": 14.0,
+     "volunteer_shift_roles": 223.0,
+     "watch_gear_train": 13170.0,
+     "webshop_coupon_scope": 641.0,
+     "wedding_mutual_seat": 2.0,
+     "workshop_waiting_parts": 6.0
+    }
+   },
+   "stage1_gain": true,
+   "stage1_harm_ok": true,
+   "stage2": {
+    "F1_Cov": false,
+    "F1_Eff": true,
+    "F2": false,
+    "F4": false
+   }
+  },
+  {
+   "set": "g8h",
+   "tasks": 40,
+   "coverage": {
+    "B": 33,
+    "P": 34,
+    "G": 31
+   },
+   "co_covered_PB": 33,
+   "P_below_B": [
+    "accessibility_audit",
+    "air_quality_alerts",
+    "amusement_ride_access",
+    "bookbinding_leather",
+    "census_followups",
+    "coin_valuables",
+    "comic_grails",
+    "crowdfunding_settlement",
+    "encyclopedia_mutual_links",
+    "ev_charger_match",
+    "fireworks_finale",
+    "handmade_paper_grades",
+    "hvac_filter_warnings",
+    "ice_sculpture_rivals",
+    "magic_props_hidden",
+    "parade_theme_changes",
+    "playground_inspection",
+    "procurement_release",
+    "recruitment_interviews",
+    "river_pollution",
+    "scuba_dive_permission",
+    "smart_home_inverters",
+    "soap_allergen_labels",
+    "spreadsheet_cycles",
+    "toy_safety_labels"
+   ],
+   "P_above_B": [
+    "calibration_traceability",
+    "circus_load_paths"
+   ],
+   "median_ratio_P_over_B": 0.9375,
+   "sign_p_P_below_B": 2.823770046234131e-06,
+   "harm": [
+    "calibration_traceability",
+    "circus_load_paths"
+   ],
+   "vs_G": {
+    "B": {
+     "co_covered": 28,
+     "below_G": 13,
+     "median_ratio": 1.0685604973696796,
+     "Z2": 18
+    },
+    "P": {
+     "co_covered": 29,
+     "below_G": 17,
+     "median_ratio": 0.5157421289355323,
+     "Z2": 22
+    }
+   },
+   "pairs_solved": {
+    "B": 328,
+    "P": 336,
+    "G": 312
+   },
+   "skipped_share": {
+    "p1": 0.7879,
+    "p2": 0.0286,
+    "p3": 0.029
+   },
+   "violations_in_P_files": {
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+   },
+   "p_unsolved_stop_evals_median": 4562,
+   "median_wall_seconds": {
+    "B": 1.9,
+    "P": 1.9
+   },
+   "missing_files": {
+    "B": [
+     [
+      "standards_citations",
+      2
+     ]
+    ],
+    "P": [
+     [
+      "standards_citations",
+      2
+     ],
+     [
+      "standards_citations",
+      8
+     ],
+     [
+      "standards_citations",
+      9
+     ]
+    ],
+    "G": [
+     [
+      "bookbinding_leather",
+      2
+     ],
+     [
+      "bookbinding_leather",
+      8
+     ]
+    ]
+   },
+   "task_medians": {
+    "B": {
+     "accessibility_audit": 659.0,
+     "air_quality_alerts": 56.0,
+     "amusement_ride_access": 128.0,
+     "bookbinding_leather": 141.0,
+     "calibration_traceability": 843.5,
+     "census_followups": 67.0,
+     "circus_load_paths": 138.0,
+     "coin_valuables": 80.0,
+     "comic_grails": 32.0,
+     "consent_data_flows": 15100.0,
+     "crowdfunding_settlement": 1762.5,
+     "dye_workshop_orders": 15100.0,
+     "encyclopedia_mutual_links": 82.0,
+     "ev_charger_match": 82.0,
+     "fireworks_finale": 1165.0,
+     "grant_fundable": 15100.0,
+     "handmade_paper_grades": 314.0,
+     "hvac_filter_warnings": 361.0,
+     "ice_sculpture_rivals": 783.0,
+     "kite_flying_days": 5.0,
+     "lighthouse_relief": 9.0,
+     "magazine_missed_issues": 15100.0,
+     "magic_props_hidden": 43.0,
+     "matchmaking_pairs": 15100.0,
+     "microscopy_induction": 8.0,
+     "optician_pickups": 12.0,
+     "origami_easy_folds": 5.0,
+     "parade_theme_changes": 194.0,
+     "playground_inspection": 50.0,
+     "procurement_release": 673.0,
+     "recruitment_interviews": 2394.0,
+     "relief_shelter_supplies": 22.0,
+     "river_pollution": 117.0,
+     "scuba_dive_permission": 431.0,
+     "smart_home_inverters": 395.5,
+     "soap_allergen_labels": 85.0,
+     "space_station_escape": 15100.0,
+     "spreadsheet_cycles": 135.0,
+     "standards_citations": 15100.0,
+     "toy_safety_labels": 521.0
+    },
+    "P": {
+     "accessibility_audit": 621.0,
+     "air_quality_alerts": 37.0,
+     "amusement_ride_access": 126.5,
+     "bookbinding_leather": 80.0,
+     "calibration_traceability": 862.0,
+     "census_followups": 29.0,
+     "circus_load_paths": 139.5,
+     "coin_valuables": 75.0,
+     "comic_grails": 31.0,
+     "consent_data_flows": 15100.0,
+     "crowdfunding_settlement": 622.0,
+     "dye_workshop_orders": 15100.0,
+     "encyclopedia_mutual_links": 76.0,
+     "ev_charger_match": 27.0,
+     "fireworks_finale": 83.0,
+     "grant_fundable": 15100.0,
+     "handmade_paper_grades": 306.0,
+     "hvac_filter_warnings": 309.5,
+     "ice_sculpture_rivals": 118.0,
+     "kite_flying_days": 5.0,
+     "lighthouse_relief": 9.0,
+     "magazine_missed_issues": 15100.0,
+     "magic_props_hidden": 38.0,
+     "matchmaking_pairs": 1284.0,
+     "microscopy_induction": 8.0,
+     "optician_pickups": 12.0,
+     "origami_easy_folds": 5.0,
+     "parade_theme_changes": 128.0,
+     "playground_inspection": 48.0,
+     "procurement_release": 626.5,
+     "recruitment_interviews": 334.0,
+     "relief_shelter_supplies": 22.0,
+     "river_pollution": 116.0,
+     "scuba_dive_permission": 172.0,
+     "smart_home_inverters": 362.0,
+     "soap_allergen_labels": 78.0,
+     "space_station_escape": 15100.0,
+     "spreadsheet_cycles": 133.0,
+     "standards_citations": 15100.0,
+     "toy_safety_labels": 511.0
+    },
+    "G": {
+     "accessibility_audit": 5036.0,
+     "air_quality_alerts": 3.0,
+     "amusement_ride_access": 123.0,
+     "bookbinding_leather": 15100.0,
+     "calibration_traceability": 15100.0,
+     "census_followups": 10.0,
+     "circus_load_paths": 359.0,
+     "coin_valuables": 19.5,
+     "comic_grails": 22.0,
+     "consent_data_flows": 1514.5,
+     "crowdfunding_settlement": 288.0,
+     "dye_workshop_orders": 15100.0,
+     "encyclopedia_mutual_links": 7.5,
+     "ev_charger_match": 6.0,
+     "fireworks_finale": 1062.5,
+     "grant_fundable": 15100.0,
+     "handmade_paper_grades": 881.5,
+     "hvac_filter_warnings": 2932.5,
+     "ice_sculpture_rivals": 363.5,
+     "kite_flying_days": 3.0,
+     "lighthouse_relief": 16.5,
+     "magazine_missed_issues": 1056.5,
+     "magic_props_hidden": 76.5,
+     "matchmaking_pairs": 9882.5,
+     "microscopy_induction": 15100.0,
+     "optician_pickups": 3.5,
+     "origami_easy_folds": 4.0,
+     "parade_theme_changes": 828.5,
+     "playground_inspection": 255.0,
+     "procurement_release": 915.0,
+     "recruitment_interviews": 15100.0,
+     "relief_shelter_supplies": 292.0,
+     "river_pollution": 427.5,
+     "scuba_dive_permission": 333.5,
+     "smart_home_inverters": 15100.0,
+     "soap_allergen_labels": 12.5,
+     "space_station_escape": 15100.0,
+     "spreadsheet_cycles": 1649.0,
+     "standards_citations": 15100.0,
+     "toy_safety_labels": 2134.0
+    }
+   },
+   "stage1_gain": true,
+   "stage1_harm_ok": true,
+   "stage2": {
+    "F1_Cov": false,
+    "F1_Eff": true,
+    "F2": false,
+    "F4": false
+   }
+  },
+  {
+   "set": "z2",
+   "tasks": 40,
+   "coverage": {
+    "B": 34,
+    "P": 35,
+    "G": 28
+   },
+   "co_covered_PB": 34,
+   "P_below_B": [
+    "apiary_listed",
+    "aquarium_selected",
+    "avalanche_listed",
+    "bakery_listed",
+    "balloons_marked",
+    "birdringing_listed",
+    "canallocks_held",
+    "cheesecave_flagged",
+    "dishes_marked",
+    "hamradio_tagged",
+    "interloan_selected",
+    "laundry_picked",
+    "marathon_picked",
+    "mountainrescue_queued",
+    "museumloans_noted",
+    "operaprops_flagged",
+    "printshop_listed",
+    "puppets_marked",
+    "railfreight_tagged",
+    "scriptorium_chosen",
+    "seedbank_tagged",
+    "sheepfarm_listed",
+    "skischool_marked",
+    "teaestate_picked",
+    "tramway_picked",
+    "wetland_queued"
+   ],
+   "P_above_B": [],
+   "median_ratio_P_over_B": 0.9014008620689655,
+   "sign_p_P_below_B": 1.4901161193847656e-08,
+   "harm": [],
+   "vs_G": {
+    "B": {
+     "co_covered": 28,
+     "below_G": 17,
+     "median_ratio": 0.7694586403018885,
+     "Z2": 23
+    },
+    "P": {
+     "co_covered": 28,
+     "below_G": 17,
+     "median_ratio": 0.7161482361746314,
+     "Z2": 24
+    }
+   },
+   "pairs_solved": {
+    "B": 331,
+    "P": 343,
+    "G": 289
+   },
+   "skipped_share": {
+    "p1": 0.2383,
+    "p2": 0.1306,
+    "p3": 0.0291
+   },
+   "violations_in_P_files": {
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+   },
+   "p_unsolved_stop_evals_median": 15000,
+   "median_wall_seconds": {
+    "B": 2.1,
+    "P": 2.0
+   },
+   "missing_files": {
+    "B": [
+     [
+      "scriptorium_chosen",
+      2
+     ]
+    ],
+    "P": [],
+    "G": []
+   },
+   "task_medians": {
+    "B": {
+     "alpinehut_tagged": 110.0,
+     "apiary_listed": 95.0,
+     "aquarium_selected": 413.5,
+     "avalanche_listed": 217.5,
+     "bakery_listed": 466.0,
+     "balloons_marked": 114.5,
+     "birdringing_listed": 164.0,
+     "bonsai_queued": 15100.0,
+     "brewery_tagged": 112.0,
+     "canallocks_held": 343.0,
+     "cavesurvey_noted": 15100.0,
+     "cheesecave_flagged": 3404.0,
+     "dishes_marked": 10891.5,
+     "ferry_tagged": 120.0,
+     "filmarchive_marked": 5.0,
+     "fishfarm_picked": 5.0,
+     "glacierlab_chosen": 111.0,
+     "gridcrew_marked": 15100.0,
+     "hamradio_tagged": 224.0,
+     "interloan_selected": 2395.5,
+     "laundry_picked": 12760.5,
+     "marathon_picked": 175.5,
+     "mountainrescue_queued": 141.0,
+     "museumloans_noted": 141.0,
+     "operaprops_flagged": 92.0,
+     "pottery_queued": 15100.0,
+     "printshop_listed": 29.0,
+     "puppets_marked": 5635.5,
+     "railfreight_tagged": 30.0,
+     "rowingclub_listed": 5.0,
+     "scorelibrary_tagged": 15100.0,
+     "scriptorium_chosen": 8128.5,
+     "seedbank_tagged": 195.0,
+     "sheepfarm_listed": 155.0,
+     "skischool_marked": 467.0,
+     "solarfarm_noted": 14.0,
+     "teaestate_picked": 64.0,
+     "tramway_picked": 2405.0,
+     "vineyard_queued": 15100.0,
+     "wetland_queued": 424.5
+    },
+    "P": {
+     "alpinehut_tagged": 110.0,
+     "apiary_listed": 88.0,
+     "aquarium_selected": 352.0,
+     "avalanche_listed": 62.5,
+     "bakery_listed": 404.0,
+     "balloons_marked": 65.0,
+     "birdringing_listed": 154.0,
+     "bonsai_queued": 6288.0,
+     "brewery_tagged": 112.0,
+     "canallocks_held": 330.0,
+     "cavesurvey_noted": 15100.0,
+     "cheesecave_flagged": 2954.0,
+     "dishes_marked": 1172.0,
+     "ferry_tagged": 120.0,
+     "filmarchive_marked": 5.0,
+     "fishfarm_picked": 5.0,
+     "glacierlab_chosen": 111.0,
+     "gridcrew_marked": 15100.0,
+     "hamradio_tagged": 221.0,
+     "interloan_selected": 1933.5,
+     "laundry_picked": 2895.0,
+     "marathon_picked": 96.0,
+     "mountainrescue_queued": 138.0,
+     "museumloans_noted": 90.0,
+     "operaprops_flagged": 78.0,
+     "pottery_queued": 15100.0,
+     "printshop_listed": 26.0,
+     "puppets_marked": 3058.5,
+     "railfreight_tagged": 28.0,
+     "rowingclub_listed": 5.0,
+     "scorelibrary_tagged": 15100.0,
+     "scriptorium_chosen": 3873.5,
+     "seedbank_tagged": 167.0,
+     "sheepfarm_listed": 151.5,
+     "skischool_marked": 456.0,
+     "solarfarm_noted": 14.0,
+     "teaestate_picked": 58.0,
+     "tramway_picked": 1639.0,
+     "vineyard_queued": 15100.0,
+     "wetland_queued": 278.0
+    },
+    "G": {
+     "alpinehut_tagged": 106.0,
+     "apiary_listed": 345.5,
+     "aquarium_selected": 15100.0,
+     "avalanche_listed": 15.0,
+     "bakery_listed": 581.5,
+     "balloons_marked": 32.0,
+     "birdringing_listed": 14.5,
+     "bonsai_queued": 15100.0,
+     "brewery_tagged": 116.5,
+     "canallocks_held": 543.5,
+     "cavesurvey_noted": 15100.0,
+     "cheesecave_flagged": 852.5,
+     "dishes_marked": 581.0,
+     "ferry_tagged": 142.5,
+     "filmarchive_marked": 10353.0,
+     "fishfarm_picked": 10.5,
+     "glacierlab_chosen": 150.5,
+     "gridcrew_marked": 15100.0,
+     "hamradio_tagged": 90.0,
+     "interloan_selected": 3337.5,
+     "laundry_picked": 981.0,
+     "marathon_picked": 7.5,
+     "mountainrescue_queued": 3783.0,
+     "museumloans_noted": 15100.0,
+     "operaprops_flagged": 245.0,
+     "pottery_queued": 15100.0,
+     "printshop_listed": 230.5,
+     "puppets_marked": 458.0,
+     "railfreight_tagged": 768.5,
+     "rowingclub_listed": 42.5,
+     "scorelibrary_tagged": 15100.0,
+     "scriptorium_chosen": 15100.0,
+     "seedbank_tagged": 15100.0,
+     "sheepfarm_listed": 3347.5,
+     "skischool_marked": 15100.0,
+     "solarfarm_noted": 5805.0,
+     "teaestate_picked": 111.5,
+     "tramway_picked": 480.5,
+     "vineyard_queued": 15100.0,
+     "wetland_queued": 15100.0
+    }
+   },
+   "stage1_gain": true,
+   "stage1_harm_ok": true,
+   "stage2": {
+    "F1_Cov": false,
+    "F1_Eff": true,
+    "F2": false,
+    "F4": false
+   }
+  }
+ ],
+ "stage1_gate": {
+  "gain_sets": [
+   "g8e",
+   "g8h",
+   "z2"
+  ],
+  "harm_ok_all": true,
+  "violations": 0,
+  "stage0_shadow_violations": 0,
+  "passed": true
+ }
+}

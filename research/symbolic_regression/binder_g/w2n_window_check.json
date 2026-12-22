@@ -1,0 +1,403 @@
+{
+ "rows": [
+  {
+   "set": "g8e",
+   "task": "antique_provenance",
+   "seed": 0,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": [],
+   "bseen_budget_stops": 0,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "g8e",
+   "task": "callcentre_routing",
+   "seed": 0,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": [],
+   "bseen_budget_stops": 0,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "g8e",
+   "task": "cave_survey_reach",
+   "seed": 0,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": [],
+   "bseen_budget_stops": 0,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "g8e",
+   "task": "elevator_inspection_due",
+   "seed": 0,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": [],
+   "bseen_budget_stops": 0,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "g8e",
+   "task": "knitting_missing_yarn",
+   "seed": 0,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": [],
+   "bseen_budget_stops": 0,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "g8e",
+   "task": "mosaic_repeated_colour",
+   "seed": 0,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": [],
+   "bseen_budget_stops": 0,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "g8e",
+   "task": "observatory_targets",
+   "seed": 0,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": [],
+   "bseen_budget_stops": 0,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "g8e",
+   "task": "photo_archive_levels",
+   "seed": 0,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": null,
+   "bseen_budget_stops": 1,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "g8e",
+   "task": "pottery_kiln_plan",
+   "seed": 0,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": null,
+   "bseen_budget_stops": 2,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "g8e",
+   "task": "rental_pet_loft",
+   "seed": 0,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": [],
+   "bseen_budget_stops": 0,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "g8e",
+   "task": "spa_therapist_booking",
+   "seed": 0,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": [],
+   "bseen_budget_stops": 0,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "g8e",
+   "task": "watch_gear_train",
+   "seed": 0,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": [],
+   "bseen_budget_stops": 0,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "g8e",
+   "task": "workshop_waiting_parts",
+   "seed": 0,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": [],
+   "bseen_budget_stops": 0,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "g8h",
+   "task": "air_quality_alerts",
+   "seed": 1,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": [],
+   "bseen_budget_stops": 0,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "g8h",
+   "task": "calibration_traceability",
+   "seed": 1,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": [],
+   "bseen_budget_stops": 0,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "g8h",
+   "task": "coin_valuables",
+   "seed": 1,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": [],
+   "bseen_budget_stops": 0,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "g8h",
+   "task": "crowdfunding_settlement",
+   "seed": 1,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": [],
+   "bseen_budget_stops": 0,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "g8h",
+   "task": "ev_charger_match",
+   "seed": 1,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": [],
+   "bseen_budget_stops": 0,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "g8h",
+   "task": "handmade_paper_grades",
+   "seed": 1,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": [],
+   "bseen_budget_stops": 0,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "g8h",
+   "task": "kite_flying_days",
+   "seed": 1,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": [],
+   "bseen_budget_stops": 0,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "g8h",
+   "task": "magic_props_hidden",
+   "seed": 1,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": [],
+   "bseen_budget_stops": 0,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "g8h",
+   "task": "optician_pickups",
+   "seed": 1,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": [],
+   "bseen_budget_stops": 0,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "g8h",
+   "task": "playground_inspection",
+   "seed": 1,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": [],
+   "bseen_budget_stops": 0,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "g8h",
+   "task": "relief_shelter_supplies",
+   "seed": 1,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": [],
+   "bseen_budget_stops": 0,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "g8h",
+   "task": "smart_home_inverters",
+   "seed": 1,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": [],
+   "bseen_budget_stops": 0,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "g8h",
+   "task": "spreadsheet_cycles",
+   "seed": 1,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": [],
+   "bseen_budget_stops": 0,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "z2",
+   "task": "aquarium_selected",
+   "seed": 2,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": [],
+   "bseen_budget_stops": 0,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "z2",
+   "task": "cavesurvey_noted",
+   "seed": 0,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": null,
+   "bseen_budget_stops": 1,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "z2",
+   "task": "cavesurvey_noted",
+   "seed": 1,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": null,
+   "bseen_budget_stops": 1,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "z2",
+   "task": "cavesurvey_noted",
+   "seed": 2,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": null,
+   "bseen_budget_stops": 1,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "z2",
+   "task": "hamradio_tagged",
+   "seed": 2,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": [],
+   "bseen_budget_stops": 0,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "z2",
+   "task": "pottery_queued",
+   "seed": 0,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": null,
+   "bseen_budget_stops": 1,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "z2",
+   "task": "pottery_queued",
+   "seed": 1,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": null,
+   "bseen_budget_stops": 1,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "z2",
+   "task": "printshop_listed",
+   "seed": 2,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": [],
+   "bseen_budget_stops": 0,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "z2",
+   "task": "scorelibrary_tagged",
+   "seed": 0,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": [],
+   "bseen_budget_stops": 0,
+   "bseen_same_as_B": false
+  },
+  {
+   "set": "z2",
+   "task": "scorelibrary_tagged",
+   "seed": 1,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": null,
+   "bseen_budget_stops": 1,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "z2",
+   "task": "skischool_marked",
+   "seed": 2,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": [],
+   "bseen_budget_stops": 0,
+   "bseen_same_as_B": true
+  },
+  {
+   "set": "z2",
+   "task": "vineyard_queued",
+   "seed": 0,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": [],
+   "bseen_budget_stops": 0,
+   "bseen_same_as_B": false
+  },
+  {
+   "set": "z2",
+   "task": "vineyard_queued",
+   "seed": 1,
+   "repro_b": [],
+   "repro_p": [],
+   "m1": [],
+   "bseen_budget_stops": 0,
+   "bseen_same_as_B": false
+  }
+ ],
+ "repro_b_equal": 39,
+ "repro_p_equal": 39,
+ "m1_applies": 31,
+ "m1_holds": 31,
+ "m1_exceptions": [],
+ "missing": [],
+ "n_rows": 39,
+ "bseen_differs_from_B": 3,
+ "written": "2026-12-11T11:41:10Z"
+}

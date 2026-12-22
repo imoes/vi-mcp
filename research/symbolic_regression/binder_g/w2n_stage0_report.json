@@ -1,0 +1,41 @@
+{
+ "repro": {
+  "n": 39,
+  "equal": 39,
+  "missing_run": [],
+  "diff": []
+ },
+ "shadow": {
+  "n": 120,
+  "missing_run": [
+   [
+    "z2",
+    "scriptorium_chosen",
+    "2"
+   ]
+  ],
+  "equal_to_B": 119,
+  "no_B": [],
+  "diff_to_B": [],
+  "candidates_evaluated": 396127,
+  "flagged": {
+   "p1": 95574,
+   "p2": 47532,
+   "p3": 11651
+  },
+  "violations": {
+   "p1": 0,
+   "p2": 0,
+   "p3": 0
+  },
+  "p2_excluded": 0,
+  "examples": [],
+  "flagged_share": {
+   "p1": 0.2413,
+   "p2": 0.12,
+   "p3": 0.0294
+  }
+ },
+ "pass": false,
+ "written": "2026-12-10T21:30:50Z"
+}

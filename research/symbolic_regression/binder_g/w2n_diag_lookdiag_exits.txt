@@ -1,0 +1,12 @@
+lookdiag g8e webshop_coupon_scope 4 ok budget=25999 2026-12-11T06:32:42Z
+lookdiag g8e webshop_coupon_scope 6 ok budget=25997 2026-12-11T06:33:35Z
+lookdiag g8e webshop_coupon_scope 2 ok budget=52812 2026-12-11T06:34:03Z
+lookdiag g8e webshop_coupon_scope 3 ok budget=52797 2026-12-11T06:34:05Z
+lookdiag g8h matchmaking_pairs 0 ok budget=196231 2026-12-11T06:34:28Z
+lookdiag g8e webshop_coupon_scope 0 ok budget=79358 2026-12-11T06:35:23Z
+lookdiag g8e webshop_coupon_scope 7 ok budget=52760 2026-12-11T06:35:58Z
+lookdiag z2 bonsai_queued 0 ok budget=2326 2026-12-11T06:36:08Z
+lookdiag z2 bonsai_queued 1 ok budget=2332 2026-12-11T06:36:30Z
+lookdiag z2 bonsai_queued 2 ok budget=2356 2026-12-11T06:37:25Z
+lookdiag z2 bonsai_queued 8 ok budget=2334 2026-12-11T06:38:07Z
+lookdiag z2 bonsai_queued 3 ok budget=16764 2026-12-11T06:42:16Z
