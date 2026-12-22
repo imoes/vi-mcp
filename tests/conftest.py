@@ -41,6 +41,14 @@ def _no_model_downloads(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _log_open_for_threads():
+    """0.84.1: server.finish closes stderr to background threads; a test that calls it must not silence the threads of later tests."""
+    yield
+    from vi_mcp import log_output
+    log_output.open_for_threads()
+
+
+@pytest.fixture(autouse=True)
 def _no_hold_back(monkeypatch):
     """0.61.0: hints are held back on a random 5 % of actions — tests that pin random.random would hit it. Off by default; the tests of it
     (tests/test_holdback.py) switch it on."""

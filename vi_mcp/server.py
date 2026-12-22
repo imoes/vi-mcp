@@ -30,6 +30,7 @@ from pathlib import Path
 from . import __version__
 from . import memory as g
 from . import anonymize, index, on_demand, intuition, config, plugins, reflexes, main_loop, scorer, self_model, session, usage_stats, tools
+from . import log_output
 from .log_output import log
 
 PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
@@ -487,6 +488,7 @@ def build(k: config.Config) -> list[Server]:
     """One memory, one loop — one HTTP server per bind address, all in the same process."""
     if not k.instances:
         raise SystemExit(f"no instance configured ({config.fpath()}) — first: vi-mcp instance <name>")
+    log_output.open_for_threads()  # 0.84.1: a stop closed stderr to background threads; a new start opens it again
     g.open_db(k.db)
     intuition.ttl_per_tool.clear()
     intuition.ttl_per_tool.update(k.ttl)
@@ -556,12 +558,28 @@ def build(k: config.Config) -> list[Server]:
     return srvs
 
 
+#: 0.84.1: seconds the stop waits in all for the loop and the on-demand training to end — well below systemd's TimeoutStopSec=30
+#: (deploy/vi-mcp.service), so that the conversations are still saved and the database closed before a KILL.
+JOIN_S = 10.0
+
+
 def finish(srvs) -> None:
+    """Stop in this order: halt the background loops and wait for them (at most JOIN_S), save the open conversations, write the last
+    line, close stderr to the background threads, close the database. 0.84.1: before, the database was closed while the on-demand thread
+    still ran, and a daemon thread writing to stderr during the interpreter's shutdown aborted the process (SIGABRT, core dump)."""
+    deadline = time.monotonic() + JOIN_S
     main_loop.stop_background()
     on_demand.stop_background()
+    waited = {"loop": main_loop.join(deadline), "on-demand training": on_demand.join(deadline)}
     n = session.end_all("interrupted")
+    me = threading.current_thread()
+    alive = sorted(t.name for t in threading.enumerate() if t is not me and t.is_alive() and t.daemon)
+    late = [k for k, ended in waited.items() if not ended]
+    log(f"stopped; {n} open conversation(s) saved as unterbrochen"
+        + (f"; not ended after {JOIN_S:g} s: {', '.join(late)}" if late else "")
+        + (f"; background threads still running: {', '.join(alive)} — their log lines are held back from now on" if alive else ""))
+    log_output.close_for_threads()
     g.close_db()
-    log(f"stopped; {n} open conversation(s) saved as unterbrochen")
 
 
 #: 0.71.2: BLAS threads per call. Many requests run at once and numpy releases the GIL in a matrix product, so the parallelism comes

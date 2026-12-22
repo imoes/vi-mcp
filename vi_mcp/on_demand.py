@@ -48,13 +48,18 @@ def nudge(reason: str) -> None:
     _event.set()
 
 
-def run(reason: str = "by hand") -> dict:
-    """One training run, synchronous. Returns the steps with duration; an error in one step is named, the others continue."""
+def run(reason: str = "by hand", stop: threading.Event | None = None) -> dict:
+    """One training run, synchronous. Returns the steps with duration; an error in one step is named, the others continue.
+    0.84.1: with `stop` (the background loop passes its halt event), a step not yet begun when the service stops is skipped and named,
+    so the stop does not wait for the rest of the run; a step already running finishes."""
     from . import bandit, content, learning, use_rate, vector
     steps: dict = {}
     t_total = time.monotonic()
 
     def step(name, fn):
+        if stop is not None and stop.is_set():
+            steps[name] = {"zustand": "uebersprungen", "grund": "the service is stopping", "ms": 0}
+            return None
         t0 = time.monotonic()
         try:
             r = fn()
@@ -106,7 +111,7 @@ def _main_loop() -> None:
         reason = ", ".join(sorted(set(_reasons)))[:200] or "nudged"
         _reasons.clear()
         try:
-            run(reason)
+            run(reason, stop=_halt)
         except Exception as exc:  # noqa: BLE001 — the thread must not die
             progress["fehler"] = f"{type(exc).__name__}: {exc}"[:300]
             log(f"Training on demand failed: {exc}")
@@ -124,6 +129,17 @@ def launch() -> threading.Thread:
 def stop_background() -> None:
     _halt.set()
     _event.set()
+
+
+def join(deadline: float) -> bool:
+    """0.84.1: wait for the background thread until `deadline` (time.monotonic()). True = it has ended or never ran. Before, the stop
+    only set the halt event and closed the database while a run could still be going: the thread then logged "memory not opened" into
+    the interpreter's shutdown, and the process aborted (log_output)."""
+    th = _thread
+    if th is None or th is threading.current_thread():
+        return True
+    th.join(timeout=max(0.0, deadline - time.monotonic()))
+    return not th.is_alive()
 
 
 def line() -> str:

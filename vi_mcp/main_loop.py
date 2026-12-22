@@ -150,12 +150,26 @@ def _run() -> None:
             log(f"Loop error: {exc}")
 
 
+_thread: list = [None]
+
+
 def launch() -> threading.Thread:
     _halt.clear()
     th = threading.Thread(target=_run, name="vi-loop", daemon=True)
     th.start()
+    _thread[0] = th
     return th
 
 
 def stop_background() -> None:
     _halt.set()
+
+
+def join(deadline: float) -> bool:
+    """0.84.1: wait for the loop thread until `deadline` (time.monotonic()). True = it has ended or never ran. A sleep the loop started
+    runs in its own thread and is not waited for (it can take 20 minutes); its log lines after the stop are counted (log_output)."""
+    th = _thread[0]
+    if th is None or th is threading.current_thread():
+        return True
+    th.join(timeout=max(0.0, deadline - time.monotonic()))
+    return not th.is_alive()

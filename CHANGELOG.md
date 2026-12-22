@@ -3,6 +3,38 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
+## Unreleased — the service stop no longer aborts with a core dump
+
+### What was fixed
+
+- **A stop of the service could end in SIGABRT and a core dump instead of a clean exit.** The journal showed "Fatal Python error:
+  _enter_buffered_busy: could not acquire lock for <stderr> at interpreter shutdown, possibly due to daemon threads", often right after
+  "Training on demand: … failed: memory not opened". It happened on 9 stops of one production service between 10.11. and 17.12.2026.
+  - The cause: the stop closed the database while the on-demand training thread was still running. That thread then wrote to stderr
+    while the interpreter was shutting down, and CPython aborted.
+  - The open conversations were already saved before the abort, so no data was lost.
+- **What the stop does now (`server.finish`):**
+  1. It halts the loop and the on-demand training and waits for both, at most `JOIN_S` = 10 s in all, which is below systemd's
+     `TimeoutStopSec=30`. A training run skips the steps it has not begun and names them ("uebersprungen", "the service is stopping").
+  2. It saves the open conversations.
+  3. It writes its last line. That line names anything that did not end in time and every background thread still running.
+  4. It closes stderr to background threads, then closes the database.
+  - Log lines that background threads try to write after the stop are not printed. They are counted with the thread's name
+    (`log_output.held_back`), so nothing disappears silently.
+- **Evidence:**
+  - `tests/test_shutdown.py`, 6 tests: the closed log counts and keeps the main thread; exit with writing daemon threads, 10 child
+    processes, exit code 0; a run skips its steps once the service is stopping; the stop waits for a running training before it closes
+    the database; a thread that does not end in time is named and its lines are held back; join without a thread.
+  - Measured 22.12.2026 with a child process in which 4 daemon threads write while the interpreter exits, 100 runs each:
+    - without the fix, 29 of 100 aborted on Python 3.12.3 and 93 of 100 on Python 3.14.4 (exit code 134, the same Fatal Python error);
+    - with the fix, 0 of 100 on both.
+  - End to end with the real `server.main()` and SIGTERM, with an on-demand run that logs without end, 20 runs each:
+    - 0.84.0 aborted in 20 of 20 runs (exit code 134);
+    - the fix aborted in 0 of 20, and its last line named "not ended after 0.5 s: on-demand training; background threads still
+      running: vi-bedarf".
+  - Full suite on the fix, 22.12.2026 10:52–11:02Z, Python 3.12.3, SQLite: 1,790 passed, 8 skipped, 1 xfailed, 0 failed (0.84.0:
+    1,784 passed, plus the 6 new tests). It was not run against PostgreSQL, because the fix changes no SQL.
+
 ## 0.84.0 — 2026-12-16 — hints the memory wrote itself can be left out for one client
 
 ### What is new
