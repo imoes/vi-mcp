@@ -1,0 +1,26 @@
+{
+ "engine": "5.8.3",
+ "stats": {
+  "A13": {
+   "overlap_dropped": 0,
+   "undetermined_dropped": 0,
+   "gen_fail": 0
+  },
+  "BF4": {
+   "none_or_clingo": 359
+  },
+  "checked_files": 51
+ },
+ "files": {
+  "train_A13.jsonl": {
+   "items": 1000,
+   "sha256": "7cc3912f7f96ec96bb8960ae34cc4f9728c6d97f07c088bb8ff818aa9b547a39",
+   "gold accepted by verify": "1000/1000"
+  },
+  "train_BF4.jsonl": {
+   "items": 2000,
+   "sha256": "1dcc3a35ba8b7cc05fa79d4cd8b9ef92b8d080b8bf5e3cd8e5c8f7e4ef53dc0c",
+   "gold accepted by verify": "2000/2000"
+  }
+ }
+}

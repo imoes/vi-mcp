@@ -1,0 +1,327 @@
+{
+ "unchanged sentence, chains GR-P+ / GR-Pr": [
+  0.15,
+  0.05
+ ],
+ "phrase effect (A)": [
+  0.025,
+  0.625
+ ],
+ "style effect (B)": [
+  0.013,
+  0.25
+ ],
+ "reading": "void: the failure is not reproduced",
+ "cells": {
+  "phrase, no link": {
+   "GR-P+": {
+    "right": 0.913,
+    "chain": 0.05,
+    "other": 0.038
+   },
+   "GR-Pr": {
+    "right": 0.969,
+    "chain": 0.013,
+    "other": 0.019
+   }
+  },
+  "phrase, link": {
+   "GR-P+": {
+    "right": 0.881,
+    "chain": 0.062,
+    "other": 0.056
+   },
+   "GR-Pr": {
+    "right": 0.931,
+    "chain": 0.05,
+    "other": 0.019
+   }
+  },
+  "no phrase, no link": {
+   "GR-P+": {
+    "right": 0.963,
+    "chain": 0.0,
+    "other": 0.038
+   },
+   "GR-Pr": {
+    "right": 0.975,
+    "chain": 0.0,
+    "other": 0.025
+   }
+  },
+  "no phrase, link": {
+   "GR-P+": {
+    "right": 0.956,
+    "chain": 0.0,
+    "other": 0.044
+   },
+   "GR-Pr": {
+    "right": 0.975,
+    "chain": 0.0,
+    "other": 0.025
+   }
+  },
+  "extra: only leads": {
+   "GR-P+": {
+    "right": 0.994,
+    "chain": 0.0,
+    "other": 0.006
+   },
+   "GR-Pr": {
+    "right": 0.981,
+    "chain": 0.0,
+    "other": 0.019
+   }
+  },
+  "extra: only wherever": {
+   "GR-P+": {
+    "right": 0.806,
+    "chain": 0.112,
+    "other": 0.081
+   },
+   "GR-Pr": {
+    "right": 0.906,
+    "chain": 0.056,
+    "other": 0.038
+   }
+  },
+  "extra: phrase words, all links": {
+   "GR-P+": {
+    "right": 0.869,
+    "chain": 0.069,
+    "other": 0.062
+   },
+   "GR-Pr": {
+    "right": 0.831,
+    "chain": 0.15,
+    "other": 0.019
+   }
+  }
+ },
+ "chains per sentence [GR-P+, GR-Pr]": {
+  "0: phrase, no link": [
+   0.15,
+   0.05
+  ],
+  "0: phrase, link": [
+   0.2,
+   0.15
+  ],
+  "0: no phrase, no link": [
+   0,
+   0
+  ],
+  "0: no phrase, link": [
+   0,
+   0
+  ],
+  "0: extra: only leads": [
+   0,
+   0
+  ],
+  "0: extra: only wherever": [
+   0.35,
+   0.15
+  ],
+  "0: extra: phrase words, all links": [
+   0.1,
+   0.55
+  ],
+  "1: phrase, no link": [
+   0.25,
+   0.05
+  ],
+  "1: phrase, link": [
+   0.3,
+   0.1
+  ],
+  "1: no phrase, no link": [
+   0,
+   0
+  ],
+  "1: no phrase, link": [
+   0,
+   0
+  ],
+  "1: extra: only leads": [
+   0,
+   0
+  ],
+  "1: extra: only wherever": [
+   0.5,
+   0.25
+  ],
+  "1: extra: phrase words, all links": [
+   0.45,
+   0.15
+  ],
+  "2: phrase, no link": [
+   0,
+   0
+  ],
+  "2: phrase, link": [
+   0,
+   0
+  ],
+  "2: no phrase, no link": [
+   0,
+   0
+  ],
+  "2: no phrase, link": [
+   0,
+   0
+  ],
+  "2: extra: only leads": [
+   0,
+   0
+  ],
+  "2: extra: only wherever": [
+   0,
+   0
+  ],
+  "2: extra: phrase words, all links": [
+   0,
+   0
+  ],
+  "3: phrase, no link": [
+   0,
+   0
+  ],
+  "3: phrase, link": [
+   0,
+   0
+  ],
+  "3: no phrase, no link": [
+   0,
+   0
+  ],
+  "3: no phrase, link": [
+   0,
+   0
+  ],
+  "3: extra: only leads": [
+   0,
+   0
+  ],
+  "3: extra: only wherever": [
+   0.05,
+   0
+  ],
+  "3: extra: phrase words, all links": [
+   0,
+   0.05
+  ],
+  "4: phrase, no link": [
+   0,
+   0
+  ],
+  "4: phrase, link": [
+   0,
+   0.1
+  ],
+  "4: no phrase, no link": [
+   0,
+   0
+  ],
+  "4: no phrase, link": [
+   0,
+   0
+  ],
+  "4: extra: only leads": [
+   0,
+   0
+  ],
+  "4: extra: only wherever": [
+   0,
+   0
+  ],
+  "4: extra: phrase words, all links": [
+   0,
+   0.3
+  ],
+  "5: phrase, no link": [
+   0,
+   0
+  ],
+  "5: phrase, link": [
+   0,
+   0
+  ],
+  "5: no phrase, no link": [
+   0,
+   0
+  ],
+  "5: no phrase, link": [
+   0,
+   0
+  ],
+  "5: extra: only leads": [
+   0,
+   0
+  ],
+  "5: extra: only wherever": [
+   0,
+   0.05
+  ],
+  "5: extra: phrase words, all links": [
+   0,
+   0.15
+  ],
+  "6: phrase, no link": [
+   0,
+   0
+  ],
+  "6: phrase, link": [
+   0,
+   0.05
+  ],
+  "6: no phrase, no link": [
+   0,
+   0
+  ],
+  "6: no phrase, link": [
+   0,
+   0
+  ],
+  "6: extra: only leads": [
+   0,
+   0
+  ],
+  "6: extra: only wherever": [
+   0,
+   0
+  ],
+  "6: extra: phrase words, all links": [
+   0,
+   0
+  ],
+  "7: phrase, no link": [
+   0,
+   0
+  ],
+  "7: phrase, link": [
+   0,
+   0
+  ],
+  "7: no phrase, no link": [
+   0,
+   0
+  ],
+  "7: no phrase, link": [
+   0,
+   0
+  ],
+  "7: extra: only leads": [
+   0,
+   0
+  ],
+  "7: extra: only wherever": [
+   0,
+   0
+  ],
+  "7: extra: phrase words, all links": [
+   0,
+   0
+  ]
+ }
+}

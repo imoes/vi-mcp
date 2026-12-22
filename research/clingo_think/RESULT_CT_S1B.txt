@@ -1,0 +1,149 @@
+RESULT CT S1 part B — written 2026-11-27T17:17:32 UTC (date -u). Frozen analysis: analyze_s1b.py (last change f63ec28, before any scored run),
+run on ~/Dev/data/ct/s1b_results/all (9 eval.json). Prereg: PREREG_CT_S1B.md + Amendments 1, 2, 3 (3958262).
+Inputs verified: 3070 runs against runs/SHA256SUMS on the GPU host (eval.json + train_done.json, all OK, checked 27.11 after 17:16 UTC);
+3060 runs against their pushed SHA256SUMS (GR_s2 9dbabf8, G_s2 eec5421, D_s2 1a103cf; all OK).
+
+===== frozen output (verbatim) =====
+tests (seed 0: exact two-sided McNemar by item, Holm over H1B-H4B; replication: same direction in seeds 1 and 2):
+  S1-H1B testD7: G none > D
+    seed 0: solved 524 vs 300  only-first 266  only-second 42  p 5.709e-41
+    seed 1: solved 595 vs 128  only-first 468  only-second 1  p 6.167e-139
+    seed 2: solved 599 vs 225  only-first 374  only-second 0  p 5.198e-113
+    Holm p (seed 0) 1.713e-40; replicated in seeds 1 and 2: True -> holds
+  S1-H2B testD5: G none > D
+    seed 0: solved 595 vs 390  only-first 207  only-second 2  p 5.335e-59
+    seed 1: solved 597 vs 293  only-first 305  only-second 1  p 4.71e-90
+    seed 2: solved 600 vs 306  only-first 294  only-second 0  p 6.284e-89
+    Holm p (seed 0) 2.134e-58; replicated in seeds 1 and 2: True -> holds
+  S1-H3B D5+D7: GR rep > GR none
+    seed 0: solved 1164 vs 1159  only-first 5  only-second 0  p 0.0625
+    seed 1: solved 1196 vs 1192  only-first 4  only-second 0  p 0.125
+    seed 2: solved 1197 vs 1189  only-first 8  only-second 0  p 0.007812
+    Holm p (seed 0) 0.125; replicated in seeds 1 and 2: True -> not shown
+  S1-H4B D5+D7: GR rep > GR perm
+    seed 0: solved 1164 vs 1164  only-first 0  only-second 0  p 1
+    seed 1: solved 1196 vs 1196  only-first 0  only-second 0  p 1
+    seed 2: solved 1197 vs 1197  only-first 0  only-second 0  p 1
+    Holm p (seed 0) 1; replicated in seeds 1 and 2: False -> not shown
+
+solved per arm, condition, test file and surface (seeds 0/1/2):
+  D   none  testI   sym 230/233/209   nl 228/228/199  (of 300 each)
+  D   none  testD5  sym 198/144/152   nl 192/149/154  (of 300 each)
+  D   none  testD7  sym 124/59/117   nl 176/69/108  (of 300 each)
+  G   none  testI   sym 300/300/300   nl 300/299/300  (of 300 each)
+  G   none  testD5  sym 299/300/300   nl 296/297/300  (of 300 each)
+  G   none  testD7  sym 300/300/300   nl 224/295/299  (of 300 each)
+  G   rep   testI   sym 300/300/300   nl 300/300/300  (of 300 each)
+  G   rep   testD5  sym 300/300/300   nl 296/297/300  (of 300 each)
+  G   rep   testD7  sym 300/300/300   nl 229/296/299  (of 300 each)
+  GR  none  testI   sym 300/300/300   nl 300/300/300  (of 300 each)
+  GR  none  testD5  sym 300/300/299   nl 283/298/300  (of 300 each)
+  GR  none  testD7  sym 300/300/298   nl 276/294/292  (of 300 each)
+  GR  rep   testI   sym 300/300/300   nl 300/300/300  (of 300 each)
+  GR  rep   testD5  sym 300/300/300   nl 286/298/300  (of 300 each)
+  GR  rep   testD7  sym 300/300/300   nl 278/298/297  (of 300 each)
+  GR  perm  testI   sym 300/300/300   nl 300/300/300  (of 300 each)
+  GR  perm  testD5  sym 300/300/300   nl 286/298/300  (of 300 each)
+  GR  perm  testD7  sym 300/300/300   nl 278/298/297  (of 300 each)
+
+GPU per run (env.gpu, torch/transformers/peft/clingo):
+  D   s0: NVIDIA GeForce RTX 3070  2.7.1+cu128 5.23.0 0.21.3 5.8.3
+  D   s1: NVIDIA GeForce RTX 3070  2.7.1+cu128 5.23.0 0.21.3 5.8.3
+  D   s2: NVIDIA GeForce RTX 3060  2.7.1+cu128 5.23.0 0.21.3 5.8.3
+  G   s0: NVIDIA GeForce RTX 3070  2.7.1+cu128 5.23.0 0.21.3 5.8.3
+  G   s1: NVIDIA GeForce RTX 3070  2.7.1+cu128 5.23.0 0.21.3 5.8.3
+  G   s2: NVIDIA GeForce RTX 3060  2.7.1+cu128 5.23.0 0.21.3 5.8.3
+  GR  s0: NVIDIA GeForce RTX 3070  2.7.1+cu128 5.23.0 0.21.3 5.8.3
+  GR  s1: NVIDIA GeForce RTX 3070  2.7.1+cu128 5.23.0 0.21.3 5.8.3
+  GR  s2: NVIDIA GeForce RTX 3060  2.7.1+cu128 5.23.0 0.21.3 5.8.3
+
+solved (sym+nl, of 600 per test file): mean of seeds 0-1 (RTX 3070) | seed 2 (RTX 3060) | pooled mean of seeds 0-2:
+  D   none  testI 459.5 | 408 | 442.3   testD5 341.5 | 306 | 329.7   testD7 214.0 | 225 | 217.7
+  G   none  testI 599.5 | 600 | 599.7   testD5 596.0 | 600 | 597.3   testD7 559.5 | 599 | 572.7
+  G   rep   testI 600.0 | 600 | 600.0   testD5 596.5 | 600 | 597.7   testD7 562.5 | 599 | 574.7
+  GR  none  testI 600.0 | 600 | 600.0   testD5 590.5 | 599 | 593.3   testD7 585.0 | 590 | 586.7
+  GR  rep   testI 600.0 | 600 | 600.0   testD5 592.0 | 600 | 594.7   testD7 588.0 | 597 | 591.0
+  GR  perm  testI 600.0 | 600 | 600.0   testD5 592.0 | 600 | 594.7   testD7 588.0 | 597 | 591.0
+
+undertraining guard (seed 0 testI solved share, 'none'):
+  D   0.763
+  G   1.000
+  GR  1.000
+
+===== reading by the frozen rules =====
+- S1-H1B (primary, testD7 G "none" > D): HOLDS.
+  - Seed 0: G 524 vs D 300 of 600; discordant 266 vs 42; Holm p 1.7e-40.
+  - Same direction in seed 1 (595 vs 128) and seed 2 (599 vs 225).
+- S1-H2B (testD5 G "none" > D): HOLDS.
+  - Seed 0: 595 vs 390; Holm p 2.1e-58.
+  - Seeds 1 and 2 go the same way.
+- S1-H3B (D5+D7 GR "rep" > GR "none"): NOT SHOWN.
+  - Seed 0: 1,164 vs 1,159; discordant 5 vs 0; p 0.0625, Holm 0.125.
+  - The direction replicates in seeds 1 and 2, but the rule needs Holm p < 0.05 in seed 0.
+  - GR "none" is already at 96.6–99.1 % on D5+D7 (ceiling), so few items are left for repair to win.
+- S1-H4B (GR "rep" > GR "perm"): NOT SHOWN.
+  - rep and perm solve exactly the same items in every seed (0 discordant).
+  - Repair with the item's real solver report helps no more than repair with another item's report.
+- Prediction stated before data: H1B and H2B hold, H3B and H4B open. H1B and H2B held.
+- Undertraining guard (seed-0 testI share, "none"): D 0.763, G 1.000, GR 1.000. No arm is below 0.5, so none counts as "not
+  learned in one epoch".
+- Reading rule for parts A and B (PREREG_CT_S1B, "Independence from part A"):
+  - Part A (4.84 M from scratch, 10 seeds) showed D > G significantly.
+  - Part B (Qwen3-0.6B + LoRA, 1 epoch) shows G > D.
+  - So: "only in B → the pretrained model is needed to write the notation". This is a hypothesis-level reading as stated in the
+    prereg, not a joint test.
+
+===== required descriptive parts =====
+Part A vs part B, sym test items only, solved of 300. Part A: mean of seeds 0–9 (RESULT_CT_S1A.txt). Part B: mean of seeds 0–2.
+                       testD5 A | B          testD7 A | B
+  D   none              45.6 | 164.7          36.4 | 100.0
+  G   none               2.4 | 299.7           0.7 | 300.0
+  GR  none               1.7 | 299.7           1.7 | 299.3
+  GR  rep                5.2 | 300.0           5.0 | 300.0
+sym vs nl (frozen table above): G and GR are at or near 300/300 on sym in every seed. All their remaining failures are on nl,
+e.g. G_s0 testD7 nl 224/300 (seeds 1 and 2: 295 and 299). D is lower on both surfaces.
+G "rep" vs "none" (report use without repair training), pooled solved of 600 on testD7: 574.7 vs 572.7.
+Budget hits: 0 in every run, set and condition.
+Training per run (train_done.json):
+  - D: 3,915 / 3,918 s (3070), 5,498 s (3060); 5,793,470 tokens.
+  - G: 4,220 / 4,220 s, 5,909 s; 6,211,358 tokens.
+  - GR: 4,870 / 4,871 s, 6,750 s; 7,016,907 tokens.
+  - Training loss of G and GR rounds to 0.0000 from step about 40–60 (GR s0–s2, G s0–s1 checked; train.log). D stays at 0.005–0.03
+    (s0, s1: 0.0114 and 0.0078 at step 625).
+  - Eval seconds and oom_splits per run are in the descriptive script output (diary).
+  - Only G_s0 (the AMEND3 rerun) needed splits: 7 halvings of batch 16.
+Error classes, "none", first line of the solver report (exploratory script, diary):
+  - G and GR failures are mostly "the answer set contains no answer/1 atom": the program runs but does not reach the goal.
+  - Some failures are several answers, unsafe variables (1–3 per run) or a wrong single answer.
+  - G_s0 testD7: 60 of its 76 failures are "no answer/1 atom".
+
+===== limits =====
+- GPU: seeds 0–1 ran on the RTX 3070, seed 2 on the RTX 3060, the same mix for every arm (Amendment 2). Cross-GPU numerical
+  nondeterminism is not separated from seed variance.
+  - Descriptive: the unscored memory probe (GR, 3 steps) gave loss 0.8416 on both GPUs.
+  - On the same GPU, seed and code, a rerun reproduced every item (GR_s2 try 1 vs try 2).
+- Technical reruns, named: GR_s2 try 1 (3060, WDDM spill) is not scored and is reported only as the repeat check. G_s0 (3070)
+  died of OOM because of the Amendment 1 defect and was rerun from scratch on the Amendment 3 code.
+- G_s2 finished on the frozen code (oom_splits []) 51 s before Amendment 3 was frozen. It is kept by the coordinator's resolution
+  of a contradiction in Amendment 3, decided after its counts were known (diary 438edaa). A rerun would have taken the same code
+  path.
+- Ceiling: G and GR are near 100 % on testI and testD5, and GR on testD7 too. H3B and H4B therefore had almost no items left to
+  discriminate.
+- D's solved criterion is the last "answer: eN" line only. No chance correction, and the derivation trace is not checked: the
+  flaw named before part B. Exploratory: with 8 entities a uniform guess gives 0.125. D's solved shares on testD7 are 0.500 /
+  0.213 / 0.375, above that baseline. But an answer reached through a wrong trace counts as solved, so D's numbers are an upper
+  bound on correct derivation.
+
+===== exploratory addendum (written after the frozen analysis, 27.11.2026; not a test) =====
+- D trace validity (check_d_traces.py; 1,800 gold traces → 0 invalid; corrupted traces → 0 valid):
+  - testD7 solved vs trace-valid: s0 300/97, s1 128/12, s2 225/74.
+  - testD5: 390/241, 293/157, 306/154. testI: 458/416, 461/411, 408/353.
+  - At depth 7, 68–91 % of D's correct answers have an invalid derivation.
+- G and GR solved programs equal the gold program exactly in ≥ 98.9 % of solved items, e.g. G_s0 testD7 518 of 524.
+- The problem text states every rule and the goal chain, so G's task is transliteration. The remaining G errors sit at goal-chain
+  positions beyond the training length (X5, X6) in the nl surface.
+
+===== correction to the exploratory addendum (28.11.2026 09:37 UTC, date -u) =====
+- Wrong above: "At depth 7, 68–91 % of D's correct answers have an invalid derivation".
+- Correct: 67–91 %. Per seed (solved − trace-valid) / solved: s0 203/300 = 67.7 %, s1 116/128 = 90.6 %, s2 151/225 = 67.1 %.
+  The lower end was taken from seed 0 only. Found while writing the paper section (DIVISION_OF_LABOUR_PAPER.md §2.11.1).

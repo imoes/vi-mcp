@@ -1,0 +1,280 @@
+{
+ "GR-P+": {
+  "failures per slot, against GR-Pr": {
+   "filter": "2 against 45 of 200",
+   "union": "3 against 34 of 200"
+  },
+  "slots broken": [],
+  "wordings broken": [],
+  "reading": "stage 1's harm is not shown beyond the one sentence"
+ },
+ "GR-P2": {
+  "failures per slot, against GR-Pr": {
+   "filter": "0 against 45 of 200",
+   "union": "3 against 34 of 200"
+  },
+  "slots broken": [],
+  "wordings broken": [],
+  "if it passes": "no harm in the stress set either"
+ },
+ "first try right per slot": {
+  "GR-P+": {
+   "filter": "198/200",
+   "union": "197/200"
+  },
+  "GR-Pr": {
+   "filter": "155/200",
+   "union": "166/200"
+  },
+  "GR-P": {
+   "filter": "151/200",
+   "union": "163/200"
+  },
+  "GR-P2": {
+   "filter": "200/200",
+   "union": "197/200"
+  }
+ },
+ "per wording": {
+  "filter:0": {
+   "GR-P+": 10,
+   "GR-Pr": 10,
+   "GR-P": 10,
+   "GR-P2": 10
+  },
+  "filter:1": {
+   "GR-P+": 10,
+   "GR-Pr": 10,
+   "GR-P": 10,
+   "GR-P2": 10
+  },
+  "filter:2": {
+   "GR-P+": 10,
+   "GR-Pr": 10,
+   "GR-P": 10,
+   "GR-P2": 10
+  },
+  "filter:3": {
+   "GR-P+": 10,
+   "GR-Pr": 9,
+   "GR-P": 10,
+   "GR-P2": 10
+  },
+  "filter:4": {
+   "GR-P+": 10,
+   "GR-Pr": 7,
+   "GR-P": 9,
+   "GR-P2": 10
+  },
+  "filter:5": {
+   "GR-P+": 10,
+   "GR-Pr": 1,
+   "GR-P": 0,
+   "GR-P2": 10
+  },
+  "filter:6": {
+   "GR-P+": 10,
+   "GR-Pr": 10,
+   "GR-P": 10,
+   "GR-P2": 10
+  },
+  "filter:7": {
+   "GR-P+": 10,
+   "GR-Pr": 9,
+   "GR-P": 7,
+   "GR-P2": 10
+  },
+  "filter:8": {
+   "GR-P+": 10,
+   "GR-Pr": 10,
+   "GR-P": 10,
+   "GR-P2": 10
+  },
+  "filter:9": {
+   "GR-P+": 10,
+   "GR-Pr": 0,
+   "GR-P": 0,
+   "GR-P2": 10
+  },
+  "filter:10": {
+   "GR-P+": 9,
+   "GR-Pr": 8,
+   "GR-P": 8,
+   "GR-P2": 10
+  },
+  "filter:11": {
+   "GR-P+": 10,
+   "GR-Pr": 9,
+   "GR-P": 9,
+   "GR-P2": 10
+  },
+  "filter:12": {
+   "GR-P+": 10,
+   "GR-Pr": 7,
+   "GR-P": 7,
+   "GR-P2": 10
+  },
+  "filter:13": {
+   "GR-P+": 10,
+   "GR-Pr": 10,
+   "GR-P": 10,
+   "GR-P2": 10
+  },
+  "filter:14": {
+   "GR-P+": 9,
+   "GR-Pr": 1,
+   "GR-P": 2,
+   "GR-P2": 10
+  },
+  "filter:15": {
+   "GR-P+": 10,
+   "GR-Pr": 9,
+   "GR-P": 10,
+   "GR-P2": 10
+  },
+  "filter:16": {
+   "GR-P+": 10,
+   "GR-Pr": 7,
+   "GR-P": 7,
+   "GR-P2": 10
+  },
+  "filter:17": {
+   "GR-P+": 10,
+   "GR-Pr": 9,
+   "GR-P": 5,
+   "GR-P2": 10
+  },
+  "filter:18": {
+   "GR-P+": 10,
+   "GR-Pr": 9,
+   "GR-P": 7,
+   "GR-P2": 10
+  },
+  "filter:19": {
+   "GR-P+": 10,
+   "GR-Pr": 10,
+   "GR-P": 10,
+   "GR-P2": 10
+  },
+  "union:0": {
+   "GR-P+": 10,
+   "GR-Pr": 10,
+   "GR-P": 10,
+   "GR-P2": 10
+  },
+  "union:1": {
+   "GR-P+": 10,
+   "GR-Pr": 10,
+   "GR-P": 10,
+   "GR-P2": 10
+  },
+  "union:2": {
+   "GR-P+": 10,
+   "GR-Pr": 7,
+   "GR-P": 4,
+   "GR-P2": 10
+  },
+  "union:3": {
+   "GR-P+": 10,
+   "GR-Pr": 10,
+   "GR-P": 10,
+   "GR-P2": 10
+  },
+  "union:4": {
+   "GR-P+": 10,
+   "GR-Pr": 9,
+   "GR-P": 3,
+   "GR-P2": 10
+  },
+  "union:5": {
+   "GR-P+": 10,
+   "GR-Pr": 10,
+   "GR-P": 10,
+   "GR-P2": 10
+  },
+  "union:6": {
+   "GR-P+": 10,
+   "GR-Pr": 0,
+   "GR-P": 3,
+   "GR-P2": 10
+  },
+  "union:7": {
+   "GR-P+": 9,
+   "GR-Pr": 0,
+   "GR-P": 2,
+   "GR-P2": 10
+  },
+  "union:8": {
+   "GR-P+": 10,
+   "GR-Pr": 10,
+   "GR-P": 9,
+   "GR-P2": 10
+  },
+  "union:9": {
+   "GR-P+": 10,
+   "GR-Pr": 9,
+   "GR-P": 10,
+   "GR-P2": 10
+  },
+  "union:10": {
+   "GR-P+": 10,
+   "GR-Pr": 9,
+   "GR-P": 10,
+   "GR-P2": 10
+  },
+  "union:11": {
+   "GR-P+": 10,
+   "GR-Pr": 3,
+   "GR-P": 2,
+   "GR-P2": 10
+  },
+  "union:12": {
+   "GR-P+": 10,
+   "GR-Pr": 10,
+   "GR-P": 10,
+   "GR-P2": 10
+  },
+  "union:13": {
+   "GR-P+": 8,
+   "GR-Pr": 10,
+   "GR-P": 10,
+   "GR-P2": 8
+  },
+  "union:14": {
+   "GR-P+": 10,
+   "GR-Pr": 10,
+   "GR-P": 10,
+   "GR-P2": 10
+  },
+  "union:15": {
+   "GR-P+": 10,
+   "GR-Pr": 10,
+   "GR-P": 10,
+   "GR-P2": 10
+  },
+  "union:16": {
+   "GR-P+": 10,
+   "GR-Pr": 10,
+   "GR-P": 10,
+   "GR-P2": 10
+  },
+  "union:17": {
+   "GR-P+": 10,
+   "GR-Pr": 10,
+   "GR-P": 10,
+   "GR-P2": 9
+  },
+  "union:18": {
+   "GR-P+": 10,
+   "GR-Pr": 10,
+   "GR-P": 10,
+   "GR-P2": 10
+  },
+  "union:19": {
+   "GR-P+": 10,
+   "GR-Pr": 9,
+   "GR-P": 10,
+   "GR-P2": 10
+  }
+ }
+}

@@ -1,0 +1,64 @@
+{
+ "items": 2000,
+ "files": [
+  "train_BF4.jsonl"
+ ],
+ "by_kind": {
+  "head_swap": {
+   "different": 1795,
+   "escaped (accepted)": 0,
+   "escape_rate": 0.0,
+   "no difference found": 205,
+   "refused by screen": 0,
+   "not applicable": 0
+  },
+  "filter_swap": {
+   "different": 1343,
+   "escaped (accepted)": 0,
+   "escape_rate": 0.0,
+   "no difference found": 648,
+   "refused by screen": 0,
+   "not applicable": 9
+  },
+  "rule_drop": {
+   "different": 2000,
+   "escaped (accepted)": 0,
+   "escape_rate": 0.0,
+   "no difference found": 0,
+   "refused by screen": 0,
+   "not applicable": 0
+  },
+  "rule_extra": {
+   "different": 772,
+   "escaped (accepted)": 13,
+   "escape_rate": 0.01684,
+   "no difference found": 1228,
+   "refused by screen": 0,
+   "not applicable": 0
+  },
+  "answer_edit": {
+   "different": 2000,
+   "escaped (accepted)": 0,
+   "escape_rate": 0.0,
+   "no difference found": 0,
+   "refused by screen": 0,
+   "not applicable": 0
+  }
+ },
+ "different_total": 7910,
+ "escaped_total": 13,
+ "escape_rate_total": 0.00164,
+ "audit2": {
+  "rules_without_sensitivity": 0,
+  "sensitivity_sets": 10733,
+  "items_with_200_informative": 1981
+ },
+ "examples_escaped": {
+  "rule_extra": [
+   "ei-train-BF4-D5-145",
+   "ei-train-BF4-D5-431",
+   "ei-train-BF4-D5-749"
+  ]
+ },
+ "files_note": "home paths replaced by file names in this repo copy; original output in the CPU host's data folder"
+}

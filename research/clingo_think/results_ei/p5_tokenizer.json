@@ -1,0 +1,24 @@
+{
+ "qwen3_tokenizer_json_sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+ "qwen3_entries": 151669,
+ "teachers": [
+  {
+   "meta": "qwen4_meta.json",
+   "general.name": "Qwen4-35B-A3B",
+   "tokenizer.ggml.model": "gpt2",
+   "tokenizer.ggml.pre": "qwen4",
+   "entries": 248320,
+   "qwen3 ids with the same string": 281,
+   "identical vocabulary": false
+  },
+  {
+   "meta": "qwen36_meta.json",
+   "general.name": "Qwen3.6-35B-A3B",
+   "tokenizer.ggml.model": "gpt2",
+   "tokenizer.ggml.pre": "qwen35",
+   "entries": 248320,
+   "qwen3 ids with the same string": 281,
+   "identical vocabulary": false
+  }
+ ]
+}

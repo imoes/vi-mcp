@@ -1,0 +1,41 @@
+{
+ "note": "pre-check, code only; counts only for the blind set",
+ "V1_train_sample": {
+  "questions": 1000,
+  "reach_40": 996,
+  "below_40": 4
+ },
+ "V1_blind": {
+  "questions": 1000,
+  "reach_40": 998,
+  "below_40": 2
+ },
+ "V2_programs": 565,
+ "V2_questions": 200,
+ "V2_by_check": {
+  "old": {
+   "audit2_fail_accepted": 1,
+   "audit2_fail_refused": 407,
+   "audit2_pass_accepted": 157,
+   "audit2_pass_refused": 0
+  },
+  "10": {
+   "audit2_fail_accepted": 0,
+   "audit2_fail_refused": 408,
+   "audit2_pass_accepted": 157,
+   "audit2_pass_refused": 0
+  },
+  "20": {
+   "audit2_fail_accepted": 0,
+   "audit2_fail_refused": 408,
+   "audit2_pass_accepted": 157,
+   "audit2_pass_refused": 0
+  },
+  "40": {
+   "audit2_fail_accepted": 0,
+   "audit2_fail_refused": 408,
+   "audit2_pass_accepted": 155,
+   "audit2_pass_refused": 2
+  }
+ }
+}

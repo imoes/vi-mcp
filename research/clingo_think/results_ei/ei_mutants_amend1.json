@@ -1,0 +1,58 @@
+{
+ "items": 2000,
+ "files": [
+  "<data root>/ct/ei/train/train_A13.jsonl",
+  "<data root>/ct/ei/amend1/blind2_A13.jsonl"
+ ],
+ "by_kind": {
+  "head_swap": {
+   "different": 1999,
+   "escaped (accepted)": 0,
+   "escape_rate": 0.0,
+   "no difference found": 1,
+   "refused by screen": 0,
+   "not applicable": 0
+  },
+  "filter_swap": {
+   "different": 762,
+   "escaped (accepted)": 0,
+   "escape_rate": 0.0,
+   "no difference found": 689,
+   "refused by screen": 0,
+   "not applicable": 549
+  },
+  "rule_drop": {
+   "different": 1999,
+   "escaped (accepted)": 0,
+   "escape_rate": 0.0,
+   "no difference found": 1,
+   "refused by screen": 0,
+   "not applicable": 0
+  },
+  "rule_extra": {
+   "different": 878,
+   "escaped (accepted)": 0,
+   "escape_rate": 0.0,
+   "no difference found": 1122,
+   "refused by screen": 0,
+   "not applicable": 0
+  },
+  "answer_edit": {
+   "different": 1959,
+   "escaped (accepted)": 0,
+   "escape_rate": 0.0,
+   "no difference found": 41,
+   "refused by screen": 0,
+   "not applicable": 0
+  }
+ },
+ "different_total": 7597,
+ "escaped_total": 0,
+ "escape_rate_total": 0.0,
+ "audit2": {
+  "rules_without_sensitivity": 3,
+  "sensitivity_sets": 7092,
+  "items_with_200_informative": 2000
+ },
+ "examples_escaped": {}
+}

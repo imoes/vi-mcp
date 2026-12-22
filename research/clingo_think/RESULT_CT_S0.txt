@@ -1,0 +1,37 @@
+items scored: 100 of 100 (missing 0)
+
+accuracy per arm:
+  Pcot        16/100
+  P            5/100
+  C0           5/100
+  C1           5/100
+  C1sim        1/100
+  C1sim_run    4/100
+
+tests (exact McNemar, two-sided; Holm over H1–H4):
+  S0-H1 C1 > Pcot                  first-only   3  second-only  14  p 0.0127  Holm p 0.0509  opposite  -> not shown
+  S0-H2 C1sim run > C1sim stated   first-only   4  second-only   1  p 0.375  Holm p 1  as predicted  -> not shown
+  S0-H3 C1 > C0                    first-only   0  second-only   0  p 1  Holm p 1  tie  -> not shown
+  S0-H4 C1 > P (thinking)          first-only   5  second-only   5  p 1  Holm p 1  tie  -> not shown
+
+accuracy by depth × surface (C1 / Pcot / P / C1sim / C0):
+  depth 1 nl : 0/10   3/10   3/10   0/10   0/10  
+  depth 1 sym: 1/10   0/10   1/10   0/10   1/10  
+  depth 2 nl : 0/10   2/10   0/10   0/10   0/10  
+  depth 2 sym: 2/10   4/10   0/10   1/10   2/10    edge
+  depth 3 nl : 0/10   2/10   0/10   0/10   0/10  
+  depth 3 sym: 1/10   1/10   0/10   0/10   1/10  
+  depth 5 nl : 0/10   1/10   0/10   0/10   0/10  
+  depth 5 sym: 1/10   3/10   1/10   0/10   1/10  
+  depth 7 nl : 0/10   0/10   0/10   0/10   0/10  
+  depth 7 sym: 0/10   0/10   0/10   0/10   0/10  
+
+budget hits, tokens, seconds (mean):
+  Pcot   hits   1  tokens   189.4  sec   40.0
+  P      hits  76  tokens  1390.5  sec  305.4
+  C1     hits  59  tokens  1342.9  sec  305.2
+  C1sim  hits  48  tokens   984.4  sec  213.1
+
+C1 call outcomes (all calls) and rounds used:
+  syntax/ground error 77, budget 59, several models 37, no answer 21, ok 6
+  rounds: 1: 50, 3: 50

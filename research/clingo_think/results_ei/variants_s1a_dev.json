@@ -1,0 +1,9 @@
+{
+ "set": "CT S1A dev (300 items, already used)",
+ "vocab_from": "s1a_devsmoke G_s0.final.pt (200-step smoke checkpoint, same data seed s1)",
+ "engine": "5.8.3",
+ "variants": 900,
+ "outside vocabulary": 0,
+ "tokens": [],
+ "accepted by verify": 900
+}

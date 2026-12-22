@@ -1,0 +1,49 @@
+{
+ "verdict": "ends the lever",
+ "conditions": {
+  "1 gain on testL1B": true,
+  "2 no slot broken": true,
+  "3 at most 2 wordings broken": true,
+  "4 guards": false
+ },
+ "gain": {
+  "failures GR-P+ / GR-Pr": [
+   22,
+   114
+  ],
+  "share of failures removed": 0.807,
+  "mean difference": 0.092,
+  "p (sign-flip over wordings)": 2.999970000299997e-05,
+  "stage 1": "passes"
+ },
+ "first-try failures per slot, GR-P2 against GR-Pr": {
+  "plain": "0 against 7 of 200",
+  "join": "0 against 2 of 200",
+  "inv": "21 against 25 of 200",
+  "neg": "1 against 41 of 200",
+  "target": "0 against 39 of 200",
+  "filter": "1 against 9 of 200",
+  "union": "18 against 27 of 200"
+ },
+ "slots broken": [],
+ "wordings broken": [],
+ "guards": {
+  "testT7 first try": [
+   600,
+   600,
+   true
+  ],
+  "testD7 C1": [
+   579,
+   600,
+   "GR-P 598",
+   false
+  ],
+  "testD7F4 C1": [
+   555,
+   600,
+   "GR-P 566",
+   true
+  ]
+ }
+}

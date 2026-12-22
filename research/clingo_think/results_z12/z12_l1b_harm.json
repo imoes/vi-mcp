@@ -1,0 +1,343 @@
+{
+ "testD7F4": {
+  "GR-P+": {
+   "right uses per slot": {
+    "filter": "396/396",
+    "inv": "562/562",
+    "join": "511/512",
+    "neg": "482/482",
+    "plain": "536/536",
+    "target": "600/600",
+    "union": "5/498"
+   },
+   "union written as": {
+    "chain": 490,
+    "right": 5,
+    "other": 2,
+    "conjunction": 1
+   },
+   "first-try failures": {
+    "union only in a distractor": "0/150",
+    "union is a link": "202/205",
+    "no union": "0/245"
+   }
+  },
+  "GR-Pr": {
+   "right uses per slot": {
+    "filter": "396/396",
+    "inv": "557/562",
+    "join": "511/512",
+    "neg": "482/482",
+    "plain": "535/536",
+    "target": "600/600",
+    "union": "449/498"
+   },
+   "union written as": {
+    "right": 449,
+    "chain": 45,
+    "plain": 2,
+    "other": 2
+   },
+   "first-try failures": {
+    "union only in a distractor": "1/150",
+    "union is a link": "18/205",
+    "no union": "2/245"
+   }
+  },
+  "GR-P s0": {
+   "right uses per slot": {
+    "filter": "396/396",
+    "inv": "546/562",
+    "join": "512/512",
+    "neg": "482/482",
+    "plain": "536/536",
+    "target": "600/600",
+    "union": "411/498"
+   },
+   "union written as": {
+    "right": 411,
+    "other": 56,
+    "chain": 24,
+    "plain": 6,
+    "no clause": 1
+   },
+   "first-try failures": {
+    "union only in a distractor": "3/150",
+    "union is a link": "30/205",
+    "no union": "7/245"
+   }
+  },
+  "GR-P s1": {
+   "right uses per slot": {
+    "filter": "396/396",
+    "inv": "510/562",
+    "join": "510/512",
+    "neg": "482/482",
+    "plain": "534/536",
+    "target": "599/600",
+    "union": "371/498"
+   },
+   "union written as": {
+    "right": 371,
+    "other": 68,
+    "plain": 48,
+    "conjunction": 5,
+    "second branch only": 4,
+    "no clause": 1,
+    "chain": 1
+   },
+   "first-try failures": {
+    "union only in a distractor": "4/150",
+    "union is a link": "38/205",
+    "no union": "13/245"
+   }
+  },
+  "GR-P s2": {
+   "right uses per slot": {
+    "filter": "396/396",
+    "inv": "553/562",
+    "join": "512/512",
+    "neg": "482/482",
+    "plain": "536/536",
+    "target": "600/600",
+    "union": "401/498"
+   },
+   "union written as": {
+    "right": 401,
+    "plain": 70,
+    "conjunction": 14,
+    "other": 6,
+    "second branch only": 3,
+    "chain": 3,
+    "no clause": 1
+   },
+   "first-try failures": {
+    "union only in a distractor": "0/150",
+    "union is a link": "36/205",
+    "no union": "1/245"
+   }
+  }
+ },
+ "testD7F4W, union wordings": {
+  "GR-P+": {
+   "0": [
+    "39/51",
+    {
+     "chain": 12
+    }
+   ],
+   "1": [
+    "49/49",
+    {}
+   ],
+   "2": [
+    "41/41",
+    {}
+   ],
+   "3": [
+    "55/55",
+    {}
+   ],
+   "4": [
+    "56/56",
+    {}
+   ],
+   "5": [
+    "55/55",
+    {}
+   ],
+   "6": [
+    "52/53",
+    {
+     "no clause": 1
+    }
+   ],
+   "7": [
+    "45/45",
+    {}
+   ],
+   "8": [
+    "48/51",
+    {
+     "chain": 3
+    }
+   ],
+   "9": [
+    "42/42",
+    {}
+   ]
+  },
+  "GR-Pr": {
+   "0": [
+    "40/51",
+    {
+     "chain": 10,
+     "other": 1
+    }
+   ],
+   "1": [
+    "40/49",
+    {
+     "other": 8,
+     "no clause": 1
+    }
+   ],
+   "2": [
+    "39/41",
+    {
+     "no clause": 2
+    }
+   ],
+   "3": [
+    "54/55",
+    {
+     "no clause": 1
+    }
+   ],
+   "4": [
+    "55/56",
+    {
+     "no clause": 1
+    }
+   ],
+   "5": [
+    "54/55",
+    {
+     "no clause": 1
+    }
+   ],
+   "6": [
+    "51/53",
+    {
+     "no clause": 1,
+     "chain": 1
+    }
+   ],
+   "7": [
+    "45/45",
+    {}
+   ],
+   "8": [
+    "28/51",
+    {
+     "chain": 22,
+     "no clause": 1
+    }
+   ],
+   "9": [
+    "42/42",
+    {}
+   ]
+  }
+ },
+ "testD7F4W, right uses per slot": {
+  "GR-P+": {
+   "filter": "383/396",
+   "inv": "517/562",
+   "join": "505/512",
+   "neg": "482/482",
+   "plain": "505/536",
+   "question": "600/600",
+   "target": "598/600",
+   "union": "482/498",
+   "other relations written as a join": 15
+  },
+  "GR-Pr": {
+   "filter": "369/396",
+   "inv": "446/562",
+   "join": "503/512",
+   "neg": "476/482",
+   "plain": "465/536",
+   "question": "595/600",
+   "target": "508/600",
+   "union": "448/498",
+   "other relations written as a join": 35
+  },
+  "GR-P s0": {
+   "filter": "377/396",
+   "inv": "459/562",
+   "join": "418/512",
+   "neg": "479/482",
+   "plain": "508/536",
+   "question": "580/600",
+   "target": "513/600",
+   "union": "489/498",
+   "other relations written as a join": 1
+  },
+  "GR-P s1": {
+   "filter": "386/396",
+   "inv": "468/562",
+   "join": "411/512",
+   "neg": "460/482",
+   "plain": "528/536",
+   "question": "598/600",
+   "target": "499/600",
+   "union": "476/498",
+   "other relations written as a join": 0
+  },
+  "GR-P s2": {
+   "filter": "385/396",
+   "inv": "459/562",
+   "join": "471/512",
+   "neg": "455/482",
+   "plain": "503/536",
+   "question": "597/600",
+   "target": "548/600",
+   "union": "471/498",
+   "other relations written as a join": 0
+  }
+ },
+ "training sentences by slot": {
+  "PR": {
+   "two source relations, no noun 'link'": {
+    "join": 409,
+    "union": 344
+   },
+   "lead(s)": {
+    "join": 196
+   }
+  },
+  "PP": {
+   "two source relations, no noun 'link'": {
+    "join": 4383,
+    "union": 344
+   },
+   "wherever": {
+    "join": 199,
+    "plain": 69
+   },
+   "lead(s)": {
+    "join": 380,
+    "target": 304,
+    "neg": 177,
+    "inv": 131,
+    "plain": 65
+   },
+   "wherever <rel> leads": {
+    "join": 199
+   }
+  }
+ },
+ "verdict, sensitivity": {
+  "without inv": {
+   "failures GR-P+ / GR-Pr": [
+    3,
+    89
+   ],
+   "share of failures removed": 0.966,
+   "mean difference": 0.1075,
+   "p (sign-flip over wordings)": 9.99990000099999e-06,
+   "stage 1": "passes"
+  },
+  "17 inverse wordings as one (83 units)": {
+   "failures GR-P+ / GR-Pr": [
+    4,
+    114
+   ],
+   "share of failures removed": 0.965,
+   "mean difference": 0.1189,
+   "p (sign-flip over wordings)": 9.99990000099999e-06,
+   "stage 1": "passes"
+  }
+ }
+}

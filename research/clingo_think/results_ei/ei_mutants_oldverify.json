@@ -1,0 +1,27 @@
+{
+ "items": 300,
+ "by_kind": {
+  "head_swap": {
+   "different": 300,
+   "old_verify_accepts": 14
+  },
+  "filter_swap": {
+   "different": 111,
+   "old_verify_accepts": 11
+  },
+  "rule_drop": {
+   "different": 300,
+   "old_verify_accepts": 27
+  },
+  "rule_extra": {
+   "different": 128,
+   "old_verify_accepts": 42
+  },
+  "answer_edit": {
+   "different": 297,
+   "old_verify_accepts": 4
+  },
+  "total_different": 1136,
+  "total_old_accepts": 98
+ }
+}

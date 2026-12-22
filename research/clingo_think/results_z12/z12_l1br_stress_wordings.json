@@ -1,0 +1,48 @@
+{
+ "slots": {
+  "filter": [
+   "An {R} arrow exists between two points if {A} holds between them and the second point is {C}.",
+   "If the end of an {A} is {C}, then an {R} step exists between those two points.",
+   "An {R} path from the first to the second point occurs whenever {A} exists between them and the second point is {C}.",
+   "Whenever {A} spans from one item to another and the latter is {C}, an {R} arrow follows.",
+   "For an {R} arrow to exist between two things, {A} must span them and the second thing must be {C}.",
+   "Provided {A} is between two things and the second is {C}, an {R} arrow goes from the first to the second.",
+   "An {R} arrow from one thing to another is established if {A} connects them and the target is {C}.",
+   "If a pair has an {A} between them and the terminal part is {C}, then an {R} step exists.",
+   "An {R} arrow pointing at the second item is true if {A} is there and the second item is {C}.",
+   "An {R} step is created if {A} is between two points and the second point is {C}.",
+   "The existence of {A} between two points and the second point being {C} implies an {R} arrow.",
+   "An {R} arrow between two items follows if the first item to the second item is {A} and the second is {C}.",
+   "Where {A} is between two points and the latter is {C}, an {R} arrow appears.",
+   "An {R} step exists from the first to the second when {A} exists between them and the second is {C}.",
+   "If the second element is {C} and {A} is between the two, an {R} arrow results.",
+   "An {R} arrow between two things is valid if {A} connects them and the destination is {C}.",
+   "The condition that {A} is between two points and the second point is {C} gives an {R} step.",
+   "An {R} arrow follows if {A} is present between two points and the second point is {C}.",
+   "If {A} goes from the first to the second and the second is {C}, an {R} step follows.",
+   "An {R} arrow between two things is present if {A} is there and the second thing is {C}."
+  ],
+  "union": [
+   "If {A} exists from one thing to another, then {R} exists between them; likewise, if {B} exists between them, then {R} exists.",
+   "Whenever {A} connects two points, an {R} is created; similarly, whenever {B} connects those same points, an {R} is created.",
+   "Having {A} between two objects implies an {R} exists; having {B} between those objects also implies an {R} exists.",
+   "An {R} is formed if {A} is present; an {R} is also formed if {B} is present.",
+   "If {A} is found between two entities, create an {R}; if {B} is found between them, create an {R}.",
+   "An {R} follows from {A} being present, just as an {R} follows from {B} being present.",
+   "Should {A} be between two items, an {R} occurs; should {B} be between those items, an {R} occurs.",
+   "An {R} is valid if {A} is between two things; it is also valid if {B} is between them.",
+   "If {A} spans a gap, then {R} spans that gap; if {B} spans that gap, then {R} spans that gap.",
+   "An {R} is triggered by {A}; an {R} is also triggered by {B}.",
+   "Both {A} and {B} can result in an {R} between two points.",
+   "If {A} is situated between two nodes, {R} exists; similarly, if {B} is situated between them, {R} exists.",
+   "An {R} can be derived from {A}; an {R} can also be derived from {B}.",
+   "Both {A} being present and {B} being present allow for an {R}.",
+   "If {A} is true for two objects, {R} is true; if {B} is true for them, {R} is true.",
+   "An {R} arises whenever {A} is there, as well as whenever {B} is there.",
+   "An {R} exists if {A} is established; an {R} also exists if {B} is established.",
+   "Providing {A} leads to an {R}; providing {B} also leads to an {R}.",
+   "One {R} comes from {A}; one {R} also comes from {B}.",
+   "If {A} holds between two values, {R} holds; if {B} holds between them, {R} holds."
+  ]
+ }
+}

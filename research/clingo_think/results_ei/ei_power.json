@@ -1,0 +1,223 @@
+{
+ "alpha": 0.025,
+ "power": 0.8,
+ "two_sided": true,
+ "rows": [
+  {
+   "stage": "A (from-scratch)",
+   "seeds": 10,
+   "items per seed": 300,
+   "discordance psi": 0.05,
+   "MDE pooled (points)": 1.3,
+   "MDE one seed (points)": 4.0
+  },
+  {
+   "stage": "A (from-scratch)",
+   "seeds": 10,
+   "items per seed": 300,
+   "discordance psi": 0.1,
+   "MDE pooled (points)": 1.9,
+   "MDE one seed (points)": 5.7
+  },
+  {
+   "stage": "A (from-scratch)",
+   "seeds": 10,
+   "items per seed": 300,
+   "discordance psi": 0.2,
+   "MDE pooled (points)": 2.6,
+   "MDE one seed (points)": 8.1
+  },
+  {
+   "stage": "A (from-scratch)",
+   "seeds": 10,
+   "items per seed": 600,
+   "discordance psi": 0.05,
+   "MDE pooled (points)": 1.0,
+   "MDE one seed (points)": 2.9
+  },
+  {
+   "stage": "A (from-scratch)",
+   "seeds": 10,
+   "items per seed": 600,
+   "discordance psi": 0.1,
+   "MDE pooled (points)": 1.3,
+   "MDE one seed (points)": 4.1
+  },
+  {
+   "stage": "A (from-scratch)",
+   "seeds": 10,
+   "items per seed": 600,
+   "discordance psi": 0.2,
+   "MDE pooled (points)": 1.8,
+   "MDE one seed (points)": 5.8
+  },
+  {
+   "stage": "A (from-scratch)",
+   "seeds": 10,
+   "items per seed": 1000,
+   "discordance psi": 0.05,
+   "MDE pooled (points)": 0.7,
+   "MDE one seed (points)": 2.3
+  },
+  {
+   "stage": "A (from-scratch)",
+   "seeds": 10,
+   "items per seed": 1000,
+   "discordance psi": 0.1,
+   "MDE pooled (points)": 1.0,
+   "MDE one seed (points)": 3.2
+  },
+  {
+   "stage": "A (from-scratch)",
+   "seeds": 10,
+   "items per seed": 1000,
+   "discordance psi": 0.2,
+   "MDE pooled (points)": 1.4,
+   "MDE one seed (points)": 4.5
+  },
+  {
+   "stage": "B (Qwen3-0.6B)",
+   "seeds": 3,
+   "items per seed": 300,
+   "discordance psi": 0.05,
+   "MDE pooled (points)": 2.4,
+   "MDE one seed (points)": 4.0
+  },
+  {
+   "stage": "B (Qwen3-0.6B)",
+   "seeds": 3,
+   "items per seed": 300,
+   "discordance psi": 0.1,
+   "MDE pooled (points)": 3.4,
+   "MDE one seed (points)": 5.7
+  },
+  {
+   "stage": "B (Qwen3-0.6B)",
+   "seeds": 3,
+   "items per seed": 300,
+   "discordance psi": 0.2,
+   "MDE pooled (points)": 4.7,
+   "MDE one seed (points)": 8.1
+  },
+  {
+   "stage": "B (Qwen3-0.6B)",
+   "seeds": 3,
+   "items per seed": 600,
+   "discordance psi": 0.05,
+   "MDE pooled (points)": 1.7,
+   "MDE one seed (points)": 2.9
+  },
+  {
+   "stage": "B (Qwen3-0.6B)",
+   "seeds": 3,
+   "items per seed": 600,
+   "discordance psi": 0.1,
+   "MDE pooled (points)": 2.4,
+   "MDE one seed (points)": 4.1
+  },
+  {
+   "stage": "B (Qwen3-0.6B)",
+   "seeds": 3,
+   "items per seed": 600,
+   "discordance psi": 0.2,
+   "MDE pooled (points)": 3.3,
+   "MDE one seed (points)": 5.8
+  },
+  {
+   "stage": "B (Qwen3-0.6B)",
+   "seeds": 3,
+   "items per seed": 1000,
+   "discordance psi": 0.05,
+   "MDE pooled (points)": 1.3,
+   "MDE one seed (points)": 2.3
+  },
+  {
+   "stage": "B (Qwen3-0.6B)",
+   "seeds": 3,
+   "items per seed": 1000,
+   "discordance psi": 0.1,
+   "MDE pooled (points)": 1.9,
+   "MDE one seed (points)": 3.2
+  },
+  {
+   "stage": "B (Qwen3-0.6B)",
+   "seeds": 3,
+   "items per seed": 1000,
+   "discordance psi": 0.2,
+   "MDE pooled (points)": 2.6,
+   "MDE one seed (points)": 4.5
+  },
+  {
+   "stage": "B (Qwen3-0.6B)",
+   "seeds": 5,
+   "items per seed": 300,
+   "discordance psi": 0.05,
+   "MDE pooled (points)": 1.9,
+   "MDE one seed (points)": 4.0
+  },
+  {
+   "stage": "B (Qwen3-0.6B)",
+   "seeds": 5,
+   "items per seed": 300,
+   "discordance psi": 0.1,
+   "MDE pooled (points)": 2.6,
+   "MDE one seed (points)": 5.7
+  },
+  {
+   "stage": "B (Qwen3-0.6B)",
+   "seeds": 5,
+   "items per seed": 300,
+   "discordance psi": 0.2,
+   "MDE pooled (points)": 3.7,
+   "MDE one seed (points)": 8.1
+  },
+  {
+   "stage": "B (Qwen3-0.6B)",
+   "seeds": 5,
+   "items per seed": 600,
+   "discordance psi": 0.05,
+   "MDE pooled (points)": 1.3,
+   "MDE one seed (points)": 2.9
+  },
+  {
+   "stage": "B (Qwen3-0.6B)",
+   "seeds": 5,
+   "items per seed": 600,
+   "discordance psi": 0.1,
+   "MDE pooled (points)": 1.9,
+   "MDE one seed (points)": 4.1
+  },
+  {
+   "stage": "B (Qwen3-0.6B)",
+   "seeds": 5,
+   "items per seed": 600,
+   "discordance psi": 0.2,
+   "MDE pooled (points)": 2.6,
+   "MDE one seed (points)": 5.8
+  },
+  {
+   "stage": "B (Qwen3-0.6B)",
+   "seeds": 5,
+   "items per seed": 1000,
+   "discordance psi": 0.05,
+   "MDE pooled (points)": 1.0,
+   "MDE one seed (points)": 2.3
+  },
+  {
+   "stage": "B (Qwen3-0.6B)",
+   "seeds": 5,
+   "items per seed": 1000,
+   "discordance psi": 0.1,
+   "MDE pooled (points)": 1.4,
+   "MDE one seed (points)": 3.2
+  },
+  {
+   "stage": "B (Qwen3-0.6B)",
+   "seeds": 5,
+   "items per seed": 1000,
+   "discordance psi": 0.2,
+   "MDE pooled (points)": 2.0,
+   "MDE one seed (points)": 4.5
+  }
+ ]
+}

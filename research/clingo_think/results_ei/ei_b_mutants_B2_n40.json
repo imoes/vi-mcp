@@ -1,0 +1,65 @@
+{
+ "tag": "ct-ei:mutant-B2",
+ "n": 40,
+ "tries": 400,
+ "items": 2000,
+ "items_reaching_40_informative": 1993,
+ "files": [
+  "train_BF4.jsonl"
+ ],
+ "by_kind": {
+  "head_swap": {
+   "different": 1801,
+   "escaped (accepted)": 0,
+   "escape_rate": 0.0,
+   "no difference found": 199,
+   "refused by screen": 0,
+   "not applicable": 0
+  },
+  "filter_swap": {
+   "different": 1325,
+   "escaped (accepted)": 0,
+   "escape_rate": 0.0,
+   "no difference found": 666,
+   "refused by screen": 0,
+   "not applicable": 9
+  },
+  "rule_drop": {
+   "different": 2000,
+   "escaped (accepted)": 0,
+   "escape_rate": 0.0,
+   "no difference found": 0,
+   "refused by screen": 0,
+   "not applicable": 0
+  },
+  "rule_extra": {
+   "different": 732,
+   "escaped (accepted)": 10,
+   "escape_rate": 0.01366,
+   "no difference found": 1268,
+   "refused by screen": 0,
+   "not applicable": 0
+  },
+  "answer_edit": {
+   "different": 2000,
+   "escaped (accepted)": 0,
+   "escape_rate": 0.0,
+   "no difference found": 0,
+   "refused by screen": 0,
+   "not applicable": 0
+  }
+ },
+ "different_total": 7858,
+ "escaped_total": 10,
+ "escape_rate_total": 0.00127,
+ "examples_escaped": {
+  "rule_extra": [
+   "ei-train-BF4-D5-147",
+   "ei-train-BF4-D5-703",
+   "ei-train-BF4-D5-826",
+   "ei-train-BF4-D7-97",
+   "ei-train-BF4-D7-121"
+  ]
+ },
+ "files_note": "home paths replaced by file names in this repo copy; original output in the CPU host's data folder"
+}

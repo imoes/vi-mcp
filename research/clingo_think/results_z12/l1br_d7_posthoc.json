@@ -1,0 +1,99 @@
+{
+ "set": "testD7",
+ "note": "post hoc, not registered; cannot change the verdict",
+ "C1 right": {
+  "GR-P2": 579,
+  "GR-P s0": 598,
+  "of": 600
+ },
+ "lost (GR-P right, GR-P2 wrong)": 19,
+ "gained (GR-P2 right, GR-P wrong)": 0,
+ "both wrong": 2,
+ "items in the set by form": {
+  "L1 form": {
+   "inv": 110,
+   "plain": 95,
+   "filter": 73,
+   "join": 102,
+   "neg": 106,
+   "union": 114
+  },
+  "L2 form": {
+   "union": 110,
+   "plain": 124,
+   "filter": 70,
+   "join": 108,
+   "neg": 91,
+   "inv": 97
+  }
+ },
+ "lost, by class (GR-P2's records)": {
+  "L1 form": {
+   "inv": 13,
+   "union": 3,
+   "filter": 2,
+   "neg": 1
+  },
+  "L2 form": {
+   "inv": 13,
+   "union": 3,
+   "filter": 2,
+   "join": 1
+  },
+  "a distractor's form": {
+   "inv": 17,
+   "filter": 10,
+   "plain": 8,
+   "neg": 7,
+   "union": 6,
+   "join": 2
+  },
+  "candidates": {
+   "4": 8,
+   "5": 6,
+   "3": 5
+  },
+  "first try right": {
+   "false": 17,
+   "true": 2
+  },
+  "budget hit": {
+   "false": 19
+  },
+  "wrong rule (role:form)": {
+   "L1:inv": 11,
+   "L2:inv": 10,
+   "distract:inv": 4
+  }
+ },
+ "gained, by class (GR-P's records)": {
+  "L1 form": {},
+  "L2 form": {},
+  "a distractor's form": {},
+  "candidates": {},
+  "first try right": {},
+  "budget hit": {},
+  "wrong rule (role:form)": {}
+ },
+ "lost ids": [
+  "testD7-14",
+  "testD7-15",
+  "testD7-24",
+  "testD7-58",
+  "testD7-96",
+  "testD7-123",
+  "testD7-152",
+  "testD7-285",
+  "testD7-308",
+  "testD7-320",
+  "testD7-349",
+  "testD7-361",
+  "testD7-369",
+  "testD7-403",
+  "testD7-466",
+  "testD7-505",
+  "testD7-518",
+  "testD7-562",
+  "testD7-569"
+ ]
+}

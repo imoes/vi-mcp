@@ -1,0 +1,51 @@
+{
+ "engine": "5.8.3",
+ "eval": "GRP_s0/eval.json",
+ "eval_sha256": "d6d0030fcb4dbb30a3cf13b3ba77dc24cae8adb40af0ea8bb515845a5fd56f25",
+ "sets": {
+  "testI": {
+   "items": 600,
+   "gold accepted by verify": 600,
+   "gold accepted by audit (k=50)": 600,
+   "semantic/verify": {
+    "semantic=False verify=False": 2,
+    "semantic=True verify=True": 598
+   },
+   "semantic-right but refused, by class": {},
+   "accepted but not semantic (must be 0)": []
+  },
+  "testT7": {
+   "items": 600,
+   "gold accepted by verify": 600,
+   "gold accepted by audit (k=50)": 600,
+   "semantic/verify": {
+    "semantic=False verify=False": 1,
+    "semantic=True verify=True": 599
+   },
+   "semantic-right but refused, by class": {},
+   "accepted but not semantic (must be 0)": []
+  },
+  "testD7": {
+   "items": 600,
+   "gold accepted by verify": 600,
+   "gold accepted by audit (k=50)": 600,
+   "semantic/verify": {
+    "semantic=False verify=False": 6,
+    "semantic=True verify=True": 594
+   },
+   "semantic-right but refused, by class": {},
+   "accepted but not semantic (must be 0)": []
+  },
+  "testD7F4": {
+   "items": 600,
+   "gold accepted by verify": 600,
+   "gold accepted by audit (k=50)": 600,
+   "semantic/verify": {
+    "semantic=False verify=False": 40,
+    "semantic=True verify=True": 560
+   },
+   "semantic-right but refused, by class": {},
+   "accepted but not semantic (must be 0)": []
+  }
+ }
+}

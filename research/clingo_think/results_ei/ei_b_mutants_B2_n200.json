@@ -1,0 +1,57 @@
+{
+ "tag": "ct-ei:mutant-B2",
+ "n": 200,
+ "tries": 1200,
+ "items": 2000,
+ "items_reaching_200_informative": 1978,
+ "files": [
+  "train_BF4.jsonl"
+ ],
+ "by_kind": {
+  "head_swap": {
+   "different": 1801,
+   "escaped (accepted)": 0,
+   "escape_rate": 0.0,
+   "no difference found": 199,
+   "refused by screen": 0,
+   "not applicable": 0
+  },
+  "filter_swap": {
+   "different": 1325,
+   "escaped (accepted)": 0,
+   "escape_rate": 0.0,
+   "no difference found": 666,
+   "refused by screen": 0,
+   "not applicable": 9
+  },
+  "rule_drop": {
+   "different": 2000,
+   "escaped (accepted)": 0,
+   "escape_rate": 0.0,
+   "no difference found": 0,
+   "refused by screen": 0,
+   "not applicable": 0
+  },
+  "rule_extra": {
+   "different": 732,
+   "escaped (accepted)": 0,
+   "escape_rate": 0.0,
+   "no difference found": 1268,
+   "refused by screen": 0,
+   "not applicable": 0
+  },
+  "answer_edit": {
+   "different": 2000,
+   "escaped (accepted)": 0,
+   "escape_rate": 0.0,
+   "no difference found": 0,
+   "refused by screen": 0,
+   "not applicable": 0
+  }
+ },
+ "different_total": 7858,
+ "escaped_total": 0,
+ "escape_rate_total": 0.0,
+ "examples_escaped": {},
+ "files_note": "home paths replaced by file names in this repo copy; original output in the CPU host's data folder"
+}

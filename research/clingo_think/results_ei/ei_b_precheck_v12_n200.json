@@ -1,0 +1,59 @@
+{
+ "note": "pre-check, code only; counts only for the blind set",
+ "V1_train_sample": {
+  "questions": 1000,
+  "reach_40_in_400": 996,
+  "below_40_in_400": 4,
+  "reach_200_in_1200": 985,
+  "below_200_in_1200": 15
+ },
+ "V1_blind": {
+  "questions": 1000,
+  "reach_40_in_400": 998,
+  "below_40_in_400": 2,
+  "reach_200_in_1200": 982,
+  "below_200_in_1200": 18
+ },
+ "V2_seconds_per_verify_n200": {
+  "median": 0.394,
+  "p99": 1.048,
+  "max": 1.44,
+  "timeouts": 0,
+  "limit_s": 10.0,
+  "note": "includes drawing the 200 sets on the first program of a question"
+ },
+ "V2_programs": 565,
+ "V2_questions": 200,
+ "V2_by_check": {
+  "old": {
+   "audit2_fail_accepted": 1,
+   "audit2_fail_refused": 407,
+   "audit2_pass_accepted": 157,
+   "audit2_pass_refused": 0
+  },
+  "10": {
+   "audit2_fail_accepted": 0,
+   "audit2_fail_refused": 408,
+   "audit2_pass_accepted": 157,
+   "audit2_pass_refused": 0
+  },
+  "20": {
+   "audit2_fail_accepted": 0,
+   "audit2_fail_refused": 408,
+   "audit2_pass_accepted": 157,
+   "audit2_pass_refused": 0
+  },
+  "40": {
+   "audit2_fail_accepted": 0,
+   "audit2_fail_refused": 408,
+   "audit2_pass_accepted": 155,
+   "audit2_pass_refused": 2
+  },
+  "200": {
+   "audit2_fail_accepted": 0,
+   "audit2_fail_refused": 408,
+   "audit2_pass_accepted": 153,
+   "audit2_pass_refused": 4
+  }
+ }
+}

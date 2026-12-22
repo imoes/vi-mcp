@@ -1,0 +1,65 @@
+{
+ "slots": {
+  "filter": [
+   "An {R} link exists from the first element to the second if that pair is an {A} link and the second element is a {C}.",
+   "The existence of an {R} link between two points depends on them being an {A} link and the second point being a {C}.",
+   "If a connection is an {A} link and its destination is a {C}, then it is also an {R} link.",
+   "An {R} link is established between two entities if they have an {A} link and the latter entity is a {C}.",
+   "Whenever a destination is a {C}, any {A} link pointing to it becomes an {R} link.",
+   "To have an {R} link, a pair must be an {A} link and the second member must be a {C}.",
+   "An {R} link occurs when an {A} link's end point is a {C}.",
+   "An {R} link goes from a to b if an {A} link goes from a to b and b is a {C}.",
+   "An {R} link is defined by the presence of an {A} link where the second part is a {C}.",
+   "An {R} link follows from a to b if the pair is an {A} link and b is a {C}.",
+   "If an {A} link's end is characterized as a {C}, an {R} link is formed.",
+   "The presence of an {A} link where the second element is a {C} triggers an {R} link.",
+   "An {R} link from a to b is true if a and b are {A} linked and b is a {C}.",
+   "If a pair is both an {A} link and the second element is a {C}, then it is an {R} link.",
+   "An {R} link exists whenever the destination of an {A} link is a {C}.",
+   "An {R} link is valid if the two points have an {A} link and the second is a {C}.",
+   "An {R} link is made if the pair is an {A} link and the second is a {C}.",
+   "An {R} link is formed from a to b if b is a {C} and there is an {A} link from a to b.",
+   "An {R} link exists between two things if they have an {A} link and the second thing is {C}.",
+   "An {R} connection occurs from one point to another provided an {A} connection exists between them and the destination is {C}."
+  ],
+  "union": [
+   "An {R} link exists from one thing to another if an {A} link connects them or if a {B} link connects them.",
+   "If there is an {A} link between two points, then an {R} link must also be there, as is the case if there is a {B} link.",
+   "An {R} link can be established between two entities whenever an {A} link exists or a {B} link exists.",
+   "The existence of an {A} connection between two items, or alternatively a {B} connection, implies an {R} connection.",
+   "You get an {R} link from the first to the second if the first is {A} linked to the second or {B} linked to the second.",
+   "An {R} relation between two things is triggered by an {A} relation or a {B} relation.",
+   "An {R} connection is formed whenever an {A} connection or a {B} connection is found.",
+   "Both {A} and {B} links lead to the creation of an {R} link between the same two points.",
+   "An {R} link from the former to the latter occurs if the former is {A} linked to the latter or if the former is {B} linked to the latter.",
+   "If two objects are connected by {A}, an {R} link joins them, just as if they were connected by {B}.",
+   "The presence of an {A} link between two points, or a {B} link, results in an {R} link between those points.",
+   "If there is an {A} connection from one to another, an {R} connection follows, and the same applies if there is a {B} connection.",
+   "An {R} link from a to b is true if a is {A} linked to b or if a is {B} linked to b.",
+   "An {R} connection between the two is established if they are {A} connected or {B} connected.",
+   "An {R} link is derived from an {A} link, or alternatively, from a {B} link.",
+   "An {R} connection occurs if an {A} connection or a {B} connection exists.",
+   "If an {A} link connects two things, an {R} link connects them, as does a {B} link.",
+   "An {R} link is formed if there is an {A} link between the two, or if there is a {B} link.",
+   "If two objects are {A} linked, an {R} link connects them, and if they are {B} linked, an {R} link connects them.",
+   "An {R} link exists between two points if an {A} link exists between them or if a {B} link exists between them."
+  ]
+ },
+ "status": {
+  "round": 2,
+  "written": {
+   "filter": 80,
+   "union": 80
+  },
+  "usable": {
+   "filter": 41,
+   "union": 40
+  },
+  "another round": [],
+  "slots left": [
+   "filter",
+   "union"
+  ],
+  "lever": "goes on"
+ }
+}

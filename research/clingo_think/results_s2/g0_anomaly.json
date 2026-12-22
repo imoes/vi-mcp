@@ -1,0 +1,307 @@
+{
+ "note": "exploratory, descriptive; first-try programs; no rescoring",
+ "counts": {
+  "testI/G0": {
+   "n": 600,
+   "ans_eq": 600,
+   "no_filter": 0,
+   "rules_eq": 599
+  },
+  "testI/G1": {
+   "n": 600,
+   "ans_eq": 600,
+   "no_filter": 0,
+   "rules_eq": 597
+  },
+  "testI/G2": {
+   "n": 600,
+   "ans_eq": 600,
+   "no_filter": 0,
+   "rules_eq": 598
+  },
+  "testI/GR0": {
+   "n": 600,
+   "ans_eq": 600,
+   "no_filter": 0,
+   "rules_eq": 600
+  },
+  "testI/GR1": {
+   "n": 600,
+   "ans_eq": 600,
+   "no_filter": 0,
+   "rules_eq": 598
+  },
+  "testI/GR2": {
+   "n": 600,
+   "ans_eq": 600,
+   "no_filter": 0,
+   "rules_eq": 599
+  },
+  "testD5/G0": {
+   "n": 600,
+   "ans_eq": 7,
+   "no_filter": 511,
+   "rules_eq": 203
+  },
+  "testD5/G1": {
+   "n": 600,
+   "ans_eq": 597,
+   "no_filter": 3,
+   "rules_eq": 116
+  },
+  "testD5/G2": {
+   "n": 600,
+   "ans_eq": 546,
+   "no_filter": 22,
+   "rules_eq": 165
+  },
+  "testD5/GR0": {
+   "n": 600,
+   "ans_eq": 598,
+   "no_filter": 2,
+   "rules_eq": 220
+  },
+  "testD5/GR1": {
+   "n": 600,
+   "ans_eq": 590,
+   "no_filter": 10,
+   "rules_eq": 166
+  },
+  "testD5/GR2": {
+   "n": 600,
+   "ans_eq": 544,
+   "no_filter": 0,
+   "rules_eq": 120
+  },
+  "testD7/G0": {
+   "n": 600,
+   "ans_eq": 4,
+   "no_filter": 503,
+   "rules_eq": 223
+  },
+  "testD7/G1": {
+   "n": 600,
+   "ans_eq": 594,
+   "no_filter": 6,
+   "rules_eq": 136
+  },
+  "testD7/G2": {
+   "n": 600,
+   "ans_eq": 559,
+   "no_filter": 19,
+   "rules_eq": 192
+  },
+  "testD7/GR0": {
+   "n": 600,
+   "ans_eq": 597,
+   "no_filter": 1,
+   "rules_eq": 239
+  },
+  "testD7/GR1": {
+   "n": 600,
+   "ans_eq": 590,
+   "no_filter": 10,
+   "rules_eq": 166
+  },
+  "testD7/GR2": {
+   "n": 600,
+   "ans_eq": 550,
+   "no_filter": 0,
+   "rules_eq": 152
+  },
+  "testT7/G0": {
+   "n": 600,
+   "ans_eq": 600,
+   "no_filter": 0,
+   "rules_eq": 600
+  },
+  "testT7/G1": {
+   "n": 600,
+   "ans_eq": 600,
+   "no_filter": 0,
+   "rules_eq": 600
+  },
+  "testT7/G2": {
+   "n": 600,
+   "ans_eq": 600,
+   "no_filter": 0,
+   "rules_eq": 600
+  },
+  "testT7/GR0": {
+   "n": 600,
+   "ans_eq": 600,
+   "no_filter": 0,
+   "rules_eq": 600
+  },
+  "testT7/GR1": {
+   "n": 600,
+   "ans_eq": 600,
+   "no_filter": 0,
+   "rules_eq": 598
+  },
+  "testT7/GR2": {
+   "n": 600,
+   "ans_eq": 600,
+   "no_filter": 0,
+   "rules_eq": 600
+  },
+  "testA5/G0": {
+   "n": 600,
+   "ans_eq": 600,
+   "no_filter": 0,
+   "rules_eq": 600
+  },
+  "testA5/G1": {
+   "n": 600,
+   "ans_eq": 600,
+   "no_filter": 0,
+   "rules_eq": 599
+  },
+  "testA5/G2": {
+   "n": 600,
+   "ans_eq": 600,
+   "no_filter": 0,
+   "rules_eq": 599
+  },
+  "testA5/GR0": {
+   "n": 600,
+   "ans_eq": 600,
+   "no_filter": 0,
+   "rules_eq": 600
+  },
+  "testA5/GR1": {
+   "n": 600,
+   "ans_eq": 600,
+   "no_filter": 0,
+   "rules_eq": 600
+  },
+  "testA5/GR2": {
+   "n": 600,
+   "ans_eq": 600,
+   "no_filter": 0,
+   "rules_eq": 599
+  }
+ },
+ "sample_testD7": [
+  {
+   "id": "testD7-373",
+   "gold_answer_line": "answer(Y) :- s19(e12,Y), q1(Y).",
+   "G0_answer_line": "answer(Y) :- s19(e12,Y).",
+   "G0_none": false,
+   "G0_report": "answer/1 holds for e10, e11, e2, e3, e6, e8, e9; the question has exactly one answer; these relations derive nothing on the facts: s35.",
+   "G1_answer_line": "answer(Y) :- s19(e12,Y), q1(Y).",
+   "G1_none": true,
+   "G1_report": "answer/1 holds for e3; these relations derive nothing on the facts: s35.",
+   "G0_rules_eq": true,
+   "G1_rules_eq": false
+  },
+  {
+   "id": "testD7-90",
+   "gold_answer_line": "answer(Y) :- s71(e12,Y), q1(Y).",
+   "G0_answer_line": "answer(Y) :- s71(e12,Y).",
+   "G0_none": false,
+   "G0_report": "answer/1 holds for e1, e10, e2, e3, e4, e5, e8; the question has exactly one answer.",
+   "G1_answer_line": "answer(Y) :- s71(e12,Y), q1(Y).",
+   "G1_none": false,
+   "G1_report": "answer/1 holds for e9.",
+   "G0_rules_eq": true,
+   "G1_rules_eq": false
+  },
+  {
+   "id": "testD7-45",
+   "gold_answer_line": "answer(Y) :- s53(e9,Y), q2(Y).",
+   "G0_answer_line": "answer(Y) :- s53(e9,Y).",
+   "G0_none": false,
+   "G0_report": "no answer/1 atom is derived; these relations derive nothing on the facts: s73.",
+   "G1_answer_line": "answer(Y) :- s53(e9,Y), q2(Y).",
+   "G1_none": false,
+   "G1_report": "no answer/1 atom is derived; these relations derive nothing on the facts: s73.",
+   "G0_rules_eq": false,
+   "G1_rules_eq": false
+  },
+  {
+   "id": "testD7-530",
+   "gold_answer_line": "answer(Y) :- s93(e11,Y), q3(Y).",
+   "G0_answer_line": "answer(Y) :- s93(e11,Y).",
+   "G0_none": false,
+   "G0_report": "answer/1 holds for e10, e12, e2, e3, e4, e6, e7; the question has exactly one answer.",
+   "G1_answer_line": "answer(Y) :- s93(e11,Y), q3(Y).",
+   "G1_none": true,
+   "G1_report": "answer/1 holds for e6.",
+   "G0_rules_eq": true,
+   "G1_rules_eq": true
+  },
+  {
+   "id": "testD7-591",
+   "gold_answer_line": "answer(Y) :- s58(e10,Y), q2(Y).",
+   "G0_answer_line": "answer(Y) :- s58(e10,Y).",
+   "G0_none": false,
+   "G0_report": "answer/1 holds for e1, e10; the question has exactly one answer; these relations derive nothing on the facts: s97.",
+   "G1_answer_line": "answer(Y) :- s58(e10,Y), q2(Y).",
+   "G1_none": false,
+   "G1_report": "no answer/1 atom is derived.",
+   "G0_rules_eq": false,
+   "G1_rules_eq": false
+  },
+  {
+   "id": "testD7-207",
+   "gold_answer_line": "answer(Y) :- s85(e4,Y), q1(Y).",
+   "G0_answer_line": "answer(Y) :- s85(e4,Y).",
+   "G0_none": false,
+   "G0_report": "no answer/1 atom is derived.",
+   "G1_answer_line": "answer(Y) :- s85(e4,Y), q1(Y).",
+   "G1_none": false,
+   "G1_report": "no answer/1 atom is derived.",
+   "G0_rules_eq": false,
+   "G1_rules_eq": false
+  },
+  {
+   "id": "testD7-509",
+   "gold_answer_line": "answer(Y) :- s80(e3,Y), q2(Y).",
+   "G0_answer_line": "answer(Y) :- s80(e3,Y).",
+   "G0_none": false,
+   "G0_report": "answer/1 holds for e10; these relations derive nothing on the facts: s78.",
+   "G1_answer_line": "answer(Y) :- s80(e3,Y), q2(Y).",
+   "G1_none": false,
+   "G1_report": "no answer/1 atom is derived; these relations derive nothing on the facts: s78.",
+   "G0_rules_eq": false,
+   "G1_rules_eq": false
+  },
+  {
+   "id": "testD7-307",
+   "gold_answer_line": "answer(Y) :- s12(e6,Y), q1(Y).",
+   "G0_answer_line": "answer(Y) :- s12(e6,Y).",
+   "G0_none": false,
+   "G0_report": "no answer/1 atom is derived; these relations derive nothing on the facts: s12, s15, s37, s63.",
+   "G1_answer_line": "answer(Y) :- s12(e6,Y), q1(Y).",
+   "G1_none": false,
+   "G1_report": "answer/1 holds for e1, e9; the question has exactly one answer.",
+   "G0_rules_eq": false,
+   "G1_rules_eq": false
+  },
+  {
+   "id": "testD7-573",
+   "gold_answer_line": "answer(Y) :- s98(e6,Y), q2(Y).",
+   "G0_answer_line": "answer(Y) :- q2(Y).",
+   "G0_none": false,
+   "G0_report": "answer/1 holds for e11, e3, e4, e9; the question has exactly one answer; these relations derive nothing on the facts: s36.",
+   "G1_answer_line": "answer(Y) :- s98(e6,Y), q2(Y).",
+   "G1_none": false,
+   "G1_report": "no answer/1 atom is derived; these relations derive nothing on the facts: s36, s98.",
+   "G0_rules_eq": false,
+   "G1_rules_eq": false
+  },
+  {
+   "id": "testD7-339",
+   "gold_answer_line": "answer(Y) :- s26(e7,Y), q1(Y).",
+   "G0_answer_line": "answer(Y) :- s26(e7,Y).",
+   "G0_none": false,
+   "G0_report": "clingo error: <block>:7:13-14: error: syntax error, unexpected .",
+   "G1_answer_line": "answer(Y) :- s26(e7,Y), q1(Y).",
+   "G1_none": true,
+   "G1_report": "answer/1 holds for e11.",
+   "G0_rules_eq": false,
+   "G1_rules_eq": true
+  }
+ ]
+}

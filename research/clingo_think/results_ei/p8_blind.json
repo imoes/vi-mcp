@@ -1,0 +1,46 @@
+{
+ "engine": "5.8.3",
+ "stats": {
+  "A13": {
+   "overlap_dropped": 0,
+   "undetermined_dropped": 0,
+   "gen_fail": 0
+  },
+  "A4": {
+   "overlap_dropped": 0,
+   "undetermined_dropped": 0,
+   "gen_fail": 0
+  },
+  "A5": {
+   "overlap_dropped": 0,
+   "undetermined_dropped": 0,
+   "gen_fail": 0
+  },
+  "BF4": {
+   "none_or_clingo": 194
+  },
+  "checked_files": 45
+ },
+ "files": {
+  "blind_A13.jsonl": {
+   "items": 1000,
+   "sha256": "58a5a18ad6a8034b5da85732437bc800535bf5c5ddc0a3579ffe10c67e9e8e64",
+   "gold accepted by verify (spot sample)": "100/100"
+  },
+  "blind_A4.jsonl": {
+   "items": 1000,
+   "sha256": "672183b45a13f2f144aaf4e14964e252da8ce1eb905f204d264e6d23452e58f2",
+   "gold accepted by verify (spot sample)": "100/100"
+  },
+  "blind_A5.jsonl": {
+   "items": 1000,
+   "sha256": "903af645f035b05bb063e18db46c21ad48b8eb84af6957510c269dd4dd98d2aa",
+   "gold accepted by verify (spot sample)": "100/100"
+  },
+  "blind_BF4.jsonl": {
+   "items": 1000,
+   "sha256": "4e5eb5ce17f0446538af5b0ced67890b75dc1f92ca3273011d39d496308dd9cf",
+   "gold accepted by verify (spot sample)": "100/100"
+  }
+ }
+}

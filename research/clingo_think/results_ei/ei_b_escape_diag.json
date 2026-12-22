@@ -1,0 +1,148 @@
+{
+ "escapes": 13,
+ "rows": [
+  {
+   "id": "ei-train-BF4-D5-145",
+   "depth": 5,
+   "caught_by_audit2_informative": true,
+   "caught_by_sensitivity": false,
+   "first_differing_informative_set": 53,
+   "informative_sets_drawn": 400,
+   "added_rule": [
+    "s18(X,Y) :- p2(X,Y)."
+   ]
+  },
+  {
+   "id": "ei-train-BF4-D5-431",
+   "depth": 5,
+   "caught_by_audit2_informative": true,
+   "caught_by_sensitivity": false,
+   "first_differing_informative_set": 45,
+   "informative_sets_drawn": 400,
+   "added_rule": [
+    "s59(X,Y) :- p4(X,Z), p6(Z,Y)."
+   ]
+  },
+  {
+   "id": "ei-train-BF4-D5-749",
+   "depth": 5,
+   "caught_by_audit2_informative": true,
+   "caught_by_sensitivity": false,
+   "first_differing_informative_set": 83,
+   "informative_sets_drawn": 400,
+   "added_rule": [
+    "s48(X,Y) :- p6(Y,X)."
+   ]
+  },
+  {
+   "id": "ei-train-BF4-D5-846",
+   "depth": 5,
+   "caught_by_audit2_informative": true,
+   "caught_by_sensitivity": false,
+   "first_differing_informative_set": 64,
+   "informative_sets_drawn": 400,
+   "added_rule": [
+    "s98(X,Y) :- p4(X,Y), not q2(Y)."
+   ]
+  },
+  {
+   "id": "ei-train-BF4-D7-287",
+   "depth": 7,
+   "caught_by_audit2_informative": true,
+   "caught_by_sensitivity": false,
+   "first_differing_informative_set": 96,
+   "informative_sets_drawn": 400,
+   "added_rule": [
+    "s81(X,Y) :- p3(Y,X)."
+   ]
+  },
+  {
+   "id": "ei-train-BF4-D7-307",
+   "depth": 7,
+   "caught_by_audit2_informative": true,
+   "caught_by_sensitivity": false,
+   "first_differing_informative_set": 44,
+   "informative_sets_drawn": 400,
+   "added_rule": [
+    "s43(X,Y) :- p3(X,Y), not q2(Y)."
+   ]
+  },
+  {
+   "id": "ei-train-BF4-D7-338",
+   "depth": 7,
+   "caught_by_audit2_informative": true,
+   "caught_by_sensitivity": false,
+   "first_differing_informative_set": 72,
+   "informative_sets_drawn": 400,
+   "added_rule": [
+    "s79(X,Y) :- p2(X,Y)."
+   ]
+  },
+  {
+   "id": "ei-train-BF4-D7-352",
+   "depth": 7,
+   "caught_by_audit2_informative": true,
+   "caught_by_sensitivity": false,
+   "first_differing_informative_set": 58,
+   "informative_sets_drawn": 400,
+   "added_rule": [
+    "s77(X,Y) :- p6(X,Y)."
+   ]
+  },
+  {
+   "id": "ei-train-BF4-D7-515",
+   "depth": 7,
+   "caught_by_audit2_informative": true,
+   "caught_by_sensitivity": false,
+   "first_differing_informative_set": 55,
+   "informative_sets_drawn": 400,
+   "added_rule": [
+    "s95(X,Y) :- p2(X,Y), not q1(Y)."
+   ]
+  },
+  {
+   "id": "ei-train-BF4-D7-574",
+   "depth": 7,
+   "caught_by_audit2_informative": true,
+   "caught_by_sensitivity": false,
+   "first_differing_informative_set": 63,
+   "informative_sets_drawn": 400,
+   "added_rule": [
+    "s18(X,Y) :- p5(X,Y), not q3(Y)."
+   ]
+  },
+  {
+   "id": "ei-train-BF4-D7-771",
+   "depth": 7,
+   "caught_by_audit2_informative": true,
+   "caught_by_sensitivity": false,
+   "first_differing_informative_set": 47,
+   "informative_sets_drawn": 400,
+   "added_rule": [
+    "s35(X,Y) :- p3(X,Y), not q3(Y)."
+   ]
+  },
+  {
+   "id": "ei-train-BF4-D7-842",
+   "depth": 7,
+   "caught_by_audit2_informative": true,
+   "caught_by_sensitivity": false,
+   "first_differing_informative_set": 44,
+   "informative_sets_drawn": 400,
+   "added_rule": [
+    "s25(X,Y) :- p6(X,Z), p3(Z,Y)."
+   ]
+  },
+  {
+   "id": "ei-train-BF4-D7-894",
+   "depth": 7,
+   "caught_by_audit2_informative": true,
+   "caught_by_sensitivity": false,
+   "first_differing_informative_set": 152,
+   "informative_sets_drawn": 400,
+   "added_rule": [
+    "s59(X,Y) :- p3(X,Y), not q2(Y)."
+   ]
+  }
+ ]
+}

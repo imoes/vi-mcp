@@ -1,0 +1,10 @@
+{
+ "engine": "5.8.3",
+ "programs": 5400,
+ "same_verdict": 5400,
+ "accepted": 833,
+ "diffs": [],
+ "restarts": 0,
+ "seconds_verify": 38.6,
+ "seconds_persistent": 26.9
+}

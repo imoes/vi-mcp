@@ -1,0 +1,134 @@
+{
+ "distance": {
+  "rho(failure, similarity to own slot)": [
+   -0.08,
+   0.48208517914820853
+  ],
+  "rho(failure, own minus nearest other slot)": [
+   -0.04,
+   0.7214627853721463
+  ],
+  "the same within slots (slot means removed), similarity": [
+   -0.074,
+   0.5122648773512265
+  ],
+  "the same within slots, margin": [
+   -0.086,
+   0.44774552254477457
+  ],
+  "nearest training wording is of another slot": {
+   "misread >= 10 %": "8/14",
+   "the others": "35/66"
+  },
+  "worst ten": [
+   [
+    "inv:7",
+    0.16,
+    -0.03,
+    "filter",
+    1.0
+   ],
+   [
+    "inv:2",
+    0.44,
+    -0.1,
+    "union",
+    0.684
+   ],
+   [
+    "join:0",
+    0.41,
+    0.08,
+    "target",
+    0.655
+   ],
+   [
+    "target:6",
+    0.25,
+    -0.18,
+    "union",
+    0.467
+   ],
+   [
+    "target:1",
+    0.3,
+    0.13,
+    "union",
+    0.448
+   ],
+   [
+    "join:3",
+    0.48,
+    -0.04,
+    "union",
+    0.442
+   ],
+   [
+    "join:1",
+    0.22,
+    0.09,
+    "inv",
+    0.253
+   ],
+   [
+    "neg:5",
+    0.2,
+    -0.04,
+    "union",
+    0.238
+   ],
+   [
+    "target:9",
+    0.19,
+    -0.07,
+    "inv",
+    0.2
+   ],
+   [
+    "join:2",
+    0.34,
+    0.11,
+    "inv",
+    0.135
+   ]
+  ]
+ },
+ "mean failure per use in the five slots, per seed": [
+  0.114,
+  0.119,
+  0.093
+ ],
+ "wordings misread >= 10 % in three seeds, their share of all wrong uses": {
+  "3 seeds: 7 wordings": "663/1020",
+  "2 seeds: 4 wordings": "111/1020",
+  "1 seeds: 13 wordings": "148/1020",
+  "0 seeds: 56 wordings": "98/1020",
+  "3 seeds, names": [
+   "inv:2",
+   "inv:7",
+   "join:0",
+   "join:3",
+   "target:1",
+   "target:6",
+   "target:9"
+  ]
+ },
+ "power (W wordings per slot, U uses, f fixed)": {
+  "W=10 U=10 f=0.00": "holds 0.02, stage 1 passes 0.04",
+  "W=10 U=10 f=0.33": "holds 0.20, stage 1 passes 0.23",
+  "W=10 U=10 f=0.50": "holds 0.45, stage 1 passes 0.46",
+  "W=10 U=10 f=0.75": "holds 0.78, stage 1 passes 0.79",
+  "W=10 U=30 f=0.00": "holds 0.01, stage 1 passes 0.03",
+  "W=10 U=30 f=0.33": "holds 0.28, stage 1 passes 0.32",
+  "W=10 U=30 f=0.50": "holds 0.52, stage 1 passes 0.55",
+  "W=10 U=30 f=0.75": "holds 0.88, stage 1 passes 0.88",
+  "W=20 U=10 f=0.00": "holds 0.01, stage 1 passes 0.04",
+  "W=20 U=10 f=0.33": "holds 0.39, stage 1 passes 0.43",
+  "W=20 U=10 f=0.50": "holds 0.71, stage 1 passes 0.72",
+  "W=20 U=10 f=0.75": "holds 0.98, stage 1 passes 0.98",
+  "W=20 U=30 f=0.00": "holds 0.01, stage 1 passes 0.05",
+  "W=20 U=30 f=0.33": "holds 0.40, stage 1 passes 0.44",
+  "W=20 U=30 f=0.50": "holds 0.76, stage 1 passes 0.77",
+  "W=20 U=30 f=0.75": "holds 0.99, stage 1 passes 0.99"
+ }
+}

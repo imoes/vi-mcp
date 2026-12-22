@@ -1,0 +1,27 @@
+{
+ "note": "post hoc calibration, not registered",
+ "programs": 23070,
+ "questions_with_kept": 1000,
+ "questions_below_40_informative": 0,
+ "questions_below_20_informative": 0,
+ "by_n": {
+  "10": {
+   "audit_fail_refused": 466,
+   "audit_fail_accepted": 5,
+   "audit_pass_refused": 0,
+   "audit_pass_accepted": 22599
+  },
+  "20": {
+   "audit_fail_refused": 470,
+   "audit_fail_accepted": 1,
+   "audit_pass_refused": 0,
+   "audit_pass_accepted": 22599
+  },
+  "40": {
+   "audit_fail_refused": 471,
+   "audit_fail_accepted": 0,
+   "audit_pass_refused": 0,
+   "audit_pass_accepted": 22599
+  }
+ }
+}

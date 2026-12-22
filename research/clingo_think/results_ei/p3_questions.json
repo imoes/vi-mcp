@@ -1,0 +1,36 @@
+{
+ "engine": "5.8.3",
+ "stats": {
+  "A13": {
+   "overlap_dropped": 0,
+   "undetermined_dropped": 0,
+   "gen_fail": 0
+  },
+  "A4": {
+   "overlap_dropped": 0,
+   "undetermined_dropped": 0,
+   "gen_fail": 0
+  },
+  "A5": {
+   "overlap_dropped": 0,
+   "undetermined_dropped": 0,
+   "gen_fail": 0
+  },
+  "BF4": {
+   "none_or_clingo": 45
+  },
+  "checked_files": 49
+ },
+ "files": {
+  "p3a_questions.jsonl": {
+   "items": 300,
+   "sha256": "bbafdcf58ce8b3961b5f256f8d73fdf0fc97b61c701a22931894e1cafad97c16",
+   "gold accepted by verify": "300/300"
+  },
+  "p3b_questions.jsonl": {
+   "items": 200,
+   "sha256": "9ca00ccc3add39e7f847ffdf5004a3bcdd0f4fddef06f1673292b16986c7c4da",
+   "gold accepted by verify": "200/200"
+  }
+ }
+}

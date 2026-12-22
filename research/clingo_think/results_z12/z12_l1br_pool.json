@@ -1,0 +1,966 @@
+{
+ "slots": {
+  "plain": {
+   "active": [
+    "{R} relates each first element of a pair in {A} to the corresponding second element.",
+    "The new relation {R} joins every source in {A} to its target as given by {A}.",
+    "The relation {R} binds together each first member of a pair from {A} and the second member paired with it.",
+    "{R} attaches every initial term appearing in {A} to the terminal term associated with it by {A}.",
+    "The relation {R} couples each predecessor in {A} to its successor as determined by {A}."
+   ],
+   "movement": [
+    "{A} stretches toward its companion, and {R} spans from the antecedent item to the consequent item.",
+    "{A} projects forward, and {R} carries the connection from the initial element to the terminal one."
+   ],
+   "passive": [
+    "Every {A} pair is connected by a {R} from the first element to the second.",
+    "Each instance of {A} establishes an {R} between its first element and its second element.",
+    "Whenever {A} holds, the earlier element is reached from by none and itself connects to the later element through {R}.",
+    "Every {A} connects its first element to a second element by the relation {R}.",
+    "Every {A} joins one element to another under the relation {R}."
+   ],
+   "if_then": [
+    "Whenever something stands in the relation {A} from a first item to a second item, it also stands in the relation {R} from that first item to the second item.",
+    "Every time {A} relates a first item to a second item, {R} likewise relates that identical first item to the identical second item.",
+    "If the first member stands in relation {A} to the second member, then the first member also stands in relation {R} to the second member.",
+    "Whenever {A} pairs a first item with a second item, {R} pairs that same first item with that same second item.",
+    "Every pair for which {A} is satisfied is also a pair for which {R} is satisfied."
+   ],
+   "whenever": [
+    "Whenever {A} connects one argument to another, {R} necessarily holds for that pair as well.",
+    "Whenever you have a fact satisfying {A}, you can conclude the corresponding fact for {R}.",
+    "Whenever {A} relates two arguments in a given order, {R} relates them in that same order.",
+    "Whenever some pair stands in the relation {A}, it also stands in the relation {R}.",
+    "Whenever two arguments are connected by {A}, the same two arguments are connected by {R}."
+   ],
+   "definition": [
+    "The relation {R} is defined as being true whenever {A} is true for the same pair.",
+    "We define {R} to mean the same thing as {A}.",
+    "Whenever {A} holds between a first element and a second element, we say that {R} also holds between them.",
+    "The relation {R} is identical to {A}; one holds if and only if the other does.",
+    "By definition, {R} connects a first element to a second element exactly when {A} does."
+   ],
+   "pairs": [
+    "Whenever {A} connects a first member to a second member, {R} also connects that same first member to that same second member.",
+    "If a pair belongs to {A}, with one member first and another member second, then the same pair of members belongs to {R}.",
+    "Every pair in {A} has a first member and a second member; each such pair is also a pair in {R}.",
+    "Whenever {A} holds between a first member and a second member of some pair, {R} also holds between that first member and that second member.",
+    "If a pair is in {A}, then that same pair belongs to {R}."
+   ],
+   "table": [
+    "For any row found in the {A} table, the value in its first column together with the value in its second column constitutes an {R} fact as well.",
+    "If some value stands in the first column and another in the second column of a row in {A}, then those two values are also an {R} fact.",
+    "The table for {R} includes every first-column, second-column pairing that the {A} table already records.",
+    "The relation {R} holds between the first column and the second column of every row in table {A}.",
+    "Every row whose first column is a and whose second column is b in table {A} makes {R} true for that pair."
+   ],
+   "graph": [
+    "Every {A} edge from a node also makes that pair a {R} edge.",
+    "Any pair of nodes connected by an {A} edge is also connected by a {R} edge in the same order, first node then second node.",
+    "Wherever an {A} edge exists from one node to another, there is also a {R} edge from that first node to that second node.",
+    "If a node is the source of an {A} edge to some other node, then that source and target also form a {R} edge.",
+    "Whenever an {A} edge connects one node as its source to another node as its target, those same two nodes are also connected by a {R} edge in that order."
+   ],
+   "instruction": [
+    "Each time {A} is true of a first item and a second item, ensure {R} is also true of that first item and that second item.",
+    "If {A} holds between a first entity and a second entity, then make {R} hold between those identical two entities too.",
+    "Every time you see {A} relating a first item to a second item, add {R} connecting that same first item to that same second item.",
+    "Make {R} contain every pair that {A} contains.",
+    "For each existing {A} fact, create a corresponding {R} fact with the same arguments."
+   ],
+   "two_sentences": [
+    "Whenever {A} connects a to b, then {R} connects a to b as well.",
+    "If {A} relates a first to b second, then {R} also relates a first to b second.",
+    "Whenever there is an {A} from a to b, there is also an {R} from a to b.",
+    "If {A} leads from a to b, then {R} also leads from a to b.",
+    "An {A} connecting a to b ensures that {R} connects a to b likewise."
+   ],
+   "role": [
+    "Every {A} from a thing to another thing entails that the same pair stands in the relation {R}.",
+    "The existence of an {A} from a first item to a second item guarantees the relation {R} between them.",
+    "Each instance of {A} connecting a source to a target is likewise an instance of {R} connecting that same source to that same target.",
+    "Whenever a thing is {A} of something else, that thing is also {R} of the same other thing.",
+    "If something bears {A} to another thing, then it also bears {R} to that same other thing."
+   ]
+  },
+  "join": {
+   "active": [
+    "{R} connects anything that is {A}-linked to something that is {B}-linked from it.",
+    "{R} joins whatever {A} reaches to whatever {B} reaches from there.",
+    "{R} connects any pair where the first is {A}-linked to the second and the second is {B}-linked from the first."
+   ],
+   "movement": [
+    "{R} stretches from each entity that is {A} to each entity that bears {B} relative to an intermediate."
+   ],
+   "passive": [
+    "Anything that is {A}-connected to something also being {B}-connected to a further thing is {R}-connected to that further thing.",
+    "A thing {A}-joined to a second thing which is {B}-joined to a third is {R}-joined to that third thing.",
+    "Anything {A}-linked to an intermediary that is {B}-linked onward is {R}-linked onward from it to the ultimate thing.",
+    "Whatever stands in {A} relation to a middle element that stands in {B} relation to a final element is itself {R}-related to that final element.",
+    "A first thing that is {A}-connected to an intermediate, which is itself {B}-connected to a last thing, is {R}-connected to the last thing."
+   ],
+   "if_then": [
+    "If some middle element is reachable from the first via {A} and reaches the second via {B}, then the first is {R} related to the second.",
+    "When {A} binds a primary item to a secondary item which {B} binds to a tertiary item, {R} binds the primary item to the tertiary item.",
+    "Provided that {A} couples an initial thing with a middle thing and {B} couples that middle thing to an ultimate thing, {R} couples the initial thing to the ultimate thing.",
+    "Since {A} associates the first variable with a mediator and {B} associates the mediator with the second variable, {R} associates the first variable with the second variable.",
+    "Whenever {A} applies to an initial input and a shared value, and {B} applies to that shared value and a final output, {R} applies to the initial input and the final output."
+   ],
+   "whenever": [
+    "Whenever a source is {A}-connected to some intermediate and that intermediate is {B}-connected to a target, then the source stands in {R} relation to the target."
+   ],
+   "definition": [
+    "We say that {R} holds between two things when there is some intermediate thing such that {A} holds between the first and that intermediate, and {B} holds between that intermediate and the second.",
+    "A fact of {R} between two elements means that there is an intermediate element for which {A} relates the first to it and {B} relates it to the second.",
+    "The relation {R} is true of a pair when some intermediate serves as a witness, with {A} holding between the first member and the witness, and {B} holding between the witness and the second member.",
+    "A pair stands in {R} if and only if there exists something such that {A} holds between the first member and it, and {B} holds between it and the second member."
+   ],
+   "pairs": [
+    "A pair whose first member stands in relation {A} to some intermediary and whose second member is reached via {B} from that same intermediary must be included in the set {R}.",
+    "Any two things forming an ordered pair in which {A} relates the first thing to some middle thing and {B} relates that middle thing to the second thing must appear as a pair in {R}, with the first thing as first member and the second thing as second member.",
+    "If a first member is related by {A} to an intermediary, and that intermediary is related by {B} to a second member, then the set {R} must include the ordered pair whose first member is that first member and whose second member is that second member.",
+    "Given any intermediary, whenever {A} pairs a first member with that intermediary as its second member and {B} pairs that intermediary with a second member as its second member, then {R} holds for the ordered pair whose first member is the first member and whose second member is the second member."
+   ],
+   "table": [
+    "For every row in the first column of {A} whose second column matches a row in the first column of {B}, add a row to {R} pairing that row's first column with the second column of the matching {B} row."
+   ],
+   "instruction": [
+    "Establish {R} between any two elements when the first is connected via {A} to some middle thing and the second is connected via {B} to that same middle thing.",
+    "Construct an {R} fact between the initial input and the final output for every instance where {A} and {B} share a common middle term."
+   ],
+   "two_sentences": [
+    "Whenever there is a middle thing reachable by {A} from one end and by {B} to another end, {R} relates those two ends.",
+    "Whenever {A} leads from one thing to another, and that other is {B}-linked to a third, the relation {R} holds between the first and the third.",
+    "If there exists something such that {A} reaches it from a first thing and {B} reaches a second thing from it, then {R} holds of those two.",
+    "Given that {A} ties one thing to another and {B} ties that same other to a third, the fact {R} is true for the first and third."
+   ],
+   "role": [
+    "A thing is {R}-ed to a second thing when some {A} of the first thing is also the start of a {B} whose end is that second thing.",
+    "The first thing is {R}-connected to the second thing when one of its {A}s serves as the origin of a {B} whose terminus is the second thing.",
+    "A first thing bears {R} toward a second thing whenever some {A} belonging to the first thing is likewise the source of a {B} that terminates at the second thing.",
+    "The former thing holds an {R} relation to the latter thing when one of its {A}s is also the initial element of a {B} whose final element is the latter thing.",
+    "A thing stands in {R} to another thing when some {A} of that first thing is simultaneously the antecedent of a {B} whose consequent is the other thing."
+   ]
+  },
+  "filter": {
+   "active": [
+    "{R} connects the first thing to the second when {A} joins them and {C} applies to the second.",
+    "{R} joins one entity to another whenever {A} relates them and {C} holds of the latter.",
+    "{R} unites a source with a target when {A} ties them together and {C} characterizes the target.",
+    "{R} pairs one thing with another as long as {A} binds them and {C} describes the second.",
+    "{R} binds an initial thing to a final thing if {A} couples them and {C} is satisfied by the final one.",
+    "There is a rule for {R}: it joins every pair in {A} whose end element qualifies as {C}, but no other pairs at all."
+   ],
+   "movement": [
+    "{A} leads to {R} when {C} holds for the second term.",
+    "{A} runs toward {R} provided that {C} is true of the end.",
+    "If {C} is satisfied by the second term, then {A} leads out to {R}.",
+    "Given that {C} applies to the second term, {A} conducts one to {R}.",
+    "{A} runs straight to {R} provided that {C} is true of what follows.",
+    "{A} takes the step toward {R} as long as {C} applies to the end.",
+    "{A} moves forward to {R} precisely when {C} is satisfied by the thing that comes after.",
+    "{A} reaches across to {R} but only if {C} stands for the second entity.",
+    "You can see that {A} leads toward {R} whenever you confirm that {C} applies to the latter."
+   ],
+   "passive": [
+    "A first thing joined by {A} to a second one is tied to it by {R}, if the second satisfies {C}.",
+    "Anything {A}-connected from one entity to another is hooked to that other entity by {R}, provided the latter meets {C}.",
+    "A first unit connected by {A} to a second unit is fastened to it by {R}, when the second is recognized as {C}.",
+    "Any entity reached from through {A} becomes {R}-related to its target, but only when that target has the property {C}.",
+    "A source is connected by {A} to a destination, and precisely when that destination satisfies {C}, you can consider the pair as being in {R}.",
+    "Something reached via {A} is considered {R}-related to what comes after it, provided that what comes after satisfies {C}.",
+    "If {A} is yoked to something having {C}, then {R} is drawn between them in precisely that way."
+   ],
+   "if_then": [
+    "If a pair of things stands in {A} with one preceding the other, and the second one is {C}, then {R} is established for that ordered pair.",
+    "If {A} runs from one thing to another and the latter is {C}, then {R} also runs from the former to the latter.",
+    "For anything at all, if it is {A} of some other thing and that other thing is {C}, then {R} is true of the former and the latter.",
+    "When one thing is {A} of another and the latter is {C}, you can conclude that {R} connects the former to the latter."
+   ],
+   "whenever": [
+    "Whenever a source is {A}-linked to a target and that target satisfies {C}, the rule derives {R} from the source to the target.",
+    "Whenever a source has an {A} relation to a target which is also {C}, one may conclude {R} between them.",
+    "Whenever some source stands in {A} to a target, and that very target satisfies {C}, then {R} holds from source to target.",
+    "Whenever a source is connected via {A} to a target satisfying {C}, the fact {R} follows for that source and target.",
+    "Whenever a source bears {A} toward a target and the target meets condition {C}, we infer {R} from the source to the target.",
+    "Whenever a source stands in {A} relation to a target and that target satisfies {C}, the rule derives {R} from the source to the target.",
+    "Whenever a source is {A}-related to a target and the target precisely satisfies {C}, then {R} must hold from that source to that target.",
+    "Whenever you find a source bearing {A} toward a target, but that target also satisfies {C}, it follows that {R} connects them.",
+    "Whenever a source stands as {A} before a target, but only if that target satisfies {C}, then precisely {R} holds from the source to the target.",
+    "Whenever you encounter a source with {A} pointing toward a target which satisfies {C}, there you derive {R} between that source and that target."
+   ],
+   "definition": [
+    "The relation {R} is defined as holding from one thing to another precisely when {A} connects them and {C} applies to the latter.",
+    "We say that {R} is about a pair of things where {A} relates them in order and the second one satisfies {C}.",
+    "The definition of {R} requires that an {A} fact exists from one item to another, but the other must be {C}."
+   ],
+   "table": [
+    "If a row of {A} has its second column value present as a first column value in {C}, record a corresponding row in {R} using the same pair of values from that {A} row.",
+    "The table {R} receives a row for every row of {A} where the second column of {A} matches some first column value in {C}; the new {R} row copies both columns from that {A} row.",
+    "Scan each row of {A}; if its second column entry is found in the first column of {C}, then produce a row in {R} carrying the same two entries from that row of {A}.",
+    "Whenever a row in the {A} table has an entry in its first column and an entry in its second column, and that second column entry also appears in the {C} table, then a new row is added to the {R} table whose first column matches the first column of that {A} row and whose second column matches the second column of that {A} row.",
+    "For each row in {A}, if its second-column value is found in {C}, then {R} receives a new row pairing the first-column value with the second-column value of that same {A} row.",
+    "If a row in the {A} table has something in its first column and something in its second column, and if that second-column thing appears in the {C} table, then there must be a corresponding row in {R} with those same two entries.",
+    "Whenever you find a pair of things in the {A} table, where one is in the first column and the other is in the second column, and the second-column thing also exists in {C}, precisely that pair belongs in {R}.",
+    "There is a connection between the tables: whenever something in the first column of {A} sits beside something in the second column of {A}, and that second-column item also appears in {C}, then {R} must record that same pair.",
+    "Precisely because {C} certifies certain values, every row of {A} with one of those certified values in its second column must produce a corresponding entry in {R}, keeping the first-column and second-column items as they are.",
+    "There is no ambiguity: whenever the second column of a {A} row matches an entry in {C}, you can be sure that {R} will contain a row with the identical first-column and second-column items from that {A} row."
+   ],
+   "graph": [
+    "A pair of nodes connected by {A} with {C} true of the latter yields an edge of kind {R} whose source is the former and whose target is the latter.",
+    "Whenever a first node is connected to a second by {A} and {C} applies to the second node, an edge of type {R} is formed from that first node to that second node.",
+    "If you find a node that is {A} toward another node, and the latter satisfies {C}, then an {R} goes from the former to the latter.",
+    "A first node with {A} toward a second node, where that second node satisfies {C}, yields an {R} from the first node to the second.",
+    "There is an {R} from a first node to a second node if and only if {A} connects them in that order and {C} holds for the second.",
+    "Precisely when {A} relates a first node to a second and {C} is about that second node, there exists an {R} whose source is the first and whose end is the second."
+   ],
+   "instruction": [
+    "Whenever {A} relates one thing to another and {C} is true of the latter, establish {R} from the former to the latter.",
+    "Given that {A} connects one item to another and {C} is affirmed of the target, create {R} spanning from the source to the target.",
+    "Construct {R} over any pair for which {A} obtains between them and {C} obtains for the one in the second position.",
+    "Set up {R} from a first thing to a second whenever {A} relates those two and {C} is established for the latter one.",
+    "For every pair where {A} joins one element to another and that other element satisfies {C}, precisely establish {R} between the original element and that satisfying element."
+   ],
+   "two_sentences": [
+    "Whenever {A} leads from one entity to a second entity and the second entity is {C}, we can infer {R} for that pair.",
+    "A fact {R} from something to something else is derived exactly when {A} reaches that other thing and the other thing is {C}. Nothing more is needed.",
+    "Suppose {A} connects something to another thing; if that other thing is {C}, there obtains {R} between them. You need nothing further.",
+    "Given that {A} relates something to something else and {C} is true of the latter, precisely then {R} is true of the former pair. No other condition matters."
+   ],
+   "role": [
+    "If some thing bears an {A} toward another thing, and that other thing is a {C}, then the two are bound by an {R}.",
+    "Suppose a thing has {A} with respect to another thing and that other thing is a {C}; then an {R} unites them.",
+    "Wherever a thing exercises {A} over another thing, provided the latter is a {C}, an {R} applies between them.",
+    "Whenever a thing has an {A} which is {C}, the {R} relation connects them.",
+    "The {R} fact applies to a thing and its {A} when that other thing is {C}.",
+    "When you find that a thing has {A} toward another and that other qualifies as {C}, you may conclude there is an {R} from the one to the other."
+   ]
+  },
+  "inv": {
+   "active": [
+    "Whenever {A} connects two things, then {R} joins them in reverse order.",
+    "Each pair that {A} ties together is likewise tied together in swapped form by {R}.",
+    "Whenever {A} binds a first item to a second item, {R} connects that second item back to the first.",
+    "If {A} associates one thing with another, then {R} unites the latter with the former.",
+    "Any two things connected by {A} are also connected by {R}, but in reversed order."
+   ],
+   "movement": [
+    "{R} leads from the thing that {A} connects to toward the thing it is connected by.",
+    "{R} extends from the entity that {A} targets until it meets the entity being targeted.",
+    "{R} travels from whatever entity {A} addresses onward to the entity being addressed."
+   ],
+   "if_then": [
+    "If thing one is {A}-related to thing two, then thing two is {R}-related to thing one.",
+    "If thing one bears {A} to thing two, then thing two bears {R} to thing one.",
+    "When thing one is such that {A} holds for it toward thing two, {R} holds for thing two toward thing one.",
+    "If thing one is {A}-connected to thing two, then thing two is {R}-connected to thing one.",
+    "If thing one is {A} relative to thing two, then thing two is {R} relative to thing one."
+   ],
+   "whenever": [
+    "Whenever some entity is {A} as a target, the entity serving as its source becomes {R} of that target."
+   ],
+   "definition": [
+    "We define {R} from a to b to mean precisely that {A} connects b to a; nothing more is required.",
+    "We say that {R} holds for an ordered pair with first element a and second element b exactly when {A} holds for the pair whose first element is b and second is a.",
+    "The definition of {R} is this: {R} connects a to b if, and only if, {A} connects b to a, and nothing else makes {R} true.",
+    "We define the {R} relation so that {R} from a to b means exactly that {A} from b to a holds; this is both necessary and sufficient.",
+    "Whenever we assert that {R} relates a to b, we mean by definition that {A} relates b to a, and conversely."
+   ],
+   "pairs": [
+    "Whenever a pair has {A} as its second member, the same pair with its members swapped is in {R}.",
+    "For every fact {A} about a second member, there is a corresponding {R} fact with that second member as its first member and the original first member as its second.",
+    "Each ordered pair satisfying {A} produces an {R} pair whose first member is the second member of the original and whose second member is the first member of the original.",
+    "Every time an ordered pair appears in {A}, reversing its members produces a pair that belongs to {R}."
+   ],
+   "table": [
+    "In the {R} table, a row whose first column holds some value and second column holds another means that swapping them yields a row already present in the {A} table.",
+    "The rule says: whenever {R} connects something in its first column to something in its second column, {A} already holds that second thing connected to the first.",
+    "Each row of the {R} table, reading from its first column entry to its second column entry, is justified by a corresponding row in {A} read in reverse order.",
+    "Whenever a fact appears in {R} with a certain value listed first and another listed second, then {A} must have that second value listed first and the other listed second."
+   ],
+   "graph": [
+    "In any graph, each {A} edge from one node to another guarantees a corresponding {R} edge whose start is the former end and whose end is the former start.",
+    "If an {A} edge connects a first node to a second node, then those same two nodes are connected by an {R} edge in reversed order.",
+    "Given any graph where an {A} edge runs from one node to a second, there must also be an {R} edge whose tail is that second node and whose head is the first.",
+    "Each time a first node has an {A} edge to a second node, the graph contains an {R} edge whose end is that first node and whose start is the second."
+   ],
+   "instruction": [
+    "For every pair where {A} connects the second item to the first, also assert that {R} connects the first item to the second.",
+    "Whenever you find a fact of {A} whose source is the second element and whose target is the first, add a corresponding fact of {R} with its source as the first element and its target as the second.",
+    "Derive {R} between a first element and a second element whenever {A} holds in reverse, that is from the second element to the first.",
+    "Read each {A} fact as connecting its second argument to its first; for every such fact, assert {R} connecting its first argument to its second.",
+    "Build {R} by reversing each existing {A} fact: if {A} holds from the second position to the first, then {R} must hold from the first position to the second."
+   ],
+   "two_sentences": [
+    "A fact satisfying {A} means that {R} must hold from the second argument to the first.",
+    "If {A} holds for the second thing then {R} holds for that pair reversed. The first argument of {A} becomes the second in {R}.",
+    "Each fact satisfying {A} with its arguments in one order yields a {R} fact with them reversed. So {R} mirrors the argument order of {A}.",
+    "Given that {A} is true of two things, {R} is true of those same two things swapped. The second becomes first and vice versa for {R}.",
+    "A pair satisfying {A} in reverse order produces a pair satisfying {R} in forward order. Thus {R} undoes the ordering of {A}."
+   ],
+   "role": [
+    "A thing has an {R} relation to another thing only when that other thing has an {A} relation to the first.",
+    "If entity u holds {A} of entity v, then entity v holds {R} of entity u.",
+    "A thing's being {A} of another thing guarantees that the other thing's being {R} of it.",
+    "Whatever bears {A} toward something also has that something bear {R} toward itself.",
+    "If something's nature is to be {A} of a given entity, then that entity's nature is to be {R} of it."
+   ]
+  },
+  "union": {
+   "active": [
+    "{R} connects every thing that is {A} of another thing to the one it is {A} of, and also every thing that is {B} of another to the one it is {B} of.",
+    "{R} relates each thing paired by {A} to its partner, and likewise each thing paired by {B} to its partner.",
+    "{R} connects the first element of any {A} pair to the second element, and also the first element of any {B} pair to the second element.",
+    "{R} unites whatever is ordered by {A} with what comes after it in that ordering, and also whatever is ordered by {B} with what comes after it.",
+    "{R} relates the earlier member of every {A} pair to the later member, and the earlier member of every {B} pair to the later member."
+   ],
+   "movement": [
+    "{R} runs outward from the first thing toward the second whenever {A} leads outward from the first or {B} leads outward from the first."
+   ],
+   "passive": [
+    "Every thing that is reached from something by way of {A} or {B} is joined to it by {R}.",
+    "Anything connected to another thing through {A} or {B} is related to it by {R}.",
+    "Whatever is associated with something else through {A} or {B} is bound to it by {R}.",
+    "Anything joined to another thing by means of {A} or {B} is connected to it by {R}.",
+    "Every entity reached from a prior one through {A} or {B} is linked to that prior one by {R}."
+   ],
+   "if_then": [
+    "If {A} connects the first thing to the second, then {R} also connects that first thing to the second; if {B} connects the first thing to the second, then {R} also connects that first thing to the second.",
+    "Whenever {A} leads from one thing to another, {R} leads from that same thing to the same other; whenever {B} leads from one thing to another, {R} leads from that same thing to the same other.",
+    "When {A} relates one thing to another, {R} relates that same pair; when {B} relates one thing to another, {R} relates that same pair."
+   ],
+   "whenever": [
+    "Whenever there exists an {A} relation whose source is one entity and whose target is another, the rule infers {R} from that same first entity to that same second entity, and whenever there exists a {B} relation whose source is one entity and whose target is another, the rule infers {R} from that same first entity to that same second entity.",
+    "Whenever the relation {A} holds from a first entity to a second entity, the rule derives {R} from that first entity to that second entity, and whenever the relation {B} holds from a first entity to a second entity, the rule likewise derives {R} from that first entity to that second entity."
+   ],
+   "definition": [
+    "A fact of {R} is defined as holding from one thing to another exactly when either {A} or {B} connects the first thing to the second.",
+    "To say that {R} connects a first thing to a second means that either {A} or {B} already connects the first thing to the second.",
+    "We define {R} as the relation that obtains from a to b exactly when {A} obtains from a to b or {B} obtains from a to b.",
+    "The relation {R} is defined as holding from one thing to another precisely when at least one of {A} or {B} holds from that same thing to that same other thing.",
+    "The definition of {R} states that it connects one thing to another if and only if either {A} does so or {B} does so."
+   ],
+   "pairs": [
+    "A pair belongs to the set {R} if it is a member of {A} or if it is a member of {B}.",
+    "Every ordered pair that is in {A} or in {B} is also in the set {R}.",
+    "The relation {R} contains every pair whose first member and second member form an element of {A} or of {B}.",
+    "If an ordered pair is a member of {A}, then it is a member of {R}; likewise, if it is a member of {B}, then it is a member of {R}.",
+    "The set {R} includes all pairs that are found in {A} or found in {B}."
+   ],
+   "table": [
+    "Every row whose first column entry is connected to its second column entry by {A} also has {R} connecting that same first column entry to that same second column entry, and the same holds for any row where {B} connects the first column entry to the second column entry.",
+    "If {A} holds for a pair with one item in the first column and another in the second column, then {R} holds for that same ordered pair; likewise if {B} holds for such an ordered pair, then {R} holds for it as well.",
+    "A pair of items, one in the first column and one in the second column, satisfies {R} if it satisfies {A}, and it also satisfies {R} if it satisfies {B}.",
+    "Any ordered pair where the first element stands in relation {A} to the second element also stands in relation {R}, and any ordered pair where the first element stands in relation {B} to the second element also stands in relation {R}."
+   ],
+   "graph": [
+    "Any pair of nodes joined by an {A} relation is also joined by a {R} relation in that same order, and any pair joined by a {B} relation is likewise joined by a {R} relation in that same order.",
+    "Whenever node u has an {A} edge to node v, node u also has a {R} edge to node v, and whenever node u has a {B} edge to node v, node u also has a {R} edge to node v.",
+    "A first node connected to a second node by an {A} edge is also connected to that second node by a {R} edge, and a first node connected to a second node by a {B} edge is also connected to that second node by a {R} edge.",
+    "If an {A} edge runs from one node to a second node, or if a {B} edge runs from one node to a second node, then an {R} edge also runs from the first of those nodes to the second.",
+    "Whenever one node is connected to another by an {A} edge or by a {B} edge, that same ordered pair of nodes carries an {R} edge as well."
+   ],
+   "instruction": [
+    "Accept each pair connected by {A} as an {R} pair from its first member to its second member, and accept each pair connected by {B} in the same manner from its first member to its second member."
+   ],
+   "two_sentences": [
+    "Every pair for which {A} is true is also a pair for which {R} is true. Every pair for which {B} is true is also a pair for which {R} is true.",
+    "Whenever something satisfies {A}, it establishes {R} for that pair; whenever something satisfies {B}, it establishes {R} for that pair as well.",
+    "The first element being under {A} makes {R} true for the pair; the first element being under {B} likewise makes {R} true for the pair."
+   ],
+   "role": [
+    "The {R} of a thing applies whenever that thing bears an {A} or a {B} toward another thing.",
+    "Whatever pair stands in {A} or in {B}, the same pair stands in {R}.",
+    "If a thing is connected by {A} or by {B} to another thing, then it is also connected by {R} to that thing.",
+    "A thing having an {A} for a second thing, or having a {B} for it, means the first's {R} relates the two."
+   ]
+  },
+  "neg": {
+   "active": [
+    "{R} connects the former member of a {A} relationship to the latter member, but only if the latter member is not {C}.",
+    "{R} unites the initial element of any {A} pairing with the subsequent element, provided the subsequent element is not {C}.",
+    "{R} associates each thing bearing {A} toward another thing only when the other thing is not classified as {C}.",
+    "{R} extends from the antecedent of every {A} relation to its consequent, provided the consequent is not {C}.",
+    "{R} associates every thing standing in the relation {A} with another thing, provided that this other thing does not stand in {C}.",
+    "{R} pairs each thing connected by {A} to another thing, which must not be connected by {C}."
+   ],
+   "movement": [
+    "{R} leads from anything that is {A} of something else to that other thing, unless the other thing is {C}.",
+    "{R} passes from whatever plays the role of {A} for a given thing over to that thing itself, except when the thing is {C}.",
+    "{R} stretches out from any first term satisfying {A} toward its second term, but not if the second term is {C}.",
+    "{R} courses from any entity holding {A} in relation to another entity across to that other entity, save when the latter is {C}.",
+    "{R} sweeps from each thing occupying the {A} position for another to that other thing, unless the other thing is already {C}.",
+    "{R} reaches from whatever {A} ties to another thing, as long as {C} does not hold for that other thing.",
+    "{R} passes from anything that {A} joins to a successor, which must not itself be an instance of {C}.",
+    "{R} leads from one element to a subsequent element, which satisfies this whenever {A} connects the earlier to the later and the later is not characterized as {C}.",
+    "{R} travels from one object to another as long as {A} relates the former to the latter and the latter does not qualify as {C}."
+   ],
+   "passive": [
+    "A new {R} is created from a thing to another when the former is connected by {A} to the latter and the latter has not been made {C}.",
+    "If one thing is tied to another by {A} and the other is not characterized as {C}, then {R} is established from the first thing to the second.",
+    "An {R} is produced from a thing toward another when the first is bound to the second through {A} and the second remains un-{C}-ed.",
+    "A new fact {R} is produced joining the first element to the second whenever {A} holds for that pair and no {C} applies to the latter.",
+    "Anything that is {A}-related to something else, where the something else is not {C}, is joined to it by {R}.",
+    "A thing which is {A}-connected to another thing, provided that other thing is not {C}, has an {R} leading from it to that other thing.",
+    "Anything which stands in the {A} relation to a thing that is not {C} is connected to it by {R}.",
+    "A thing which is {A}-attached to a further thing, where the further thing lacks being {C}, receives an {R} from the first toward the second.",
+    "Whenever something is {A}-associated with another thing and that other thing is not {C}, then the first is bound to the second by {R}."
+   ],
+   "if_then": [
+    "Whenever {A} relates one entity to another entity, provided the latter is not {C}, we can conclude {R} from the former to the latter.",
+    "In cases where {A} connects one term to another term and the second term does not satisfy {C}, the relation {R} is true between them.",
+    "Whenever {A} joins one thing with another thing such that the latter is not {C}, then {R} is established from the former toward the latter.",
+    "Given that {A} connects a first value to a second value and the second value is not {C}, it follows that {R} applies from the first value to the second value.",
+    "If there is an {A} from one thing to another, and the latter thing is not {C}, then we can infer {R} from the former thing to the latter thing.",
+    "Whenever one thing bears {A} toward another thing and that other thing is not {C}, then {R} connects the former to the latter.",
+    "If one thing is connected by {A} to another thing that is not {C}, it follows that {R} connects the first thing to the second.",
+    "If a thing stands in {A} to another thing which fails to be {C}, then the relation {R} holds from that thing to the other.",
+    "For any pair where one member is {A} toward the other and the latter is not {C}, {R} must connect the former to the latter."
+   ],
+   "whenever": [
+    "Whenever a source stands in the {A} relation toward a target and no {C} property applies to that target, {R} is inferred for the pair.",
+    "Whenever a given source has {A} pointing toward a target which is not {C}, we may deduce that {R} connects them in that order.",
+    "Whenever a source is connected by {A} to a target which lacks the property of being {C}, the fact {R} holds from that source toward that target."
+   ],
+   "definition": [
+    "A pair stands in relation {R} precisely when it stands in relation {A} and its latter member is not {C}.",
+    "The relation {R} is defined as holding from one thing to another whenever {A} connects them and the latter is not {C}.",
+    "We define {R} to mean that the first element satisfies {A} toward the second, which itself must not be {C}.",
+    "We say {R} is true of two items when the first bears the relation {A} to the second, which fails to satisfy {C}.",
+    "The relation {R} is defined to hold from one thing to another if and only if {A} connects them and the target is not characterized as {C}."
+   ],
+   "table": [
+    "Whenever there exists a row in {A} whose second column value is absent from the first column of {C}, add a corresponding row to {R} using the same first column and second column values found in that {A} row.",
+    "If scanning through the rows of {A} you find one whose second column value is not listed among the first column entries of {C}, then {R} should include a row with its own first column equal to the first column of that {A} row and its own second column equal to the second column of that {A} row.",
+    "Every row in {A} whose second column value does not match any first column value in {C} triggers the addition of a row to {R}, where that new {R} row has as its first column the same value as the first column of the triggering {A} row and as its second column the same value as the second column of that {A} row.",
+    "If a row in the first column of the table for {A} is connected to a row in the second column, then add that connection to the table for {R}, provided the entry in the second column is not found in the table for {C}.",
+    "Take every case where the first column relates to the second in {A}; this automatically creates a corresponding {R} relation unless the specific value in the second column is already recorded in {C}.",
+    "If some pair satisfies {A} with one thing in the first position and another in the second position, and the second-position thing is not a member of {C}, then {R} connects the first-position thing to the second-position thing.",
+    "For each row where {A} relates a first entry to a second entry, if that second entry does not belong to {C}, then {R} is recorded as connecting the first entry to the second entry.",
+    "Whenever you find {A} pairing a first-column value with a second-column value and the second-column value is missing from {C}, the rule writes {R} joining those two values in their original order."
+   ],
+   "graph": [
+    "For any nodes connected by an {A} edge, there is an {R} edge from the first node to the second node whenever the second node does not satisfy {C}.",
+    "If there is an {A} edge leading from a first node to a second node, then an {R} edge connects those two nodes as long as the second node does not have property {C}.",
+    "Each pair of nodes related by an {A} edge yields an {R} edge between them, on the condition that the end node is not {C}.",
+    "If node u has an {A} edge toward node v and node v is not {C}, then an {R} edge is formed from u to v.",
+    "Each pair of nodes joined by an {A} edge yields an {R} edge from the origin to the destination, provided the destination is not marked {C}.",
+    "If there is an {A} edge from a node to another and that other node is not a {C} node, then a {R} edge connects them in the same order.",
+    "Whenever a node has an {A} edge leading to a second node and the second node is not of type {C}, there exists a {R} edge from the first node to the second.",
+    "A {R} edge is present from one node to another whenever an {A} edge connects those two nodes and the target is not marked as {C}.",
+    "If one node is {A}-connected to a second node and that second node does not satisfy {C}, then a {R} edge runs from the first node to the second.",
+    "An {R} edge from a first node to a second node is created whenever an {A} edge reaches the second node and the second node lacks the property {C}."
+   ],
+   "instruction": [
+    "Assert {R} for any two items connected by {A} provided the end item does not satisfy {C}.",
+    "You should create an {R} fact for any pair joined by {A} unless the end of that pair is in {C}.",
+    "Create an {R} fact from each ordered pair in {A}, withholding it whenever {C} holds of the latter element.",
+    "Whenever you find a fact satisfying {A}, create an {R} fact with the same ordering provided that no fact satisfying {C} applies to the second argument.",
+    "For each pair where {A} is true, establish {R} for that pair unless {C} is true of the one that comes second.",
+    "Infer an {R} relation from every {A} pair, preserving the order of arguments, as long as {C} does not apply to whichever comes second."
+   ],
+   "two_sentences": [
+    "If there is a fact {A} from one thing to another, and the other thing is not in {C}, then we can conclude {R} between them.",
+    "Each time {A} connects something to something else, {R} also holds between them. The sole condition is that the second is not {C}.",
+    "If {A} leads from one thing to another, {R} follows suit. It fails when the end thing has {C}.",
+    "{R} is true of a pair when {A} relates them and the second one is missing the property {C}.",
+    "When {A} reaches from a first element to a second which has no {C}, the relation {R} is established between them.",
+    "{R} connects a first thing to a second one, but only if {A} relates them and the second is free of {C}."
+   ],
+   "role": [
+    "If a thing is {A} of another thing, and that other thing has no {C} about it, then an {R} ties them together, with the former first and the latter second in order.",
+    "Whenever something bears {A} to some other thing, provided that other thing is not {C}, there is an {R} joining the two, the bearer preceding and the non-{C} following.",
+    "Wherever {A} ties one thing to another, an {R} does the same between them, provided the latter is no {C}.",
+    "For any pair in which {A} holds of the first toward the second, {R} also holds of the first toward the second, unless the second is a {C}.",
+    "A thing that is {A} toward another thing stands in relation {R} to the other thing, unless the other thing is itself {C}.",
+    "Where one thing holds {A} to another, an {R} holds between them, unless the other thing already is {C}."
+   ]
+  },
+  "target": {
+   "movement": [
+    "{T} takes a thing to another if {L1} unites them directly, or if {T} has carried it to an intermediate that {L2} then carries onward to the final element.",
+    "{T} leads from a source to a goal whenever {L1} joins them together, or whenever {T} already reaches some waypoint and {L2} stretches from that waypoint to the end.",
+    "{T} runs from one item to another when {L1} binds them as immediate pair, or when {T} has arrived at an intermediary and {L2} then extends from it to the conclusion.",
+    "Whenever {L1} leads from one entity to another, {T} leads from that same entity to the other; and whenever {T} leads from some entity through an intermediate entity that {L2} leads to a further entity, {T} also leads from the original entity to that further entity.",
+    "Whenever {L1} runs from one thing to another thing, {T} runs from that same first thing to that other thing; and whenever {T} runs from some thing through an intermediate thing that {L2} reaches onward to, {T} runs from the original first thing to that further thing."
+   ],
+   "passive": [
+    "Anything {L1}-connected to a thing is also {T}-connected to it, and anything {T}-connected to an intermediate that is itself {L2}-connected to a final thing is also {T}-connected to that final thing.",
+    "A thing {L1}-joined to another becomes {T}-joined to it, and a thing {T}-joined to something that is {L2}-joined onward to yet another thing is {T}-joined to that other thing too.",
+    "Whatever is directly {L1}-attached to something is thereby {T}-attached to it, and whatever is {T}-attached to an intermediate attached by {L2} is also {T}-attached to the final thing reached.",
+    "A thing {L1}-connected to another is considered {T}-connected to it, and a thing {T}-connected to something that is itself {L2}-connected onward to a further entity is {T}-connected to that further entity as well."
+   ],
+   "if_then": [
+    "A thing connected by {L1} to another thing is also connected by {T}, and if a thing is {T}-connected to a second which is {L2}-connected to a third, then the first is {T}-connected to the third.",
+    "If one thing bears {L1} to another, it bears {T} to that other; and if one thing bears {T} to a second while that second bears {L2} to a third, the first bears {T} to the third.",
+    "Anything related by {L1} to something else is also related by {T} to it, and anything related by {T} to a middle thing which is related by {L2} to yet another thing is related by {T} to that other thing.",
+    "When one thing has an {L1} relation to another, it has a {T} relation to that same other; when one thing has a {T} relation to a second and the second has an {L2} relation to a third, the first has a {T} relation to the third.",
+    "A thing that is {L1} of another thing is also {T} of that other thing, and a thing that is {T} of a middle thing which is itself {L2} of a further thing is also {T} of that further thing."
+   ],
+   "definition": [
+    "The relation {T} is true for a pair when {L1} applies to them; also, {T} is true if we can find a middle term where {T} applies to the first part and {L2} applies to the last part.",
+    "This rule defines {T} as being true whenever {L1} is satisfied by the pair, or when {T} connects the initial item to an intermediate one that {L2} connects to the final item.",
+    "We assert that {T} obtains for a pair either due to {L1} holding directly or because {T} holds for the first and an intermediate element while {L2} holds for that intermediate and the second element.",
+    "The condition for {T} is met if {L1} characterizes the pair, or if there is a connecting element where {T} applies to the start and middle and {L2} applies to the middle and end.",
+    "Two elements are related by {T} when {L1} binds them together, or when there is a mediator where {T} binds the first to the mediator and {L2} binds the mediator to the second."
+   ],
+   "pairs": [
+    "A pair belongs to {T} if its first member stands in {L1} to its second member, and a pair also belongs to {T} whenever there exists something such that the pair's first member stands in {T} or {L1} to it and it stands in {L2} to the pair's second member.",
+    "For any ordered pair, membership in {T} holds when {L1} connects the pair's first member to the pair's second member, and membership in {T} also holds when some intermediate element is reachable from the first member via {L1} or {T} and that element stands in {L2} to the second member.",
+    "A pair is in {T} precisely when either {L1} relates its first member to its second member, or there exists some thing that the first member reaches by {L1} or by membership in {T} and which stands in {L2} to the second member of the pair.",
+    "Any ordered pair qualifies for {T} when its first member bears {L1} to its second member; additionally, any pair qualifies for {T} when an intermediate thing bears {L1} or {T} from the first member and bears {L2} to the second member."
+   ],
+   "table": [
+    "The table of {T} contains a row with a first column value and a second column value if there is a row in {L1} with those same two values, or if you can find an intermediate value where the first column matches a value in {T} and the second column matches a value in {L2}.",
+    "The relation {T} is formed by all pairs found in {L1} plus any pair where the first part comes from {T} and the second part comes from {L2} via a connecting value.",
+    "A row enters the table of {T} if it matches a row in {L1}, or if an intermediate value connects a current {T} entry to a new {L2} entry.",
+    "A row belongs to {T} if it is present in {L1}, or if its first part appears in {T} and its second part corresponds to {L2}.",
+    "The table {T} holds the contents of {L1}, and grows by linking the second column of {T} to the second column of {L2} for every valid match."
+   ],
+   "graph": [
+    "Every pair of nodes connected by an {L1} edge carries a {T} edge between them in the same order; and whenever a {T} edge terminates at some node that itself has an {L2} edge to another node, then a {T} edge also terminates at that other node from the original source.",
+    "Every pair of nodes joined by an {L1} edge is also joined by a {T} edge; and every pair whose connection can be composed of a {T} edge followed by an {L2} edge is itself joined by a {T} edge."
+   ],
+   "instruction": [
+    "Build {T} by first including every pair that {L1} connects from one element to another, then also including any pair where {T} already holds from some element to an intermediate and {L2} connects that intermediate onward to a further element."
+   ],
+   "two_sentences": [
+    "If one thing is {L1} toward another, then the first is also {T} toward the second. And if {T} leads from something through a middle element and {L2} leads into that middle element, then {T} leads from the origin to the final element.",
+    "If {L1} relates a first item to a second item, then {T} likewise relates them in that order. Further, if {T} connects some item onward and {L2} feeds into it from before, then {T} also connects from the earlier source to the later target.",
+    "Whenever {L1} ties one thing to another in a given order, {T} ties them the same way. In addition, if {T} reaches from an element to a further one and {L2} reaches into that element from before, then {T} reaches from the earlier to the further.",
+    "An {L1} from one entity to another guarantees that {T} holds between them in that same order. Besides, if {T} connects some middle thing to a later thing and {L2} connects an earlier thing to that middle, then {T} connects the earlier to the later.",
+    "A fact of {L1} connecting one element to another means the former is {T} of the latter. And if some element holds {T} toward a middle thing which in turn bears {L2} toward another element, the first is {T} of that other too."
+   ],
+   "role": [
+    "A thing qualifies as a {T} of another precisely when it is a straightforward {L1} of that other, or when it already bears a {T} to some intermediate which is itself a {L2} of the intended target.",
+    "If a thing is {L1}-linked to another thing, then it is also {T}-linked to that other thing, and if a thing is {T}-linked to an intermediate thing that is {L2}-linked to yet another thing, then the first thing is {T}-linked to that last thing.",
+    "A thing that is {L1} of another thing is thereby {T} of that other thing, and a thing that is {T} of an intermediate thing which is {L2} of a final thing is likewise {T} of that final thing.",
+    "Any thing related by {L1} to another thing is also related by {T} to it, and any thing related by {T} to an intermediary that is related by {L2} to something else is also related by {T} to that something else.",
+    "A thing that is {L1} to another is also {T} to it, and a thing that is {T} to some intermediate thing, where that intermediate thing is {L2} to a subsequent thing, is {T} to that subsequent thing."
+   ]
+  }
+ },
+ "stop": [],
+ "rounds": [
+  {
+   "round": 0,
+   "asked": {
+    "filter": [],
+    "union": []
+   },
+   "sentences, frames": {
+    "plain": [
+     57,
+     12
+    ],
+    "join": [
+     35,
+     11
+    ],
+    "filter": [
+     27,
+     10
+    ],
+    "inv": [
+     46,
+     11
+    ],
+    "union": [
+     43,
+     12
+    ],
+    "neg": [
+     16,
+     8
+    ],
+    "target": [
+     41,
+     10
+    ]
+   },
+   "dropped by the connector rule": 42,
+   "short": [
+    "filter",
+    "neg"
+   ]
+  },
+  {
+   "round": 1,
+   "asked": {
+    "filter": [
+     "about",
+     "but",
+     "precisely",
+     "there",
+     "you"
+    ],
+    "neg": [
+     "which"
+    ]
+   },
+   "sentences, frames": {
+    "plain": [
+     57,
+     12
+    ],
+    "join": [
+     35,
+     11
+    ],
+    "filter": [
+     70,
+     11
+    ],
+    "inv": [
+     46,
+     11
+    ],
+    "union": [
+     43,
+     12
+    ],
+    "neg": [
+     77,
+     11
+    ],
+    "target": [
+     41,
+     10
+    ]
+   },
+   "dropped by the connector rule": 13,
+   "short": []
+  }
+ ],
+ "dropped by the trigram filter": [
+  [
+   "join",
+   "active",
+   "{R} joins the end of an {A} step to the end of a subsequent {B} step from that same point."
+  ],
+  [
+   "join",
+   "instruction",
+   "Wherever {A} leads from one element through a connecting element, and {B} leads from that connecting element to another, assert {R} between the outer two elements."
+  ],
+  [
+   "join",
+   "two_sentences",
+   "Wherever {A} leads from one entity to another and {B} leads from that other to yet another, the fact {R} holds between the outermost two."
+  ],
+  [
+   "neg",
+   "whenever",
+   "Whenever a source is connected through {A} to a target that does not qualify as {C}, you may infer {R} for that ordered pair."
+  ]
+ ],
+ "dropped by the connector rule [slot, other, frame, sentence, words]": [
+  [
+   "inv",
+   "plain",
+   "pairs",
+   "If {A} is true of two elements in a given order, then {R} is true of those same two elements with their order reversed.",
+   [
+    "their"
+   ]
+  ],
+  [
+   "inv",
+   "plain",
+   "table",
+   "The entries in columns one and two of the {R} table are valid only when the {A} table contains those same two entries with their order reversed.",
+   [
+    "their"
+   ]
+  ],
+  [
+   "inv",
+   "plain",
+   "graph",
+   "An {A} edge from one node to another in a graph entails an {R} edge between those two nodes with their roles reversed.",
+   [
+    "their"
+   ]
+  ],
+  [
+   "union",
+   "join",
+   "if_then",
+   "If the first thing is {A}-connected to the second, then {R} connects them too; if the first thing is {B}-connected to the second, then {R} connects them too.",
+   [
+    "them",
+    "too"
+   ]
+  ],
+  [
+   "union",
+   "join",
+   "if_then",
+   "If {A} ties a first thing to a second, {R} ties them as well; if {B} ties a first thing to a second, {R} ties them as well.",
+   [
+    "them"
+   ]
+  ],
+  [
+   "union",
+   "join",
+   "table",
+   "If {A} relates an entry in the first column to an entry in the second column, then add {R} relating them in the same order; and if {B} relates a first column entry to a second column entry, then add {R} for that pair too.",
+   [
+    "them",
+    "too"
+   ]
+  ],
+  [
+   "union",
+   "join",
+   "instruction",
+   "For every pair where {A} connects the first element to the second, establish an {R} relation from that same first element to that same second element; likewise for every pair where {B} connects them in that order.",
+   [
+    "them"
+   ]
+  ],
+  [
+   "union",
+   "join",
+   "instruction",
+   "Transfer every ordered pair from {A} into {R}, keeping the first element as the source and the second as the target, and do the same with every ordered pair from {B}.",
+   [
+    "do"
+   ]
+  ],
+  [
+   "union",
+   "join",
+   "instruction",
+   "Map each pair connected by {A} onto {R}, preserving which element comes first and which comes second, and do the same mapping for every pair connected by {B}.",
+   [
+    "do"
+   ]
+  ],
+  [
+   "union",
+   "join",
+   "instruction",
+   "If there is an {A} fact from one thing to another, make an {R} fact between them; also do the same for any {B} facts.",
+   [
+    "do",
+    "them"
+   ]
+  ],
+  [
+   "union",
+   "join",
+   "two_sentences",
+   "If {A} relates a first thing to a second, then {R} relates them too. Likewise, if {B} relates a first thing to a second, then {R} relates them too.",
+   [
+    "them",
+    "too"
+   ]
+  ],
+  [
+   "union",
+   "join",
+   "two_sentences",
+   "When {A} holds of a pair, {R} holds of that pair as well. And when {B} holds of a pair, {R} holds of that pair too.",
+   [
+    "too"
+   ]
+  ],
+  [
+   "union",
+   "join",
+   "role",
+   "An {A} from one thing to another, or a {B} from one to another, entails that the first thing's {R} holds of them both.",
+   [
+    "them"
+   ]
+  ]
+ ],
+ "one-sided before": {
+  "plain, not inv": {
+   "# also": [
+    0.0523,
+    0
+   ],
+   "that same": [
+    0.069,
+    0
+   ]
+  },
+  "inv, not plain": {
+   "# as": [
+    0.0545,
+    0
+   ],
+   "their": [
+    0.0273,
+    0
+   ]
+  },
+  "join, not union": {
+   "# whose": [
+    0.0818,
+    0
+   ],
+   "and that": [
+    0.0795,
+    0
+   ],
+   "is the": [
+    0.0503,
+    0
+   ],
+   "of a #": [
+    0.1036,
+    0.0102
+   ],
+   "that is #": [
+    0.0995,
+    0.0083
+   ],
+   "to some": [
+    0.1142,
+    0
+   ],
+   "whenever a": [
+    0.1036,
+    0.0102
+   ],
+   "with a": [
+    0.0528,
+    0
+   ],
+   "with the": [
+    0.0892,
+    0
+   ]
+  },
+  "union, not join": {
+   "do": [
+    0.025,
+    0
+   ],
+   "the same": [
+    0.0667,
+    0
+   ],
+   "them": [
+    0.0583,
+    0
+   ],
+   "too": [
+    0.0333,
+    0
+   ]
+  },
+  "filter, not neg": {
+   "and #": [
+    0.1235,
+    0
+   ],
+   "and # is": [
+    0.0538,
+    0
+   ],
+   "them and #": [
+    0.0545,
+    0
+   ]
+  },
+  "neg, not filter": {}
+ },
+ "one-sided after (sequences, reported only)": {
+  "plain, not inv": {
+   "# also": [
+    0.0523,
+    0
+   ],
+   "that same": [
+    0.069,
+    0
+   ]
+  },
+  "inv, not plain": {
+   "# as": [
+    0.0568,
+    0
+   ]
+  },
+  "join, not union": {
+   "# whose": [
+    0.0818,
+    0
+   ],
+   "and that": [
+    0.0795,
+    0
+   ],
+   "for every": [
+    0.0682,
+    0
+   ],
+   "is #": [
+    0.2078,
+    0.0185
+   ],
+   "is the": [
+    0.0503,
+    0
+   ],
+   "of a #": [
+    0.1036,
+    0.0102
+   ],
+   "that is #": [
+    0.0995,
+    0.0083
+   ],
+   "to an": [
+    0.1164,
+    0.0102
+   ],
+   "to some": [
+    0.1142,
+    0
+   ],
+   "whenever a": [
+    0.1036,
+    0.0102
+   ],
+   "with a": [
+    0.0528,
+    0
+   ],
+   "with the": [
+    0.0892,
+    0
+   ]
+  },
+  "union, not join": {
+   "the same": [
+    0.0764,
+    0
+   ],
+   "to its": [
+    0.0604,
+    0
+   ]
+  },
+  "filter, not neg": {
+   "and #": [
+    0.1235,
+    0
+   ],
+   "and # is": [
+    0.0538,
+    0
+   ],
+   "them and #": [
+    0.0545,
+    0
+   ]
+  },
+  "neg, not filter": {}
+ }
+}

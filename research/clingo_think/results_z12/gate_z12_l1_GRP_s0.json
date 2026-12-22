@@ -1,0 +1,13 @@
+{
+ "C1_testD7F4": 0.9433333333333334,
+ "inverse_correct_testD7": [
+  201,
+  207,
+  0.9710144927536232
+ ],
+ "testT7_first_try": 0.9983333333333333,
+ "testI_first_try": 0.9966666666666667,
+ "damaged": false,
+ "gate": "PASS",
+ "rule": "PREREG_CT_Z12_L1 \u00a76"
+}

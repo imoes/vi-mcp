@@ -1,0 +1,29 @@
+{
+ "CT-S2 GR": {
+  "C1 per seed": [
+   225,
+   265,
+   291
+  ],
+  "wrong union links, three seeds": {
+   "wrong": 611,
+   "one clause: conjunction of both": 434,
+   "one clause: other": 177
+  }
+ },
+ "GR-P": {
+  "C1 per seed": [
+   566,
+   566,
+   564
+  ],
+  "wrong union links, three seeds": {
+   "wrong": 114,
+   "one clause: one branch, the other missing": 56,
+   "one clause: other": 49,
+   "one clause: conjunction of both": 5,
+   "0 clauses": 2,
+   "2 clauses": 2
+  }
+ }
+}

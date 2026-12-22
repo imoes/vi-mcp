@@ -1,0 +1,351 @@
+{
+ "note": "PREREG_CT_Z12_L2 \u00a74-\u00a75",
+ "seeds": {
+  "0": {
+   "run": "runs/GR_s0",
+   "seconds": 823.2,
+   "oom_splits": [],
+   "env": {
+    "host": "7f855be6d39f",
+    "os": "Linux",
+    "torch": "2.7.1+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 3070",
+    "transformers": "5.23.0",
+    "peft": "0.21.3",
+    "rev": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "clingo": "5.8.3"
+   },
+   "files": {
+    "testD5": {
+     "n": 600,
+     "solved": {
+      "none": 374,
+      "info": 339,
+      "perm": 356,
+      "vote": 376,
+      "retry": 374,
+      "any_semantic": 378,
+      "vote_answer_ok": 398,
+      "flagged": 346,
+      "first_recomputed_unequal": 0
+     },
+     "mean_calls": {
+      "repair": 2.133,
+      "vote": 2.153
+     },
+     "flagged": 346,
+     "flagged_any_semantic": 139,
+     "link_inv_items": 204,
+     "link_inv_solved": {
+      "none": 2,
+      "info": 4,
+      "perm": 6,
+      "vote": 2,
+      "retry": 2
+     },
+     "link_inv_clauses_in_sampled_programs": 414,
+     "link_inv_correct_in_sampled_programs": 1,
+     "vote_answer_ok": 398,
+     "vote_answer_ok_chance_corrected": 331.05,
+     "first_recomputed_unequal": 0
+    },
+    "testD7": {
+     "n": 600,
+     "solved": {
+      "none": 388,
+      "info": 358,
+      "perm": 370,
+      "vote": 392,
+      "retry": 389,
+      "any_semantic": 393,
+      "vote_answer_ok": 421,
+      "flagged": 350,
+      "first_recomputed_unequal": 0
+     },
+     "mean_calls": {
+      "repair": 2.155,
+      "vote": 2.167
+     },
+     "flagged": 350,
+     "flagged_any_semantic": 166,
+     "link_inv_items": 188,
+     "link_inv_solved": {
+      "none": 1,
+      "info": 4,
+      "perm": 4,
+      "vote": 3,
+      "retry": 3
+     },
+     "link_inv_clauses_in_sampled_programs": 376,
+     "link_inv_correct_in_sampled_programs": 4,
+     "vote_answer_ok": 421,
+     "vote_answer_ok_chance_corrected": 359.63,
+     "first_recomputed_unequal": 0,
+     "tests": {
+      "L2-H1 vote vs repair": {
+       "first": "vote",
+       "second": "info",
+       "first_only": 42,
+       "second_only": 8,
+       "p": 1.163555804595262e-06,
+       "direction": "first",
+       "holm_p": 2.327111609190524e-06
+      },
+      "L2-H2 vote vs perm": {
+       "first": "vote",
+       "second": "perm",
+       "first_only": 33,
+       "second_only": 11,
+       "p": 0.0012600338162656044,
+       "direction": "first",
+       "holm_p": 0.0012600338162656044
+      },
+      "retry vs repair (descriptive)": {
+       "first": "retry",
+       "second": "info",
+       "first_only": 40,
+       "second_only": 9,
+       "p": 9.263546409954415e-06,
+       "direction": "first"
+      }
+     },
+     "repair_minus_vote_share": -0.0567
+    }
+   }
+  },
+  "1": {
+   "run": "runs/GR_s1",
+   "seconds": 937.9,
+   "oom_splits": [],
+   "env": {
+    "host": "5e1da1d47e84",
+    "os": "Linux",
+    "torch": "2.7.1+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 3070",
+    "transformers": "5.23.0",
+    "peft": "0.21.3",
+    "rev": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "clingo": "5.8.3"
+   },
+   "files": {
+    "testD5": {
+     "n": 600,
+     "solved": {
+      "none": 312,
+      "info": 338,
+      "perm": 340,
+      "vote": 329,
+      "retry": 320,
+      "any_semantic": 329,
+      "vote_answer_ok": 338,
+      "flagged": 396,
+      "first_recomputed_unequal": 0
+     },
+     "mean_calls": {
+      "repair": 2.282,
+      "vote": 2.32
+     },
+     "flagged": 396,
+     "flagged_any_semantic": 135,
+     "link_inv_items": 204,
+     "link_inv_solved": {
+      "none": 0,
+      "info": 2,
+      "perm": 0,
+      "vote": 0,
+      "retry": 0
+     },
+     "link_inv_clauses_in_sampled_programs": 418,
+     "link_inv_correct_in_sampled_programs": 0,
+     "vote_answer_ok": 338,
+     "vote_answer_ok_chance_corrected": 252.12,
+     "first_recomputed_unequal": 0
+    },
+    "testD7": {
+     "n": 600,
+     "solved": {
+      "none": 315,
+      "info": 354,
+      "perm": 354,
+      "vote": 327,
+      "retry": 322,
+      "any_semantic": 329,
+      "vote_answer_ok": 342,
+      "flagged": 409,
+      "first_recomputed_unequal": 0
+     },
+     "mean_calls": {
+      "repair": 2.315,
+      "vote": 2.363
+     },
+     "flagged": 409,
+     "flagged_any_semantic": 153,
+     "link_inv_items": 188,
+     "link_inv_solved": {
+      "none": 0,
+      "info": 3,
+      "perm": 2,
+      "vote": 0,
+      "retry": 0
+     },
+     "link_inv_clauses_in_sampled_programs": 386,
+     "link_inv_correct_in_sampled_programs": 0,
+     "vote_answer_ok": 342,
+     "vote_answer_ok_chance_corrected": 254.25,
+     "first_recomputed_unequal": 0,
+     "tests": {
+      "L2-H1 vote vs repair": {
+       "first": "vote",
+       "second": "info",
+       "first_only": 18,
+       "second_only": 45,
+       "p": 0.0008980471786680215,
+       "direction": "second",
+       "holm_p": 0.0011687292560886922
+      },
+      "L2-H2 vote vs perm": {
+       "first": "vote",
+       "second": "perm",
+       "first_only": 16,
+       "second_only": 43,
+       "p": 0.0005843646280443461,
+       "direction": "second",
+       "holm_p": 0.0011687292560886922
+      },
+      "retry vs repair (descriptive)": {
+       "first": "retry",
+       "second": "info",
+       "first_only": 17,
+       "second_only": 49,
+       "p": 0.0001014771231679886,
+       "direction": "second"
+      }
+     },
+     "repair_minus_vote_share": 0.045
+    }
+   }
+  },
+  "2": {
+   "run": "runs/GR_s2",
+   "seconds": 971.9,
+   "oom_splits": [],
+   "env": {
+    "host": "265b3b650397",
+    "os": "Linux",
+    "torch": "2.7.1+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 3070",
+    "transformers": "5.23.0",
+    "peft": "0.21.3",
+    "rev": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "clingo": "5.8.3"
+   },
+   "files": {
+    "testD5": {
+     "n": 600,
+     "solved": {
+      "none": 254,
+      "info": 284,
+      "perm": 280,
+      "vote": 267,
+      "retry": 264,
+      "any_semantic": 270,
+      "vote_answer_ok": 308,
+      "flagged": 402,
+      "first_recomputed_unequal": 0
+     },
+     "mean_calls": {
+      "repair": 2.31,
+      "vote": 2.34
+     },
+     "flagged": 402,
+     "flagged_any_semantic": 112,
+     "link_inv_items": 204,
+     "link_inv_solved": {
+      "none": 2,
+      "info": 6,
+      "perm": 5,
+      "vote": 2,
+      "retry": 2
+     },
+     "link_inv_clauses_in_sampled_programs": 412,
+     "link_inv_correct_in_sampled_programs": 2,
+     "vote_answer_ok": 308,
+     "vote_answer_ok_chance_corrected": 211.48,
+     "first_recomputed_unequal": 0
+    },
+    "testD7": {
+     "n": 600,
+     "solved": {
+      "none": 296,
+      "info": 318,
+      "perm": 314,
+      "vote": 308,
+      "retry": 306,
+      "any_semantic": 311,
+      "vote_answer_ok": 351,
+      "flagged": 389,
+      "first_recomputed_unequal": 0
+     },
+     "mean_calls": {
+      "repair": 2.27,
+      "vote": 2.297
+     },
+     "flagged": 389,
+     "flagged_any_semantic": 138,
+     "link_inv_items": 188,
+     "link_inv_solved": {
+      "none": 1,
+      "info": 6,
+      "perm": 6,
+      "vote": 4,
+      "retry": 3
+     },
+     "link_inv_clauses_in_sampled_programs": 384,
+     "link_inv_correct_in_sampled_programs": 7,
+     "vote_answer_ok": 351,
+     "vote_answer_ok_chance_corrected": 266.4,
+     "first_recomputed_unequal": 0,
+     "tests": {
+      "L2-H1 vote vs repair": {
+       "first": "vote",
+       "second": "info",
+       "first_only": 18,
+       "second_only": 28,
+       "p": 0.18392482137699062,
+       "direction": "second",
+       "holm_p": 0.36784964275398124
+      },
+      "L2-H2 vote vs perm": {
+       "first": "vote",
+       "second": "perm",
+       "first_only": 19,
+       "second_only": 25,
+       "p": 0.4513808323961257,
+       "direction": "second",
+       "holm_p": 0.4513808323961257
+      },
+      "retry vs repair (descriptive)": {
+       "first": "retry",
+       "second": "info",
+       "first_only": 15,
+       "second_only": 27,
+       "p": 0.08842954698775429,
+       "direction": "second"
+      }
+     },
+     "repair_minus_vote_share": 0.0167
+    }
+   }
+  }
+ },
+ "verdicts": {
+  "L2-H1 vote > repair": "NOT HELD",
+  "L2-H1 repair > vote": "NOT HELD",
+  "L2-H2 vote > perm": "NOT HELD",
+  "decision (prereg \u00a74)": "keep repair; the loop's form is not the gap",
+  "falsifier of the research note (repair - vote >= 0.05 in two of three seeds)": false
+ }
+}

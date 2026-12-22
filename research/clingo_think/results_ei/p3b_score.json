@@ -1,0 +1,36 @@
+{
+ "engine": "5.8.3",
+ "rule": {
+  "greedy_max": 0.8,
+  "hit_min": 0.1,
+  "learnable_min": 0.05
+ },
+ "by_band_and_seed": {
+  "BF4": {
+   "0": {
+    "questions": 200,
+    "greedy_acc": 0.345,
+    "hit_share": 0.49,
+    "learnable_share": 0.145,
+    "mean_accepted_of_k": 2.81,
+    "mean_distinct": 2.815,
+    "mixed_groups_share": 0.235,
+    "budget_hit_samples": 0,
+    "mean_token_entropy": 0.008218,
+    "max_token_entropy": 0.022141
+   }
+  }
+ },
+ "bands": {
+  "BF4": {
+   "median_over_seeds": {
+    "greedy_acc": 0.345,
+    "hit_share": 0.49,
+    "learnable_share": 0.145
+   },
+   "qualifies": true
+  }
+ },
+ "selected_band": "BF4",
+ "questions_scored": 200
+}

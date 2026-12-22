@@ -1,0 +1,31 @@
+{
+ "engine": "5.8.3",
+ "stats": {
+  "blind2": {
+   "A13": {
+    "overlap_dropped": 0,
+    "undetermined_dropped": 0,
+    "gen_fail": 0
+   }
+  },
+  "elig": {
+   "A13": {
+    "overlap_dropped": 0,
+    "undetermined_dropped": 0,
+    "gen_fail": 0
+   }
+  }
+ },
+ "files": {
+  "blind2_A13.jsonl": {
+   "items": 1000,
+   "sha256": "8eaff68c03675e2abfe0526de0dcc3e358ecd9bb43fb65061e95fc732cc93627",
+   "gold accepted by verify_informative": "1000/1000"
+  },
+  "elig_A13.jsonl": {
+   "items": 200,
+   "sha256": "47e630aa6f81dbbf5dfd0ed8e8582a520d8d1ea4e5feb093f086007fe8184240",
+   "gold accepted by verify_informative": "200/200"
+  }
+ }
+}

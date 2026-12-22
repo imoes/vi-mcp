@@ -27,3 +27,34 @@ Each rewritten file is listed with its original sha256 (the one the records cite
 112 files, byte copies of the strand's own paths; 0 files left out (blind sets or item-level gold).
 
 No file needed sanitising.
+
+## Export 2026-12-22: clingo-think (source branch tip 1975b5b0)
+
+323 files, byte copies of the strand's own paths; 8 files left out (blind sets or item-level gold).
+
+| File | original sha256 | exported sha256 | original cited in the tree |
+|---|---|---|---|
+| research/clingo_think/DIARY.md | 62a53794a344295032385bc1e4d1817643d9a56cd04d263c6445d66757dcbf11 | b982b1bd52ba853fa233c1e984b1d3ba16fa7dede8fd1df8a75f4e66dc3c481f | no |
+| research/clingo_think/PLAN_CT.md | 18c4ef394a97df0cc5e3dde7b40b0613531f0119a55fbc0b4b4203b50d8ad001 | bb21d06bc1e10a7aa360306540b126a44ea81e3e211596b2a42349234e7c1fca | no |
+| research/clingo_think/build_examiner_ct.sh | 5c33e7b83fefc35123194704348b0be91c0476508b2613260371f456c7c0f57f | 5f5c428c701d032315c16736c297e24709d753ae4a6cfc5123931531c2e0dddd | no |
+| research/clingo_think/ct_s1b_amend3_rerun.sh | c3e0c24287cf1639f007dc7ac752b2c0c3acf1beef51382721f9052a950668bd | c23cc85ae862ff3b601b2dd306a46e8edf62fca4db10f5e7b16b1948f530ddf8 | no |
+| research/clingo_think/reeval_ct_s2_3070.sh | 314207798d1b52be27b1b44b2dd54148a8db1eb7dbb7943fad85d2b082bea76c | 23d29d736e28185fb76b99f68405e6e81d2a3fb47eafb5491fe3cc716fe77137 | no |
+| research/clingo_think/results_ei/ei_mutants_amend1.json | bc69ad08d1ff04e1bf8b881982453520c2e40393bf824bfa59bfd2288f4a3ef9 | 008e1ac90d9419f064b2670c93642970779c8f1bbdf7322c3c92eec28acdca1e | yes |
+| research/clingo_think/run_ct_s1b_3070.sh | 8173771dd797bdd7f928bc0675896a82dfd94a25178ade1408af857dabbda34e | 638791397eb0280ef98e6b9c772a09a838e0e10d4f834bca79a7bd7c99529791 | no |
+| research/clingo_think/run_ct_s2_3070.sh | 53ce0c27ad95ae3256483a2f47582142c08d572fc2b86dda267d882d8a87be34 | bf3312a9bd0bcd4c09ffdc54badb8847ae1336832a60f8d94a680c68e2a24c9e | yes |
+| research/clingo_think/run_ct_s2_pilot2_3070.sh | 8108d4e61960e71d8ac9228845929d6deca6d1f2ffdb5099ab08ff40959bfff3 | 167cde8c41a815ff3aed294037664c73706a85d7638ddf7e4b21332871675130 | no |
+| research/clingo_think/run_ct_s2_pilot_3070.sh | 33d75cb27ce297a578cbec707cb51a67eca65b6d33e7914401a3438f7c4e4973 | 17eedf2ed8e6513304e5b3c8989ed12bee798b512219c2cf47982fdc3581a9bc | yes |
+| research/clingo_think/run_ei_p3b_3070.sh | fd501394845236387d8962541c0816c2fa862daab15fe0fadcc88fa53178c928 | 68ccc2ea6b6da9e8936583a599bd147916d293c42028dbdc174969acdc67c472 | no |
+| research/clingo_think/run_rlvr_measure_3070.sh | a3c4726acdfa47eac93ff25b9466e0fd5f2ee98c238ada5faabeae8209e4470c | c6002a4298e5ef3605408c811614e63e381ffff9b628b121db8d6814b430c9c5 | no |
+| research/clingo_think/run_rlvr_signal_3070.sh | 0592d4940e02e2fa931b52c687f78951885ad2a2253fec5df9360d47a1a96f93 | bdc7e1fe6f85d051e33644602cf7b6d67a699d28c5125f3d17f6a4b408fbc8c8 | no |
+| research/clingo_think/run_rlvr_smoke_3070.sh | 95d03042af84584a3a21a81a1c789c74a83523ee51dbd53cf0da103ab3229b4b | 02c104127d9185b48d073130186d59d7024749c1d184da3359d9f9a10c37f3ec | yes |
+| research/clingo_think/run_z12_l1_3070.sh | 2742ad65826acd43724a5b45db72eddcd00e27116d9e394667157ac91e0925d3 | 8996a7a5f8268f4e32e51996d3e5d6dd5186879239f6460e97db59e83b45c14d | yes |
+| research/clingo_think/run_z12_l1_a2_3070.sh | 594efabe81f84fca097bd0a5d09eaebdefde982db4f957021aed2d414f263835 | bf0a8e607bb06083228481ee9198482b58ffad2206957feebefbec42d655766f | yes |
+| research/clingo_think/run_z12_l1b_3070.sh | 7a4d5c38be8314e24077b2123d4cec6c0a1b9070eacf664ec98215ca91fd7dbc | 7fbe94d353fbdde9870bef353aec7b664c359a1a98180f8e67a17aa17d3b52f5 | yes |
+| research/clingo_think/run_z12_l1b_author_3070.sh | 9516d8ad054244e4dbef073958ad2ff918210e0316c9e7620d6981618754fb75 | ab312d1ef919bed6237b379d9ddd6debf7fc34b4e60c7666d5ab97a2844f5423 | yes |
+| research/clingo_think/run_z12_l1b_balance_3070.sh | f2c3dea1020bac21cd25b4976098d1ebbd5b8ea5ae3194f5dd069e58c682eb09 | 8de704e05d255c01ab2ec4c92781b2cb55832393ae4d4c1744302ce735fa1a80 | yes |
+| research/clingo_think/run_z12_l1b_probe_3070.sh | 10a05e4aa1199ba5b421a83e9dd9965146366010d0e86af397bb2f9d05fc22d0 | 6f9f1fe3fbb80c4494141e0cbd83409607c975085d2cb1d86653a3a2797a270c | yes |
+| research/clingo_think/run_z12_l1br_3070.sh | 5494c3e9bf05f09d528998185914dddf6da542849af0f638659d20420badfc02 | 03b98c4b2c8f23b4cbd4cc6d9b44800723fb14081f8ec5800777696991661592 | yes |
+| research/clingo_think/run_z12_l1br_stress_3070.sh | 95ec7dba98704f90c38778ae3b81b2658a420d72ee60025da166ec5873e1a053 | ae2b3403b0c0970c5daedc20b4209b3c5b5fb96199c2c21413c06345866c8704 | yes |
+| research/clingo_think/run_z12_l2_3070.sh | 1648e72f051bfb7164705aca13887b71f0dc4b68dc0865a33da426a441a00844 | e2da16143e963e0c2e6e93f38b221551815dcef36efd9bede9b0be5e70820f15 | yes |
+| research/clingo_think/stop_before_F.sh | 7447defdb303efedd9da650db48dab4483b10f0b87521900ffea662a9cf24872 | 6186b01eab38fcd03d519cf0473d52b1770cf149452716dc1f4743ddbee459de | no |

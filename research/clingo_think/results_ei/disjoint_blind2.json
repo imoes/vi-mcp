@@ -1,0 +1,79 @@
+{
+ "target": "blind2_A13.jsonl",
+ "items": 1000,
+ "target_sha256": "8eaff68c03675e2abfe0526de0dcc3e358ecd9bb43fb65061e95fc732cc93627",
+ "against": {
+  "train_A13": {
+   "sha256": "7cc3912f7f96ec96bb8960ae34cc4f9728c6d97f07c088bb8ff818aa9b547a39",
+   "overlap": {
+    "text": 0,
+    "facts+goal": 0,
+    "G+facts": 0
+   }
+  },
+  "blind_A13": {
+   "sha256": "58a5a18ad6a8034b5da85732437bc800535bf5c5ddc0a3579ffe10c67e9e8e64",
+   "overlap": {
+    "text": 0,
+    "facts+goal": 0,
+    "G+facts": 0
+   }
+  },
+  "elig_A13": {
+   "sha256": "47e630aa6f81dbbf5dfd0ed8e8582a520d8d1ea4e5feb093f086007fe8184240",
+   "overlap": {
+    "text": 0,
+    "facts+goal": 0,
+    "G+facts": 0
+   }
+  },
+  "p3a": {
+   "sha256": "bbafdcf58ce8b3961b5f256f8d73fdf0fc97b61c701a22931894e1cafad97c16",
+   "overlap": {
+    "text": 0,
+    "facts+goal": 0,
+    "G+facts": 0
+   }
+  },
+  "s1a_train_G": {
+   "sha256": "7ec2da0cf4b7368063e8397d7535e3829532bd63384265cf231fc4471f29b028",
+   "overlap": {
+    "text": 0,
+    "facts+goal": 0,
+    "G+facts": 0
+   }
+  },
+  "s1a_dev": {
+   "sha256": "0abf9c46a603bab5fe247b4076355f8f72c6209f83000051981beb2d7c47ae90",
+   "overlap": {
+    "text": 0,
+    "facts+goal": 0,
+    "G+facts": 0
+   }
+  },
+  "s1a_testI": {
+   "sha256": "008a91e8f0e26e82aed2716cf82799184bd5c154a3dc264ac468c2d37a5a8263",
+   "overlap": {
+    "text": 0,
+    "facts+goal": 0,
+    "G+facts": 0
+   }
+  },
+  "s1a_testD5": {
+   "sha256": "fd5e1d5c393149502cdf385b4f1e5852e7a59f37868e65f67b875f222875b58f",
+   "overlap": {
+    "text": 0,
+    "facts+goal": 0,
+    "G+facts": 0
+   }
+  },
+  "s1a_testD7": {
+   "sha256": "71a4c1baf758a16368ac693921ca2ee536b7d940cb05e880708c7a5340a87613",
+   "overlap": {
+    "text": 0,
+    "facts+goal": 0,
+    "G+facts": 0
+   }
+  }
+ }
+}

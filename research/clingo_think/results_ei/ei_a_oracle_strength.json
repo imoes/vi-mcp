@@ -1,0 +1,9 @@
+{
+ "items": 200,
+ "sparse_sets": 4000,
+ "sparse_gold_empty": 3448,
+ "sparse_empty_share": 0.862,
+ "dense_sets": 40000,
+ "dense_gold_empty": 14095,
+ "dense_empty_share": 0.3524
+}
