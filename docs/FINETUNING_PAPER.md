@@ -2847,6 +2847,45 @@ amendment 6a, 62e6e74c, before the score; result RESULTS_qread3_stage5_B, bc583f
 - The orchestrating session saw the agents' reports before the code counted; the decision is by code.
 - It is one run, and the gate is a dry count. It shows the floors can be reached, not what a trained reader learns.
 
+**Continued 23.12.2026: training under way; the reader path on the RTX 3060 works and is deterministic on one block** (Amendment 7e,
+frozen in vi-mcp-sr 98c0a5e3 before any reader call; result RESULTS_qread3_stage5_SD; both recounted by the coordinator).
+
+**Training so far.** These are the frozen recipe's runs (LoRA r 64, α 128, lr 2e-4 cosine, 3 epochs, fp32, batch 1, one adapter per
+epoch), on the RTX 3060:
+- Tq seeds 44–48: 12,618 steps each, about 2 h 11 min per run, all exit 0 (TASK 1B).
+- Tw seeds 44 and 45: 30,651 steps each, exit 0 (TASK 2; seed 44 ran 08:13:54–13:31:59Z on 22.12.).
+- Both were recounted by the coordinator. Tw46 and Tn44–46 follow; the epoch choice runs once over all eleven runs.
+- No reader has read a test sentence yet.
+
+**The smoke dev check** (TASK-QREAD3-S5-SD, Amendment 7e § 9). This is a measurement only; it decides nothing (prereg F4).
+- **The question.** Does the stage-5 reader path work on the Windows 3060 before the eleven runs are read?
+  - The build: llama.cpp b12973's Windows CUDA 12.4 release.
+  - The base and adapter conversions.
+  - The pinned runner.
+- **What happened.**
+  - `/props` reported stage 4's build string `b12973-59b716523`.
+  - The base GGUF first differed from the reference. The 3060's snapshot holds a README.md, and the converter turns it into 7
+    model-card keys. An addendum fixed the input to the 7 model files, and the GGUF then matched (50746e6b…).
+  - Scoring ran in two attempts. The first stopped at an import (a wrong path in the run script) before any input was read.
+- **The reading.** The smoke adapter, which is not one of the eleven runs, read the 148 dev calls with no void block.
+  - Sentences: 146 of 148 exact.
+  - Items: 17 of 19 exact.
+  - By number of facts: 56 of 57, 78 of 79 and 12 of 12.
+  - Median 0.24 s per call. The server took about 3.6 GiB.
+- **Determinism.** Block D.L20 was read again in the same server session, and once more after a restart. Both times all 30 answer
+  texts matched the first reading. The rows differ only in time stamps and wall times. `cached_tokens` was 0 in all 208 rows.
+- **Why it plausibly held.** llama.cpp's server is not bit-exact across batch shapes, prompt-cache reuse or concurrent slots:
+  - the server README on `cache_prompt`;
+  - issues #2838 and #7052, https://github.com/ggml-org/llama.cpp/issues/2838 and https://github.com/ggml-org/llama.cpp/issues/7052.
+  
+  Stage 5 reads with the prompt cache off and one request at a time. That this is why it held is a hypothesis. Later readings keep
+  these settings; any change would need its own check.
+
+**Bounds.**
+- One adapter, one seed, the dev set only: 19 items and 148 sentences.
+- One build on one GPU. Any comparison with stage 4 crosses a change of binary, GPU and operating system (Amendment 7e § 7).
+- Determinism was observed on one block of 30 calls.
+
 ### 5.50 Z18 — a ≤ 1.7B reader that writes logic sentence by sentence, with clingo deciding, against a fine-tuned 4B translator (pre-registered; scored 14.12.2026)
 
 **Question.** Thatikonda et al. fine-tune Qwen3-4B to translate a whole problem into first-order logic for Prover9 and report
