@@ -1,0 +1,141 @@
+{
+ "checkout": "59859dd9a984b08a1deb06cfb4f08c50a4725057",
+ "decision": "stop at DEV: alpha 0 locked; TEST not generated",
+ "dev": {
+  "alpha_grid": [
+   0.0,
+   0.0625,
+   0.125,
+   0.25,
+   0.5
+  ],
+  "cases": 100,
+  "generation_yield": {
+   "accepted": 133,
+   "beyond_target": 33,
+   "excluded": {
+    "copy or answer leak": 2,
+    "length": 8,
+    "ungrounded evidence": 7
+   },
+   "used": 100
+  },
+  "grading": {
+   "errors_of_that_task": [
+    "invalid",
+    "invalid"
+   ],
+   "tasks": 100,
+   "tasks_without_grades": 1
+  },
+  "hit4_bounds_by_alpha": {
+   "0.0": [
+    0.86,
+    0.87
+   ],
+   "0.0625": [
+    0.85,
+    0.86
+   ],
+   "0.125": [
+    0.85,
+    0.86
+   ],
+   "0.25": [
+    0.87,
+    0.88
+   ],
+   "0.5": [
+    0.72,
+    0.73
+   ]
+  },
+  "largest_mean_lower_gain": 0.0,
+  "mean_lower_gain_vs_alpha0": {
+   "0.0625": -0.01,
+   "0.125": -0.02,
+   "0.25": 0.0,
+   "0.5": -0.15
+  },
+  "pool": {
+   "cases": 100,
+   "objects": 109007,
+   "tasks": 100
+  },
+  "selected_alpha": 0.0,
+  "unknown_labels_union": 10,
+  "unknown_rank1_top4_by_alpha": {
+   "0.0": [
+    1,
+    4
+   ],
+   "0.0625": [
+    1,
+    4
+   ],
+   "0.125": [
+    1,
+    4
+   ],
+   "0.25": [
+    1,
+    4
+   ],
+   "0.5": [
+    1,
+    4
+   ]
+  }
+ },
+ "deviations": [
+  "AMEND_Z7RS_4: DEV ran 2026-12-23 10:51-11:07 UTC inside the inference host's weekday production hours, outside the frozen 16:00-07:00 UTC window, by a direct user decision; runtime override of the window check, frozen code bytes unchanged",
+  "DEV grader start 1 failed before any rater request (relay file not readable by the relay user); second start graded",
+  "earlier named deviations: AMEND_Z7RS_1 to 3a; data-loss recovery E-DL1 (21.12) with local computation outside the window (E-DL1-T1); rater addendum adapted and teacher server configuration change after C4 (C5); one extra unsaved models GET (C5)"
+ ],
+ "hashes": {
+  "alpha_lock": "c3ea7b12ac597b5d481e6a465711aa628e08b595fd30d7028e58da37079933ed",
+  "decision_and_recount": "0bf3cffe96f879709b94a6379f68f1de497de44e9a32114095bd1aae84fbf04d",
+  "dev_grades": "2c64048a1fecb6678e88f44142c1c75e36ce52cbc8b74efc1bf6d46ff6aac5cb",
+  "dev_paired": "9506f03cdc0648e98bb39ea4a331e0f89755e5b5b329d900a18e0f9290097740",
+  "dev_queries": "9f533cee7dc0e5ce6555522eb29c7275df3f7dda3bc6ed299f4725ccee6d0eaf",
+  "direction": "258b303cd20a41448fb65c2158e35fd4bc42fc9542c86426a0fc5a41b1af76f1",
+  "receipt_dev_lock": "eea68d03057f6340abfaf78183be8af409f82de5e8014b45bf6dd3e4d5132767"
+ },
+ "limits": "synthetic searches from one generator (Qwen4), graded by one blinded second model (Qwen3.6-35B-A3B); 100 DEV cases; no field queries; no equivalence claim; no activation",
+ "prereg_sha256": "90229dcd23f2c0d9373c88bf50d3ebf28f1b0316f8d352991fc716e30721c05e",
+ "recount": "coordinator recount from sealed inputs with recount-kit-devtest review(), 26 pins from the receipt chain only; agrees in every field",
+ "rule": "PREREG_Z7RS_DRAFT.md line 53: largest DEV mean lower paired gain below +0.02 locks zero and stops without generating or scoring TEST",
+ "study": "Z7R-S",
+ "test": "not generated (alpha 0)",
+ "train": {
+  "fit_audit": {
+   "agreed": 658,
+   "direction_exact": true,
+   "gradient_norm": 1.0340958013382176e-08,
+   "numerical_gap_bound": 5.3467706317266524e-17,
+   "objective": 0.7119847743032345,
+   "pairs": 1817,
+   "used": 500,
+   "zero_objective": 3.4657359027997265
+  },
+  "generation_yield": {
+   "accepted": 686,
+   "beyond_target": 0,
+   "excluded": {
+    "length": 34,
+    "ungrounded evidence": 30
+   },
+   "used": 686
+  },
+  "supervision_agreement": {
+   "agreed": 658,
+   "beyond_target": 158,
+   "disagree": 304,
+   "graded_candidates": 3420,
+   "invalid grades": 2,
+   "no agreed pair": 26,
+   "uncertain_in_agreed": 273,
+   "used": 500
+  }
+ }
+}
