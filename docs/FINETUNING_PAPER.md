@@ -3421,6 +3421,47 @@ with its own parser and its own McNemar test on 22.12.2026; it reused only the f
   - C's True/False kept, with the route replacing only C's Uncertain or runaway answers.
   Both were proposed after this result.
 
+**Follow-up Z18FT (step 4): does the fallback target matter, and can the route add to chain of thought, on fresh items?**
+(PREREG_Z18FT, frozen in vi-mcp-z18 bc7bd306; one slot-driver fix after the freeze, D1, 8d54daa4, accepted before any step ran;
+RESULT_Z18FT in vi-mcp-z18 4011a276 and 32234ac4. Both scores were rerun byte-identically by the coordinator on 23.12.2026, and
+their tests, deciding seeds and paired counts recomputed with its own code; per-item correctness of the route comes from the
+project's prover chain.)
+- **Items F:** 500 three-option records drawn with a fixed seed from ProverQA's train file `provergen-5000.json` [143], which no Z18
+  model trained on. F is the pool minus overlapping records: 31 records failed the format parse, and 117 that share a line with
+  the dev items were removed before the draw. On F, 0 lines overlap any training file, dev item or prompt template. Gold True 200 /
+  False 192 / Uncertain 108. The difficulty of F is unknown.
+- **Rules**, each on the one deciding W seed:
+  - R-B, the Z18FB rule: W, else R1.7 when W's theory is inconsistent;
+  - R-U: W, else "Uncertain";
+  - R-C: W, else C;
+  - R-G: C's True/False answer; else W; else R1.7 when W is inconsistent; else C's own answer.
+- **Primary H-T: SUPPORTED.** R-U is non-inferior to R-B at a margin of one point: 255 against 252, discordant 3 : 0. The one-sided
+  95 % upper bound for p(R-B) − p(R-U), from Tango's score interval [148], is −0.0006 < 0.01 (Z 2.84, p 0.0022). On routed items
+  R1.7 answers "Uncertain" or nothing in 76 of 77, 85 of 85 and 80 of 81 cases (W seeds 1, 2, 3). The second reader can be replaced by a constant.
+- **Secondaries** (exact one-sided McNemar, both decodings of C must agree, Holm over the two):
+  - **S-a, R-C beats C: FALSIFIED.** 283 against C-greedy 347 (65 : 129), 282 against the sampled median 344. The route's answers
+    on the items it keeps are right 53–58 % of the time; C is far better.
+  - **S-b, R-G beats C: SUPPORTED.** 361 against 347 and 358 against 344, discordant 16 : 2 in both, Holm-adjusted p 0.0013. Keeping
+    C's decisive answers and asking the route only where C abstains gains 2.8 points. **This is the first preregistered gain of
+    the route over a same-size chain-of-thought model in Z18.** It is small, it rests on 18 discordant items, and it holds on F
+    only. R-G greedy beats C greedy on all three W seeds (357 / 361 / 350).
+- **The prereg's secondary expectations failed.** It expected S-a NOT SHOWN with a small positive direction, and S-b FALSIFIED or
+  NOT SHOWN. Both were built on D, where C scored 270 and its True/False answers were right about half the time (49.7 %). On F, C
+  scores 341–349, and its True/False answers are as precise as its Uncertain ones (69.6 % against 70.1 %, greedy). This is a
+  description, not a tested explanation.
+- **Cost:** the route took 16.1 h on the RTX 3070 (expected 7.5–8.5 h; the vocabulary writer V alone took 12.0 h), C 8.1 h for four
+  runs. Every out-of-memory row in both slots was a long generation, none an infrastructure failure.
+- **Against published work** (PDFs hashed, quotes checked against their text): Logic-LM falls back to chain of thought on
+  un-executable forms [94]; R-C moves that fallback to inconsistent theories and loses at 1.7B. Canoğlu and Qara keep a decisive
+  LLM verdict and let the prover act on Uncertain [147]; R-G keeps C's decisive verdict the same way, at 1.7B. LINC reports with
+  GPT-4 on FOLIO that the solver's True/False answers are more precise than chain of thought's (93 % against 81 %) [95]; at 1.7B on
+  F the order is reversed. That comparison crosses models, data and definitions; it is no test. Selection between chain of thought
+  and a program route by disagreement and an extra LLM call [149], or by verification [150], is published; selection by C's own
+  abstention needs neither. No logic-solver paper using exactly that gate was found, in a search that was not systematic.
+- **Next (not run, each needs a prereg and fresh items, because F is now used):** a lazy R-G that runs the route only on C's
+  non-decisive items (about 80 % less per-item route compute, a Schätzung); the route's branch by majority over the three W seeds
+  (LINC's K-way vote [95]); R-U instead of R-B inside R-G.
+
 **Bounds.**
 - This recipe, these models, this run: LoRA r16, three seeds, Qwen3-1.7B and -0.6B, the 4B's two training sources, one solver
   encoding (a finite-model check over the named constants plus fresh ones, not full first-order entailment).
@@ -3716,3 +3757,6 @@ verbatim and are not quoted.*
 145. Vishwanadha et al. LogicPO: Efficient Translation of NL-based Logical Problems to FOL using LLMs and Preference Optimization. https://arxiv.org/abs/2506.18383 *(v1 raw HTML Tables 10–11 read cell by cell on 21.12.2026, Table 10 an average of 5 runs; §5.2 through a subagent's summary; translators trained on FOLIO; the solver used for ProverQA is not confirmed)*
 146. Zhang et al. Learning to Prove, Not Just to Answer: Reinforcement Learning from Formal Verification for Natural-Language Logical Reasoning (Proof-R1). https://arxiv.org/abs/2609.37203 *(id and title checked on the abs page, 29.09.2026; v1 raw HTML Tables 1 and 5 read cell by cell on 21.12.2026; §4.1 and the prompt appendix say Qwen3-8B uses its native thinking mode; the evaluation split was not identified)*
 147. Canoğlu, Qara. Prove What You Can: Hybrid Neurosymbolic Reasoning for Logical Natural Language Inference (v1, 06.11.2026; under review at ARR). https://arxiv.org/abs/2611.10319 *(abstract and HTML v1 read by a subagent on 22.12.2026 for §5.50, follow-up Z18COT: Sec. 3.2–3.4, Sec. 5 and Tables 1–3 verbatim; Table 11 and Appendices C–L only through a summary and not cited; five hosted models without stated sizes; ProverQA hard split only)*
+148. Tango. Equivalence test and confidence interval for the difference in proportions for the paired-sample design. Statistics in Medicine 17, 891–908 (1998). *(typeset article read in full on 22.12.2026 for §5.50, follow-up Z18FT; eqs. (24)–(26), (32)–(33), Sec. 4, Sec. 6.1–6.2 checked against `pdftotext` output; the scorer is tested against every number the paper prints)*
+149. Zhao et al. Automatic Model Selection with Large Language Models for Reasoning. https://arxiv.org/abs/2305.14333 *(v2 PDF, §2.2, read on 23.12.2026 for §5.50, follow-up Z18FT; quote checked against `pdftotext` output; evaluated mainly on arithmetic tasks)*
+150. Liu et al. Plan, Verify and Switch: Integrated Reasoning with Diverse X-of-Thoughts. https://arxiv.org/abs/2310.14628 *(v2 PDF, abstract only, read on 23.12.2026 for §5.50, follow-up Z18FT)*
