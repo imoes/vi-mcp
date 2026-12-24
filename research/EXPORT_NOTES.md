@@ -93,3 +93,9 @@ No file needed sanitising.
 | File | original sha256 | exported sha256 | original cited in the tree |
 |---|---|---|---|
 | research/z18/z18_explore.py | 78993af7691ddabb29cb53da35b0309e24baa251917b79f42dc1aa601dbebe08 | d413b9802a5db469f42972163669e36d55d9863f359ce54d6e5f4bb870ef0429 | no |
+
+## Export 2026-12-24: z2-w2n-hard (source branch tip 6d3bb915)
+
+17 files, byte copies of the strand's own paths; 0 files left out (blind sets or item-level gold).
+
+No file needed sanitising.
