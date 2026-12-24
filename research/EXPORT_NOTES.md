@@ -105,3 +105,23 @@ No file needed sanitising.
 12 files, byte copies of the strand's own paths; 0 files left out (blind sets or item-level gold).
 
 No file needed sanitising.
+
+## Export 2026-12-24: z13-small (source branch concept-small-vi, tip d92d0bcf)
+
+49 files, byte copies of the strand's own paths (every changed path naming Z13 small since the merge base with main); 0 files left out (blind sets or item-level gold: the sealed gate part of attempt 2 and all writer outputs stay off the repository). docs/README.md index rows and two files of other strands on the source branch are not part of this export.
+
+| File | original sha256 | exported sha256 | original cited in the tree |
+|---|---|---|---|
+| docs/AMEND_Z13_SMALL_2_1.md | 4d61282b31f9811ef05e3909bd3b39f5eeb472fe098137494d44fb758b254a1e | 400a47448d7c368b73b93f75fcb9e4f2c9fb36c5dfd63e61fd46135ec9c88e28 | no |
+| docs/D4_DRAFT_Z13_SMALL.md | 5577f56597123d6dfd02cd7ca85e5b75a44b8beb81269b85fea354c668d12616 | 70789cd18620882ec4cf9075913646dec820297e65b144374bc6aa96d3c9b8df | no |
+| docs/DEVIATIONS_Z13_SMALL.md | b7c4530418e8596b424140c6512291efbf3f5f46478510a432b7c6278d414d39 | a7d3f1d6b1a777440193d8b3f6335099cdd109dea34eb51a8fdf4b2bd978d17b | no |
+| docs/RESULT_Z13_SMALL_D4.md | 01df86f4244c5b8c713fcc2c5ba362467a5fda617a03574782f2536885b3fafd | b7413d8e7112914df5b255433040da229e861fc8aa5eb63d00a841d1cb89697d | no |
+| docs/RESULT_Z13_SMALL_D5.md | 879fcdf1a9201b48df8afb38da249c9830442afba5b967a124fb113cc6ad0659 | da9a3aa06c0b3a4d4342901948ad5a8412200116510cca71f97ce56a16c0f1a3 | no |
+| scripts/z13small_a2_runs/w1_codex_run.sh | afde45262d804d8807d89b87d30460304b51f95e17ced814ea3d87f33fb45341 | c9a4524e75154baf0d5339718b5ae4957bc14201af2f0ecc9e7d4c91cc0d2154 | no |
+| scripts/z13small_a2_runs/w3_step2_run.sh | c6d85caf97f940fd1704cdcf1ff70d274a5913a447a27d96cedab85ed653bb98 | 12c1385929df58057d73df30c773a9fcf88c867e81f6a6a6f24e38b919a82de4 | no |
+| scripts/z13small_a2_runs/w3_topup_run.sh | 357cc904f5043b651bd926d7750b7132319848a5140851faa3502a2469dcd786 | 41748193558ea4b8ac09017b3cbbfc725a24177027db7781e6853a5e0862fb51 | no |
+| scripts/z13small_a2_runs/x_run_a2.sh | 7f02320490a2695545c2d2cb19a81f333e3fe0dd1691b8ce8c9286295d3f5243 | 3bace07cf69b44e583b56f9ff9812b788b7205cc52c8fc7d70be9018ab057746 | no |
+| scripts/z13small_a2_runs/x_seq_a2.sh | d325665c379c728e5737e50e8b27ee7ad15b6ff36f6ee90f5a9bd7bf150646ee | 89ed78e804a9bb0a6bfa53902f5378521417e61871051213d97a3f5f753d38f1 | no |
+| scripts/z13small_dev_models.py | 8ee869ce6db5024476afe5b01427dc990a773b811936199d29c8f4006fe7d533 | 73463a78c068360a4c58e97d6d299560656be21dbf64532e3e647910b99b8820 | yes |
+| tests/test_z13small_d5.py | 6fa9430d5b356f1292363172c590eaa86d231882fbe7a6738b1cabffa081ac1f | b996f693d77908147b55aa60d5abf12c96dad250f2d4386c4df55b44aae1c4e0 | no |
+| tests/test_z13small_dev.py | 21dabc16015a304c47fb8c2d9bb76086cb9169e0a8ec70d777eeecbbd7521b8a | db75382c88e494f40aeb9b9d092238c7ae2553e500f0600ca0734ec71efe098d | no |

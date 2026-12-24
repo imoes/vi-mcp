@@ -1,0 +1,6 @@
+[
+ [
+  "(?<![\\w.:/-])container(?![\\w.:/-])",
+  "Docker-Container"
+ ]
+]

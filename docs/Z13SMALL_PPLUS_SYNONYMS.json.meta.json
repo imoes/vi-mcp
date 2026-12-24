@@ -1,0 +1,17 @@
+{
+ "rows_sha256": "26eea225b8d593102bb33faf95abac253dbea216bdd9cd3c35c7b2c936e4afe7",
+ "train_rows_read": 3263,
+ "dev_rows_read": 0,
+ "derived": [
+  {
+   "from": "container",
+   "to": "Docker-Container",
+   "count": 7,
+   "families": 2
+  }
+ ],
+ "rules_sha256": "20af1ee69fe0c8a73d401848173434e12edcc06a7b84a6c7731b8c665bbbabbd",
+ "train_answerable": 2222,
+ "train_parsed_right_without": 27,
+ "train_parsed_right_with": 29
+}
