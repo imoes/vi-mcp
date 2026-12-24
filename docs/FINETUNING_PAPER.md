@@ -2886,6 +2886,36 @@ epoch), on the RTX 3060:
 - One build on one GPU. Any comparison with stage 4 crosses a change of binary, GPU and operating system (Amendment 7e § 7).
 - Determinism was observed on one block of 30 calls.
 
+**Continued 24.12.2026: all eleven runs are trained** (TASK-QREAD3-S5-3, on the RTX 3060; checked against the TASK by the author and
+recounted by the coordinator from a git archive of the pushed results).
+- The chain ran from 23.12. 12:23:19Z to 24.12. 00:46:04Z and stopped as written.
+- Steps 1–3 checked kit_Tn before any weights were loaded:
+  - the token audit: 4,571 rows, none rejected, 125,258 target tokens, longest sequence 588;
+  - the preflight: passed, float32, rank 64, base revision c1899de2.
+- The four runs:
+
+| Run | Steps | Time | s/step | Training loss |
+|---|---|---|---|---|
+| Tw46 | 30,651 | 12:24:16–17:41:10Z | 0.620 | 0.0213 |
+| Tn44 | 13,713 | 17:41:36–20:02:55Z | 0.617 | 0.0262 |
+| Tn45 | 13,713 | 20:03:09–22:24:21Z | 0.617 | 0.0261 |
+| Tn46 | 13,713 | 22:24:35–00:45:53Z | 0.617 | 0.0262 |
+
+- Every run passed its checks:
+  - exit 0;
+  - three adapters, one per epoch;
+  - optimizer steps as planned;
+  - the trainer received the frozen options. The saved `training_args.bin` loads as TRL's `SFTConfig` with the seed, no step limit,
+    lr 2e-4, cosine, epoch saves, batch 1 and 3 epochs;
+  - `run.json` was restored to its pinned sha;
+  - no error lines in the logs.
+- The training loss says nothing about reading. The epoch is chosen on the dev set by generation (prereg § "Reader and training").
+- **An observation for the reading.** `adapter_config.json` has a different sha in each run, but the same sha on all three of that run's
+  checkpoints. The 3060's comparison found the same set of target modules and no other differing key. That PEFT writes the module list
+  in a per-process order is a hypothesis. An adapter is therefore identified by the sha of its weights, never by its config.
+- **Next.** The 33 adapters, B0 and B1 each read the dev set once, under Amendment 7e's setup. Then the epoch choice runs once over the
+  eleven runs. No reader has read a test sentence yet.
+
 ### 5.50 Z18 — a ≤ 1.7B reader that writes logic sentence by sentence, with clingo deciding, against a fine-tuned 4B translator (pre-registered; scored 14.12.2026)
 
 **Question.** Thatikonda et al. fine-tune Qwen3-4B to translate a whole problem into first-order logic for Prover9 and report
