@@ -3437,7 +3437,8 @@ project's prover chain.)
   - R-G: C's True/False answer; else W; else R1.7 when W is inconsistent; else C's own answer.
 - **Primary H-T: SUPPORTED.** R-U is non-inferior to R-B at a margin of one point: 255 against 252, discordant 3 : 0. The one-sided
   95 % upper bound for p(R-B) − p(R-U), from Tango's score interval [148], is −0.0006 < 0.01 (Z 2.84, p 0.0022). On routed items
-  R1.7 answers "Uncertain" or nothing in 76 of 77, 85 of 85 and 80 of 81 cases (W seeds 1, 2, 3). The second reader can be replaced by a constant.
+  R1.7 answers "Uncertain" or nothing in 76 of 77, 85 of 85 and 80 of 81 cases (W seeds 1, 2, 3). On F, the second reader can be replaced by the constant "Uncertain" without a measurable loss
+  (non-inferior at one point).
 - **Secondaries** (exact one-sided McNemar, both decodings of C must agree, Holm over the two):
   - **S-a, R-C beats C: FALSIFIED.** 283 against C-greedy 347 (65 : 129), 282 against the sampled median 344. The route's answers
     on the items it keeps are right 53–58 % of the time; C is far better.
