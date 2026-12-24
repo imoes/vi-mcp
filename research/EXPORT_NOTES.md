@@ -99,3 +99,9 @@ No file needed sanitising.
 17 files, byte copies of the strand's own paths; 0 files left out (blind sets or item-level gold).
 
 No file needed sanitising.
+
+## Export 2026-12-24: z2-w2n-memtime (source branch tip b0ec7c46)
+
+12 files, byte copies of the strand's own paths; 0 files left out (blind sets or item-level gold).
+
+No file needed sanitising.
