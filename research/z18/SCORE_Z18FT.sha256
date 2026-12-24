@@ -1,0 +1,2 @@
+c8da684eb7ee88fe2c05cf6f5519fa5bb1cdfaf4fa918a44831f221138724ab3  score/primary.json  (frozen scorer 85216002, KIT 237ff819, 2026-12-23T09:40:52Z, TESTABLE, H-T SUPPORTED, deciding W seed 2; recounted byte-identical by the coordinator)
+9b906a3d9a90c54cd923a22de79bd4f1ea494a4865b336ca4713cca75cff8e63  score/secondary.json  (frozen scorer 85216002, KIT 237ff819, 2026-12-23T18:06:43Z, gate TESTABLE, primary reproduced (H-T SUPPORTED), S-a FALSIFIED, S-b SUPPORTED Holm p 0.00131; recounted byte-identical by the coordinator)

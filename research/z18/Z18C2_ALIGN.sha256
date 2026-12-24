@@ -1,0 +1,10 @@
+# Z18 C-a alignment probe (gold text only, no reader output). Run from the data root (Dev/data/z18):
+#   python3 -I <repo>/research/z18/z18c2_align_probeN.py src/FOLIO/data/v0.0/folio-validation.jsonl z18c2/src/core/dataset/datasets/folio/dataset_rawpairs.jsonl > z18c2/out/align_probeN.txt
+# Release: https://github.com/dslab-uniud/Fixing-FOLIO-and-MALLS @ bac88aa1ca01c4b2fcf7ca05dad0a2c5623b2588 (fetched at run time, not committed)
+# Result (probe 2, 204 v0.0 rows): story Jaccard=1 & conclusion exact 13; Jaccard=1 & conclusion>=.9 1; Jaccard>=.5 & exact 24; Jaccard>=.5 & >=.9 2; Jaccard>=.5 & <.9 1; Jaccard<.5: 59+20+84 = 163
+6922c988ef10987bd6545568ee8e63e897af80994591fa20539767da58f8e3d1  src/FOLIO/data/v0.0/folio-validation.jsonl
+9265b6d30f78e73d24b3676ce78de5e89939e89219de95956e863c8cd0262c30  z18c2/src/core/dataset/datasets/folio/dataset_rawpairs.jsonl
+f80b806ded731bd2acb1c3554123dafed77a406cff1581bcd355f836b3f9622a  ../../code/vi-mcp-z18/research/z18/z18c2_align_probe1.py
+485597f492efc94bbc216ad3ff0d469c8467387b42ad6f1b0d05919c0c4d7695  ../../code/vi-mcp-z18/research/z18/z18c2_align_probe2.py
+d6318d554ea171f754a2fa915c30ad6448dd6b9d5931b9401cb3a249b475eb29  z18c2/out/align_probe1.txt
+504077e4e7ae4f283821474bb4ead8bf0b0f01b67d50eea78c08edbc02124c14  z18c2/out/align_probe2.txt

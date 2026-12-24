@@ -85,3 +85,11 @@ No file needed sanitising.
 | File | original sha256 | exported sha256 | original cited in the tree |
 |---|---|---|---|
 | docs/Z17_STAGE1.md | 0695afd432406787ae8ca0fe33927a748d28553f0c6d40f905da9bad2740b770 | 2004047a86e5e4fbea0a90a90327b86d8a33f46b09685d9f5c709018e1087873 | no |
+
+## Export 2026-12-24: z18 (source branch tip 32234ac4)
+
+153 files, byte copies of the strand's own paths; 0 files left out (blind sets or item-level gold).
+
+| File | original sha256 | exported sha256 | original cited in the tree |
+|---|---|---|---|
+| research/z18/z18_explore.py | 78993af7691ddabb29cb53da35b0309e24baa251917b79f42dc1aa601dbebe08 | d413b9802a5db469f42972163669e36d55d9863f359ce54d6e5f4bb870ef0429 | no |

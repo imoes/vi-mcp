@@ -1,0 +1,8 @@
+# Z18 C-b freeze pins (PREREG_Z18C2.md). Check from the data root Dev/data/z18: sha256sum -c (comment lines stripped).
+# Release https://github.com/dslab-uniud/Fixing-FOLIO-and-MALLS @ bac88aa1ca01c4b2fcf7ca05dad0a2c5623b2588, fetched at run time, not committed.
+985097343f42cdbb2393b247ce9ae3af8cab4de215e1a2049d145b1853da3a35  ../../code/vi-mcp-z18/research/z18/PREREG_Z18C2.md
+1da4582ddedbf61608128e36b540384d3d8ce550f5b6227643d356c6d64382e7  ../../code/vi-mcp-z18/research/z18/z18c2_gold.py
+5e2e844cafea818afa420f541d139a81c43d5e7400e8572a447545a4c92c48c1  ../../code/vi-mcp-z18/research/z18/test_z18c2_gold.py
+f4643e21f4e0cf8236b16716b16d68fbfa5e377d4850b910c0a9b6fec484b951  ../../code/vi-mcp-z18/research/z18/z18_fol.py
+9854825c8682addaefa7730c386d2b68d298778894ecfe8083f5c5e33e28173b  ../../code/vi-mcp-z18/research/z18/z18_score.py
+9265b6d30f78e73d24b3676ce78de5e89939e89219de95956e863c8cd0262c30  z18c2/src/core/dataset/datasets/folio/dataset_rawpairs.jsonl

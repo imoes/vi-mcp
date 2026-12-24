@@ -1,0 +1,4 @@
+f82088f46be0b0c70007f7c75ea2db4bf9909de2a548368f5552082f2d08b7a9  score/gate.json  (frozen scorer 04ae3685, 2026-12-21T09:22:53Z, NOT TESTABLE: defect, record only)
+64feb78503512ed6ebdea2b9087661ec7fa6a968ec3b81ef8f12ed5900c2a4d5  score/gate_a1.json  (amended scorer b959e5bb, 2026-12-21T09:26:43Z, TESTABLE)
+172a8c9cbfe686c8fad72cd639dbc8e712e3453b5020b74132ef6f9f84cae501  score/score_a1.json  (amended scorer b959e5bb, 2026-12-21T09:27:03Z, TESTABLE, SUPPORTED, deciding seed 2, stable over seeds)
+455ddbcec44eebbef2a9ecc5e9863945cc62bad7b9d1a4148e784eabed7529fe  score/labels.json  (z18fb_labels.py c83033d5, 2026-12-21T09:43:52Z, descriptive, post hoc)

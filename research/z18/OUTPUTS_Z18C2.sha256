@@ -1,0 +1,7 @@
+# Z18 C-b outputs (PREREG_Z18C2.md, frozen 547152ea). Check from Dev/data/z18: sha256sum -c (comment lines stripped). Run 2026-12-15 12:58:19Z-12:58:25Z, exit 0, no stop.json.
+bef316f68751cf03905ecefc7e1a9579a1efa586e9dfbfe500c3fcc171dc5ef9  z18c2/out/run_c_b/precheck.log
+9aa92f6da3d185383fed77cf47c9380b4d18dac5c3b7be79a1840105486d828d  z18c2/out/run_c_b/run.log
+a6483452ba1ec2626415743d2013cf3d77db44b3452d60ce2b057c5ecf95edd4  z18c2/out/run_c_b/out/items.jsonl
+3b63f871575afe0a1e90f22baf42889d7440f71f3d8a33f8dc636b075efa61c5  z18c2/out/run_c_b/out/strings.jsonl
+a7ab363bcbbda50c90024406ba8d344eb10ab26e2d8d8a87a6acd9718928c0bc  z18c2/out/run_c_b/out/summary.json
+f461e9d3465bee4ccef57bb94f54152c741d5b5e0305ab3cb5b643801026d94d  z18c2/out/run_c_b/out/timing.json
