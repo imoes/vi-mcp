@@ -3,7 +3,7 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
-## Unreleased — per-hint withholding for Z19 Phase 1 (off by default)
+## 0.86.0 — 2026-12-25 — per-hint withholding for Z19 Phase 1 (off by default)
 
 ### What is new
 
