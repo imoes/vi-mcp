@@ -795,6 +795,8 @@ def after(tool: str, args: dict, ok: bool, duration_ms: int, error: str | None, 
             g.db().commit()
     declared = declare_used(o, used, ok) if used is not None else None
     from . import bandit
+    from . import company_adapter
+    company_adapter.feedback(o.instance, access.get("shown", []))
     rated = bandit.book_entry(access.get("shown", []), ok, tool, o.instance)  # counter pair per shown hint (stage 2)
     reinforced = 0
     if ok:  # hints after which the action succeeded are reinforced (consolidation) — not already when shown

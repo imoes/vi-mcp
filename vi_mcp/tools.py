@@ -1041,6 +1041,10 @@ def search(args: dict, only: str | None, first: str | None) -> tuple[list, str, 
             # 0.63.0: whether the reranker ran is part of the search kind — the relevance grades (UMBRELA) of searches before and after
             # it was switched on were mixed in one number (found on production, 13.11.2026)
             kind_used = ("hybrid+rerank" if reranked else "hybrid") + ("+anchor" if roles else "")
+            from . import company_adapter
+            if isinstance(near, company_adapter.Ranked):
+                kind_used += "+company"
+                f += " · company query weights"
     if hits is None:  # full text alone: no meaning search requested, or it failed (named in f)
         hits = g.recall(query, limit=min(int(args.get("limit") or 10), 50), or_fallback=True)
         kind_used = g.word_search.get() or kind_used
@@ -1926,6 +1930,8 @@ def call_tool(name: str, args: dict, instance: str, reflex_permission: bool, rel
             if distilled["state"] == "no_action":
                 raise Rejected(f"no action {before_id} of {instance} in the last {intuition.BOUND_FEEDBACK_H} h — nothing recorded")
             if not helped and not wrong and used is None:
+                from . import company_adapter
+                company_adapter.feedback(instance, before_id=before_id)
                 return (f"grading of action {before_id}: {distilled['state']}"
                         + (f" — {distilled['graded']} grade(s), {distilled['missing']} missing id(s), {distilled['reasons']} reason(s)"
                            + (f"; rejected: {distilled['rejected']}" if distilled["rejected"] else "") if distilled["state"] == "stored" else
@@ -1942,6 +1948,11 @@ def call_tool(name: str, args: dict, instance: str, reflex_permission: bool, rel
         booked, unknown = [], []
         for hid, value in [(h, 1) for h in helped] + [(w, -1) for w in wrong]:
             (booked if intuition.feedback(instance, hid, value, before_id) else unknown).append(hid)
+        from . import company_adapter
+        if declared is not None:
+            company_adapter.feedback(instance, declared["booked"] + declared["unused"])
+        elif distilled or booked:
+            company_adapter.feedback(instance, booked, before_id)
         where = f"before the action {before_id}" if before_id else f"to {instance} in the last {intuition.FEEDBACK_MIN} min"
         return ((f"use recorded for action {before_id}: used {len(declared['booked'])}, not used {len(declared['unused'])}"
                  + (f", not shown there: {', '.join(declared['ignored'])}" if declared["ignored"] else "") + "; " if declared else "")

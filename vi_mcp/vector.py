@@ -444,6 +444,7 @@ def nearest(text: str, admit, limit: int = 10, timeout: float | None = None) -> 
     proximity = m @ qn
     from . import query_adapter  # the order may come from the learned query adapter, as in similar(); the cosine is reported
     qa = query_adapter.transform(qn)
+    from . import company_adapter
     order = np.argsort(-(proximity if qa is qn else m @ qa), kind="stable")
     out: list[tuple[str, float]] = []
     checked = 0
@@ -455,8 +456,8 @@ def nearest(text: str, admit, limit: int = 10, timeout: float | None = None) -> 
             if ids[i] in ok:
                 out.append((ids[i], float(proximity[i])))
                 if len(out) >= limit:
-                    return out, checked
-    return out, checked
+                    return (company_adapter.reorder(q, out) if qa is qn else out), checked
+    return (company_adapter.reorder(q, out) if qa is qn else out), checked
 
 
 # ── 0.57.0: cross-encoder reranker (optional) ──────────────────────────────────────────────────────────────────────────────────────

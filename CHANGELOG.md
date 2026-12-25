@@ -3,6 +3,16 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
+## Unreleased
+
+- A pinned company adapter can reorder compatible objects within the first 20 semantic candidates before rank fusion.
+  Deployment samples 50 objects per index and requires cosine at least 0.999. The three index populations
+  grew from 19,378 / 4,762 / 822 in the research snapshot to 22,552 / 4,911 / 830 candidate vectors
+  in the read-only census on 2026-12-25. The deployment report records actual eligibility after filtering.
+  Feedback checks shown objects in a bounded worker. Complete objects with current vectors remain untouched.
+  The service counts qualification, skips and failures in vi_stats. The daily monitor uses aggregate counts only.
+  Evidence in tests/test_company_adapter.py includes a blocked encoder, stale text, visibility and the live switch.
+
 ## 0.84.1 — 2026-12-22 — the service stop no longer aborts with a core dump
 
 ### What was fixed

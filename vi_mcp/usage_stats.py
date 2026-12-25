@@ -444,6 +444,9 @@ def report(days: float = 7) -> str:
     z.append(llm_guard.line().rstrip("\n"))
     z += measurement_lines()
     z += network_lines(days)
+    from . import company_adapter
+    if line := company_adapter.report():
+        z.append(line)
     return "\n".join(z)
 
 
