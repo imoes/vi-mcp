@@ -18,8 +18,18 @@ The switch is the presence of a valid /etc/vi-mcp/company-adapter.json. By defau
 | sha | SHA-256 of archive bytes |
 | model | stored embedding model name, default embed |
 | url_sha | SHA-256 of the UTF-8 bytes of the configured embedding URL |
-| props_sha | SHA-256 of raw encoder /props response bytes |
+| props_sha | SHA-256 of the encoder's /props as canonical JSON (`company_adapter.props_digest`) |
 | indexes | list of verified company index names |
+
+The props pin is computed over canonical JSON: keys sorted, compact separators, and the keys in
+`company_adapter.VOLATILE_PROPS` removed. Only `media_marker` is removed. llama.cpp draws it at random on every
+process start, so a pin over the raw bytes would disable the adapter after each restart of the embedding service.
+Any other change of /props, such as the model path or the context size, still disables it. Compute the value
+from the live service with the same function:
+
+```sh
+curl -s "$EMBED_BASE/props" | python3 -c 'import sys; from vi_mcp.company_adapter import props_digest; print(props_digest(sys.stdin.buffer.read()))'
+```
 
 Run the following from the checked-out release or with the package installed. Use a private staging directory. The script opens SQLite read-only and sends one text at a time to the pinned embedding service. It takes the first 50 eligible objects by SHA-256 of seed 25418, index and ID. It checks cosine at least 0.999 and exact text hash. No query logs enter this sample.
 

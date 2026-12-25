@@ -46,6 +46,21 @@ def _digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+# llama.cpp draws media_marker at random on every process start (server-common.cpp), so a pin over the
+# raw /props bytes would switch the adapter off after each restart of the embedding service.
+VOLATILE_PROPS = ("media_marker",)
+
+
+def props_digest(data):
+    """SHA-256 of the encoder's /props as canonical JSON: volatile keys removed, keys sorted, compact."""
+    props = json.loads(data)
+    if not isinstance(props, dict):
+        raise ValueError("encoder properties")
+    for k in VOLATILE_PROPS:
+        props.pop(k, None)
+    return _digest(json.dumps(props, sort_keys=True, separators=(",", ":")).encode())
+
+
 def settings(preflight=False):
     """Removing the file disables both paths immediately. Pin weights and encoder."""
     global _cache
@@ -65,7 +80,7 @@ def settings(preflight=False):
                 raise ValueError("encoder configuration")
             op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
             with op.open(url.split("/v1/")[0] + "/props", timeout=2) as res:
-                if _digest(res.read()) != c["props_sha"]:
+                if props_digest(res.read()) != c["props_sha"]:
                     raise ValueError("encoder properties")
             raw = Path(c["file"]).read_bytes()
             if _digest(raw) != c["sha"]:

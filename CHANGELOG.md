@@ -15,6 +15,11 @@ Linked from [README.md](README.md).
   Both vi_after and vi_feedback check shown objects in a bounded worker joined on shutdown. Complete objects with current vectors remain untouched.
   The service counts qualification, skips and failures in vi_stats. The daily monitor uses aggregate counts only.
   Evidence in tests/test_company_adapter.py includes a blocked encoder, stale text, visibility and the live switch.
+  The encoder pin hashes /props as canonical JSON without `media_marker`, which llama.cpp draws at random on every
+  process start. A raw-byte pin would have disabled the adapter after each embedding restart: the raw /props hash
+  of one embedding service took three different values on 2026-12-25 (a restart and a reboot), while the canonical form
+  stayed the same. Any other change of /props still disables it (tests/test_company_adapter.py, test_props_digest_is_canonical
+  and test_kill_switch_and_pin).
 
 ## 0.84.1 — 2026-12-22 — the service stop no longer aborts with a core dump
 

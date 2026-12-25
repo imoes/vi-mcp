@@ -125,11 +125,13 @@ def test_kill_switch_and_pin(tmp_path, monkeypatch):
     monkeypatch.setattr(ca, "DIM", 2)
     monkeypatch.setattr(ca, "SWITCH", path)
     monkeypatch.setattr(vector, "config", {"url": "test"})
-    monkeypatch.setattr(ca.urllib.request.OpenerDirector, "open", lambda *a, **k: io.BytesIO(b"props"))
+    props = {"model_path": "/models/embed.gguf", "n_ctx": 8192, "media_marker": "<__media_a__>"}
+    served = [json.dumps(props).encode()]
+    monkeypatch.setattr(ca.urllib.request.OpenerDirector, "open", lambda *a, **k: io.BytesIO(served[0]))
     assert ca.settings() is None
     c = dict(
         url_sha=ca._digest(b"test"),
-        props_sha=ca._digest(b"props"),
+        props_sha=ca.props_digest(served[0]),
         model="embed",
         sha=ca._digest(weights.read_bytes()),
         file=str(weights),
@@ -138,10 +140,33 @@ def test_kill_switch_and_pin(tmp_path, monkeypatch):
     )
     path.write_text(json.dumps(c))
     assert ca.settings()["w"].shape == (2, 2)
+    # A restart of the embedding service draws a new media_marker and may reorder keys: still the same encoder.
+    served[0] = json.dumps(dict(reversed(list({**props, "media_marker": "<__media_b__>"}.items())))).encode()
+    assert ca.settings(preflight=True)["w"].shape == (2, 2)
+    # Any other change of the encoder's properties disables the adapter.
+    served[0] = json.dumps({**props, "n_ctx": 4096}).encode()
+    assert ca.settings(preflight=True) is None
+    served[0] = b"not json"
+    assert ca.settings(preflight=True) is None
+    served[0] = json.dumps(props).encode()
     path.unlink()
     assert ca.settings() is None
     path.write_text(json.dumps(dict(c, sha="invalid")))
     assert ca.settings() is None
+
+
+def test_props_digest_is_canonical():
+    import json
+
+    base = {"b": 1, "a": {"y": [1, 2], "x": "é"}, "media_marker": "<__media_1__>"}
+    same = ca.props_digest(json.dumps(base).encode())
+    assert ca.VOLATILE_PROPS == ("media_marker",)
+    assert ca.props_digest(json.dumps({**base, "media_marker": "other"}, indent=2).encode()) == same
+    assert ca.props_digest(json.dumps({k: v for k, v in base.items() if k != "media_marker"}).encode()) == same
+    assert ca.props_digest(json.dumps({**base, "b": 2}).encode()) != same
+    assert same == ca._digest(b'{"a":{"x":"\\u00e9","y":[1,2]},"b":1}')
+    with pytest.raises(ValueError):
+        ca.props_digest(b"[1, 2]")
 
 
 def test_daily_only_aggregates():
