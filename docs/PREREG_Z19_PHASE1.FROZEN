@@ -1,0 +1,11 @@
+FROZEN 2026-12-25. The Z19 Phase 1 pre-registration is docs/PREREG_Z19_PHASE1.md with scripts/z19_phase1_power.py and its output
+docs/z19_phase1_power.out.txt at commit 6399af2d, byte for byte as the coordinator checked them (rerun byte-identical, approved
+2026-12-25 ~15:0xZ). The words "draft 3, not frozen" in its header describe its history; this marker makes it the frozen
+pre-registration. Any change after this is a dated amendment, never an edit of these files.
+Order kept: nothing is built or switched on before this marker. Next: the implementation on branch z19-phase1 (off by default), the
+read-only monitor script scripts/z19_phase1_monitor.py (frozen before go-live), the coordinator's release and deploy, and the
+switch-on as a separate recorded step (t0). No data is read for the analysis before t1.
+Decision: the user's "ja mt lauf" (prereg and run), relayed by the coordinator, read 2026-12-25 14:36:47Z (record sha256 ef904ac48643186f…).
+8811a93ad8490a91e11d10ea53babae54244b3796212c84c9d6e115d5a3ddc8d  docs/PREREG_Z19_PHASE1.md
+da5d2649d51f1086ae16053dbc23fcaee22a50fdc58cc42f31c4c05dfe267601  scripts/z19_phase1_power.py
+d77e36609c538a375ff55f26d3cc463cf652fe18bc253d9a8dae574e342a8a0f  docs/z19_phase1_power.out.txt
