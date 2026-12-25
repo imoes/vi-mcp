@@ -1252,6 +1252,7 @@ First line of each module's docstring.
 | `code_facts` | Structure facts of code (0.66.0): what a Python file defines, calls, imports, writes, raises — read by clingo-object rules. |
 | `code_import` | Code in the index (0.61.0): `vi-mcp index import-code <repo> --index X` puts the code of a git repository into an index. |
 | `collect` | Collect mode of vi_recall (0.67.0): a question that wants many values about one entity ("what hardware does host X have") gets the |
+| `company_adapter` | Opt-in company query weights and feedback maintenance. No training on live requests. |
 | `config` | Configuration — one file, readable by the owner only. |
 | `configure` | 0.48.0: configuring the server after installation — one catalogue of questions, two front ends. |
 | `content` | Content as a feature — the router weights hints not only by situation but also by meaning. |
