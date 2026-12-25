@@ -36,3 +36,7 @@ Keep `scope`, `encoder`, `dimension`, `history` and `coefficients` together when
 2. Report candidate coverage, Hit@1/4, selection rate, correct selections per answerable request, error given an answer, and stops on empty and answerable cases separately. Empty gold means verified absence. Unknown labels must remain outside evaluation. An undefined denominator yields None. Inspect no-match false positives separately from retrieval misses.
 3. Before any real-data work, freeze the protocol, grouping by source and session with a chronological cutoff. Audit labels and held-out revisions, avoid generated-query round-trip bias, report new objects separately and distinguish replayed history from teacher forcing. Plan for blockwise scoring before large pools. The current implementation materializes all rows and is suitable for small synthetic checks.
 4. Only a separate evaluation can test end-to-end benefit over the complete hybrid search with its reranker. Keep reader, budget and permissions fixed. Include paired clustered uncertainty, answer evidence, latency, tokens and update cost. A release decision is outside this research code.
+
+## Follow-up
+
+[../z7r](../z7r/README.md): Z7R-S, the same kind of question on synthetic searches with a blinded rater. Closed on 2026-12-23: alpha 0 locked at DEV, TEST not generated.
