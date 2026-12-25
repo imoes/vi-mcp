@@ -511,6 +511,9 @@ def build(k: config.Config) -> list[Server]:
     vector.rerank_config = k.rerank
     intuition.HOLD_BACK = k.hold_back  # 0.61.0
     intuition.ORDER_SHUFFLE = k.order_shuffle  # Z7g (0.74.0)
+    intuition.WITHHOLD = k.withhold  # Z19 Phase 1 (0.86.0)
+    if k.withhold:
+        log(f"Z19 Phase 1: per-hint withholding on, probability {k.withhold}")
     intuition.MACHINE_HINTS_OFF_FOR = frozenset(k.machine_hints_off_for)  # Z7k (0.84.0)
     from . import anchor
     anchor.MODE, anchor.SHARE = k.search_anchor, k.search_anchor_share  # 0.72.0

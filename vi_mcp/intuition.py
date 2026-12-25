@@ -58,6 +58,14 @@ def machine_made(o) -> bool:
 #: that position bias in declared use can be told apart from the ranker's skill (Joachims, Swaminathan, Schnabel 2017). Config
 #: order_shuffle, clamped to [0, 0.5]; default 0 (off): then the coin is never drawn and the random stream is the same as before.
 ORDER_SHUFFLE = 0.0
+#: Z19 Phase 1 (PREREG_Z19_PHASE1, frozen 2026-12-25; the user's "ja mt lauf"): with this probability each would-be shown hint of an
+#: eligible action that was not held back as a whole is withheld on its own coin — so every hint gets its own randomised contrast and
+#: dropping some hints of a set becomes identifiable (Phase 0 could not: one coin for the whole set). Config withhold, in [0, 0.25];
+#: default 0 (off): then no coin is drawn and the random stream is the same as before.
+WITHHOLD = 0.0
+#: Z19 Phase 1 §3.1: hints carrying a rule of the user get no per-hint coin — a broken rule is invisible to ok, so the guardrail cannot
+#: see that harm. Every stored spelling of the one class (names.py: thema:vorgabe → topic:requirement).
+WITHHOLD_EXEMPT = frozenset({"topic:requirement", "thema:requirement", "thema:vorgabe", "topic:vorgabe"})
 #: 0.68.0: share of conversations in which the feedback request under the hints is left out (config feedback_nudge_off) — the A/B test
 #: of the request itself: does asking raise the feedback, and does it cost success? Assigned per conversation (a hash, stable within it).
 NUDGE_OFF = 0.2
@@ -318,6 +326,21 @@ def order_guard(effect: dict | None = None) -> dict | None:
     return data
 
 
+def withhold_coins(shown: list, rho: float, rnd) -> tuple[list, dict]:
+    """Z19 Phase 1 (PREREG_Z19_PHASE1 §3.1–3.2): one independent coin per would-be shown hint — with probability rho it is withheld.
+    The user's rules (WITHHOLD_EXEMPT, any stored spelling) get no coin and are always shown. Returns the hints that stay, in their
+    order, and the record: rho, the coin set in order, the withheld ids and the exempt ids. rnd: the random module or a random.Random;
+    the coins are drawn in the order of `shown`. With rho 0 nothing is drawn and the record is empty (the random stream stays as before)."""
+    if rho <= 0:
+        return list(shown), {}
+    exempt = [o for o in shown if WITHHOLD_EXEMPT & set(o.hashtags)]
+    coins = [o for o in shown if o not in exempt]
+    withheld = [o for o in coins if rnd.random() < rho]
+    return ([o for o in shown if o not in withheld],
+            {"withhold_probability": rho, "withhold_coins": [o.id for o in coins], "withheld": [o.id for o in withheld],
+             "withhold_exempt": [o.id for o in exempt]})
+
+
 def shuffle_order(shown: list, share: float, rnd) -> tuple[list, dict]:
     """Z7g: with probability `share` the shown hints in uniformly random order, else as ranked; and the record of it. rnd: the random
     module or a random.Random. With share 0 the coin is never drawn (the random stream stays as before). shown[j] after the shuffle is
@@ -451,6 +474,11 @@ def before(tool: str, args: dict, instance: str | None = None, is_read_only: boo
     if eligible and HOLD_BACK > 0 and _random.random() < HOLD_BACK:
         held, shown_obj, exploration = [o.id for o in shown_obj], [], False
     exploration_id = shown_obj[-1].id if exploration and shown_obj else None  # the ε slot is the last place before any shuffle
+    # Z19 Phase 1: per-hint coins after the whole-set coin, only on an eligible action that was not held back; exploration_id keeps the
+    # ε pick even when its coin withholds it (it is then in `withheld`, and not shown)
+    withhold_rec: dict = {}
+    if eligible and not held and WITHHOLD > 0:
+        shown_obj, withhold_rec = withhold_coins(shown_obj, WITHHOLD, _random)
     order = None
     if not held and len(shown_obj) >= 2:  # Z7g: an independent coin per action, after the ε and the hold-back coins
         shown_obj, order = shuffle_order(shown_obj, ORDER_SHUFFLE, _random)
@@ -544,7 +572,7 @@ def before(tool: str, args: dict, instance: str | None = None, is_read_only: boo
                "router": router, "exploration": exploration, "rest_n": len(rest), "suchen": search, "from_memory": answer is not None,
                "angebot": offer, **({"arm": layer_arm} if layer_arm else {}),
                **({"use_rate_arm": use_arm, "use_rate_scores": use_rate.scores(regular[:HINT_BUDGET] + rest)} if use_arm else {}),
-               **({"haltewahrscheinlichkeit": HOLD_BACK, "zurueckgehalten": held} if eligible else {}),
+               **({"haltewahrscheinlichkeit": HOLD_BACK, "zurueckgehalten": held} if eligible else {}), **withhold_rec,
                **({"idx": project_idx, "idx_priority": sum(1 for o in shown_obj if indexes.first(o, project_idx)),
                   "idx_priority_off": sum(1 for o in shown_obj if o.idx == project_idx and o.data.get("priority_off"))} if project_idx else {}),
                **({"code_datei": code_file} if code_file else {}),

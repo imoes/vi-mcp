@@ -3,6 +3,45 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
+## Unreleased — per-hint withholding for Z19 Phase 1 (off by default)
+
+### What is new
+
+- **Per-hint withholding** (config `withhold`, default 0 = off; `vi_mcp/intuition.py` `withhold_coins`). This is the pre-registered
+  Z19 Phase 1 experiment ([PREREG_Z19_PHASE1](docs/PREREG_Z19_PHASE1.md), frozen 2026-12-25; the implementation choices are in
+  [AMEND_Z19_PHASE1_1](docs/AMEND_Z19_PHASE1_1.md)).
+  - When it is on, every hint that an eligible action would show gets its own independent coin and is withheld with that probability,
+    unless the action was already held back as a whole.
+  - Phase 0 could not tell hints apart, because its one coin hid the whole set. With one coin per hint, each hint gets its own
+    randomised contrast.
+  - Hints tagged `topic:requirement`, the user's rules, get no coin.
+  - The decision record carries `withhold_probability`, `withhold_coins`, `withheld` and `withhold_exempt`.
+  - The key accepts only values in [0, 0.25]; anything else is off. Start-up logs the probability when it is on.
+  - **Not touched:** the whole-set hold-back, the error-hint hold-back and the prompt hints. Off, nothing is drawn and nothing is
+    logged, so behaviour is as before.
+- **The daily monitor** `scripts/z19_phase1_monitor.py`, standard library only, read-only. It checks the run's gates and prints
+  aggregates as JSON, never a hint id:
+  - logging completeness;
+  - sample-ratio mismatch (exact binomial);
+  - harm (a one-sided confidence sequence after Howard et al. 2021);
+  - two design checks.
+  Exit code 3 means stop.
+- **Evidence:**
+  - `tests/test_withhold.py` (10 tests): the coins, their order, the exemption, the share at ρ 0.25 over 20,000 coins (5,000 sets of 4),
+    no coin on a held-back action, nothing when off, the record in the stored experience, and the config range.
+  - `tests/test_z19_phase1_monitor.py` (7 tests):
+    - the monitor's boundary and harm path equal the frozen power script's (to 1e-9);
+    - its binomial p equals scipy's;
+    - on a real memory it counts the coins and stops when the record is missing.
+  - Full suite on this branch (SQLite, 2026-12-25): 1821 passed, 6 skipped, 1 xfailed, 0 failed. That is 17 more than 0.85.0's 1804,
+    the two new test files. The server code has no SQL change, so no PostgreSQL run was needed. The monitor reads SQLite, the
+    production backend.
+
+### What is still missing
+
+- The experiment is not switched on. Switching on, the daily looks and the end are the coordinator's recorded steps (PREREG §7, §8).
+  The analysis script `scripts/z19_phase1.py` follows before any outcome is read (PREREG §11).
+
 ## 0.85.0 — 2026-12-25 — company query weights: a pinned adapter reorders the first semantic candidates
 
 ### What is new

@@ -12,6 +12,7 @@ Path: $VI_MCP_CONFIG or ~/.config/vi-mcp/config.json. Content:
     "hold_back": 0.05,                                     share of actions whose hints are held back at random (0.61.0; 0 = off)
     "feedback_nudge_off": 0.2,                             share of conversations without the feedback request under the hints — its A/B test (0.68.0; 0 = always ask)
     "order_shuffle": 0.0,                                  share of actions with ≥ 2 shown hints whose hints are shown in random order — position bias (Z7g, 0.74.0; at most 0.5, 0 = off)
+    "withhold": 0.0,                                       share of each would-be shown hint withheld on its own coin (Z19 Phase 1, 0.86.0; at most 0.25, else 0 = off)
     "machine_hints_off_for": [],                           instances whose hints before actions leave out the hints the server wrote itself (Z7k, 0.84.0; [] = off)
     "use_rate_share": 0.0,                                 share of conversations whose hints are ranked by the agents' use rate instead of the bandit — its A/B test (Z7; 0 = off)
     "search_anchor": "auto",                               vi_recall: the page titled with a host the question names first (0.72.0; auto | on | off | ab — auto = on exactly when the release's offline gate passed)
@@ -178,6 +179,7 @@ class Config:
     feedback_nudge_off: float = 0.2  # 0.68.0: conversations without the feedback request (intuition.NUDGE_OFF)
     use_rate_share: float = 0.0  # Z7: conversations ranked by the agents' use rate instead of the bandit (use_rate.SHARE)
     order_shuffle: float = 0.0  # Z7g (0.74.0): share of actions whose shown hints are shuffled (intuition.ORDER_SHUFFLE)
+    withhold: float = 0.0  # Z19 Phase 1 (0.86.0): per-hint withholding probability (intuition.WITHHOLD)
     machine_hints_off_for: tuple = ()  # Z7k (0.84.0): instances without machine-made hints before actions (intuition.MACHINE_HINTS_OFF_FOR)
     search_anchor: str = "auto"  # 0.72.0: title anchor + mention hop in vi_recall (anchor.MODE): auto | on | off | ab
     search_anchor_share: float = 0.0  # 0.72.0: with ab, the share of conversations that get it (anchor.SHARE)
@@ -262,6 +264,12 @@ def load(p: Path | None = None) -> Config:
         k.order_shuffle = min(0.5, max(0.0, float(raw.get("order_shuffle", 0.0))))
     except (TypeError, ValueError):
         k.order_shuffle = 0.0
+    try:  # Z19 Phase 1 (PREREG_Z19_PHASE1 §3.3): a value in [0, 0.25] is taken; anything else — above the clamp, negative, broken —
+        # is off, never the clamp: a typo must not run the experiment at its maximum
+        w = float(raw.get("withhold", 0.0))
+        k.withhold = w if 0.0 <= w <= 0.25 else 0.0
+    except (TypeError, ValueError):
+        k.withhold = 0.0
     # Z7k (0.84.0): a list of instance names; anything else (a string, a number) is off, never on by accident
     off_for = raw.get("machine_hints_off_for", [])
     k.machine_hints_off_for = tuple(sorted({str(x).strip() for x in off_for if isinstance(x, str) and str(x).strip()})) \
