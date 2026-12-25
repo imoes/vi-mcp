@@ -2439,3 +2439,27 @@ Sources were read on 04.12.2026 in the arXiv HTML versions; quotes are verbatim.
   from every arm. X stays 2.6.
 - **CPU dry run, 17:46:50–18:35:08Z:** end to end. The scorer's first stop ("G1 INCOMPLETE") became the G1 gate in code.
 - **Interruption:** I merged strand 72's W2N amendment 2 into the DoL paper's §2.16 (sha 3a20931a…; c3675f06 and 03539087).
+
+## 2026-12-25 14:37Z (date -u 14:37:52): EI stage B closed: reading R2, §6 complete with 0 false positives, blind_BF4 spent
+
+- **Gap in this diary, named:** 14.–24.12. (freeze, run, scoring, recounts, the code and train parts of the hand check, the first
+  export) are not entered here. They are recorded in RESULT_CT_EI_B.md (98605b42), in the VI status object
+  status:thinking-research (versions of 14.–22.12.) and in the commits 33d9e32f, 2a01c081 and d0e4cde1.
+- **Run:** RTX 3070, 2026-12-14T12:35:54Z → 2026-12-17T04:03:51Z, 3 seeds.
+  - Scorer: 04:07:41Z → 06:07:20Z on 17.12., output c5f9e962…. The coordinator's recount (6f2a2604…) is identical.
+  - Reading: **R2.** b − a_tot = −7.373 points (1 against 218 of 2,943), p 5.2e-64, 0 of 3 seeds ahead. H1c is not tested.
+  - The run is valid: 0 of 10,105 audit failures and 0 time-outs.
+  - My expectation stated before the data (prereg §1, "b does not beat a_tot") held.
+- **§6 hand check:**
+  - 90 programs, 0 counter-examples.
+  - Train side: 60/60 have the same answer cone as gold. **Correction of 17.12.: 37 of 60, not 38, differ off-cone.**
+  - Blind side: 30/30 agree. I read them by hand on 25.12. after the user's own yes in this window (14:30:40Z). A code
+    cross-check followed, and the coordinator recounted.
+- **blind_BF4 is spent** for this strand from 25.12. on. The note blind_BF4.SPENT.md lies in the data root.
+- **Commits (local, not pushed):**
+  - d0e4cde1 hand reading;
+  - 98605b42 RESULT;
+  - f1d76b37 ei_b_cone.py;
+  - d564074d DoL paper §2.11.5.
+- **Next:** the coordinator recounts, scans for names and builds the second CT export. Any follow-up on the off-cone hypothesis
+  needs a new sealed blind set, its own prereg and the user's yes.
