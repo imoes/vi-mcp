@@ -3,23 +3,49 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
-## Unreleased
+## 0.85.0 — 2026-12-25 — company query weights: a pinned adapter reorders the first semantic candidates
 
-- A pinned company adapter can reorder compatible objects within the first 20 semantic candidates before rank fusion.
-  Deployment samples 50 objects per index and requires cosine at least 0.999. The three index populations
-  grew from 19,378 / 4,762 / 822 in the research snapshot to 22,552 / 4,911 / 830 candidate vectors
-  in the read-only census on 2026-12-25. The deployment report records actual eligibility after filtering.
-  V4–V6 measured cosine top-20 ranks. Production preserves ineligible slots and breaks ties by ID,
-  then applies fusion, reranking and anchors. All 20 slots were eligible in 100 synthetic formula checks.
-  Daily opens are a usage proxy. The effect on live answers remains unmeasured.
-  Both vi_after and vi_feedback check shown objects in a bounded worker joined on shutdown. Complete objects with current vectors remain untouched.
-  The service counts qualification, skips and failures in vi_stats. The daily monitor uses aggregate counts only.
-  Evidence in tests/test_company_adapter.py includes a blocked encoder, stale text, visibility and the live switch.
-  The encoder pin hashes /props as canonical JSON without `media_marker`, which llama.cpp draws at random on every
-  process start. A raw-byte pin would have disabled the adapter after each embedding restart: the raw /props hash
-  of one embedding service took three different values on 2026-12-25 (a restart and a reboot), while the canonical form
-  stayed the same. Any other change of /props still disables it (tests/test_company_adapter.py, test_props_digest_is_canonical
-  and test_kill_switch_and_pin).
+### What is new
+
+- **Company query weights** (`vi_mcp/company_adapter.py`, off by default; operator guide `docs/COMPANY_ADAPTER.md`). A frozen affine
+  map on the normalized query embedding reorders the eligible objects within the first 20 semantic candidates before rank fusion.
+  Ineligible slots keep their place, ties break by ID, and fusion, reranking and anchors still run afterwards.
+  - The switch is the presence of a valid `/etc/vi-mcp/company-adapter.json`. Removing or renaming it disables ranking and
+    maintenance at the next request, without a restart. A scored search carries `+company` in search_log.
+  - The file pins the weights (sha256), the embedding model name, the embedding URL (sha256) and the encoder's `/props`, and lists
+    the indexes. A failed pin disables the adapter and is counted (`pin_or_config_failure`).
+  - Deployment gate: `scripts/company_parity.py` re-embeds 50 objects per index (seed 25418) and requires cosine ≥ 0.999 and an
+    exact text hash. Only indexes that pass are ranked.
+  - Daily guard: `scripts/company_daily.py` compares aggregate counts (calls, errors, latency, hybrid searches, opens) with a fixed
+    seven-day baseline. Exit 2 means pause and inspect.
+- **Feedback maintenance.** Both vi_after with shown hints and vi_feedback queue the shown objects of compatible indexes for one
+  bounded background worker (queue 256, no retry loop). It repairs missing labels, pairs and stale vectors. Complete objects with
+  current vectors stay untouched. No generative endpoint is called. vi_stats reports the counters.
+- Evidence:
+  - The offline measurements V4–V6 measured cosine top-20 ranks. In V6, 2,000 questions written by Claude gave top-4 wins/losses
+    of 64/39 (sign test p 0.018) for the adapter.
+  - `tests/test_company_adapter.py` covers a blocked encoder, stale text, visibility, the live switch, the shutdown and the
+    canonical `/props` pin. 100 synthetic checks compare the ranking with the direct matrix formula.
+  - Full suite on the release code (SQLite): 1804 passed, 8 skipped, 1 xfailed.
+  - On a production server on 2026-12-25, parity passed in all three company indexes: 50 of 50 objects each, smallest cosine
+    0.99965 / 0.99976 / 0.99960, from 22,556 / 4,911 / 830 eligible objects. A kill-switch test (off, on) took effect at once.
+
+### What was fixed before release
+
+- **The encoder pin survives a restart of the embedding service.** llama.cpp draws `media_marker` in `/props` at random on every
+  process start. The pin now hashes `/props` as canonical JSON (sorted keys, compact separators) without the keys in
+  `VOLATILE_PROPS`. A pin over the raw bytes would have disabled the adapter after each embedding restart: the raw `/props` hash of
+  one embedding service took three different values on 2026-12-25 (a restart and a reboot), while the canonical form stayed the
+  same. Any other change of `/props` still disables it (test_props_digest_is_canonical, test_kill_switch_and_pin).
+- **The stop waits for the maintenance worker.** `server.finish` drains the queue, counts the cancelled jobs and joins the worker
+  within the shared `JOIN_S` deadline. A late embedding response is discarded before it touches storage.
+
+### What is still missing
+
+- The effect on live answers is unmeasured. The offline sets measured ranks within the cosine top 20, while production
+  preserves ineligible slots and can reorder again after fusion and reranking. Daily opens are only a usage proxy.
+- A successful 50-object sample does not certify every historical vector.
+- The daily monitor needs at least 100 calls and 100 hybrid searches per period before it decides anything.
 
 ## 0.84.1 — 2026-12-22 — the service stop no longer aborts with a core dump
 
