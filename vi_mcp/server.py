@@ -488,6 +488,8 @@ def build(k: config.Config) -> list[Server]:
     """One memory, one loop — one HTTP server per bind address, all in the same process."""
     if not k.instances:
         raise SystemExit(f"no instance configured ({config.fpath()}) — first: vi-mcp instance <name>")
+    from . import company_adapter
+    company_adapter.start_background()
     log_output.open_for_threads()  # 0.84.1: a stop closed stderr to background threads; a new start opens it again
     g.open_db(k.db)
     intuition.ttl_per_tool.clear()
@@ -567,10 +569,13 @@ def finish(srvs) -> None:
     """Stop in this order: halt the background loops and wait for them (at most JOIN_S), save the open conversations, write the last
     line, close stderr to the background threads, close the database. 0.84.1: before, the database was closed while the on-demand thread
     still ran, and a daemon thread writing to stderr during the interpreter's shutdown aborted the process (SIGABRT, core dump)."""
+    from . import company_adapter
     deadline = time.monotonic() + JOIN_S
+    company_adapter.stop_background()
     main_loop.stop_background()
     on_demand.stop_background()
-    waited = {"loop": main_loop.join(deadline), "on-demand training": on_demand.join(deadline)}
+    waited = {"loop": main_loop.join(deadline), "on-demand training": on_demand.join(deadline),
+              "feedback maintenance": company_adapter.join(deadline)}
     n = session.end_all("interrupted")
     me = threading.current_thread()
     alive = sorted(t.name for t in threading.enumerate() if t is not me and t.is_alive() and t.daemon)

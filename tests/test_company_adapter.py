@@ -5,6 +5,7 @@ from vi_mcp import classify, company_adapter as ca, memory as g, qualify, qa_pai
 
 @pytest.fixture
 def active(gd, monkeypatch, tmp_path):
+    ca.start_background()
     c = dict(indexes=["global"], model="embed", w=np.eye(2)[::-1], b=np.zeros(2))
     monkeypatch.setattr(ca, "DIM", 2)
     monkeypatch.setattr(ca, "settings", lambda: c)
@@ -207,3 +208,44 @@ def test_parity_excludes_index_and_repairs_failed_sample(active):
     ca._repair(b.id, "a")
     assert active == [("embed", "one")]
     assert measure(g.db(), c, size=2)[0]["indexes"]["global"]["passed"]
+
+
+@pytest.mark.parametrize("late", [False, True])
+def test_finish_during_embedding(active, monkeypatch, late):
+    import threading
+    import time
+    from vi_mcp import server, log_output
+
+    started, release = threading.Event(), threading.Event()
+    a, b = make("first"), make("queued")
+    stopped = ca._counts["stopped_at_shutdown"]
+    failed = ca._counts["maintenance_failed"]
+    writes = []
+
+    def embed(texts, **kw):
+        started.set()
+        assert ca._stop.wait(5)
+        if late:
+            assert release.wait(5)
+        return [[1, 0]]
+
+    monkeypatch.setattr(vector, "embed_texts", embed)
+    monkeypatch.setattr(vector, "save", lambda *a: writes.append("save"))
+    monkeypatch.setattr(server, "JOIN_S", 0.1 if late else 2)
+    try:
+        ca.feedback("a", [a.id, b.id])
+        assert started.wait(2)
+        server.finish([])
+        assert ca._worker.is_alive() == late
+        ca.feedback("a", [a.id])
+        release.set()
+        assert ca.join(time.monotonic() + 2)
+        assert not writes and not ca._pending
+        assert ca._counts["stopped_at_shutdown"] == stopped + 2
+        assert ca._counts["maintenance_failed"] == failed
+    finally:
+        release.set()
+        ca.stop_background()
+        ca.join(time.monotonic() + 2)
+        ca.start_background()
+        log_output.open_for_threads()

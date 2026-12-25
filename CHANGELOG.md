@@ -9,7 +9,10 @@ Linked from [README.md](README.md).
   Deployment samples 50 objects per index and requires cosine at least 0.999. The three index populations
   grew from 19,378 / 4,762 / 822 in the research snapshot to 22,552 / 4,911 / 830 candidate vectors
   in the read-only census on 2026-12-25. The deployment report records actual eligibility after filtering.
-  Feedback checks shown objects in a bounded worker. Complete objects with current vectors remain untouched.
+  V4–V6 measured cosine top-20 ranks. Production preserves ineligible slots and breaks ties by ID,
+  then applies fusion, reranking and anchors. All 20 slots were eligible in 100 synthetic formula checks.
+  Daily opens are a usage proxy. The effect on live answers remains unmeasured.
+  Both vi_after and vi_feedback check shown objects in a bounded worker joined on shutdown. Complete objects with current vectors remain untouched.
   The service counts qualification, skips and failures in vi_stats. The daily monitor uses aggregate counts only.
   Evidence in tests/test_company_adapter.py includes a blocked encoder, stale text, visibility and the live switch.
 

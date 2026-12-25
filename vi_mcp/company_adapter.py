@@ -6,7 +6,6 @@ from collections import Counter
 import hashlib
 import io
 import json
-import logging
 from pathlib import Path
 import queue
 import threading
@@ -16,10 +15,11 @@ import urllib.request
 import numpy as np
 
 from . import memory as g, vector
+from .log_output import log
 
 SWITCH = Path("/etc/vi-mcp/company-adapter.json")
 DIM = 1024
-log = logging.getLogger(__name__)
+_stop = threading.Event()
 _cache = None
 _gate = threading.Lock()
 _jobs = queue.Queue(maxsize=256)
@@ -87,10 +87,10 @@ def settings(preflight=False):
     except FileNotFoundError:
         if SWITCH.exists():
             count("missing_file")
-            log.warning("company adapter file missing")
+            log("company adapter file missing")
     except Exception as exc:
         count("pin_or_config_failure")
-        log.warning("company adapter disabled (%s)", type(exc).__name__)
+        log(f"company adapter disabled ({type(exc).__name__})")
     return None
 
 
@@ -171,7 +171,7 @@ def reorder(q, hits):
         return out
     except Exception as exc:
         count("ranking_failure")
-        log.warning("company ranking skipped (%s)", type(exc).__name__)
+        log(f"company ranking skipped ({type(exc).__name__})")
         return hits
 
 
@@ -183,6 +183,8 @@ def _repair(oid, viewer):
     if not c:
         return count("disabled_or_incompatible")
     with g.lock:
+        if _stop.is_set():
+            return count("stopped_at_shutdown")
         o = g.load(oid)
         if not _eligible(o, c, viewer):
             return count("ineligible_or_hidden")
@@ -212,11 +214,15 @@ def _repair(oid, viewer):
         v = np.asarray(vector.embed_texts([text], timeout=vector.QUERY_TIMEOUT_S)[0], dtype=np.float32)
     except Exception:
         return count("embed_unavailable")
+    if _stop.is_set():
+        return count("stopped_at_shutdown")
     if v.shape != (DIM,) or not np.isfinite(v).all() or not np.linalg.norm(v):
         return count("invalid_embedding")
     if settings() is not c:
         return count("configuration_changed")
     with g.lock:
+        if _stop.is_set():
+            return count("stopped_at_shutdown")
         latest = g.load(oid)
         if _eligible(latest, c, viewer) and latest.text == text and _current(latest, c) is None:
             vector.save(oid, v, c["model"], text)
@@ -225,14 +231,50 @@ def _repair(oid, viewer):
             count("changed_during_embedding")
 
 
+def start_background():
+    """Re-enable lazy startup after a completed shutdown in the same interpreter."""
+    with _lock:
+        if _stop.is_set() and not (_worker and _worker.is_alive()):
+            _stop.clear()
+
+
+def stop_background():
+    with _lock:
+        if _stop.is_set():
+            return
+        _stop.set()
+        while True:
+            try:
+                job = _jobs.get_nowait()
+            except queue.Empty:
+                break
+            _pending.discard(job)
+            _jobs.task_done()
+            count("stopped_at_shutdown")
+        if _worker and _worker.is_alive():
+            _jobs.put_nowait(None)
+
+
+def join(deadline):
+    worker = _worker
+    if worker:
+        worker.join(timeout=max(0., deadline - time.monotonic()))
+    return not worker or not worker.is_alive()
+
+
 def _work():
     while True:
         job = _jobs.get()
         try:
+            if job is None:
+                return
+            if _stop.is_set():
+                count("stopped_at_shutdown")
+                continue
             _repair(*job)
         except Exception as exc:
             count("maintenance_failed")
-            log.warning("feedback maintenance skipped (%s)", type(exc).__name__)
+            log(f"feedback maintenance skipped ({type(exc).__name__})")
         finally:
             with _lock:
                 _pending.discard(job)
@@ -243,7 +285,7 @@ def feedback(viewer, ids=(), before_id=None):
     """Use only hints from the server's action or successfully booked legacy ids."""
     global _worker
     try:
-        if not SWITCH.is_file():
+        if _stop.is_set() or not SWITCH.is_file():
             return
         if before_id:
             from . import intuition
@@ -252,6 +294,8 @@ def feedback(viewer, ids=(), before_id=None):
             if action:
                 ids = (action.data.get("before") or {}).get("shown", [])
         with _lock:
+            if _stop.is_set():
+                return
             for oid in ids:
                 job = oid, viewer
                 if job in _pending:
@@ -267,4 +311,4 @@ def feedback(viewer, ids=(), before_id=None):
                 _worker.start()
     except Exception as exc:
         count("queue_unavailable")
-        log.warning("feedback maintenance unavailable (%s)", type(exc).__name__)
+        log(f"feedback maintenance unavailable ({type(exc).__name__})")

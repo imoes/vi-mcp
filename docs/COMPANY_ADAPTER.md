@@ -2,6 +2,10 @@
 
 This optional server extension applies a frozen affine map to the normalized query embedding. It scores eligible slots in the first 20 admitted cosine hits by cosine with the normalized transformed query. Equal scores use the object ID. It preserves the other slots and original cosine values. Rank fusion, the cross-encoder, anchors and project priority still run afterwards. This is a retrieval change. It does not update language model parameters or reproduce the offline question set in production.
 
+### Evidence and limitations
+
+V4–V6 measured ranks within a cosine top 20. Production keeps ineligible slots in place and breaks ties by ID instead of the offline family order. The production pipeline can change the order again after this step. The 100 synthetic checks used all 20 slots eligible and compared against the direct matrix formula. They tested implementation consistency. Daily opens measure usage only. Neither result establishes the live effect on answer quality.
+
 ## Enable and disable
 
 Install a trusted, read-only NumPy archive outside the repository. It must contain finite arrays W (1024 × 1024) and b (1024). An administrator must confirm the listed indexes were built with this encoder. Historical rows only carry model name, dimension and text hash. None of those identifies the historical weights by itself.
@@ -30,7 +34,7 @@ Initialize the baseline below and install the candidate by atomic rename into th
 
 ## Feedback
 
-vi_after and valid vi_feedback use the shown IDs of the action, or accepted IDs for unbound legacy feedback. A single background worker deduplicates pending jobs per object and viewer. Its queue holds 256 jobs. Full queues and failures are counted. There is no retry loop, and a later feedback event can retry. In-memory jobs are lost on restart.
+Every vi_after with shown hints and every valid vi_feedback use the shown IDs of the action, or accepted IDs for unbound legacy feedback. A single background worker deduplicates pending jobs per object and viewer. Its queue holds 256 jobs. Full queues and failures are counted. There is no retry loop, and a later feedback event can retry. Shutdown cancels queued jobs, counts them and joins the worker within the shared server deadline. Late embedding responses are discarded before accessing storage. Warnings use the server log shutdown guard.
 
 Only active shared or internal knowledge in allowed unrestricted indexes is eligible. Private, code and external-index objects stay out. Skills are eligible for maintenance only. Current class and pair versions and documentation triggers govern qualification. The existing local student and prioritized sleep queues handle missing labels and pairs. No generative endpoint is called by the worker. A missing, invalid or stale vector requires one request for the object text to the pinned embedding service with the search socket timeout (8 seconds). Visibility, eligibility, text and vector state are checked again before saving. vi_stats reports cumulative process counters, reset on restart.
 
