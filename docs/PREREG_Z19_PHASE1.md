@@ -1,6 +1,6 @@
 # Pre-registration draft: Z19 Phase 1, per-hint withholding with a logged probability
 
-**Draft 2, 2026-12-25 (date -u). Not frozen.** Nothing is built, switched on or read for this plan yet. The order:
+**Draft 3, 2026-12-25 (date -u). Not frozen.** Nothing is built, switched on or read for this plan yet. The order:
 1. the coordinator checks this draft;
 2. it is frozen (FROZEN marker and sha256) before any code that collects data goes live;
 3. the implementation follows on this branch (`z19-phase1`, off `origin/main` 78286bc2, release 0.85.0), off by default;
@@ -10,7 +10,18 @@
 2026-12-25 for this pre-registration and for the run: "ja mt lauf". It answered the coordinator's question and was read at 14:36:47Z.
 The coordinator's record is `user-decision-z19-phase1-20261225T143647Z.txt`, mode 0400, sha256 `ef904ac48643186f…`.
 
-**Changes from draft 1 (ac535317), after the coordinator's review and the production pins:**
+**Changes from draft 2 (dfb7bfb5), after the coordinator's second review:**
+- **E1, an error of mine in the harm simulation.** `cs_lower` put the whole numerator of Howard et al. Eq. 24 under the square root,
+  where only (V ∨ 1)(log log(2(V ∨ 1)) + 3.8) belongs there.
+  - With the correct line, the two-sided 95 % sequence of draft 2 would have caught a harm of 4 pp in only 12 % of runs, not 83 %.
+  - Draft 2's §6.2 numbers were therefore wrong.
+  - The guardrail is now one-sided, at α_g = 0.20, with the exact stitched boundary (Eq. 8/10) and m = 100 set at the scale of the
+    variance process (§8 rule 3, §6.2).
+- **C1, the coordinator's condition:** hints tagged `topic:requirement` are exempt from the per-hint coin. They stay under the
+  whole-set coin as since 2026-11-16. Pinned: 486 of 10,047 shown slots (4.84 %), from 24 distinct hints (§3.1, §12).
+- The power table is recomputed with the exemption (§6.1).
+
+**Changes from draft 1 (ac535317), after the coordinator's first review and the production pins:**
 - **F1:** the power is recomputed on the pinned counts (§6). The run now stops at a count of coin pairs, with a minimum of 28 days and
   a maximum of 91 (§7). ρ rises from 0.15 to 0.25 (§3.4). The decision is taken only if the pair target is reached (§5.1).
 - **Exemption removed.** Draft 1 exempted hints of importance ≥ 3 as "the warnings". **That was wrong:**
@@ -78,20 +89,25 @@ For one action, `intuition.before` at 78286bc2 draws as follows; steps 1–2 and
 2. **The whole-set hold-back** with probability q = `HOLD_BACK` (production: 0.2). Unchanged: if it fires, nothing is shown and no
    per-hint coin is drawn.
 3. **NEW, the per-hint coins.** These apply only if the action is eligible, the whole-set coin did not fire, and ρ > 0.
-   - **Every hint in `shown_obj` gets its own independent coin.** With probability ρ it is withheld, and it is removed from
-     `shown_obj`.
-   - **The coin set** is that list, in the order of `shown_obj` before the coins.
+   - **Every hint in `shown_obj` that is not exempt gets its own independent coin.** With probability ρ it is withheld, and it is
+     removed from `shown_obj`.
+   - **Exempt** are the hints whose hashtags contain `topic:requirement` (in the older stored spelling also `thema:requirement`).
+     They are always shown here, logged as exempt, and get no label.
+   - **The coin set** is the list of hints that got a coin, in the order of `shown_obj` before the coins.
 4. The order shuffle (Z7g, production `order_shuffle` = 0.3) runs as now on what remains, if at least 2 are left.
 5. Repeat suppression (`s.shown`) and the daily cap (`_daily`) record only hints actually shown, as for the whole-set hold-back today.
 
-**No exemption, for three reasons:**
-- **Parity with the existing coin.** The whole-set hold-back has withheld every class of hint, importance 3 and user rules included,
-  in 20 % of the eligible actions since 2026-11-16. No class with a measured special risk is known.
-- **Measurement.** An exemption removes from measurement exactly the hints thought to matter most. Importance ≥ 3 is 35 % of the shown
-  slots.
-- **Parsimony.** One coin for all hints needs no second rule and no further pin.
-
-Instead, the labels and the pooled effect are reported split by importance ≥ 3 and by `topic:requirement` (§5.2).
+**Exempt is one named class, the user's rules, and nothing else:**
+- **Why the user's rules (C1).** A `topic:requirement` hint carries a rule or decision of the user.
+  - Its harm, a broken rule, is invisible to the outcome `ok` and so to the guardrail (§10).
+  - It is the one class whose cost the run cannot see.
+  - The exemption costs 4.84 % of the shown slots (24 distinct hints).
+  - These hints stay under the whole-set coin at q = 0.2, as since 2026-11-16, so nothing changes for them.
+- **Why not importance ≥ 3** (draft 1's exemption, removed in draft 2):
+  - Parity: the whole-set hold-back has withheld every class at 20 % since 2026-11-16, and no class with a measured special risk is
+    known.
+  - Measurement: an exemption of 35 % of the shown slots would remove from measurement the hints thought to matter most.
+  - Importance ≥ 3 stays a report-only split (§5.2).
 
 A withheld hint is not named in the answer: the agent sees fewer hints, nothing else. This is the same as the whole-set hold-back
 today (comment at `intuition.py` 442–446: "The answer does not say it").
@@ -104,8 +120,9 @@ so this is the server's own eligibility.
 
 On every eligible action whose whole-set coin did not fire, when ρ > 0:
 - `withhold_probability`: ρ;
-- `withhold_coins`: the coin set, in order (it can be empty only if `shown_obj` was empty);
-- `withheld`: the ids withheld by the per-hint coins.
+- `withhold_coins`: the coin set, in order (empty if `shown_obj` was empty or held only exempt hints);
+- `withheld`: the ids withheld by the per-hint coins;
+- `withhold_exempt`: the exempt ids that were shown without a coin.
 
 `shown`, `offer`, `hold_probability`, `held_back`, `exploration_id`, `gate` and `order` stay as now. Because step 3 is skipped when the
 whole-set coin fires, every action with `held_back` non-empty lacks these keys, by construction.
@@ -133,14 +150,16 @@ whole-set coin fires, every action with `held_back` non-empty lacks these keys, 
 **ρ = 0.25, the top of the clamp.**
 - **Why this high:** at the pinned volume, ρ = 0.15 would need about 1.5 times as many pairs for the same precision of the score,
   because Var(Γ) ∝ 1/ρ + 1/(1 − ρ): 7.84 against 5.33. The run would then last past the 91-day maximum.
-- **What it costs:** with q = 0.2, a given hint is not shown in q + (1 − q)·ρ = **40 %** of the eligible actions, instead of 20 % today.
+- **What it costs:** with q = 0.2, a given non-exempt hint is not shown in q + (1 − q)·ρ = **40 %** of the eligible actions, instead
+  of 20 % today. A `topic:requirement` hint stays at 20 %.
   All four hints of a four-hint action are withheld by the coins with probability ρ⁴ ≈ 0.4 %, on top of the whole-set hold-back.
 - **The evidence on harm is weak but not alarming:**
   - the Z7 total effect of showing hints was +0.8 points (95 % interval −4.2 to +7.2; PREREG_Z19_DRAFT §2);
   - the stratified hold-back difference was +0.1 ± 1.0 points (SE; VI insight:d0f95e40);
   - Phase 0 found +0.5 points on test (descriptive).
-- **What stops harm:** the sequence of §8 stops the run at a harm δ of about 4 points of success with 83 % probability by the planned
-  end (§6.2).
+- **What stops harm:** the one-sided sequence of §8 stops the run in time to protect users only against large harm:
+  - a harm δ of 4 points of success with 81 % probability by the pair target;
+  - 6 points with 86 % probability by day 28 (§6.2).
 
 ## 4 Estimands, labels and estimators
 
@@ -240,7 +259,6 @@ When the target is reached, the result is one of three:
   - Also given split by:
     - made by;
     - importance ≥ 3 against the rest;
-    - `topic:requirement` against the rest;
     - slate size (the size of the coin set, 1–4);
     - tool family (shell, MCP, other).
 - **The selector (b): show a hint of the coin set iff L(h) ≥ 0.**
@@ -254,6 +272,7 @@ When the target is reached, the result is one of three:
     Phase 0 estimator over the shared coin.
   - A sign disagreement where both 95 % intervals exclude 0 is named. The whole-set side is the Phase 0 design, so its intervals are
     wide.
+- **The exemption:** the count of exempt slots and of distinct exempt hints, against the pinned 4.84 %.
 - **Carryover:** the count of withheld hints that were shown later in the same conversation within `REPEAT_S` (§10).
 - **Report-only splits of θ̂ and of the pooled effect:**
   - by release block (§9);
@@ -273,21 +292,23 @@ When the target is reached, the result is one of three:
   average about 380 a day.
 - **Held:** share 0.2061.
 - **Shown hints:** a mean of 3.554 per non-held action (sizes 1: 275, 2: 169, 3: 98, 4: 2,285 of 2,827).
+- **Exempt:** 486 of 10,047 shown slots (4.84 %) are `topic:requirement` hints (count of 14:55:48Z).
 - **Taken from Phase 0, not counted now:** 94.8 % of eligible actions with an `ok` label, and p(ok) ≈ 0.50.
 
 ### 6.1 Labels and the pooled effect
 
-- Coin pairs a day = 254.4 · (1 − 0.2061) · 3.554 ≈ **718**.
-- Labelled pairs a day ≈ 680.
+- Coin pairs a day = 254.4 · (1 − 0.2061) · 3.554 · (1 − 0.0484) ≈ **683**.
+- Labelled pairs a day ≈ 648.
 - 40 % of the pairs are test pairs.
+- Every row is printed by [`scripts/z19_phase1_power.py`](../scripts/z19_phase1_power.py).
 
 | days | ρ | labelled pairs (test) | pooled-effect MDE, all pairs | AUTOC: ±δ/2 split | AUTOC: top 10 % | Qini: ±δ/2 | not shown per hint |
 |---|---|---|---|---|---|---|---|
-| 28 | 0.15 | 19,100 (7,600) | 2.8 pp | 11.5 pp | 17.3 pp | 9.2 pp | 33 % |
-| 56 | 0.15 | 38,100 (15,200) | 2.0 pp | 8.1 pp | 12.2 pp | 6.5 pp | 33 % |
-| 28 | **0.25** | 19,100 (7,600) | 2.3 pp | 9.5 pp | 14.3 pp | 7.6 pp | **40 %** |
-| **≈ 57 (target)** | **0.25** | **≈ 39,000 (15,600)** | **1.7 pp** | **6.7 pp** | **10.1 pp** | **5.4 pp** | **40 %** |
-| 91 (max) | 0.25 | 61,900 (24,800) | 1.3 pp | 5.3 pp | 7.9 pp | 4.2 pp | 40 % |
+| 28 | 0.15 | 18,100 (7,300) | 2.9 pp | 11.8 pp | 17.8 pp | 9.4 pp | 33 % |
+| 60 | 0.15 | 39,000 (15,600) | 2.0 pp | 8.0 pp | 12.1 pp | 6.4 pp | 33 % |
+| 28 | **0.25** | 18,100 (7,300) | 2.4 pp | 9.7 pp | 14.6 pp | 7.8 pp | **40 %** |
+| **≈ 60 (target)** | **0.25** | **≈ 39,000 (15,600)** | **1.6 pp** | **6.6 pp** | **10.0 pp** | **5.3 pp** | **40 %** |
+| 91 (max) | 0.25 | 58,900 (23,600) | 1.3 pp | 5.4 pp | 8.1 pp | 4.3 pp | 40 % |
 
 How the columns are computed:
 - **Pooled-effect MDE:** two-sided 5 %, 80 % power, 2.80 · √(p(1 − p) / (N ρ(1 − ρ))) over all N labelled pairs, with the pairs
@@ -299,30 +320,42 @@ How the columns are computed:
 - These are **lower bounds**:
   - labels from train are noisy, so the real rule ranks worse than perfectly;
   - clustering widens every interval.
-- **The target:** 41,100 coin pairs give about 39,000 labelled pairs. That puts the AUTOC at about 10 pp for concentrated and 6.7 pp
+- **The target:** 41,100 coin pairs give about 39,000 labelled pairs. That puts the AUTOC at about 10 pp for concentrated and 6.6 pp
   for diffuse heterogeneity.
-  - At 254 a day it is reached in about 57 days; at 380 a day, in about 38.
+  - At 254 a day it is reached in about 60 days; at 380 a day, in about 40.
 - **What this says before the run:** Phase 1 detects only large differences between hints, several points of success.
 
 ### 6.2 Sensitivity of the harm sequence (F3)
 
-A simulation of §8 rule 3 ([`scripts/z19_phase1_power.py`](../scripts/z19_phase1_power.py), committed with this draft; it also
-prints the §6.1 table):
-- the same shown-size mix and ρ = 0.25, so c₀ = 4;
+A simulation of §8 rule 3 as now specified ([`scripts/z19_phase1_power.py`](../scripts/z19_phase1_power.py), seed 20261226,
+400 runs per cell):
+- the pinned shown-size mix, each slot exempt with probability 0.0484;
+- ρ = 0.25, so c₀ = 4;
 - p(ok) = 0.50;
-- the units the target implies: 10,963 labelled coin-set actions;
+- the labelled actions the target implies, about 11,520 (5,361 after 28 days); actions whose coin set is empty drop out;
 - δ = ok(all shown) − ok(at least one withheld).
 
-| true δ | runs that stop by the end |
-|---|---|
-| 0 | 2.8 % (400 runs; the nominal bound is 5 % two-sided) |
-| 2 pp | 25 % |
-| 3 pp | 59 % |
-| 4 pp | 83 % |
-| 6 pp | 100 % (200 runs) |
+| true δ | stop by the pair target | stop by day 28 |
+|---|---|---|
+| 0 | 0.2 % | 0.0 % |
+| 3 pp | 48 % | — |
+| 3.5 pp | 68 % | — |
+| 4 pp | **81 %** | 38 % |
+| 4.5 pp | 91 % | — |
+| 5 pp | 97 % | 66 % |
+| 6 pp | — | **86 %** |
+| 7 pp | — | 97 % |
 
-- The radius of the sequence at the target is 3.2 pp. After 28 days (about 5,360 units) it is 4.5 pp.
-- **"No harm stop" therefore reads:** no harm of about 4 points or more. A harm of 1–2 points would usually go unseen.
+- **80 % power:** δ ≈ 4 pp by the pair target, and ≈ 5.5 pp by day 28. This meets the coordinator's aim of about 4 pp by the end.
+- **"No harm stop" therefore reads:**
+  - at the end, no harm of about 4 points or more;
+  - in the first four weeks, only harm of about 6 points is caught reliably.
+  - **A harm of 1–3 points would usually go unseen. That is the harm the user accepts with this run,** for at most 91 days, and only
+    on hints outside the user's rules.
+- **Draft 2's table was wrong** (E1): its two-sided 95 % sequence, computed correctly, catches 4 pp in only 12 % of runs (coordinator's
+  rerun). The gain comes from three changes: one side instead of two, α_g = 0.20 instead of 0.05, and m = 100.
+- **Not used:** a betting confidence sequence (Waudby-Smith & Ramdas). It might be tighter, but it was not read, and the stitched
+  sequence reaches the aim.
 
 ## 7 Run length and stopping
 
@@ -332,7 +365,7 @@ prints the §6.1 table):
   - **t0 + 91 days**, the maximum.
 - **Why 91 days:** this is my proposal, and the coordinator may shorten it with the user.
   - It is 13 weeks, so the weekly cycles are whole.
-  - At the pinned volume the target falls near day 57, so the maximum leaves room for a slower period like the holidays.
+  - At the pinned volume the target falls near day 60, so the maximum leaves room for a slower period like the holidays.
   - It still ends before the L1 error-hint hold-back's 120-day cap (2026-12-04 + 120 d = 2027-04-03), if the run starts by the end
     of 2026-12.
 - **The end itself:** the coordinator sets `withhold` to 0 and records the time, t1. The analysis window is [t0, t1).
@@ -359,9 +392,22 @@ grouped by one indicator. It never computes a per-hint label.
      δ = ok(all shown) − ok(at least one withheld).
    - The first term of Eq. 25 is 0, and |Y − Ŷ| ≤ 1, so X_t lies in [−c₀, c₀] with c₀ = 1/min_k min(P, 1 − P), over k = 1 … 4. At
      ρ = 0.25, c₀ = 1/0.25 = 4 (k = 1).
-   - X_t is mapped to [0, 1] by (X + c₀)/(2c₀).
-   - The 95 % sequence is Eq. 24 (Thm. 4, polynomial stitching), mapped back.
-   - **Stop for harm** when the lower end of the sequence for δ is > 0. Hiding hints is then shown to cost success.
+   - X_t is mapped to [0, 1] by X′ = (X + c₀)/(2c₀), so the scale is c = 1. With X̄′_t the running mean and the predictable
+     prediction X̂′_i = X̄′_(i−1) (0.5 for the first), V_t = Σ_{i≤t} (X′_i − X̂′_i)².
+   - **The one-sided lower bound for the mean of X′:** X̄′_t − u(V_t)/t (Thm. 4, Eq. 23). u is the stitched boundary of Thm. 1,
+     Eq. 8, with:
+     - h(k) = (k + 1)^s ζ(s), which is Eq. 10;
+     - η = 2, s = 1.4, l₀ = 1, c = 1;
+     - **m = 100**, near the variance process the design implies: V ≈ 100 after 28 days and ≈ 200 at the target. Howard et al.
+       Prop. 3 shows for the normal mixture that the boundary is tightest near its tuning time, and m plays that role here.
+     - crossing probability **α_u = 0.10**.
+   - **Thm. 4 is read conservatively.** As extracted, it gives the one-sided statement with probability ≥ 1 − 2α_u. So α_u = 0.10
+     gives a guardrail error of at most **α_g = 0.20**.
+     - A check: with η = 2, s = 1.4, m = 1 and α_u = 0.025, this boundary stays below Eq. 24, the paper's simplified upper bound
+       (asserted in the script).
+   - **Why α_g = 0.20:** a false harm stop only ends the run early, at the cost of the experiment, and it hurts no user. A missed harm
+     hurts users. The simulated false-stop rate at δ = 0 is 0.2 % (§6.2).
+   - **Stop for harm** when the lower bound, mapped back to δ, is > 0. Hiding hints is then shown to cost success.
    - The guarantee holds at every daily look (Lemma 3). The sensitivity is in §6.2.
 4. **Technical.** An exception in the new code path stops the run (kill switch, §3.3). The server already logs exceptions; the
    coordinator checks the log at the daily look.
@@ -379,7 +425,9 @@ the user.
 ## 10 Limits, named before the run
 
 - **The outcome:** `ok` is a proxy for success, as in Z7 and Phase 0. In particular it does not see a user rule that was broken
-  because its hint was withheld. The `topic:requirement` split (§5.2) is reported for that reason.
+  because its hint was withheld. That is why `topic:requirement` hints are exempt (§3.1).
+  - A rule stored without that tag is not protected.
+  - Hints of importance ≥ 3 are not exempt; their split is reported (§5.2).
 - **Carryover.** A withheld hint is not recorded as shown, so it may be shown in a later action of the same conversation. This is the
   same as for the whole-set hold-back. τ_h is therefore the effect of withholding h at this action, given the history, not of never
   showing it. The count is reported (§5.2).
@@ -422,6 +470,7 @@ defaults of `vi_mcp/config.py` at 78286bc2.
 | backend | SQLite | §11 |
 | eligible actions, 2026-12-11 to 12-24 | 3,561 (254.4 a day); held 0.2061; non-held 2,827, mean shown 3.554 | §6 |
 | shown slots with importance ≥ 3 | 34.97 % of 10,047 | §3.1 |
+| shown slots with `topic:requirement` (14:55:48Z, same window and filter) | 486 of 10,047 (4.84 %), 24 distinct hints, 211 of the 486 slots also importance ≥ 3 | §3.1, §6 |
 
 | Step | Approval |
 |---|---|

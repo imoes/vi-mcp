@@ -1,0 +1,19 @@
+mean shown 3.554; coin pairs a day 683; labelled 648; days to 41,100 coin pairs: 60 (at 380 a day: 40)
+rho 0.15 days  28.0: labelled    18,131 (test    7,252)  pooled MDE  2.9 pp  AUTOC +-d/2 11.8 pp  top10 17.8 pp  Qini +-d/2  9.4 pp  not shown per hint 0.33
+rho 0.15 days  60.2: labelled    38,963 (test   15,585)  pooled MDE  2.0 pp  AUTOC +-d/2  8.0 pp  top10 12.1 pp  Qini +-d/2  6.4 pp  not shown per hint 0.33
+rho 0.15 days  91.0: labelled    58,925 (test   23,570)  pooled MDE  1.6 pp  AUTOC +-d/2  6.5 pp  top10  9.8 pp  Qini +-d/2  5.2 pp  not shown per hint 0.33
+rho 0.25 days  28.0: labelled    18,131 (test    7,252)  pooled MDE  2.4 pp  AUTOC +-d/2  9.7 pp  top10 14.6 pp  Qini +-d/2  7.8 pp  not shown per hint 0.40
+rho 0.25 days  60.2: labelled    38,963 (test   15,585)  pooled MDE  1.6 pp  AUTOC +-d/2  6.6 pp  top10 10.0 pp  Qini +-d/2  5.3 pp  not shown per hint 0.40
+rho 0.25 days  91.0: labelled    58,925 (test   23,570)  pooled MDE  1.3 pp  AUTOC +-d/2  5.4 pp  top10  8.1 pp  Qini +-d/2  4.3 pp  not shown per hint 0.40
+harm sequence: rho 0.25, alpha_g 0.2 one-sided (alpha_u 0.1), eta 2.0, s 1.4, m 100.0; labelled actions at the target ~11,520, after 28 days ~5,361
+  target   delta  0.0 pp: stop by then in   0.2% of 400 runs
+  target   delta  3.0 pp: stop by then in  48.0% of 400 runs
+  target   delta  3.5 pp: stop by then in  68.2% of 400 runs
+  target   delta  4.0 pp: stop by then in  81.0% of 400 runs
+  target   delta  4.5 pp: stop by then in  91.0% of 400 runs
+  target   delta  5.0 pp: stop by then in  96.5% of 400 runs
+  28 days  delta  0.0 pp: stop by then in   0.0% of 400 runs
+  28 days  delta  4.0 pp: stop by then in  37.8% of 400 runs
+  28 days  delta  5.0 pp: stop by then in  66.0% of 400 runs
+  28 days  delta  6.0 pp: stop by then in  86.2% of 400 runs
+  28 days  delta  7.0 pp: stop by then in  96.8% of 400 runs
