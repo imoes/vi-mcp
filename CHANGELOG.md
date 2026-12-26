@@ -3,7 +3,7 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
-## Unreleased
+## 0.86.1 — 2026-12-26 — MCP qualification, learned search weights and optional wake dispatcher
 
 - Fixed PostgreSQL 15 subquery aliases for semantic edge limits and wiki statistics.
   Covered by `tests/test_bedarf.py` and `tests/test_anchor.py`.
