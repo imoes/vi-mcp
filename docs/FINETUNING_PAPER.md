@@ -2916,6 +2916,90 @@ recounted by the coordinator from a git archive of the pushed results).
 - **Next.** The 33 adapters, B0 and B1 each read the dev set once, under Amendment 7e's setup. Then the epoch choice runs once over the
   eleven runs. No reader has read a test sentence yet.
 
+**Continued 26.12.2026: the dev reading and the epoch choice. Every run chooses epoch 3, and none collapsed.** Sources:
+- the result: vi-mcp-sr `docs/RESULTS_qread3_stage5_DEV.md`, commit 5c996a60;
+- `CHOICE.json`, sha d8aa0b37…, stored next to the result;
+- the readings: in the kit repository under `results/qread3-s5-dev2-3060/`, commits 84a3b75 and 9c3c261;
+- the governing texts: TASK-QREAD3-S5-DEV, and its addendum DEV2 at a26fa7e4.
+
+The coordinator recounted the readings before the choice ran.
+
+**The reading.** 35 readers each read the dev set once on the RTX 3060, with Amendment 7e's build `b12973-59b716523` and 4 slots:
+- the 33 epoch adapters of the eleven runs, with the short prompt;
+- B0 and B1, with stage 3's o0 head.
+
+Every reader:
+- read the blocks D.L10, D.L20 and D.L40 (87, 30 and 31 calls), one attempt each;
+- exited with 0.
+
+In total there are 5,180 answer rows (35 × 148). `SHA256SUMS` f179ae6b… checks 483/483. No test sentence was opened.
+
+**The choice.** `control_s5.py choose` (b94287bc…) ran once, on the work host, on 26.12. from 11:18:35Z to 11:18:39Z. Its manifest
+(eb064ff0…) pins each adapter by the GGUF sha from `adapters_dev.json` (5fc20c27…).
+- The rule (prereg § "Reader and training"): the epoch with the most exact dev items wins; a tie takes the later epoch.
+- "Collapsed" (F6) means the chosen adapter's per-sentence exact rate is below B1's.
+- The numbers are under the lenient reading, from `CHOICE.json`.
+
+| Run | Exact items e1 / e2 / e3 (of 19) | Sentences exact e1 / e2 / e3 (of 148) | Chosen | Chosen rate | Collapsed |
+|---|---|---|---|---|---|
+| Tq44 | 10 / 16 / 18 | 135 / 145 / 147 | 3 | 0.9932 | no |
+| Tq45 | 15 / 16 / 18 | 138 / 145 / 147 | 3 | 0.9932 | no |
+| Tq46 | 13 / 17 / 19 | 138 / 146 / 148 | 3 | 1.0 | no |
+| Tq47 | 10 / 18 / 18 | 134 / 147 / 147 | 3 (tie) | 0.9932 | no |
+| Tq48 | 14 / 18 / 18 | 141 / 146 / 147 | 3 (tie) | 0.9932 | no |
+| Tw44 | 13 / 17 / 18 | 139 / 146 / 147 | 3 | 0.9932 | no |
+| Tw45 | 13 / 16 / 18 | 140 / 145 / 147 | 3 | 0.9932 | no |
+| Tw46 | 13 / 18 / 19 | 138 / 147 / 148 | 3 | 1.0 | no |
+| Tn44 | 1 / 18 / 19 | 76 / 147 / 148 | 3 | 1.0 | no |
+| Tn45 | 12 / 19 / 19 | 139 / 148 / 148 | 3 (tie) | 1.0 | no |
+| Tn46 | 12 / 16 / 18 | 137 / 144 / 147 | 3 | 0.9932 | no |
+| B0 (o0 head) | 2 | 107 | — | 0.723 | — |
+| B1 (o0 head) | 12 | 137 | — | 0.9257 | — |
+
+- No reader had a void attempt.
+- Under the strict reading, the chosen adapters reach 17–19 exact items.
+
+**What it shows (descriptive; it decides nothing about E1, E2 or the decision table, which are read on W5).**
+- **The trained readers beat B1 on the dev set.** Each chosen 0.6B adapter is above the 1.7B B1: 18–19 against 12 of 19 items, and
+  0.9932–1.0 against 0.9257 per sentence.
+  - The two prompts differ by design (F6).
+  - The dev set is the training writer's own held-out text, so this is not a test result.
+- **The dev set is nearly saturated at epoch 3.** Seven runs miss one item and four miss none (Tq46, Tw46, Tn44, Tn45). The choice
+  separates epochs, but it hardly separates runs.
+- **Tn44's first epoch is the outlier,** with 1 of 19 items and 76 of 148 sentences. The other runs' first epochs reach 10–15 items.
+  - By epoch 2, Tn44 has 18 items.
+  - Why is not known. The hypothesis is the one the prereg gives for choosing by generation: the output form is learned late (Celikik et al.
+    2610.10827 § 6).
+
+**Deviations (named in the result).**
+1. **The first dev run (kit f7f89d0) stopped at reader 1, and the GPU idled for 28.5 h.**
+   - Its driver started the server through a captured pipe with no timeout, and the server inherited the pipe. That this inheritance was the
+     mechanism is a hypothesis; it fits CPython bpo-26731.
+   - The idle server held the GPU from 24.12. 09:57:16Z to 25.12. 14:28:56Z, against a granted 45–60 min. It was then stopped by hand.
+   - 0 calls were made, and nothing was retried.
+2. **Readers 1–3 were read under an approval that was later suspended.**
+   - The rerun started on 25.12. at 14:33:23Z, before the coordinator's hold reached the 3060.
+   - The coordinator decided that these readings count, once.
+3. **The start path changed between reader 3 and reader 4.**
+   - Readers 1–3: `Start-Process` with its output to a file and a 60 s timeout.
+   - From reader 4: `Popen` with no pipe, plus a heartbeat and a watchdog (addendum DEV2 § D4–D5).
+   - The server command, the checks and the reading did not change.
+4. **The STATUS entry a550380 named the wrong sha for B1.** It gave the adapter table's sha. The data carry the pinned 061b54da…. The 3060
+   corrected the entry in cab8aa9.
+
+**Bounds.**
+- One dev set: 19 items and 148 sentences.
+- One build on one GPU. Every comparison with stage 4 crosses Amendment 7e § 7's change of binary, GPU and operating system. The choice
+  does not: all 35 readers read on the same build.
+- Whether the snapshot's README.md changes an adapter GGUF's metadata is untested. The adapter GGUF shas are host-specific and pinned where
+  they were made.
+
+**The recount of the choice.** The coordinator rebuilt the manifest from its own archive of the readings and ran the same frozen call
+on the same six inputs. Its `CHOICE.json` was byte-identical to the author's (d8aa0b37…), and its own check confirmed every number above.
+
+**Next.** The W5 reading gets its own TASK: the eleven chosen adapters plus B0 and B1. The runner refuses W blocks unless `CHOICE.json`
+names an adapter for all eleven runs.
+
 ### 5.50 Z18 — a ≤ 1.7B reader that writes logic sentence by sentence, with clingo deciding, against a fine-tuned 4B translator (pre-registered; scored 14.12.2026)
 
 **Question.** Thatikonda et al. fine-tune Qwen3-4B to translate a whole problem into first-order logic for Prover9 and report
