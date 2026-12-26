@@ -109,7 +109,7 @@ def settings(preflight=False):
     return None
 
 
-def _eligible(o, c, viewer=None):
+def _eligible(o, c, viewer=None, *, admitted=None):
     return (
         o
         and o.idx in c["indexes"]
@@ -120,7 +120,8 @@ def _eligible(o, c, viewer=None):
         and not set(o.hashtags).intersection((*vector.FACT_TAGS, "knowledge_kind:code"))
         and "stackexchange" not in str(o.data.get("source", "")).lower()
         and "stackoverflow" not in str(o.data.get("source", "")).lower()
-        and g.db().execute("SELECT 1 FROM vi_index WHERE name=? AND explicit=0", (o.idx,)).fetchone()
+        and (o.idx in admitted if admitted is not None else
+             g.db().execute("SELECT 1 FROM vi_index WHERE name=? AND explicit=0", (o.idx,)).fetchone())
     )
 
 
@@ -130,6 +131,10 @@ def _rejected(o, c):
 
 def _current(o, c):
     row = g.db().execute("SELECT model,dim,text_sha,raw FROM vector WHERE id=?", (o.id,)).fetchone()
+    return _checked_vector(o, c, row)
+
+
+def _checked_vector(o, c, row):
     if row and tuple(row[:3]) == (c["model"], DIM, vector.text_sha(o.text)) and len(row[3]) == 4 * DIM:
         if _rejected(o, c) == _digest(row[3]):
             return None
@@ -176,6 +181,13 @@ def reorder(q, hits):
         z = (x / np.linalg.norm(x)) @ c["w"] + c["b"]
         if not np.isfinite(z).all() or not np.linalg.norm(z):
             return hits
+        from . import agent_weights
+        scale = agent_weights.current(c)
+        if scale is not None:
+            scaled = z * scale
+            if np.isfinite(scaled).all() and np.linalg.norm(scaled):
+                z = scaled
+                count("agent_weighted")
         z /= np.linalg.norm(z)
         scores = [(float(z @ v / np.linalg.norm(v)), hit) for _, hit, v in candidates]
         out = Ranked(hits)

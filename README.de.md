@@ -141,10 +141,14 @@ belegt keine verlässliche Verbesserung.
 
 ## Ein Modell aus dem Gedächtnis trainieren
 
+Mit installiertem Firmenadapter meldet `vi_feedback` fehlende Angaben. Der angeschlossene MCP-Agent
+ergänzt sie über `vi_qualify`. Im Schlaf prüft die VI mit scikit-learn, ob neue Suchgewichte die Rangfolge
+bei zurückgehaltenen Fragen verbessern. [Ablauf und Freigabe](docs/ARCHITECTURE.md#mcp-qualification-and-search-weights)
+
 Fine-Tuning ist die ausdrückliche Entscheidung eines Menschen; vi-mcp bereitet es vor und misst es, das Training läuft auf einem
 GPU-Rechner deiner Wahl.
 
-1. **Wissen wird trainingsfertig gespeichert.** Im Schlaf schreibt der Server belegte Frage-Antwort-Paare und eine nie trainierte
+1. **Wissen wird trainingsfertig gespeichert.** Ohne Firmenadapter schreibt der Server im Schlaf belegte Frage-Antwort-Paare und eine nie trainierte
    Prüffrage auf jedes Wissensobjekt (`vi-mcp classify --pairs`).
 2. **Der Inkubator sagt, wann eine VI reif ist** — gemessen, nie behauptet: `vi-mcp incubator status [--index X]` (oder `vi_incubator`)
    zeigt jedes Kriterium mit Schwelle, Wert und Zustand (erfüllt, offen oder nicht gemessen — nie als erfüllt gezählt):

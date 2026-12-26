@@ -321,7 +321,7 @@ def stats(days: float = 7) -> dict:
         foreign_released = g.db().execute("SELECT COUNT(*) FROM page_rev WHERE own = 0 AND status = 'released'").fetchone()[0]
         total = g.db().execute("SELECT COUNT(*) FROM page_rev").fetchone()[0]
         publishers = g.db().execute("SELECT COUNT(DISTINCT COALESCE(pub, instance)) FROM page_rev").fetchone()[0]
-        new_pages = g.db().execute("SELECT COUNT(*) FROM (SELECT net, page, MIN(received) m FROM page_rev GROUP BY net, page) WHERE m >= ?", (since,)).fetchone()[0]
+        new_pages = g.db().execute("SELECT COUNT(*) FROM (SELECT net, page, MIN(received) m FROM page_rev GROUP BY net, page) AS first_received WHERE m >= ?", (since,)).fetchone()[0]
         changed = g.db().execute("SELECT COUNT(DISTINCT net || '|' || page) FROM page_rev WHERE received >= ?", (since,)).fetchone()[0]
         waits = g.db().execute("SELECT received, decided FROM page_rev WHERE own = 0 AND status = 'released' AND decided >= ?", (since,)).fetchall()
         auto = g.db().execute("SELECT COUNT(*) FROM object WHERE kind = 'page' AND (id LIKE 'seite:rev-%' OR id LIKE 'page:rev-%') AND changes LIKE '%automatic%'").fetchone()[0]

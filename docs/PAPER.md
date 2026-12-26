@@ -1341,6 +1341,22 @@ reconstructed the prompts and checked the selected page IDs. This reused develop
 fixed order and excerpt length limit generalization. We measured source selection only. The results
 do not justify adding a model call to every search.
 
+### 4.25 Can the VI learn search weights from MCP feedback?
+
+This is a synthetic implementation check. In [the fixture](../tests/test_agent_weights.py), 260 objects
+each receive three grounded questions through the agent qualification code. The seeded 16-dimensional
+query vectors carry signal in the first eight coordinates. The base matrix amplifies noise in the other
+eight. The known signal lets us check whether a learned diagonal correction can recover it.
+The scikit-learn logistic regression uses the true object and sampled nearby objects as contrasts.
+The [activation rule](ARCHITECTURE.md#mcp-qualification-and-search-weights) compares rankings
+within a fixed top-20 shortlist per query, counting missing targets as zero.
+
+On 400 training questions and 60 separate probes from held-out objects, mean reciprocal rank
+rose from 0.2511 to 0.6517. Repeating the fit produced no incremental gain and kept the active weights.
+A separate missing-target check scored zero under both orders. These artificial vectors deliberately
+make improvement possible. This test measures neither live retrieval quality nor answer accuracy.
+A live estimate requires new, independently judged requests, with candidate coverage reported separately.
+
 ## 5 VIL — a language for AIs, with meaning in weights
 
 ### 5.1 Why not prose, and why not only weights

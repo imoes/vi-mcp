@@ -851,6 +851,10 @@ def after(tool: str, args: dict, ok: bool, duration_ms: int, error: str | None, 
     if ok is not None:  # a rated action is a new observation for router and bandit
         from . import on_demand
         on_demand.nudge("experience")
+    if declared is not None:
+        from . import agent_qualify
+        if task := agent_qualify.feedback_tasks(o.instance, access.get("shown", [])):
+            hints.append(task.strip())
     return {"erfahrung": o.id, "hinweise": hints, "vorher_gefunden": bool(open_), "verstaerkt": reinforced, "bewertet": rated,
             **({"genutzt": used_impl} if used_impl else {}), **({"used": declared} if declared is not None else {})}
 

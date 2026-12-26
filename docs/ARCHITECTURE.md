@@ -30,6 +30,35 @@ The optional [query adapter](../vi_mcp/query_adapter.py) changes its direction u
 when configured. The source object remains addressable by ID. The hint router used by `vi_before`
 learns separately from recall. A model selection by itself provides no user feedback.
 
+### MCP qualification and search weights
+
+For authenticated clients, `vi_feedback` checks the action's visible hints, including unused hints.
+Inline feedback through `vi_after(used=...)` returns the same request.
+Legacy feedback without an action checks only successfully booked IDs. For incomplete active knowledge
+the reply lists IDs and missing fields. The agent reads each object with `vi_object` and returns
+grounded pairs, labels or tags via `vi_qualify`. Existing pairs become stale when the source changes.
+The client must act on this reply. Silence supplies no labels and an unused hint is no negative example.
+
+With the company adapter switch installed, the server skips automatic label, QA and search-question
+generation. Deterministic trigger refresh and credential checks continue. Sleep step
+`8m_agent_weights` uses the existing embedding service and scikit-learn. The question is the input,
+the target is the object ID, and the answer provides evidence. Other training objects from ranks 6–50
+supply up to eight assumed negatives per question. Some may also be relevant.
+
+The [trainer](../vi_mcp/agent_weights.py) fits a diagonal scale after the pinned projection
+`(unit(q) @ W + b) * scale`. It uses current agent pairs from eligible documents with labels and tags.
+It excludes fixed evaluation targets and their source groups. A hash reserves 20% of source groups,
+including their vectors as negatives, from fitting. Probe text is excluded from training.
+At least 200 training questions and 30 distinct held-out probes are required. The same cosine top 20
+per probe is reordered for each comparison. Misses score zero. Both paired mean reciprocal rank
+gains over the base and the current ranking must exceed two standard errors. Reusing the probes
+makes this an operational safeguard, not an independent estimate of live performance.
+
+The sleep report records counts, the decision and measured scores when available. Only accepted
+scales replace slot 2 of `query_adapter`. The native adapter in slot 1 takes precedence when active.
+A changed base checksum, encoder pin or set of admitted indexes invalidates the scale.
+Removing the company switch disables the full company path. The original weights stay intact.
+
 ### Offline experiment
 
 ```mermaid

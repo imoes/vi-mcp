@@ -24,17 +24,18 @@ def g_load(o):
 
 
 def on_access(objs, who: str = "vi", how: str = "search") -> dict:
-    from . import classify, doc_triggers
+    from . import classify, company_adapter, doc_triggers
     out = {"labels": {}, "triggers_refreshed": 0, "tags_changed": 0}
     objs = [o for o in objs if o is not None][:PER_CALL]
-    try:
-        out["labels"] = classify.on_search(objs)
-    except Exception:  # noqa: BLE001
-        pass
-    try:  # 0.69.3: knowledge without current training pairs goes in front of sleep step 8i
-        out["pairs_queued"] = classify.queue_pairs(objs)
-    except Exception:  # noqa: BLE001
-        pass
+    if not company_adapter.SWITCH.is_file():
+        try:
+            out["labels"] = classify.on_search(objs)
+        except Exception:  # noqa: BLE001
+            pass
+        try:  # 0.69.3: knowledge without current training pairs goes in front of sleep step 8i
+            out["pairs_queued"] = classify.queue_pairs(objs)
+        except Exception:  # noqa: BLE001
+            pass
     from . import secret_sweep
     for o in objs:  # 0.69.3: documentation is checked for credentials before anyone reads further
         try:

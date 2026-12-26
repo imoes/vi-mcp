@@ -5,6 +5,9 @@ One server process with one memory for many AI sessions over MCP (Streamable HTT
 
 ## Finding and evaluating VI objects
 
+When `vi_feedback` returns QUALIFY, read the listed objects with `vi_object` and supply only missing,
+grounded fields via `vi_qualify`. See [MCP qualification](docs/ARCHITECTURE.md#mcp-qualification-and-search-weights).
+
 Start with the [documentation index](docs/README.md) and [retrieval architecture](docs/ARCHITECTURE.md#retrieval-and-page-selection).
 For changes to query weights, symbols or ranking, consult [PAPER §§4.17–4.24](docs/PAPER.md#vi-retrieval-studies)
 and the [offline replay](research/vi_candidates/qwen/README.md). AI clients connect through the MCP server only. Keep the offline selector disconnected from models.

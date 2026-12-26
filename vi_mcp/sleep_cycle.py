@@ -205,13 +205,15 @@ def _run(reason: str) -> g.MemoryObject:
                                              for r in index_transfer.compare_all("sleep")])  # 0.62.0: origin against target per content
         from . import word_weights
         step("8g_wortgewichte", lambda: word_weights.compute())  # 0.62.0: the measured weight of every word — the meaning layer of VIL
-        from . import classify
-        if classify.configured():  # 0.62.0: labels for the AI language — only with an explicit classify model (the shared LLM is not loaded unasked)
+        from . import classify, company_adapter
+        agent_only = company_adapter.SWITCH.is_file()
+        if not agent_only and classify.configured():  # 0.62.0: labels for the AI language — only with an explicit classify model (the shared LLM is not loaded unasked)
             step("8f_klassifizieren", lambda: {"schueler_training": {k: v for k, v in classify.train_student("sleep").items() if k in ("zustand", "n", "grund")},
                                                **classify.run_with_student(classify.per_sleep(), "sleep")})
             # 0.65.0: knowledge becomes training-ready while the VI sleeps — grounded pairs and a probe question on the object
             step("8i_trainingspaare", lambda: classify.run_pairs(classify.pairs_per_sleep(), "sleep", sample=classify.STALE_SAMPLE,
                                                                  budget_s=classify.pairs_seconds()))  # 0.69.3: by time, accessed first
+        if classify.configured():
             from . import relevance  # 0.62.0: the label the search lacked — a language model grades real searches (UMBRELA), measured only
             step("8h_relevanz", lambda: relevance.run(relevance.per_sleep(), "sleep"))
             from . import hint_judge  # 0.68.0: did the agent use the hint? a language model judges from the actions — labels, measured
@@ -221,7 +223,7 @@ def _run(reason: str) -> g.MemoryObject:
             from . import hint_prior  # 0.68.0: priors for new hints, switched on or off by the offline gate
             step("8l_hint_prior", lambda: hint_prior.run("sleep"))
             from . import search_questions, vector as _vec
-            if _vec.available():  # 0.68.0: short search queries per object, round-trip filtered — labels for the query adapter (8m)
+            if not agent_only and _vec.available():  # 0.68.0: short search queries per object, round-trip filtered — labels for the query adapter (8m)
                 step("8n_search_questions", lambda: search_questions.run(None, "sleep"))
     from . import philosophy as _phil  # 0.73.0: a bound philosophy's prose for the instructions, by the server's own model, gated by the
     step("8o_philosophie_uebersetzung", lambda: _phil.translate_bound("sleep"))  # round trip; nothing bound → nothing runs, named
@@ -229,7 +231,12 @@ def _run(reason: str) -> g.MemoryObject:
     step("8k2_feature_proposals", lambda: _fw.evaluate_proposed())
     from . import query_adapter, vector as _vector
     if _vector.available():  # 0.68.0: learned embedding weights on the query vector (scikit-learn), switched by the offline gate
-        step("8m_query_adapter", lambda: query_adapter.run("sleep"))
+        if agent_only:
+            from . import agent_weights
+            with on_demand.TRAINING:
+                step("8m_agent_weights", agent_weights.run)
+        else:
+            step("8m_query_adapter", lambda: query_adapter.run("sleep"))
     from . import evaluation
     step("9_pruefung", lambda: evaluation.nightly())  # 0.55.0: once a day the fixed question set and the router numbers
     duration = int((time.monotonic() - t0) * 1000)

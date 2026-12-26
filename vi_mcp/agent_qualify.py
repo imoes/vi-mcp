@@ -41,9 +41,13 @@ def _eligible(o: g.MemoryObject) -> bool:
 
 def needs(o: g.MemoryObject) -> dict:
     from . import classify, qa_pairs
-    qa_v = ((o.data.get("qa") or {}).get("version") or {})
+    qa = o.data.get("qa") or {}
+    qa_v = qa.get("version") or {}
     pairs = qa_v.get("prompt") not in (qa_pairs.prompt_sha256(), AGENT_PROMPT) or qa_v.get("schema") != qa_pairs.SCHEMA_VERSION
-    labels = ((o.data.get("class") or {}).get("version") or {}).get("prompt") != classify.prompt_hash()
+    pairs = (pairs or not qa.get("pairs") or qa.get("content_sha256") != qa_pairs.content_sha256(classify.document_of(o)))
+    lab = o.data.get("class") or {}
+    labels = (lab.get("version") or {}).get("prompt") != classify.prompt_hash()
+    labels = labels or lab.get("answers") not in classify.ANSWERS or lab.get("memory") not in classify.MEMORY
     tags = not any(t.startswith(TRIGGER_KINDS) for t in o.hashtags)
     return {"pairs": pairs, "labels": labels, "tags": tags}
 
@@ -75,16 +79,19 @@ def request(o: g.MemoryObject, instance: str) -> str | None:
 
 def apply(oid: str, args: dict, instance: str, family: str | None = None) -> dict:
     """Check and store what an agent sent. Raises ValueError with the reason when nothing can be stored."""
-    from . import classify, qa_pairs
+    from . import classify, company_adapter, qa_pairs
     o = g.load(oid)
-    if o is None:
+    if o is None or not g.visible_to(o, instance):
         raise ValueError(f"{oid} does not exist")
     if not _eligible(o):
         raise ValueError(f"{oid} cannot be qualified (kind {o.kind}, mode {o.mode}, visibility {o.visibility})")
     out: dict = {"id": o.id}
     who = f"agent@{instance}"
     model = f"agent:{family or instance}"
-    if args.get("pairs") is not None:
+    pending = needs(o) if company_adapter.SWITCH.is_file() else {"pairs": True, "labels": True}
+    if not pending["pairs"] and args.get("pairs") is not None:
+        out["pairs"] = {"kept": 0, "note": "already qualified"}
+    elif args.get("pairs") is not None:
         doc = classify.document_of(o)
         kept, rejected = qa_pairs.select(list(args.get("pairs") or [])[:12], doc)
         train, probe, close = qa_pairs.split_probe(o.id, kept)
@@ -98,7 +105,9 @@ def apply(oid: str, args: dict, instance: str, family: str | None = None) -> dic
             out["pairs"] = {"kept": len(train), "probe": bool(probe), "rejected": rejected}
         else:
             out["pairs"] = {"kept": 0, "rejected": rejected, "note": "nothing stored — fix the rejected reasons and send again"}
-    if args.get("answers") is not None or args.get("memory") is not None:
+    if not pending["labels"] and (args.get("answers") is not None or args.get("memory") is not None):
+        out["note"] = "labels already current"
+    elif args.get("answers") is not None or args.get("memory") is not None:
         a, m = str(args.get("answers") or ""), str(args.get("memory") or "")
         if a not in classify.ANSWERS or m not in classify.MEMORY:
             raise ValueError(f"answers must be one of {classify.ANSWERS} and memory one of {classify.MEMORY}")
@@ -124,3 +133,26 @@ def apply(oid: str, args: dict, instance: str, family: str | None = None) -> dic
             g.db().execute("DELETE FROM pairs_queue WHERE id = ?", (o.id,))
             g.db().commit()
     return out
+
+
+def feedback_tasks(instance, ids=(), before_id=None) -> str:
+    """Only ask for missing fields on visible hints. Never consume vi_object's prompt cooldown."""
+    from . import config, intuition
+    if instance == config.OPEN:
+        return ""
+    if before_id:
+        action = intuition.experience_for_before(instance, before_id)
+        if action:
+            ids = (action.data.get("before") or {}).get("shown") or []
+    tasks = []
+    for oid in dict.fromkeys(ids):
+        o = g.load(oid)
+        if o and g.visible_to(o, instance) and _eligible(o) and o.mode == "active":
+            missing = [k for k, v in needs(o).items() if v]
+            if missing:
+                tasks.append(f"{oid} ({', '.join(missing)})")
+    if not tasks:
+        return ""
+    return ("\nQUALIFY: read each with vi_object, then send only missing fields via vi_qualify "
+            "(pairs = five grounded question/answer pairs, labels = answers and memory). "
+            + "; ".join(tasks))

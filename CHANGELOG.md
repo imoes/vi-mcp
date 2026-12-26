@@ -5,6 +5,14 @@ Linked from [README.md](README.md).
 
 ## Unreleased
 
+- Fixed PostgreSQL 15 subquery aliases for semantic edge limits and wiki statistics.
+  Covered by `tests/test_bedarf.py` and `tests/test_anchor.py`.
+
+- Feedback now requests missing fields from the authenticated MCP agent. With the company adapter
+  installed, sleep trains a scikit-learn correction and checks it against both current and original
+  search weights. [Design](docs/ARCHITECTURE.md#mcp-qualification-and-search-weights) and
+  [synthetic regression tests](tests/test_agent_weights.py).
+
 - Documented live retrieval and the separate [offline selection experiment](docs/ARCHITECTURE.md#retrieval-and-page-selection).
   The [recount](research/vi_candidates/qwen/README.md) covers page identity, candidate coverage and four-page selection.
   AI clients use MCP only. The replay accepts previously recorded decisions. Live behavior is unchanged.

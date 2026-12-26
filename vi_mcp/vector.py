@@ -318,7 +318,7 @@ def cap(per_object: int | None = None) -> int:
             return 0  # already limited
         db.execute("DROP TABLE IF EXISTS temp.behalte")
         db.execute("CREATE TEMP TABLE behalte AS SELECT a, b FROM (SELECT a, b, ROW_NUMBER() OVER (PARTITION BY a ORDER BY reason DESC, b) r "
-                   "FROM edge WHERE reason LIKE 'semantisch%') WHERE r <= ?", (n,))
+                   "FROM edge WHERE reason LIKE 'semantisch%') AS ranked_edges WHERE r <= ?", (n,))
         db.execute("CREATE INDEX temp.behalte_ab ON behalte (a, b)")
         deleted = db.execute("DELETE FROM edge WHERE reason LIKE 'semantisch%' AND NOT ("
                                "EXISTS (SELECT 1 FROM behalte k WHERE k.a = edge.a AND k.b = edge.b) AND "

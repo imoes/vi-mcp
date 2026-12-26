@@ -132,11 +132,15 @@ and [measurements](docs/PAPER.md#qwen4-page-selection).
 In the 139-request replay, the existing order put the target among the first four 124 times. Qwen4
 reached 114 when choosing all four and 125 when filling only the fourth slot. The one-hit gain is inconclusive.
 
+With the company adapter installed, `vi_feedback` asks the connected MCP client to complete missing
+fields via `vi_qualify`. During sleep, scikit-learn tests a correction to the search weights on held-out
+questions. See [training and activation](docs/ARCHITECTURE.md#mcp-qualification-and-search-weights).
+
 ## Training a model from the memory
 
 Fine-tuning is a person's explicit decision; vi-mcp prepares and measures it, the training runs on a GPU host of your choice.
 
-1. **Knowledge is stored training-ready.** While it sleeps the server writes grounded question-answer pairs and one never-trained
+1. **Knowledge is stored training-ready.** Without the company adapter the server can write grounded question-answer pairs and one never-trained
    probe question onto each knowledge object (`vi-mcp classify --pairs`).
 2. **The incubator says when a VI is ripe** — measured, never declared: `vi-mcp incubator status [--index X]` (or `vi_incubator`)
    shows each criterion with threshold, value and state (met, open, or not measured — never counted as met):
