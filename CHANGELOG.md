@@ -3,7 +3,7 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
-## Unreleased
+## 0.88.0 — 2026-12-26 — English object ids
 
 ### What has changed
 
@@ -32,6 +32,20 @@ Linked from [README.md](README.md).
     - A synthetic memory of production size (544,907 objects, 51,558 with a German id; 875,837 edges; 2.4 M tags; 559,702 ids in
       29,458 data objects; 1.0 GB on disk) migrated in 26.0 s, 28.1 s with the backup, 86 MB peak memory. The second run took
       0.13 s. `PRAGMA quick_check` ok, no German id left in any rewritten column, the full-text map consistent for all 544,907.
+    - **Z19 gate on a copy of the production database** (26.12.2026, run by the coordinator on the production host, code
+      `git archive 6e98b8b3 vi_mcp`): the frozen Z19 Phase 1 monitor (`scripts/z19_phase1_monitor.py`, sha256 bd9faf18…, `--t0
+      2026-12-26T13:35:00Z`) printed byte-identical output before and after the migration (sha256 a703381c…, 1325 bytes, exit 0
+      both times; 22 eligible actions, 40 coins, 7 withheld, decision continue).
+      - The migration took 74.3 s (nice 10, python 3.12.3): 51,558 aliases and object ids, 875,837 rows each in edge.a and
+        edge.b, 417,277 tag rows, 59,166 hint ids and 10,121 experience ids in the feedback log, 454,153 ids in 29,109 data
+        objects, 1 network content row, 0 clashes. Afterwards `quick_check` ok, 544,909 objects, no `erkenntnis:` or
+        `erfahrung:` id left.
+      - The archive (121 MB): 29,315 aliases and ids and 22,262 raw entries in 3.3 s, `quick_check` ok, 0 German ids. A second
+        run on the memory returned at once.
+      - The limit of this gate, named: almost every Z19 record in the window was written after 0.67.0, so its own ids were
+        English already. The gate shows that the renaming is one-to-one for the monitor's distinct counts.
+  - **The first start of 0.88.0 runs the migration:** about 75 s on a memory of production size, plus a backup copy of the
+    database (about 6 GB there). See [OPERATIONS](docs/OPERATIONS.md), "Migration of object ids".
 
 ## 0.87.0 — 2026-12-26 — English tool results and reports
 
