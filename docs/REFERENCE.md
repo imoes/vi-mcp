@@ -576,7 +576,7 @@ VI: change an object's hashtags (add/remove), with a reason — with history. ·
 
 ### `vi_feedback`
 
-VI: tell the memory which of the hints shown to you helped and which misled you — ids from the hint lines. One call, no reason needed. This is the signal the VI learns from which hint to show; it does not change the knowledge itself (vi_confirm / vi_refute do that). **OPEN**
+VI: tell the memory which of the hints shown to you helped and which misled you — ids from the hint lines. One call, no reason needed. This is the signal the VI learns from which hint to show; it does not change the knowledge itself (vi_confirm / vi_refute do that). If the reply lists QUALIFY tasks, read those objects with vi_object and submit only missing fields via vi_qualify. **OPEN**
 
 | Parameter | Type | Required | Meaning |
 |---|---|---|---|
@@ -1240,6 +1240,7 @@ First line of each module's docstring.
 |---|---|
 | `__main__` | Usage (German command names are accepted as aliases): |
 | `agent_qualify` | The AI that uses the VI qualifies what it reads (0.69.3). |
+| `agent_weights` | Learn a diagonal correction after the pinned company projection, never during a request. |
 | `anchor` | 0.72.0: title anchor + one mention hop for vi_recall (goal Z6), switch `search_anchor`: auto (default) = on iff the release's gate passed. |
 | `anonymize` | Anonymisation — what leaves the network or comes from it carries no IPs, internal names, credentials, user names, proxy details. |
 | `api_en` | German aliases of the MCP interface (English since 0.22.0). |

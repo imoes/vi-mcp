@@ -490,7 +490,7 @@ TOOLS = [
     {"name": "vi_feedback",
      "description": "VI: tell the memory which of the hints shown to you helped and which misled you — ids from the hint lines. One call, no "
                     "reason needed. This is the signal the VI learns from which hint to show; it does not change the knowledge itself (vi_confirm / "
-                    "vi_refute do that).",
+                    "vi_refute do that). If the reply lists QUALIFY tasks, read those objects with vi_object and submit only missing fields via vi_qualify.",
      "inputSchema": _schema({"helped": _TAGS, "wrong": _TAGS, "used": _TAGS, "note": {"type": "string", "description": "optional"},
                              "before_id": {"type": "string", "description": "optional: the vorher_id vi_before returned for the action — books "
                                            "exactly on it (needed when several agents share one instance in parallel, and for used)"},
