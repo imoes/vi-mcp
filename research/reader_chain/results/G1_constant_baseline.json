@@ -1,0 +1,33 @@
+{
+ "answers_read": 0,
+ "baseline": "constant verdict (best single spoken gold verdict, chosen after seeing all gold)",
+ "best_by_rung": {
+  "L10": {
+   "n": 80,
+   "right": 0
+  },
+  "L20": {
+   "n": 80,
+   "right": 0
+  },
+  "L40": {
+   "n": 80,
+   "right": 1
+  }
+ },
+ "best_constant_right": 1,
+ "candidates_reaching_best": 240,
+ "count_distribution": {
+  "1": 240
+ },
+ "deciding_items": 240,
+ "distinct_gold_verdicts": 240,
+ "empty_reading_failure": null,
+ "empty_reading_right": 0,
+ "inputs_sha256": {
+  "qread3s4/texts/audit.jsonl": "061d0029b0ea463ed2b29158abf495651b2842a06289240424ceddd66e0a3855",
+  "qread3s4/texts/texts_W.jsonl": "35da3cbbe803efacf6df5182facc1a8fa95bb8b948616d7abab599379311d17f",
+  "qread3s4/texts/worlds.jsonl": "99a600d4fd5844bc043075b5c5f2976c344353832a76c1f933216ca09613e77c"
+ },
+ "program_sha256": "e5e6a546b87f30e71899c1db03bcef7ab7a127298d7f58a9ee31161a623621d9"
+}
