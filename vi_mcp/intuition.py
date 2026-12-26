@@ -586,8 +586,8 @@ def before(tool: str, args: dict, instance: str | None = None, is_read_only: boo
         close_open(only_older_than_s=OPEN_MAX_S)
         with _open_lock:
             _open[before_id] = (time.monotonic(), tool, args, access, instance, is_read_only, g.current_conversation.get())
-    return {"vorher_id": before_id, "antwort": answer, "antwort_alter_s": age_s, "antwort_ttl_s": ttl,
-            "args": args, "hinweise": hints, "zugriff": access}
+    return {"before_id": before_id, "answer": answer, "answer_age_s": age_s, "answer_ttl_s": ttl,  # 0.87.0: English (names.RESULT_KEYS)
+            "args": args, "hints": hints, "before": access}
 
 
 #: 0.20.9: confirming/refuting a shown hint within this period counts as feedback on the action
@@ -855,8 +855,8 @@ def after(tool: str, args: dict, ok: bool, duration_ms: int, error: str | None, 
         from . import agent_qualify
         if task := agent_qualify.feedback_tasks(o.instance, access.get("shown", [])):
             hints.append(task.strip())
-    return {"erfahrung": o.id, "hinweise": hints, "vorher_gefunden": bool(open_), "verstaerkt": reinforced, "bewertet": rated,
-            **({"genutzt": used_impl} if used_impl else {}), **({"used": declared} if declared is not None else {})}
+    return {"experience": o.id, "hints": hints, "before_found": bool(open_), "reinforced": reinforced, "rated": rated,  # 0.87.0: English
+            **({"adopted": used_impl} if used_impl else {}), **({"used": declared} if declared is not None else {})}
 
 
 #: 0.59.0: distinctive tokens of a hint — paths, options after a blank, file names with an extension. A hint counts as ADOPTED when such a
@@ -1090,7 +1090,7 @@ def prompt_hints(text: str, instance: str | None, shown: list[str] | None = None
         except Exception:  # noqa: BLE001 — a broken binding must never stop the context
             block = ""
         if block:
-            r["hinweise"] = [block] + list(r.get("hinweise") or [])
+            r["hints"] = [block] + list(r.get("hints") or [])
             r["ids"] = [key] + list(r.get("ids") or [])
     if instance and (text or "").strip():
         # 0.83.0: due questions and answers come with the user's prompt too. Before, they came only with vi_before, which a hook
@@ -1098,7 +1098,7 @@ def prompt_hints(text: str, instance: str | None, shown: list[str] | None = None
         from . import questions
         due = questions.deliver(instance)
         if due:
-            r["hinweise"] = due + list(r.get("hinweise") or [])
+            r["hints"] = due + list(r.get("hints") or [])
     return r
 
 
@@ -1107,7 +1107,7 @@ def _prompt_hints(text: str, instance: str | None, shown: list[str] | None = Non
     from . import p2p
     words = prompt_words(text)
     if not words:
-        return {"hinweise": [], "woerter": 0}
+        return {"hints": [], "words": 0}
     need = 2  # an identifier (host name, error code) or a hashtag value counts 2, another shared word 1
     skip = set(shown or [])
     hits = g.recall(" ".join(words), limit=PROMPT_HINTS * 6, kinds=PROMPT_KINDS, viewer=instance, or_fallback=True)
@@ -1165,4 +1165,4 @@ def _prompt_hints(text: str, instance: str | None, shown: list[str] | None = Non
     except Exception:  # noqa: BLE001 — a suggestion must never stop the context
         pass
     note_prompt_shown(instance, [h for h in ids_ if str(h).startswith(_PROMPT_HINT_KINDS)])  # 17.11.2026: so vi_feedback finds them
-    return {"hinweise": lines_, "ids": ids_, "woerter": len(words)}
+    return {"hints": lines_, "ids": ids_, "words": len(words)}

@@ -58,7 +58,7 @@ def action(s, tool, ok, error=None, n=None, **extra):
     args = {"n": n if n is not None else time.time_ns(), **extra}
     with session.on_behalf(s):
         v = intuition.before(tool, args, s.instance, False)
-        return intuition.after(tool, args, ok, 1, error, None, v["vorher_id"], s.instance, False)["erfahrung"]
+        return intuition.after(tool, args, ok, 1, error, None, v["before_id"], s.instance, False)["experience"]
 
 
 def test_scorer_in_sleep_rebooks_and_labels(gd, monkeypatch):
@@ -209,7 +209,7 @@ def test_check_cases_router(gd):
     hits = 0
     for f in d["faelle"]:
         v = intuition.before(f["tool"], f["args"], "a", False, context=f.get("kontext"))
-        shown = v["zugriff"]["shown"]
+        shown = v["before"]["shown"]
         hits += (shown == [] if f["erwartet"] is None else ids[f["erwartet"]] in shown)
     assert hits == len(d["faelle"])
 

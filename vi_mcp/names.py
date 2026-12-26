@@ -676,10 +676,178 @@ def data_keys(d, _depth: int = 0):
 
 #: object kinds whose data step 4a rewrites (memory.save passes their data through data_keys, so stored data has one form). Not yet:
 #: sleep and model — their data are the reports of sleep_cycle, learning, weight_writer, scorer and classify, which those modules read
-#: both fresh (as built) and stored; their keys change at the source together with every reader (0.68, step 4b).
+#: both fresh (as built) and stored; their keys change at the source together with every reader (step 4b). Since 0.87.0 step 4b is
+#: INTERNAL STORAGE ONLY: a client sees these reports in English through report_keys (vi_sleep, vi_object); the stored form and the
+#: code that writes and reads it stay German until step 4b runs as its own release with a migration.
 REPORT_KINDS = ("sleep", "model", "self")
 DOMAIN_KINDS = tuple(k for k in KINDS.values() if k not in REPORT_KINDS)
 HISTORY_KEYS = {"zeit": "ts", "wer": "who", "was": "what", "grund": "reason"}
+
+# ---------------------------------------------------------------- result keys (0.87.0)
+
+#: keys of the results the tools build for every call (nothing stored): vi_before, vi_after, vi_prompt_context, vi_net_status,
+#: vi_net_preview, vi_code_sync. Seen 26.12.2026: a vi_after result still read {"erfahrung", "hinweise", "vorher_gefunden", …}.
+#: One thing, one name: `before` is the record stored in an experience as data.before (DATA_KEYS vorher → before); `adopted` is
+#: the implicit feedback vi_stats calls "adopted". tests/test_english_results.py drives every tool and fails on a German key.
+RESULT_KEYS: dict[str, str] = {
+    # vi_before / vi_after / vi_prompt_context (intuition)
+    "vorher_id": "before_id", "antwort": "answer", "antwort_alter_s": "answer_age_s", "antwort_ttl_s": "answer_ttl_s",
+    "hinweise": "hints", "zugriff": "before", "erfahrung": "experience", "vorher_gefunden": "before_found",
+    "verstaerkt": "reinforced", "bewertet": "rated", "genutzt": "adopted", "woerter": "words",
+    # vi_net_status / vi_net_preview (p2p)
+    "netze": "networks", "an": "on", "schalter": "switch", "stand": "state", "quarantaene": "quarantine",
+    "grabsteine": "tombstones", "herausgeber": "publisher", "netz": "net", "art": "kind", "anzahl": "count",
+    "zurueckgehalten": "held_back", "beispiele": "examples",
+    # vi_code_sync (code_import)
+    "dateien": "files", "stuecke": "chunks", "mit_fakten": "with_facts", "fakten_objekte": "fact_objects", "neu": "new",
+    "aktualisiert": "updated", "archiviert": "archived", "geheimnisse_ersetzt": "secrets_replaced", "fakten_neu": "facts_new",
+    "fakten_aktualisiert": "facts_updated",
+}
+#: clients that parse results and announced themselves with version "1" before 0.87.0 — an older hook (also the served plugin's,
+#: Codex's and Hermes'), clingo-object and the code import. They still get the German keys next to the English ones, so a client
+#: on another machine does not lose its hints after a server update. Every one of them announces version "2" since 0.87.0.
+LEGACY_RESULT_CLIENTS = ("claude-code-hook", "codex-hook", "hermes-hook", "clingo-object", "vi-mcp-code-import")
+#: 0.87.0: clients named by prefix — CentralStation's connector announces "centralstation-<instance>" (version 1) and reads
+#: zugriff, hinweise and vorher_id from vi_before (its connectors/vi_mcp.py and log_watch/vi_bruecke.py, 22.12.2026); it lives in
+#: another repository and must read the English keys and announce version 2 before LEGACY_RESULT_UNTIL
+LEGACY_RESULT_CLIENT_PREFIXES = ("centralstation-",)
+#: the release in which the German result keys go away (servers stop sending them; readers stop falling back to them)
+LEGACY_RESULT_UNTIL = "0.89.0"
+_RESULT_GERMAN = {en: de for de, en in RESULT_KEYS.items()}
+
+
+def legacy_result_client(client: str | None) -> bool:
+    """Is this session's client (session.client: "<name> <version>") one that parses the German result keys? Pure."""
+    name, _, version = (client or "").partition(" ")
+    known = name in LEGACY_RESULT_CLIENTS or name.startswith(LEGACY_RESULT_CLIENT_PREFIXES)
+    return known and version.strip() in ("", "1")
+
+
+def with_legacy_keys(result: dict) -> dict:
+    """The result with the German top-level keys added next to the English ones (for a legacy client). Pure; a new dict."""
+    return {**result, **{_RESULT_GERMAN[k]: v for k, v in result.items() if k in _RESULT_GERMAN}}
+
+
+def result_get(d: dict, key: str, default=None):
+    """Read an English result key, falling back to its German name (a server before 0.87.0). The fallback goes away in
+    LEGACY_RESULT_UNTIL."""
+    if key in d:
+        return d[key]
+    return d.get(_RESULT_GERMAN.get(key, key), default)
+
+
+# ---------------------------------------------------------------- report keys for display (0.87.0, part B-display)
+
+#: the sleep steps (sleep_cycle.step) — the top-level keys of a sleep report
+SLEEP_STEPS: dict[str, str] = {
+    "4_abstraktion": "4_abstraction", "4b_reflexion": "4b_reflection", "5_lager": "5_storage", "5b_pruefer": "5b_reviewer",
+    "6_selbst_ist": "6_self_actual", "7_vektoren": "7_vectors", "7b_naehe": "7b_proximity", "7c_inhalt": "7c_content",
+    "7d2_nutzung": "7d2_usage", "7d_hinweise": "7d_hints", "8_lernen": "8_learning", "8b_gewichte_pruefen": "8b_check_weights",
+    "8c_llm_gewichte": "8c_llm_weights", "8d_index_modelle": "8d_index_models", "8e_index_vergleich": "8e_index_comparison",
+    "8f_klassifizieren": "8f_classify", "8g_wortgewichte": "8g_word_weights", "8h_relevanz": "8h_relevance",
+    "8i_trainingspaare": "8i_training_pairs", "8o_philosophie_uebersetzung": "8o_philosophy_translation", "9_pruefung": "9_review",
+}
+#: keys inside the stored reports of sleep, model and self (REPORT_KINDS). Step 4b (renaming them in storage, in every writer and
+#: reader, with a migration) is still open — it is internal storage only. Until then a client sees them in English: vi_sleep and
+#: vi_object pass a report through report_keys. Every German word a report can carry, collected from the code (an AST scan of every
+#: dict key, 26.12.2026) and from a real sleep; tests/test_english_results.py fails on one that is missing.
+REPORT_KEYS: dict[str, str] = {
+    **SLEEP_STEPS,
+    "abdeckung": "coverage", "abdeckung_pct": "coverage_pct", "abgelaufen": "expired", "abgelehnt": "rejected", "abgeschnitten": "cut",
+    "abschnitt": "section", "achsenabschnitt": "intercept", "aelteste_konflikte": "oldest_conflicts", "aendernd": "changing",
+    "aenderungen": "changes", "aenderungen_gekuerzt": "changes_trimmed", "aktualisiert": "updated", "aktualitaet": "recency",
+    "angenommen": "accepted", "angestossen": "triggered", "anleitung": "guide", "antworten": "answers", "archiviert": "archived",
+    "art_wissen": "knowledge_kind", "aufgegangen": "merged", "aufraeumen": "cleanup", "ausfuehrung_hash": "execution_hash",
+    "ausgelassen": "left_out", "ausgeschlossen": "excluded", "ausloeser": "trigger", "auto_freigegeben": "auto_released",
+    "automatisch": "automatic", "automatisch_freigegeben": "released_automatically", "beantwortet": "answered", "beendet": "ended",
+    "befehle": "commands", "befunde": "findings", "beitraege": "posts", "beitritt": "joining", "bekannt": "known",
+    "bekannte_hosts": "known_hosts", "belegt": "evidenced", "benutzt": "used", "beobachtungen": "observations",
+    "beobachtungen_training": "observations_training", "berechnet": "computed", "bericht": "report", "beschaedigt": "damaged",
+    "beschrieben": "described", "bestaetigt": "confirmed", "bestaetigt_widerlegt": "confirmed_refuted", "beurteilt": "judged",
+    "bewaehrt": "proven", "bewerter": "raters", "bewertet": "rated", "bewertung": "rating", "bewertungen": "ratings",
+    "bewertungen_empfangen": "ratings_received", "beziehungen": "relations", "chronisch": "chronic", "daten": "data", "dauer": "duration",
+    "dedupliziert": "deduplicated", "dubletten_moeglich": "possible_duplicates", "eigen": "own", "eigene": "own_entries",
+    "eingeladen": "invited", "eingelagert": "archived", "einrichten": "setup", "eintraege": "entries", "empfangen": "received",
+    "entfernen": "remove", "enthaelt_anweisung": "contains_instruction", "entschieden": "decided", "episoden": "episodes",
+    "erfahrung": "experience", "erfahrungen": "experiences", "erfuellt": "met", "erhalten": "kept", "erledigt": "done",
+    "erneuert": "renewed", "erzeugung": "generation", "eval_fragen": "eval_questions", "explorationen": "explorations",
+    "fakten": "facts", "fehlgeschlagen": "failed", "fragen_freigegeben": "questions_released", "fremd_freigegeben": "foreign_released",
+    "funktionen": "functions", "gabelung": "fork", "gabelungen": "forks", "geaendert": "changed", "geaendert_in": "changed_in",
+    "geaenderte_seiten": "changed_pages", "geeicht": "calibrated", "gefragt": "asked", "gegen": "against", "geheimnis": "secret",
+    "gekappt": "capped", "gekoppelt": "paired", "gelernt": "learned", "gemeldet": "reported", "gemessen": "measured",
+    "genauigkeit": "accuracy", "genauigkeit_sicher": "accuracy_certain", "geoeffnet": "opened", "geprueft": "checked",
+    "gesamt": "total", "geschichte": "history", "gesendet": "sent", "gesendet_stapel": "batches_sent", "gespeichert": "stored",
+    "gesperrt": "locked", "gespraeche": "conversations", "gespraeche_mit_handlung": "conversations_with_action", "geteilt": "shared",
+    "gewarnt": "warned", "gewicht": "weight", "gewichte": "weights", "gewichtet": "weighted", "glauben": "belief", "grenzen": "limits",
+    "gruende": "reasons", "gruender": "founder", "grundraten": "base_rates", "grundraten_instanz": "base_rates_instance",
+    "gruppen": "groups", "gutgeschrieben": "credited", "halter_verteilung": "holder_distribution", "halterzeilen": "holder_lines",
+    "handlungen": "actions", "hashtags_neu": "hashtags_new", "herausforderer_verworfen": "challenger_discarded", "hinweis_n": "hint_n",
+    "hinweise": "hints", "hinweise_gezeigt": "hints_shown", "hinweise_umgebucht": "hints_rebooked", "holdout_handlungen": "holdout_actions",
+    "identitaet": "identity", "identitaeten": "identities", "importiert": "imported", "importiert_spaet": "imported_late",
+    "in_pruefung": "in_review", "installiert": "installed", "interne_namen": "internal_names", "ist": "actual",
+    "je_abgerufen": "per_retrieved", "je_art": "per_kind", "je_art_werte": "per_kind_values", "je_bezugsklasse": "per_reference_class",
+    "je_filter": "per_filter", "je_index": "per_index", "je_instanz": "per_instance", "je_klasse": "per_class", "je_projekt": "per_project",
+    "je_rang": "per_rank", "je_schicht": "per_stratum", "je_status": "per_status", "je_stil": "per_style", "je_tool": "per_tool",
+    "je_viertel": "per_quarter", "je_werkzeug": "per_tool", "kandidaten": "candidates", "kennzahlen": "metrics", "klassen": "classes",
+    "kompetenz": "competence", "konflikte": "conflicts", "konstanten": "constants", "konversationen": "conversations",
+    "kreuzvalidierung": "cross_validation", "kriterien": "criteria", "kritikalitaet": "criticality", "laenge": "length", "laeufe": "runs",
+    "lernen": "learning", "lernen_ausgelassen": "learning_skipped", "llm_schicht": "llm_layer", "loesch_hash": "deletion_hash",
+    "loeschbar": "deletable", "loeschen": "delete", "log_loss_validierung": "log_loss_validation", "massnahmen": "measures",
+    "mehrere_koepfe": "several_heads", "mensch": "human", "merkmale": "features", "messung": "measurement", "methode": "method",
+    "misslungen": "failed", "mit_gesamt": "with_total", "mit_host": "with_host", "mit_klick": "with_click",
+    "mit_relevantem": "with_relevant", "mit_thema": "with_topic", "mit_treffer": "with_hit", "mit_vergleichbar": "with_comparable",
+    "mit_web": "with_web", "mitglieder": "members", "mittel": "medium", "modell": "model", "moeglich": "possible", "nachbarn": "neighbours",
+    "naechster": "next", "naehe": "proximity", "neu_abgerufen": "new_retrieved", "neu_je_quelle": "new_per_source",
+    "neu_verglichen": "new_compared", "neue": "new_items", "neue_erkenntnisse": "new_insights", "neue_hinweise": "new_hints",
+    "neue_seiten": "new_pages", "nicht_allgemein": "not_general", "nicht_gemessen": "not_measured", "nicht_ok": "not_ok",
+    "noetig": "needed", "noten": "grades", "nur_pruefen": "check_only", "nur_schema": "schema_only", "nutzung": "usage",
+    "nutzung_zeit": "usage_time", "offen": "open", "ohne": "without", "ohne_ansage": "without_announcement",
+    "ohne_antwort": "without_answer", "ohne_fakten": "without_facts", "ohne_inhalt": "without_content", "ohne_treffer": "without_hits",
+    "ohne_vergleichbar": "without_comparable", "ohne_warnung": "without_warning", "ohne_warnungen": "without_warnings",
+    "ohne_wiederholung": "without_retry", "pausiert": "paused", "praedikat": "predicate", "praezision_pct": "precision_pct",
+    "pruefer_prompt": "reviewer_prompt", "quarantaene": "quarantine", "quelle_art": "source_kind", "quellen": "sources",
+    "quellfeld": "source_field", "regulaer": "regular", "revisionen": "revisions", "rohverlaeufe": "raw_histories",
+    "rueckmeldungen": "feedbacks", "runden": "rounds", "schalter": "switch", "scheiterten": "failed", "schichten": "strata",
+    "schlaefe": "sleeps", "schlaf": "sleep", "schlaf_ms_median": "sleep_ms_median", "schlaf_zuletzt": "last_sleep", "schlecht": "bad",
+    "schluessel": "key", "schluss": "conclusion", "schreibt": "writes", "schreibt_ungesperrt": "writes_unlocked", "schueler": "student",
+    "schueler_training": "student_training", "schwaechen": "weaknesses", "schwelle": "threshold", "score_verteilung": "score_distribution",
+    "seiten": "pages", "selbstbewertungen_ignoriert": "self_ratings_ignored", "semantisch": "semantic",
+    "semantische_kanten": "semantic_edges", "sperren": "locks", "spezifisch": "specific",
+    "standardfehler_unabhaengig": "standard_error_independent", "still_zusammengefuehrt": "merged_silently", "strittig": "disputed",
+    "stufen": "levels", "stunden": "hours", "themen": "topics", "trainiert": "trained", "trim_laeufe": "trim_runs",
+    "trim_verfuegbar": "trim_available", "ueber_kanten": "via_edges", "ueberblick": "overview", "uebernahme": "take",
+    "uebernommen": "taken", "uebersprungen": "skipped", "unaufgeloest": "unresolved", "unbedingt": "unconditional",
+    "unbekannt": "unknown", "uneinig": "disagreeing", "unspezifisch": "unspecific", "unterbrochen": "interrupted",
+    "unverwandt": "unrelated", "urteil": "verdict", "varianten": "variants", "vektoren": "vectors", "vektoren_offen": "vectors_pending",
+    "verdichtet": "condensed", "verfehlt": "missed", "vergessen": "forgotten", "verglichen": "compared",
+    "verlangt_schreibzugriff": "requires_write_access", "version_zeit": "version_ts", "verstoesse": "violations", "verstoss": "violation",
+    "vertrauen": "trust", "verworfen": "discarded", "verworfen_regeln": "discarded_rules", "verzeichnis": "directory",
+    "vorbereitet": "prepared", "vorgabe": "requirement", "vorgaben": "requirements", "vorgeschlagen": "proposed",
+    "vorrang_aus_neu": "priority_off_new", "vorrang_wieder_an": "priority_on_again", "vorschlaege": "proposals", "vorteil": "advantage",
+    "wahrheitsprobe": "truth_probe", "weiterentwickelt": "evolved", "weitere_verbindung": "further_connection", "wichtigkeit": "importance",
+    "wissen": "knowledge", "woerter": "words", "zeigt": "shows", "zeilen": "rows", "zentren": "centres", "zu_haeufig": "too_frequent",
+    "zu_wenig_daten": "too_little_data", "zuerst": "first", "zugestellt": "delivered", "zugestellt_gespraeche": "delivered_conversations",
+    "zugriff": "before", "zugriffe": "accesses", "zuletzt": "last_at", "zuletzt_s": "last_s", "zurueckgerufen": "recalled",
+    "zurueckgesetzt": "reset", "zurueckgezogen": "withdrawn", "zustaendig": "responsible", "zuverlaessigkeit_holdout": "reliability_holdout",
+}
+_DISPLAY_KEYS = {**DATA_KEYS, **RESULT_KEYS, **REPORT_KEYS}
+
+
+def report_keys(d, _depth: int = 0):
+    """A stored report (sleep, model, self) with English keys, for a client — a NEW value, the stored one is not changed. An opaque
+    subtree (OPAQUE_DATA: weights by feature name, variants, signals, a philosophy package) keeps its inner keys; its own key is
+    translated. Values are not translated. Pure."""
+    if _depth > 14:
+        return d
+    if isinstance(d, dict):
+        out = {}
+        for k, v in d.items():
+            k2 = _DISPLAY_KEYS.get(k, k) if isinstance(k, str) else k
+            out[k2] = v if (k in OPAQUE_DATA or k2 in OPAQUE_DATA) else report_keys(v, _depth + 1)
+        return out
+    if isinstance(d, list):
+        return [report_keys(x, _depth + 1) for x in d]
+    return d
 
 
 def history_keys(changes):

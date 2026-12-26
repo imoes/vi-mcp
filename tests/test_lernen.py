@@ -21,7 +21,7 @@ _n = iter(range(100_000))
 def action(tool, host, ok, context=None, instance="a"):
     args = {"host": host, "n": next(_n)}
     v = intuition.before(tool, args, instance, context=context)
-    intuition.after(tool, args, ok, 1, None if ok else "Fehler: x", "ok" if ok else None, v["vorher_id"], instance)
+    intuition.after(tool, args, ok, 1, None if ok else "Fehler: x", "ok" if ok else None, v["before_id"], instance)
     return v
 
 
@@ -46,12 +46,12 @@ def test_exploration_is_tagged(gd, monkeypatch):
         g.new_object("insight", f"Hinweis {i} zu web3", ["host:web3"], {"source": "x"}, reason="T")
     monkeypatch.setattr(learning, "EPSILON", 1.0)
     v = intuition.before("Bash", {"host": "web3"}, "a", False)
-    assert v["zugriff"]["exploration"] is True and len(v["zugriff"]["shown"]) == intuition.HINT_BUDGET
-    assert any("(exploration: a random pick" in h for h in v["hinweise"]) and len(v["zugriff"]["candidates"]) == 8
-    assert v["zugriff"]["shown"][-1] not in v["zugriff"]["candidates"][:intuition.HINT_BUDGET]
+    assert v["before"]["exploration"] is True and len(v["before"]["shown"]) == intuition.HINT_BUDGET
+    assert any("(exploration: a random pick" in h for h in v["hints"]) and len(v["before"]["candidates"]) == 8
+    assert v["before"]["shown"][-1] not in v["before"]["candidates"][:intuition.HINT_BUDGET]
     monkeypatch.setattr(learning, "EPSILON", 0.0)
     v = intuition.before("Bash", {"host": "web3"}, "a", False)
-    assert v["zugriff"]["exploration"] is False and v["zugriff"]["router"] == "heuristik"
+    assert v["before"]["exploration"] is False and v["before"]["router"] == "heuristik"
 
 
 def test_prediction_without_sklearn_and_ranking(gd):
@@ -93,7 +93,7 @@ def test_router_learns_which_hint_helps(gd):
     for i in range(800):
         args = {"q": i}
         v = intuition.before("graylog_search", args, "a")
-        intuition.after("graylog_search", args, True, 1, None, "ok", v["vorher_id"], "a")
+        intuition.after("graylog_search", args, True, 1, None, "ok", v["before_id"], "a")
     with g.lock:  # set "shown" to exactly one hint and then roll the label
         rows = g.db().execute("SELECT id, data FROM object WHERE kind = 'experience'").fetchall()
         for i, (oid, data) in enumerate(rows):
@@ -113,7 +113,7 @@ def test_router_learns_which_hint_helps(gd):
     rf = learning.ranking(m, ["tool:graylog_search", "skill:graylog"], [e.id, r.id])
     assert rf[0][0] == r.id and rf[0][1] > 0.3
     v = intuition.before("graylog_search", {"q": "neu"}, "a")
-    assert v["zugriff"]["router"] == "modell" and v["zugriff"]["shown"][0] == r.id
+    assert v["before"]["router"] == "modell" and v["before"]["shown"][0] == r.id
     assert "Router model (aktiv)" in tools.call_tool("vi_modell", {}, "a", True)
     why = tools.call_tool("vi_why", {"id": r.id}, "a", False)  # 0.29.0: the decision just made (open, no vi_after yet), laid open
     assert "open action, not reported yet" in why and "router modell" in why and f"hint:{r.id}" in why and "difference +" in why and "not success probabilities" in why
@@ -125,7 +125,7 @@ def test_bandit_counters_and_ranking(gd):
     good = g.new_object("rule", "Zeitraum setzen hilft", ["skill:graylog"], {"source": "x"}, reason="T")
     bad = g.new_object("insight", "graylog ist immer schnell", ["skill:graylog"], {"source": "x"}, reason="T")
     v = intuition.before("graylog_search", {"q": 0}, "a")
-    assert v["zugriff"]["router"] == "heuristik" and set(v["zugriff"]["shown"]) == {good.id, bad.id}
+    assert v["before"]["router"] == "heuristik" and set(v["before"]["shown"]) == {good.id, bad.id}
     # counters: 20× ok after showing "good", 20× not ok after "bad" (booked directly, as after does)
     bandit._reason.update(zeit=time.time(), je={"graylog_search": 0.5}, alle=0.5)  # the tool's base rate: half and half
     assert bandit.book_entry([good.id], True, "graylog_search") == 1 and bandit.book_entry(["antwort:x"], True) == 0 and bandit.book_entry([good.id], None) == 0
@@ -140,9 +140,9 @@ def test_bandit_counters_and_ranking(gd):
     in_front = sum(1 for _ in range(100) if bandit.arrange(fresh, rnd)[0].id == good.id)
     assert in_front >= 95  # Beta(11,1) versus Beta(1,11)
     v = intuition.before("graylog_search", {"q": 1}, "a")
-    assert v["zugriff"]["router"] == "bandit"
-    n = intuition.after("graylog_search", {"q": 1}, False, 1, "Fehler", None, v["vorher_id"], "a")
-    assert n["bewertet"] == len(v["zugriff"]["shown"])
+    assert v["before"]["router"] == "bandit"
+    n = intuition.after("graylog_search", {"q": 1}, False, 1, "Fehler", None, v["before_id"], "a")
+    assert n["rated"] == len(v["before"]["shown"])
     assert bandit.counter(g.load(good.id))[1] == 0.5 and bandit.shown(g.load(good.id)) == 21  # "no" booked after a real action, weighted with the base rate
 
 
@@ -208,7 +208,7 @@ def test_warning_before_risky_actions(gd):
     assert w and w.startswith("[VI warning]") and "host:kaputt1:" in w and "actions failed" in w
     assert learning.warning(intuition.triggers("deploy_run", {"host": "gut2"})) is None
     v = intuition.before("deploy_run", {"host": "kaputt1", "n": -1}, "a")
-    assert any(h.startswith("[VI warning]") for h in v["hinweise"])
+    assert any(h.startswith("[VI warning]") for h in v["hints"])
     assert "Warning before risky actions: active" in learning.explanation()
 
 

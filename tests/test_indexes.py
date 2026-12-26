@@ -60,7 +60,7 @@ def test_a_project_session_puts_its_experiences_and_knowledge_into_its_index(gd,
     s = session.begin("a", "claude-code-hook 1", "Cue-Print")
     with session.on_behalf(s):
         r = intuition.before("Bash", {"command": "ls"}, "a", False)
-        intuition.after("Bash", {"command": "ls"}, True, 5, None, "ok", r["vorher_id"], "a", False)
+        intuition.after("Bash", {"command": "ls"}, True, 5, None, "ok", r["before_id"], "a", False)
         k = g.new_object("insight", "learned in the project", ["topic:a"], {"source": "t"}, instance="a")
     e = [o for _, o, _g in g.recall("kind:experience", limit=5, viewer=None)][0]
     assert e.idx == "cue-print" and g.load(k.id).idx == "cue-print"
@@ -100,7 +100,7 @@ def test_hints_before_an_action_put_the_project_first_and_record_it(gd, monkeypa
     own = g.new_object("insight", "rsync in cue-print goes through the jump host", ["tool:rsync"], {"source": "t"}, index="cue-print")
     s = session.begin("a", "claude-code-hook 1", "cue-print")
     with session.on_behalf(s):
-        z = intuition.before("rsync", {"src": "a"}, "a", False)["zugriff"]
+        z = intuition.before("rsync", {"src": "a"}, "a", False)["before"]
     assert z["shown"][0] == own.id and gen.id in z["shown"]  # first, not alone
     assert z["idx"] == "cue-print" and z["idx_priority"] == 1
 
@@ -167,7 +167,7 @@ def test_an_index_like_all_others_keeps_the_shared_model_and_the_project_ranks_w
     assert learning.train_index("cue-print", "test")["zustand"] == "aktiv"
     s = session.begin("a", "claude-code-hook 1", "cue-print")
     with session.on_behalf(s):
-        z = intuition.before("rsync", {"src": "a"}, "a", False)["zugriff"]
+        z = intuition.before("rsync", {"src": "a"}, "a", False)["before"]
     assert z["router"] == "modell@cue-print"
 
 

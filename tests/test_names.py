@@ -332,10 +332,10 @@ def test_a_migrated_memory_stays_english_after_new_writes(tmp_path):
             g.db().commit()
         for inst in ("a", "a", "b"):  # the loop's repeated-error rule, collective
             v = intuition.before("graylog_search", {"q": inst}, inst)
-            intuition.after("graylog_search", {"q": inst}, False, 1, "ConnectionError: refused 10.0.0.1", None, v["vorher_id"], inst)
+            intuition.after("graylog_search", {"q": inst}, False, 1, "ConnectionError: refused 10.0.0.1", None, v["before_id"], inst)
         assert main_loop.step() >= 1  # creates the rule (new_object writes its hashtags English)
         v = intuition.before("graylog_search", {"q": "c"}, "c")  # one more failure: the rule's hits change ...
-        intuition.after("graylog_search", {"q": "c"}, False, 1, "ConnectionError: refused 10.0.0.1", None, v["vorher_id"], "c")
+        intuition.after("graylog_search", {"q": "c"}, False, 1, "ConnectionError: refused 10.0.0.1", None, v["before_id"], "c")
         main_loop.step()  # ... so the loop updates it (o.hashtags set directly, then save — the path that wrote collective:ja)
         with g.lock:  # checked now, before the next start's migration would rename what was written German
             stub = g.db().execute("SELECT mode, visibility FROM object WHERE id = ?", (names.new_id("conversation", serial),)).fetchone()

@@ -17,12 +17,12 @@ def test_hints_are_held_back_on_the_coin_flip_and_recorded(gd, monkeypatch):
     monkeypatch.setattr(intuition, "HOLD_BACK", 0.05)
     monkeypatch.setattr(random, "random", lambda: 0.01)  # < HOLD_BACK: held back
     r = intuition.before("rsync", {"src": "a"}, "a", False)
-    z = r["zugriff"]
+    z = r["before"]
     assert z["shown"] == [] and z["held_back"] == [h.id] and z["hold_probability"] == 0.05
-    assert not any(h.id in line for line in r["hinweise"] if line.startswith(("Learned", "Rule")))  # nothing of it reaches the agent
-    assert not any("vi_feedback" in line for line in r["hinweise"])  # no feedback request for hints it did not see
+    assert not any(h.id in line for line in r["hints"] if line.startswith(("Learned", "Rule")))  # nothing of it reaches the agent
+    assert not any("vi_feedback" in line for line in r["hints"])  # no feedback request for hints it did not see
     monkeypatch.setattr(random, "random", lambda: 0.9)  # the regular case: shown, and the action is eligible for the comparison
-    z = intuition.before("rsync", {"src": "b"}, "a", False)["zugriff"]
+    z = intuition.before("rsync", {"src": "b"}, "a", False)["before"]
     assert z["shown"] == [h.id] and z["held_back"] == [] and z["hold_probability"] == 0.05
 
 
@@ -30,9 +30,9 @@ def test_off_and_without_hints_nothing_is_recorded(gd, monkeypatch):
     _hint()
     monkeypatch.setattr(intuition, "HOLD_BACK", 0.0)
     monkeypatch.setattr(random, "random", lambda: 0.0)
-    z = intuition.before("rsync", {"src": "a"}, "a", False)["zugriff"]
+    z = intuition.before("rsync", {"src": "a"}, "a", False)["before"]
     assert z["shown"] and z["held_back"] == []  # off: never held back
-    assert "hold_probability" not in intuition.before("curl", {"url": "x"}, "a", False)["zugriff"]  # no hint: not eligible
+    assert "hold_probability" not in intuition.before("curl", {"url": "x"}, "a", False)["before"]  # no hint: not eligible
 
 
 def test_holdback_effect_recovers_a_known_effect(gd):

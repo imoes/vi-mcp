@@ -68,10 +68,10 @@ def test_which_philosophy_fits_is_declared_measured_and_learned(gd):
         tools.call_tool("vi_philosophy", {"action": "rate", "name": "messung", "tags": ["topic:incident"], "helped": True, "reason": "ok"}, "a", False)
     # in the prompt context: once per conversation
     h = intuition.prompt_hints("the incident on the mail relay again", "a", [])
-    line = next(x for x in h["hinweise"] if x.startswith("[Philosophy]"))
+    line = next(x for x in h["hints"] if x.startswith("[Philosophy]"))
     assert "messung" in line and "vi_philosophy(action=\"evaluate\"" in line and "philosophy:messung" in h["ids"]
     again = intuition.prompt_hints("the incident on the mail relay again", "a", h["ids"])
-    assert not any(x.startswith("[Philosophy] This situation fits the philosophy messung") for x in again["hinweise"])
+    assert not any(x.startswith("[Philosophy] This situation fits the philosophy messung") for x in again["hints"])
 
 
 def test_situations_are_checked_and_a_situation_nobody_declared_gets_a_reason(gd):

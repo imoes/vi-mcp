@@ -151,7 +151,7 @@ def test_stored_facts_read_through_the_object_path_equal_the_direct_scan(gd, rep
     direct = {"".join(a.split()) for a in cf.direct_facts(cf.scan(repo, history=True), "shop")}
     assert _bridged("shop") == direct  # one meaning, two routes
     st = ci.server_state("shop", "shop")
-    assert set(st["mit_fakten"]) == {p for p in st["dateien"] if p.endswith(".py")}
+    assert set(st["with_facts"]) == {p for p in st["files"] if p.endswith(".py")}
 
 
 def test_facts_are_backfilled_once_and_follow_changes(gd, repo, monkeypatch):
@@ -159,7 +159,7 @@ def test_facts_are_backfilled_once_and_follow_changes(gd, repo, monkeypatch):
     monkeypatch.setattr(cf, "structure", lambda *a: None)  # as if the importer had no facts yet: text pieces only
     ci.run(repo, "shop", _call)
     monkeypatch.setattr(cf, "structure", real)
-    assert ci.server_state("shop", "shop")["mit_fakten"] == []
+    assert ci.server_state("shop", "shop")["with_facts"] == []
     again = ci.run(repo, "shop", _call)  # nothing changed, but no Python file has facts: each is sent once
     assert again["geaendert"] == 6 and again["fakten_objekte"] > 0
     assert ci.run(repo, "shop", _call)["geaendert"] == 0
@@ -177,7 +177,7 @@ def test_an_old_server_gets_no_facts_and_no_resend(gd, repo, monkeypatch):
     def old(tool, args):
         if args.get("action") == "state":
             st = ci.server_state(args["index"], args["repo"])
-            st.pop("mit_fakten")  # a server before the structure facts
+            st.pop("with_facts")  # a server before the structure facts
             return __import__("json").dumps(st)
         sent.append(args)
         return _call(tool, args)

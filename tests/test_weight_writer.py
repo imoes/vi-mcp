@@ -93,7 +93,7 @@ def test_arm_effect_and_ranking_with_the_layer(gd, monkeypatch):
     a = g.new_object("insight", "rsync hint A", ["tool:rsync"], {"source": "t"}, instance="x")
     b = g.new_object("insight", "rsync hint B", ["tool:rsync"], {"source": "t"}, instance="x")
     _model({"tool:rsync": 0.1}, {"zustand": "aktiv", "deltas": {f"hint:{b.id}": {"delta": 1.0, "grund": "fits better"}}})
-    z = intuition.before("rsync", {"src": "a"}, "a", False)["zugriff"]
+    z = intuition.before("rsync", {"src": "a"}, "a", False)["before"]
     assert z["arm"] == "llm" and z["shown"][0] == b.id
 
 

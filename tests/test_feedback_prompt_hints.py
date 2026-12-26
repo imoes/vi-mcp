@@ -17,7 +17,7 @@ def test_feedback_on_a_prompt_hint_is_booked_on_the_latest_action(gd, monkeypatc
         ids = intuition.prompt_hints("why does web1 not boot after the power cut", "a")["ids"]
         assert k.id in ids
         v = intuition.before("Bash", {"command": "ping -c1 web1.example"}, "a", False)
-        intuition.after("Bash", {"command": "ping -c1 web1.example"}, True, 5, None, None, v["vorher_id"], "a", False)
+        intuition.after("Bash", {"command": "ping -c1 web1.example"}, True, 5, None, None, v["before_id"], "a", False)
     out = tools.call_tool("vi_feedback", {"helped": [k.id], "wrong": ["erkenntnis:nie-gezeigt"]}, "a", False)
     assert "feedback recorded for 1 hint(s)" in out and "erkenntnis:nie-gezeigt" in out
     e = [o for _s, o, _g in g.recall("kind:experience", viewer=None)][0]
@@ -35,7 +35,7 @@ def test_a_prompt_hint_of_another_instance_is_not_booked(gd, monkeypatch):
     s = session.begin("a", "t")
     with session.on_behalf(s):
         v = intuition.before("Bash", {"command": "true"}, "a", False)
-        intuition.after("Bash", {"command": "true"}, True, 5, None, None, v["vorher_id"], "a", False)
+        intuition.after("Bash", {"command": "true"}, True, 5, None, None, v["before_id"], "a", False)
     assert "feedback recorded for 0 hint(s)" in tools.call_tool("vi_feedback", {"wrong": [k.id]}, "a", False)
 
 

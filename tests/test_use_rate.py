@@ -84,19 +84,19 @@ def test_the_use_rate_arm_ranks_and_logs_and_the_bandit_arm_only_logs(gd, monkey
     use_rate.recompute()
     # session.begin gives each conversation a new serial, so the arm is steered by the share: 1.0 → always use_rate, 1e-12 → bandit
     monkeypatch.setattr(use_rate, "SHARE", 1.0)
-    z = _before("uptime", "c1")["zugriff"]
+    z = _before("uptime", "c1")["before"]
     assert z["router"] == "use_rate" and z["use_rate_arm"] == "use_rate"
     assert z["shown"][0] == b.id and set(z["use_rate_scores"]) >= {a.id, b.id}
     assert z["use_rate_scores"][b.id] > z["use_rate_scores"][a.id]
     assert all(p == 1.0 for h, p in z["offer"].items() if h in z["shown"])  # deterministic ranking: the propensities stay those of ε
     monkeypatch.setattr(use_rate, "SHARE", 1e-12)
-    z = _before("uptime", "c2")["zugriff"]
+    z = _before("uptime", "c2")["before"]
     assert z["router"] != "use_rate" and z["use_rate_arm"] == "bandit" and b.id in z["use_rate_scores"]  # shadow scores
 
 
 def test_off_nothing_changes_in_before(gd):
     _k("uptime lies after a suspend on the build host", ["tool:Bash", "topic:uptime"])
-    z = _before("uptime", "c1")["zugriff"]
+    z = _before("uptime", "c1")["before"]
     assert "use_rate_arm" not in z and "use_rate_scores" not in z and z["router"] != "use_rate"
 
 

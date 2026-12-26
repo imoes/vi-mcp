@@ -71,8 +71,8 @@ def test_real_feedback(active):
     a = make("uptime on the build host", False)
     with session.on_behalf(session.begin("a", "t")):
         v = intuition.before("Bash", {"command": "uptime"}, "a", False)
-        assert v["zugriff"]["shown"] == [a.id]
-        bid = v["vorher_id"]
+        assert v["before"]["shown"] == [a.id]
+        bid = v["before_id"]
         tools.call_tool("vi_after", dict(tool="Bash", ok=True, before_id=bid), "a", False)
         ca._jobs.join()
         assert ("embed", a.text) in active
@@ -106,7 +106,7 @@ def test_embed_down_never_blocks_feedback(active, monkeypatch):
     before = ca._counts["embed_unavailable"]
     with session.on_behalf(session.begin("a", "t")):
         v = intuition.before("Bash", {"command": "uptime"}, "a", False)
-        bid = v["vorher_id"]
+        bid = v["before_id"]
         try:
             tools.call_tool("vi_after", dict(tool="Bash", ok=True, before_id=bid), "a", False)
             assert started.wait(2)

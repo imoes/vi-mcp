@@ -11,7 +11,7 @@ def action(s, tool, ok, error=None, host="cue1"):
     args = {"host": host, "n": next(_n)}
     with session.on_behalf(s):
         v = intuition.before(tool, args, s.instance)
-        return intuition.after(tool, args, ok, 1, error, "ok" if ok else None, v["vorher_id"], s.instance)["erfahrung"], v
+        return intuition.after(tool, args, ok, 1, error, "ok" if ok else None, v["before_id"], s.instance)["experience"], v
 
 
 def test_solved_skill_appears_and_evolves(gd):
@@ -22,8 +22,8 @@ def test_solved_skill_appears_and_evolves(gd):
     sk = g.load("skill:graylog-timeout")
     assert sk.visibility == "shared" and sk.data["problem"]["triggers"] == ["error:timeout", "tool:graylog_search"]
     v = intuition.before("graylog_search", {"q": 1}, "b")
-    assert any('Skill "graylog-timeout"' in h and "graylog_system_status → graylog_search" in h for h in v["hinweise"])
-    intuition.after("graylog_search", {"q": 1}, True, 1, None, "ok", v["vorher_id"], "b")
+    assert any('Skill "graylog-timeout"' in h and "graylog_system_status → graylog_search" in h for h in v["hints"])
+    intuition.after("graylog_search", {"q": 1}, True, 1, None, "ok", v["before_id"], "b")
     assert bandit.shown(g.load(sk.id)) == 1 and bandit.counter(g.load(sk.id))[0] > 0
     r = tools.call_tool("vi_geloest", {"name": "graylog-timeout", "reize": ["tool:graylog_search"], "schritte": ["graylog_search", "graylog_count"],
                                       "anleitung": "Statusprüfung, dann Zeitraum halbieren, dann zählen statt suchen", "grund": "schneller"}, "b", True)

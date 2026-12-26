@@ -174,7 +174,7 @@ class Client:
     def start(self) -> None:
         self.n += 1
         self._post({"jsonrpc": "2.0", "id": self.n, "method": "initialize",
-                    "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "vi-mcp-code-import", "version": "1"}}})
+                    "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "vi-mcp-code-import", "version": "2"}}})
         self._post({"jsonrpc": "2.0", "method": "notifications/initialized"})
 
     def call(self, name: str, args: dict) -> str:
@@ -202,9 +202,10 @@ def run(repo: Path, index: str, call, name: str | None = None, dry_run: bool = F
     rname = re.sub(r"[^A-Za-z0-9._-]", "_", name or repo.name)[:60]
     commit, files, skipped = collect(repo)
     state = json.loads(call("vi_code_sync", {"action": "state", "index": idx, "repo": rname}) or "{}")
-    known = state.get("dateien") or {}
-    facts = "mit_fakten" in state  # a server before the structure facts does not report it: send no facts, resend nothing
-    with_facts = set(state.get("mit_fakten") or [])
+    from . import names  # 0.87.0: English keys, the German ones of a server before 0.87.0 as fallback (names.LEGACY_RESULT_UNTIL)
+    known = names.result_get(state, "files") or {}
+    facts = names.result_get(state, "with_facts") is not None  # a server before the structure facts does not report it: send no facts
+    with_facts = set(names.result_get(state, "with_facts") or [])
     changed = [p for p, (sha, _l) in files.items() if known.get(p) != sha or (facts and p.endswith(".py") and p not in with_facts)]
     modules = code_facts.python_modules(files)
     removed = [p for p in known if p not in files]
@@ -317,8 +318,8 @@ def server_state(index: str, repo: str) -> dict:
         commit = commit or o.data.get("commit")
         if "code:modul" in o.hashtags:
             with_facts.add(o.data.get("datei"))
-    return {"dateien": files, "commit": commit, "stuecke": sum(1 for o in held if not _is_fact(o)), "mit_fakten": sorted(with_facts),
-            "fakten_objekte": sum(1 for o in held if _is_fact(o))}
+    return {"files": files, "commit": commit, "chunks": sum(1 for o in held if not _is_fact(o)), "with_facts": sorted(with_facts),  # 0.87.0
+            "fact_objects": sum(1 for o in held if _is_fact(o))}
 
 
 def _is_fact(o) -> bool:
@@ -331,7 +332,7 @@ def server_sync(index: str, repo: str, commit: str, files: list[dict], removed: 
     from . import anonymize, archive
     from . import memory as g
     from . import code_facts
-    out = {"neu": 0, "aktualisiert": 0, "archiviert": 0, "geheimnisse_ersetzt": 0, "fakten_neu": 0, "fakten_aktualisiert": 0}
+    out = {"new": 0, "updated": 0, "archived": 0, "secrets_replaced": 0, "facts_new": 0, "facts_updated": 0}  # 0.87.0: English
     reason = f"removed in commit {commit[:12]}"
 
     def upsert(oid: str, text: str, tags: list[str], data: dict, counter: str) -> None:
@@ -339,7 +340,7 @@ def server_sync(index: str, repo: str, commit: str, files: list[dict], removed: 
         if o is None:
             g.new_object("insight", text, tags, data, who=f"code@{instance}", reason="code import", oid=oid, instance=instance,
                          visibility="internal", index=index, link=False)
-            out[counter.replace("aktualisiert", "neu")] += 1
+            out[counter.replace("updated", "new")] += 1
         else:
             o.text, o.data, o.hashtags, o.mode, o.idx = anonymize.without_secrets(text), data, tags, "active", index
             o.change(f"code@{instance}", f"updated to commit {commit[:12]}", "code import")
@@ -356,11 +357,11 @@ def server_sync(index: str, repo: str, commit: str, files: list[dict], removed: 
             code = str(c.get("code") or "")
             clean = anonymize.without_secrets(code)
             if clean != code:
-                out["geheimnisse_ersetzt"] += 1
+                out["secrets_replaced"] += 1
             text = f"{path}:{c['symbol']} — {c.get('signatur') or c.get('art') or ''}"[:300]
             data = {"source": f"{repo}@{commit[:12]}:{path}:{c.get('von')}-{c.get('bis')}", "content": clean, "datei": path, "sha": sha,
                     "symbol": c["symbol"], "stueck": c.get("art"), "from": c.get("von"), "bis": c.get("bis"), "commit": commit, "repo": repo}
-            upsert(oid, text, list(common), data, "aktualisiert")
+            upsert(oid, text, list(common), data, "updated")
         if isinstance(f.get("struktur"), dict):  # the structure facts of a Python file (code_facts)
             for sym, text, tags, facts in code_facts.objects(f["struktur"], path):
                 oid = piece_id(index, repo, path, sym)
@@ -368,15 +369,15 @@ def server_sync(index: str, repo: str, commit: str, files: list[dict], removed: 
                 data = {**facts, "source": f"{repo}@{commit[:12]}:{path}:{facts.get('von', 1)}-{facts.get('bis', '')}", "datei": path,
                         "sha": sha, "commit": commit, "repo": repo, "stueck": tags[0].split(":", 1)[1],
                         "content": json.dumps(facts, ensure_ascii=False, sort_keys=True)}
-                upsert(oid, text, list(dict.fromkeys(common + tags)), data, "fakten_aktualisiert")
+                upsert(oid, text, list(dict.fromkeys(common + tags)), data, "facts_updated")
         for o in _held(index, repo, path):
             if o.id not in keep:
                 archive.store_in_archive(o, reason)
-                out["archiviert"] += 1
+                out["archived"] += 1
     for path in removed:
         for o in _held(index, repo, str(path)):
             archive.store_in_archive(o, reason)
-            out["archiviert"] += 1
+            out["archived"] += 1
     return out
 
 

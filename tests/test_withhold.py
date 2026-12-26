@@ -67,12 +67,12 @@ def test_before_logs_the_coins_and_hides_the_withheld_hint(gd, monkeypatch):
     draws = iter([0.9, 0.1])  # the whole-set coin does not fire (0.9 ≥ 0.2), the hint's coin does (0.1 < 0.25)
     monkeypatch.setattr(random, "random", lambda: next(draws, 0.99))
     r = intuition.before("rsync", {"src": "a"}, "a", False)
-    z = r["zugriff"]
+    z = r["before"]
     assert z["shown"] == [] and z["held_back"] == [] and z["hold_probability"] == 0.2
     assert z["withhold_probability"] == 0.25 and z["withhold_coins"] == [h.id] and z["withheld"] == [h.id]
     assert z["withhold_exempt"] == []
-    assert not any(h.id in line for line in r["hinweise"] if line.startswith(("Learned", "Rule")))
-    assert not any("vi_feedback" in line for line in r["hinweise"])  # no feedback request for a hint it did not see
+    assert not any(h.id in line for line in r["hints"] if line.startswith(("Learned", "Rule")))
+    assert not any("vi_feedback" in line for line in r["hints"])  # no feedback request for a hint it did not see
 
 
 def test_before_without_coin_firing_shows_the_hint_and_still_logs(gd, monkeypatch):
@@ -80,7 +80,7 @@ def test_before_without_coin_firing_shows_the_hint_and_still_logs(gd, monkeypatc
     monkeypatch.setattr(intuition, "HOLD_BACK", 0.2)
     monkeypatch.setattr(intuition, "WITHHOLD", 0.25)
     monkeypatch.setattr(random, "random", lambda: 0.9)
-    z = intuition.before("rsync", {"src": "b"}, "a", False)["zugriff"]
+    z = intuition.before("rsync", {"src": "b"}, "a", False)["before"]
     assert z["shown"] == [h.id] and z["withhold_coins"] == [h.id] and z["withheld"] == []
 
 
@@ -90,7 +90,7 @@ def test_a_held_back_action_draws_no_per_hint_coin(gd, monkeypatch):
     monkeypatch.setattr(intuition, "WITHHOLD", 0.25)
     calls = []
     monkeypatch.setattr(random, "random", lambda: calls.append(1) or 0.01)  # every coin fires: the whole set is held back first
-    z = intuition.before("rsync", {"src": "c"}, "a", False)["zugriff"]
+    z = intuition.before("rsync", {"src": "c"}, "a", False)["before"]
     assert z["held_back"] == [h.id] and z["shown"] == []
     assert "withhold_probability" not in z and "withhold_coins" not in z and "withheld" not in z
 
@@ -100,7 +100,7 @@ def test_off_in_before_keeps_the_record_as_it_was(gd, monkeypatch):
     monkeypatch.setattr(intuition, "HOLD_BACK", 0.2)
     monkeypatch.setattr(intuition, "WITHHOLD", 0.0)
     monkeypatch.setattr(random, "random", lambda: 0.9)
-    z = intuition.before("rsync", {"src": "d"}, "a", False)["zugriff"]
+    z = intuition.before("rsync", {"src": "d"}, "a", False)["before"]
     assert not any(k.startswith("withhold") or k == "withheld" for k in z)
 
 
@@ -111,7 +111,7 @@ def test_the_record_reaches_the_stored_experience(gd, monkeypatch):
     draws = iter([0.9, 0.1])
     monkeypatch.setattr(random, "random", lambda: next(draws, 0.99))
     r = intuition.before("rsync", {"src": "e"}, "a", False)
-    out = intuition.after("rsync", {"src": "e"}, True, 5, None, "done", r["vorher_id"], "a")
+    out = intuition.after("rsync", {"src": "e"}, True, 5, None, "done", r["before_id"], "a")
     o = g.load(out["experience"]) if isinstance(out, dict) and out.get("experience") else None
     rows = [o] if o is not None else [x for _, x, _g in g.recall("kind:experience", limit=20)]
     stored = [x.data["before"] for x in rows if (x.data.get("before") or {}).get("withheld")]

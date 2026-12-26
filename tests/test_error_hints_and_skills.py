@@ -10,7 +10,7 @@ from vi_mcp import memory as g
 
 def _fail(tool, args, error, instance="a"):
     v = intuition.before(tool, args, instance, False)
-    return intuition.after(tool, args, False, 5, error, None, v["vorher_id"], instance, False)["hinweise"]
+    return intuition.after(tool, args, False, 5, error, None, v["before_id"], instance, False)["hints"]
 
 
 # ---- A
@@ -46,7 +46,7 @@ def test_refuted_and_quarantined_knowledge_is_not_offered(gd):
 def test_success_brings_no_error_hints(gd):
     g.new_object("insight", "jira_search 401 Unauthorized means the PAT expired", ["tool:jira_search", "skill:jira"], {"source": "x"}, instance="b")
     v = intuition.before("jira_search", {}, "a", False)
-    assert intuition.after("jira_search", {}, True, 5, None, "ok", v["vorher_id"], "a", False)["hinweise"] == []
+    assert intuition.after("jira_search", {}, True, 5, None, "ok", v["before_id"], "a", False)["hints"] == []
 
 
 # ---- B

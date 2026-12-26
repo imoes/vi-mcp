@@ -43,7 +43,7 @@ def test_no_new_edges_and_at_most_one_doc_hint(gd):
     s = session.begin("a", "t")
     with session.on_behalf(s):
         v = intuition.before("Bash", {"command": "mysql -h db0137.example.org"}, "a", False)
-    shown_docs = [i for i in v["zugriff"]["shown"] if i in {d.id for d in docs}]
+    shown_docs = [i for i in v["before"]["shown"] if i in {d.id for d in docs}]
     assert len(shown_docs) <= intuition.LOOKUP_MAX  # documentation takes at most one slot
 
 
@@ -78,8 +78,8 @@ def test_imported_docs_only_via_exploration_manuals_regularly(gd, monkeypatch):
     s = session.begin("a", "t")
     with session.on_behalf(s):
         v = intuition.before("Bash", {"command": "mysql -h db0137.example.org"}, "a", False)
-    assert manual.id in v["zugriff"]["shown"] and company.id not in v["zugriff"]["shown"]
-    assert company.id in v["zugriff"]["offer"] and 0 < v["zugriff"]["offer"][company.id] < 1  # offered with a propensity: still measured
+    assert manual.id in v["before"]["shown"] and company.id not in v["before"]["shown"]
+    assert company.id in v["before"]["offer"] and 0 < v["before"]["offer"][company.id] < 1  # offered with a propensity: still measured
 
 
 def test_system_topics_are_never_derived_and_never_a_users_decision(gd):

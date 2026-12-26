@@ -34,10 +34,10 @@ def test_an_explicit_index_is_found_only_when_named(gd):
 def test_an_explicit_index_never_becomes_a_hint(gd):
     page = _corpus_page("web1 answers ssh only with BatchMode and the key file", ["host:web1.example", "tool:Bash"])
     v = intuition.before("Bash", {"command": "ssh web1.example uptime"}, "a", False)
-    assert page.id in v["zugriff"]["shown"]  # control: the same object is a hint while its index is normal
+    assert page.id in v["before"]["shown"]  # control: the same object is a hint while its index is normal
     indexes.describe("se-test", explicit=True)
     v = intuition.before("Bash", {"command": "ssh web1.example uptime"}, "b", False)
-    assert page.id not in v["zugriff"]["shown"]
+    assert page.id not in v["before"]["shown"]
 
 
 def test_an_explicit_index_is_not_embedded_in_sleep(gd, monkeypatch):

@@ -115,7 +115,7 @@ class Memory:
     def _login(self) -> str:
         st, h, _a = self._post({"jsonrpc": "2.0", "id": 1, "method": "initialize",
                                 "params": {"protocolVersion": "2025-06-18", "capabilities": {},
-                                           "clientInfo": {"name": "clingo-object", "version": "1"}}})
+                                           "clientInfo": {"name": "clingo-object", "version": "2"}}})
         sid = h.get("mcp-session-id")
         if st != 200 or not sid:
             raise ServerError(f"initialize: HTTP {st}" + (" — token refused?" if st in (401, 403) else ""))

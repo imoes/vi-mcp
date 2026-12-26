@@ -25,14 +25,14 @@ def test_private_and_shared(from_seq):
     a, b = from_seq
     with session.on_behalf(a):
         v = intuition.before("netbox_get_vms", {"host": "x"}, "a")
-        e = intuition.after("netbox_get_vms", {"host": "x"}, True, 3, None, "geheim: token=abc", v["vorher_id"], "a")
+        e = intuition.after("netbox_get_vms", {"host": "x"}, True, 3, None, "geheim: token=abc", v["before_id"], "a")
         k = g.new_object("insight", "x steht im Rack 4", ["host:x"], {"source": "Begehung"}, reason="T")
-    assert g.load(e["erfahrung"]).instance == "a" and g.load(e["erfahrung"]).visibility == "private"
+    assert g.load(e["experience"]).instance == "a" and g.load(e["experience"]).visibility == "private"
     assert k.instance == "a" and k.visibility == "shared" and "instance:a" in k.hashtags
     with session.on_behalf(b):
         assert [o.id for _, o, _g in g.recall("host:x")] == [k.id]  # insight yes, experience/answer no
         with pytest.raises(tools.Rejected, match="unknown"):
-            tools.call_tool("vi_objekt", {"id": e["erfahrung"]}, "b", True)
+            tools.call_tool("vi_objekt", {"id": e["experience"]}, "b", True)
     with session.on_behalf(a):
         assert len(g.recall("host:x")) == 2  # own experience + insight
         assert len(g.recall("kind:answer tool:netbox_get_vms")) == 1  # own remembered answer
@@ -61,7 +61,7 @@ def test_confirmation_across_instances(from_seq):
     g.load(o.id).confirm("ki@b", "bei mir auch", "b")
     w2 = g.recall("topic:y", viewer=None)[0][2]["wichtigkeit"]
     assert g.load(o.id).foreign_confirmations() == 1 and w2 - w1 >= g.BONUS_PER_INSTANCE - 0.01 and w1 >= w0
-    assert "confirmed by 1 independent line" in intuition.before("t", {}, "c", context=["topic:y"])["hinweise"][0]
+    assert "confirmed by 1 independent line" in intuition.before("t", {}, "c", context=["topic:y"])["hints"][0]
 
 
 def test_contradiction_disputed_then_refuted(from_seq):
@@ -70,7 +70,7 @@ def test_contradiction_disputed_then_refuted(from_seq):
     g.load(o.id).refute("ki@b", "bei mir Port 8080", "b")
     assert g.load(o.id).mode == "disputed"
     # 0.21.1: disputed items no longer appear unasked before actions — counted by name, still findable on request
-    h = intuition.before("t", {}, "c", context=["topic:z"])["hinweise"]
+    h = intuition.before("t", {}, "c", context=["topic:z"])["hints"]
     assert not any("Port 80" in x for x in h) and any("disputed or unconfirmed hypothesis, only on request" in x for x in h)
     assert any(x.id == o.id for _, x, _g in g.recall("topic:z", viewer=None))
     g.load(o.id).confirm("ki@c", "Port 80 gemessen", "c")
@@ -121,10 +121,10 @@ def test_withdrawn_and_refuted_are_two_modes(from_seq, tmp_path):
 
 def test_context_hashtags_as_triggers(gd):
     g.new_object("insight", "OOM auf web1 kommt vom Java-Heap", ["topic:oom"], {"source": "dmesg"}, reason="T")
-    assert not intuition.before("Bash", {"command": "free"}, "a", False)["hinweise"]
+    assert not intuition.before("Bash", {"command": "free"}, "a", False)["hints"]
     v = intuition.before("Bash", {"command": "free"}, "a", False, context=["topic:oom", "keinhashtag", "kind:x"])
-    assert any("Java-Heap" in h for h in v["hinweise"]) and "topic:oom" in v["zugriff"]["triggers"]
-    assert "kind:x" not in v["zugriff"]["triggers"] and "keinhashtag" not in v["zugriff"]["triggers"]
+    assert any("Java-Heap" in h for h in v["hints"]) and "topic:oom" in v["before"]["triggers"]
+    assert "kind:x" not in v["before"]["triggers"] and "keinhashtag" not in v["before"]["triggers"]
 
 
 def test_question_between_instances(from_seq):
@@ -136,18 +136,18 @@ def test_question_between_instances(from_seq):
     assert "other conversations of this instance" in own
     with pytest.raises(ValueError, match="needs a conversation"):  # without a conversation there is nobody else to ask
         questions.ask("a", "a", "Frage ohne Gespräch gestellt", [], "")
-    hb = intuition.before("x", {}, "b")["hinweise"]
+    hb = intuition.before("x", {}, "b")["hints"]
     assert any(fid in h and "Question from a" in h for h in hb)
     assert g.load(fid).data["state"] == "delivered"
-    assert not [h for h in intuition.before("x", {}, "b")["hinweise"] if "Question from" in h]  # only once per instance
+    assert not [h for h in intuition.before("x", {}, "b")["hints"] if "Question from" in h]  # only once per instance
     with pytest.raises(tools.Rejected, match="belege"):
         as_user(b, "vi_antwort", {"id": fid, "text": "Backup-Job um 2 Uhr", "belege": ""})
     with pytest.raises(tools.Rejected, match="your own question"):
         as_user(a, "vi_antwort", {"id": fid, "text": "weiß ich selbst", "belege": "keine Belege"})
     as_user(b, "vi_antwort", {"id": fid, "text": "Backup-Job um 2 Uhr belegt die Platte", "belege": "crontab -l auf srv0111"})
-    assert not [h for h in intuition.before("x", {}, "a")["hinweise"] if "Answer from" in h]  # not to another of a's conversations…
+    assert not [h for h in intuition.before("x", {}, "a")["hints"] if "Answer from" in h]  # not to another of a's conversations…
     with session.on_behalf(a):
-        ha = intuition.before("x", {}, "a")["hinweise"]  # …but to the asking one, which is still open
+        ha = intuition.before("x", {}, "a")["hints"]  # …but to the asking one, which is still open
     assert any("Answer from b" in h and "Backup-Job" in h for h in ha)
     assert "answered" in as_user(a, "vi_fragen") and "Backup-Job" in as_user(a, "vi_fragen")
 
@@ -165,7 +165,7 @@ def test_question_expires(from_seq):
 def test_collective_rule(gd):
     for inst in ("a", "a", "b"):
         v = intuition.before("graylog_search", {"q": inst}, inst)
-        intuition.after("graylog_search", {"q": inst}, False, 1, "ConnectionError: refused 10.0.0.1", None, v["vorher_id"], inst)
+        intuition.after("graylog_search", {"q": inst}, False, 1, "ConnectionError: refused 10.0.0.1", None, v["before_id"], inst)
     assert main_loop.step() == 1
     r = g.recall("kind:rule collective:yes", viewer=None)[0][1]
     assert r.instance == g.SERVER_INSTANCE and r.data["instances"] == ["a", "b"] and "at 2 instances" in r.text
@@ -178,7 +178,7 @@ def test_foreign_conversation_history_stays_private(from_seq):
     a, b = from_seq
     with session.on_behalf(a):
         v = intuition.before("t_x", {"passwort": "geheim"}, "a")
-        intuition.after("t_x", {"passwort": "geheim"}, True, 1, None, "ok", v["vorher_id"], "a")
+        intuition.after("t_x", {"passwort": "geheim"}, True, 1, None, "ok", v["before_id"], "a")
     session.persist(a)
     foreign = as_user(b, "vi_gespraech", {"serial": a.serial})
     assert "log private" in foreign and "geheim" not in foreign
@@ -213,22 +213,22 @@ def test_migration_from_0_1(tmp_path):
 def test_reinforcement_only_on_success(gd):
     e = g.new_object("insight", "web2 braucht Proxy", ["host:web2"], {"source": "x"}, reason="T")
     v = intuition.before("checkmk_get_host", {"host": "web2"}, "a")
-    assert e.id in v["zugriff"]["found"] and g.load(e.id).accesses == 0  # showing alone does not reinforce
-    n = intuition.after("checkmk_get_host", {"host": "web2"}, False, 1, "Timeout", None, v["vorher_id"], "a")
-    assert n["verstaerkt"] == 0 and g.load(e.id).accesses == 0  # failure does not reinforce
+    assert e.id in v["before"]["found"] and g.load(e.id).accesses == 0  # showing alone does not reinforce
+    n = intuition.after("checkmk_get_host", {"host": "web2"}, False, 1, "Timeout", None, v["before_id"], "a")
+    assert n["reinforced"] == 0 and g.load(e.id).accesses == 0  # failure does not reinforce
     v = intuition.before("checkmk_get_host", {"host": "web2"}, "a")
-    n = intuition.after("checkmk_get_host", {"host": "web2"}, True, 1, None, "ok", v["vorher_id"], "a")
-    assert n["verstaerkt"] == 1 and g.load(e.id).accesses == 1
+    n = intuition.after("checkmk_get_host", {"host": "web2"}, True, 1, None, "ok", v["before_id"], "a")
+    assert n["reinforced"] == 1 and g.load(e.id).accesses == 1
 
 
 def test_hint_budget(gd):
     for i in range(7):
         g.new_object("insight", f"Hinweis {i} zu web3", ["host:web3"], {"source": "x"}, reason="T")
     v = intuition.before("Bash", {"host": "web3"}, "a", False)
-    h = v["hinweise"]
+    h = v["hints"]
     assert len(h) == intuition.HINT_BUDGET + 2 and h[-1].startswith("… 3 more hits") and "vi_drilldown" in h[-1]
     assert h[-2].startswith("Did one of these help or mislead you?")  # 0.49.0: the feedback nudge
-    assert f'vi_feedback(before_id="{v["vorher_id"]}", used=[' in h[-2] and "helped=" not in h[-2]  # Z7: bound to this action
+    assert f'vi_feedback(before_id="{v["before_id"]}", used=[' in h[-2] and "helped=" not in h[-2]  # Z7: bound to this action
 
 
 def test_history_truncation_is_named(gd):
@@ -243,16 +243,16 @@ def test_history_truncation_is_named(gd):
 def test_surprise_determines_importance(gd):
     def fail(i):
         v = intuition.before("graylog_search", {"q": i}, "a")
-        return g.load(intuition.after("graylog_search", {"q": i}, False, 1, "ConnectionError: refused 10.0.0.9", None, v["vorher_id"], "a")["erfahrung"])
+        return g.load(intuition.after("graylog_search", {"q": i}, False, 1, "ConnectionError: refused 10.0.0.9", None, v["before_id"], "a")["experience"])
     levels = [fail(i).data["surprise"]["level"] for i in range(5)]
     assert levels == ["new", "repeated", "repeated", "chronic", "chronic"]
     assert g.recall("surprise:new", viewer=None)[0][1].importance == 3
     assert g.recall("surprise:chronic", viewer=None)[0][1].importance == 1
     v = intuition.before("graylog_search", {"q": "x"}, "a")
-    e = g.load(intuition.after("graylog_search", {"q": "x"}, True, 1, None, "ok", v["vorher_id"], "a")["erfahrung"])
+    e = g.load(intuition.after("graylog_search", {"q": "x"}, True, 1, None, "ok", v["before_id"], "a")["experience"])
     assert e.data["surprise"]["level"] == "recovered" and e.importance == 2
     v = intuition.before("netbox_get_sites", {}, "a")
-    e = g.load(intuition.after("netbox_get_sites", {}, True, 1, None, "ok", v["vorher_id"], "a")["erfahrung"])
+    e = g.load(intuition.after("netbox_get_sites", {}, True, 1, None, "ok", v["before_id"], "a")["experience"])
     assert e.data["surprise"]["level"] == "none" and e.importance == 0
 
 
@@ -261,10 +261,10 @@ def test_hint_lift_measurement_point(gd):
     g.new_object("insight", "web9 nur über Proxy", ["host:web9"], {"source": "x"}, reason="T")
     for i in range(12):  # with hint (host:web9) → 10/12 ok
         v = intuition.before("checkmk_get_host", {"host": "web9", "i": i}, "a")
-        intuition.after("checkmk_get_host", {"host": "web9", "i": i}, i < 10, 1, None if i < 10 else "Timeout", "ok" if i < 10 else None, v["vorher_id"], "a")
+        intuition.after("checkmk_get_host", {"host": "web9", "i": i}, i < 10, 1, None if i < 10 else "Timeout", "ok" if i < 10 else None, v["before_id"], "a")
     for i in range(12):  # without hint → 4/12 ok
         v = intuition.before("checkmk_get_host", {"host": "web8", "i": i}, "a")
-        intuition.after("checkmk_get_host", {"host": "web8", "i": i}, i < 4, 1, None if i < 4 else "Timeout", "ok" if i < 4 else None, v["vorher_id"], "a")
+        intuition.after("checkmk_get_host", {"host": "web8", "i": i}, i < 4, 1, None if i < 4 else "Timeout", "ok" if i < 4 else None, v["before_id"], "a")
     l = metrics.hint_lift(24, viewer=None)
     assert l["mit"] == {"n": 12, "ok": 10} and l["ohne"] == {"n": 12, "ok": 4} and l["urteil"].startswith("higher with hints — raw")
     assert "+50 points" in metrics.line(l)
@@ -276,7 +276,7 @@ def test_delete_conversation_tombstone(from_seq):
     a, b = from_seq
     with session.on_behalf(a):
         v = intuition.before("t_x", {"passwort": "geheim123"}, "a")
-        e = intuition.after("t_x", {"passwort": "geheim123"}, True, 1, None, "geheimes Ergebnis", v["vorher_id"], "a")["erfahrung"]
+        e = intuition.after("t_x", {"passwort": "geheim123"}, True, 1, None, "geheimes Ergebnis", v["before_id"], "a")["experience"]
         k = g.new_object("insight", "aus dem Gespräch gelernt", ["topic:l"], {"source": "x"}, reason="T")
     with pytest.raises(tools.Rejected, match="still open"):
         as_user(a, "vi_loesche_gespraech", {"serial": a.serial, "grund": "Test"})
@@ -304,9 +304,9 @@ def test_llm_hypothesis_hint_only_after_foreign_confirmation(gd):
     """0.21.1: an unconfirmed sleep hypothesis was the most-shown hint (719×). Only a foreign confirmation makes it a hint."""
     o = g.new_object("insight", "Auf Host web4 deuten Latenzen auf Instabilität hin", ["host:web4", "origin:sleep-llm"],
                        {"source": "Schlaf-Reflexion"}, reason="T", instance="vi")
-    assert not any("web4 deuten" in x for x in intuition.before("Bash", {"command": "ssh web4 uptime"}, "a")["hinweise"])
+    assert not any("web4 deuten" in x for x in intuition.before("Bash", {"command": "ssh web4 uptime"}, "a")["hints"])
     g.load(o.id).confirm("ki@b", "Latenz selbst gemessen", "b")
-    assert any("web4 deuten" in x for x in intuition.before("Bash", {"command": "ssh web4 uptime"}, "a")["hinweise"])
+    assert any("web4 deuten" in x for x in intuition.before("Bash", {"command": "ssh web4 uptime"}, "a")["hints"])
 
 
 def test_long_questions_and_answers_are_kept_whole_and_readable(from_seq):

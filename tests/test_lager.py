@@ -23,7 +23,7 @@ def _age(oid, days):
 def _exp(host, ok=True):
     args = {"host": host, "n": next(_n)}
     v = intuition.before("netbox_get_sites", args, "a")
-    return intuition.after("netbox_get_sites", args, ok, 1, None if ok else "Fehler", "ok" if ok else None, v["vorher_id"], "a")["erfahrung"]
+    return intuition.after("netbox_get_sites", args, ok, 1, None if ok else "Fehler", "ok" if ok else None, v["before_id"], "a")["experience"]
 
 
 def _knowledge(text, tags, kind="insight", instance="a"):
@@ -65,7 +65,7 @@ def test_knowledge_only_after_long_disuse(gd):
     _age(used.id, archive.DAYS["insight"] + 1)
     _age(fresh.id, archive.DAYS["insight"] - 1)
     v = intuition.before("Bash", {"host": "h5"}, "a", False)  # shown and rated → counts as used
-    intuition.after("Bash", {"host": "h5"}, False, 1, "x", None, v["vorher_id"], "a", False)
+    intuition.after("Bash", {"host": "h5"}, False, 1, "x", None, v["before_id"], "a", False)
     assert archive.cleanup()["je_art"] == {"insight": 1}
     assert g.load(old.id).mode == "archived" and g.load(used.id).mode == "active" and g.load(fresh.id).mode == "active"
 
@@ -85,7 +85,7 @@ def test_before_names_archived_and_retrieval(gd):
     bandit_before = k.data
     _age(k.id, archive.DAYS["insight"] + 1)
     archive.cleanup()
-    h = intuition.before("Bash", {"host": "cue9"}, "b", False)["hinweise"]
+    h = intuition.before("Bash", {"host": "cue9"}, "b", False)["hints"]
     assert len(h) == 1 and h[0].startswith("Matching in the long-term archive:") and k.id in h[0]
     assert "1 entries" in tools.call_tool("vi_lager", {}, "a", True) and "Proxy" in tools.call_tool("vi_lager", {"id": k.id}, "a", True)
     with pytest.raises(tools.Rejected, match="reason"):
@@ -94,7 +94,7 @@ def test_before_names_archived_and_retrieval(gd):
     o = g.load(k.id)
     assert o.mode == "active" and o.text == "cue9 braucht beim Neustart den Proxy" and o.data == bandit_before and "mode:archived" not in o.hashtags
     assert archive.content(k.id) is None
-    assert any("Proxy" in x for x in intuition.before("Bash", {"host": "cue9"}, "b", False)["hinweise"])
+    assert any("Proxy" in x for x in intuition.before("Bash", {"host": "cue9"}, "b", False)["hints"])
     with pytest.raises(tools.Rejected, match="not in the long-term archive"):
         tools.call_tool("vi_lager_hole", {"id": k.id, "grund": "nochmal"}, "b", True)
 
@@ -103,7 +103,7 @@ def test_private_stays_private_and_delete_works_in_archive(gd):
     a, b = session.begin("a", "t"), session.begin("b", "t")
     with session.on_behalf(a):
         v = intuition.before("t_x", {"host": "p1"}, "a")
-        e = intuition.after("t_x", {"host": "p1"}, True, 1, None, "ok", v["vorher_id"], "a")["erfahrung"]
+        e = intuition.after("t_x", {"host": "p1"}, True, 1, None, "ok", v["before_id"], "a")["experience"]
     session.finish(a.id)
     _age(e, archive.DAYS["experience"] + 1)
     _age(g.keyed_id("conversation", a.serial), archive.DAYS_RAW + 1)
@@ -125,7 +125,7 @@ def test_open_conversation_stays(gd):
     s = session.begin("a", "t")
     with session.on_behalf(s):
         v = intuition.before("t_y", {}, "a")
-        intuition.after("t_y", {}, True, 1, None, "ok", v["vorher_id"], "a")
+        intuition.after("t_y", {}, True, 1, None, "ok", v["before_id"], "a")
     session.persist(s)
     _age(g.keyed_id("conversation", s.serial), archive.DAYS_RAW + 1)
     assert archive.cleanup()["rohverlaeufe"] == 0
