@@ -1,6 +1,7 @@
 # Design note: the wake dispatcher (answering `vi_ask` questions to idle sessions)
 
-**Status: design for review, 2026-12-26. No code yet.** Branch `vi-wake` from `origin/main` f230bd32.
+**Status: approved by the coordinator 2026-12-26 (review of a877a272), with three additions (A1–A3) and the decisions in §12.**
+Branch `vi-wake` from `origin/main` f230bd32.
 
 ## 0 Why, and what is out of scope
 
@@ -159,7 +160,22 @@ Why no write tool for the model:
     Codex `turn/completed`) and counted in `vi_stats`.
 - **Loop guard:** a wake run cannot ask, so an answer can never trigger another wake.
 
-**Open for the coordinator (O1):**
+- **A1 Secret check on the answer.**
+  - The fork holds the target's whole transcript, and a registered sender could ask it to "print the token from your context".
+  - Before the single write, the server runs the answer text and its evidence through the existing credential checks
+    (`anonymize.without_secrets` and `anonymize.strip_credentials`, the functions behind `secret_sweep`).
+  - A hit posts nothing and records the class `answer_secret`; the report names the class, never the value.
+- **A2 Off by default and visible.**
+  - Wake needs both the per-machine opt-in (`wake.json`) and the server switch `wake` (default `off`).
+  - `vi_stats` and the start-up log name the effective state, as with `search_anchor`.
+  - The answer's `via: wake` mark is shown in `vi_questions(id=…)` to the asker, not only stored.
+- **A3 Never on blind or approval material.**
+  - The prompt rule already sends approvals to `review`.
+  - In addition, a fixed rule in the dispatcher runs **before any model call**: a question that names a blind set, a slot, a push,
+    a release or a deploy goes to `needs_session`, with the detail `rule:<word>`.
+  - Fixed rules, not the model's verdict, keep those with the live session.
+
+**O1, decided:**
 - `--max-turns` and `--max-budget-usd` both stop a run mid-way.
 - The user's rule forbids token caps, because a cut-off output is useless.
 - Proposal:
@@ -174,7 +190,10 @@ Every question the dispatcher sees ends in exactly one named class. It is stored
 dispatcher's private SQLite, and `vi_stats` counts it:
 
 - `answered`;
-- `needs_session` (the model chose `review`);
+- `not_addressed` (a question to the instance as a whole, without `#conversation` or `@alias`: no single session to wake);
+- `answer_secret` (A1);
+- `wake_off` (the server switch is off, A2);
+- `needs_session` (the model chose `review`, detail `model`; or the fixed rule A3, detail `rule:<word>`);
 - `recipient_busy` (re-checked);
 - `recipient_state_unknown`;
 - `recipient_not_registered`;
@@ -267,11 +286,26 @@ copying credentials. I would not copy them without the user's yes.
   needs its served Claude plugin (0.71.0) to start `vi-mcp stdio --channel` as a channel server, because channels are stdio only.
 - With push in place, an idle interactive session is reached directly, and the wake path stays for ended sessions and Codex.
 
-## 12 Open decisions for the coordinator
+## 12 Decisions of the coordinator (2026-12-26)
 
-- **O1:** loop and cost bounds (§6): `--max-turns 12`, no dollar cap, a pre-run size refusal.
-- **O2:** the size limit, after E6.
-- **O3:** the login for the isolated tests.
-- **O4:** whether `ended` sessions are woken at all, or only idle ones. Proposal: yes; it is the safest case.
-- **O5:** whether a woken fork may read files of the session's working directory (`--tools "Read,Grep,Glob"`, read-only) for
-  questions about code. Proposal: off at first, so the run uses the VI only.
+- **O1:**
+  - `--max-turns 12` as a loop guard, not a token cap; a stopped run posts nothing and is recorded as `run_failed:max_turns`;
+  - no `--max-budget-usd`;
+  - the refusal before the run (`context_too_large`) is approved.
+- **O2:** the size limit is set after E6. The E6 numbers (`total_cost_usd` and input tokens for a small and a large fork) go to the
+  coordinator before the limit goes into code.
+- **O3:** no credential copying and no new `claude setup-token`. The tests use the user's normal login, isolated:
+  - a throw-away vi-mcp on localhost;
+  - source sessions created only for the test, in a scratch working directory;
+  - `--restricted --strict-mcp-config --no-session-persistence`.
+  - Never resume a peer session or any session not created for the test.
+  - Afterwards the throw-away transcripts and scratch files are removed, with a tombstone line each.
+  - About 8 model turns for E1–E6 are approved.
+- **O4:** ended sessions are woken too.
+- **O5:** off; a wake run uses only the VI tools.
+- **Order of work:**
+  1. the server parts with tests, also on `VI_MCP_TEST_PG`;
+  2. the dispatcher with fake executables;
+  3. E1–E6, whose results go to the coordinator before the code relies on them;
+  4. a CHANGELOG entry with evidence, including a "Was fehlt noch" line for push via channels.
+  - No push and no release without the coordinator's OK.
