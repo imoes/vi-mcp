@@ -1,0 +1,115 @@
+{
+ "R0": "PASS",
+ "chain": {
+  "clause_split": false,
+  "design": "docs/READER_CHAIN.md revision 2 (2ab7e49d)",
+  "program": {
+   "file": "kollektiv120.py",
+   "sha256": "e5e6a546b87f30e71899c1db03bcef7ab7a127298d7f58a9ee31161a623621d9"
+  },
+  "reader": {
+   "adapter_sha256": null,
+   "file": "Qwen3-4B-Q8_0.gguf",
+   "gguf_sha256": "8c2f07f26af9747e41988551106f149b03eb9b5cb6df636027b6bf6278473300",
+   "grammar": "make_qread3.grammar(1)",
+   "model": "Qwen/Qwen3-4B-GGUF",
+   "prompt": "o0-five-examples",
+   "request": {
+    "cache_prompt": false,
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    },
+    "seed": 0,
+    "temperature": 0
+   },
+   "revision": "bc640142c66e1fdd12af0bd68f40445458f3869b",
+   "server_build": "server-cuda-b12973"
+  },
+  "splitter": {
+   "file": "split_s4.py",
+   "sha256": "ef9fe91e3e7064d85f4bf3c3d6dc5f047aed9ff581afd817fb162d6ff3fdd1b3"
+  },
+  "version": "1.0"
+ },
+ "check1_scoring": {
+  "E1_4b_A": 341,
+  "E1_4b_exact": {
+   "C": 470,
+   "S": 468,
+   "V": 464
+  },
+  "cells_4b": {
+   "A": {
+    "T.L10+L20": 141,
+    "T.L40": 31,
+    "W.L10+L20": 138,
+    "W.L40": 31
+   },
+   "C": {
+    "T.L10+L20": 160,
+    "T.L40": 80,
+    "W.L10+L20": 158,
+    "W.L40": 72
+   },
+   "S": {
+    "T.L10+L20": 160,
+    "T.L40": 80,
+    "W.L10+L20": 157,
+    "W.L40": 71
+   },
+   "V": {
+    "T.L10+L20": 159,
+    "T.L40": 80,
+    "W.L10+L20": 158,
+    "W.L40": 67
+   }
+  },
+  "differing_fields": {},
+  "first_differing_byte": null,
+  "identical": true,
+  "items_differing_from_original": 0,
+  "items_scored": 3840,
+  "output_sha256": "61db115cb37969cfd7570d1a379da581f2089a7fe9efd8dd75d02031011f2aa5",
+  "passed": true,
+  "stored_sha256": "61db115cb37969cfd7570d1a379da581f2089a7fe9efd8dd75d02031011f2aa5"
+ },
+ "check2_verdicts": {
+  "passed": true,
+  "qread3s3": {
+   "misses": 0,
+   "verdict_failed": 0,
+   "worlds": 240
+  },
+  "qread3s4": {
+   "misses": 0,
+   "verdict_failed": 0,
+   "worlds": 240
+  }
+ },
+ "check3_splitter": {
+  "W": {
+   "misses": 0,
+   "sentences": 2722,
+   "split_by_record": 2008,
+   "whole_by_record": 714
+  },
+  "W3": {
+   "misses": 0,
+   "sentences": 2752,
+   "split_by_record": 1976,
+   "whole_by_record": 776
+  },
+  "passed": true,
+  "recorded_pieces_without_a_text": 0
+ },
+ "pins": {
+  "kit42/b2in/kollektiv120.py": "e5e6a546b87f30e71899c1db03bcef7ab7a127298d7f58a9ee31161a623621d9",
+  "qread3s3/calls/calls_s3.jsonl": "a127728117f34c79b8bf332edfbefde91484570064b38fe9e985c1ae3a919b16",
+  "qread3s3/run_1p7b/SHA256SUMS": "397a910855a88b7f5cd3d66210731bf36b681a48578b19d5d3a8e418329dcce1",
+  "qread3s3/run_4b/SHA256SUMS": "5c000e068c977a64ab0545795805ad04871f8b194f78707f80f57f085373e3ef",
+  "qread3s3/score/score_s3.out": "61db115cb37969cfd7570d1a379da581f2089a7fe9efd8dd75d02031011f2aa5",
+  "s3_common.py": "97e739b96c89cbf0f62a1f30cbc7ee0f54cf9d3224fd0f389aa11d43381960d7",
+  "score_s3.py": "4fb081ca57f9ef5d0f6ad7bb8e45e8ee98ed22d1fa877a83a98312c0d8eccd92",
+  "split_s4.py": "ef9fe91e3e7064d85f4bf3c3d6dc5f047aed9ff581afd817fb162d6ff3fdd1b3"
+ }
+}
