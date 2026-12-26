@@ -70,6 +70,8 @@ evaluation sets, mostly with one training seed and bundled changes, so these num
   **A mechanical clause split helps Qwen3-1.7B but does not bring it to the bar (pre-registered, §5.48):** 109 against 71 of 240 items exact
   on fresh OpenAI-written text (p 4.5e-7), but 97/160 and 12/80 against bars of 136 and 68. One-fact pieces cut from two-fact sentences are
   read at 92.8 %, sentences written with one fact at 99.7 %.
+  **The same split harms the 4B (pre-registered, §5.51):** on the same 240 worlds, Qwen3-4B reads 226 items exactly with one call per
+  sentence and 214 with the split (discordant 20 against 8). So the reader chain's version 1.0 stays one sentence per call.
 
 **The contribution is bounded policy approximation and a set of tests that locate its failures.** It is not a semantic reading of
 English, nor a demonstration of learned training-data selection, which remains the project's goal. §1b lists each finding with its
@@ -162,6 +164,7 @@ format, last row) already had. Kit 40's finding is now F11; the development find
 | F22 | The larger reader also reads fresh text by another model family, up to about 40 facts per item | qread3 stage 2: Qwen4-35B-A3B exact on 159 of 159 items written by OpenAI's gpt-6.1-sol (Codex CLI) on 8–22 facts (bar 136); at 36–44 facts (mean 39) 78/80, Claude's 76/80, code-rendered 79/80 (bar 68); untrained Qwen3-4B 144/160 on code-rendered and 133/159 on OpenAI-written text at 8–22 facts, 32/80 at 36–44; Qwen3-1.7B 109/160, 0/80 at 36–44 (§5.46) | confirmatory (PREREG_qread3_stage2): "reads text of another family", "length not shown to hurt"; writer effect undetermined (6 discordant pairs); small readers' length collapse exploratory | numbered sentences and verbatim names only; one writer per family, one prompt, one reader run; the audit is Claude's; the Qwen4 GGUF is not pinned by sha256; says nothing about what a 0.6B could learn |
 | F23 | Read one sentence per call, an untrained 4B reaches every bar; a 1.7B does not on the other family's text | qread3 stage 3: Qwen3-4B one call per sentence 468 of 478 items exact against 341 for the whole text; at 36–44 facts 80/80 code-rendered and 71/79 OpenAI-written (bars 68); 1.7B 318 against 150, but on OpenAI-written text 76/159 and 2/79; two-fact sentences 84–93 %, three-fact 57–65 %; votes over example orders or windows at temperature 0 add nothing, and the window vote is harmful in both readers (§5.47) | confirmatory (PREREG_qread3_stage3): E1 "helps" for S, V and C in both readers; E2 4B "reads" with S and C, 1.7B "does not read"; the 1.7B sentence breakdown is descriptive | numbered sentences, no splitter; one run per reader, Q8_0, temperature 0; one writer per family; Claude's audit; one server log lost before inspection (named deviation); says nothing about what a 0.6B could learn |
 | F24 | A mechanical clause split helps the 1.7B reader on the other family's text, but not to the bar; the facts per call are only part of the cause | qread3 stage 4: on 240 fresh worlds written by gpt-6.1-sol, untrained Qwen3-1.7B one call per piece (P) 109 of 240 items exact against 71 one call per sentence (S), discordant 48 vs 10, p 4.5e-7; P 97/160 (bar 136) and 12/80 (bar 68), S 70/160 and 1/80, so stage 3's gap reproduced; per sentence P 0.943 / 0.904 against needs ≈ 0.981 / 0.992; fully split two-fact sentences P 92.8 %, S 83.5 %, one-fact sentences 99.7 %; facts left out 221 against 515 (§5.48) | confirmatory (PREREG_qread3_stage4): E1 "helps", E2 "does not read" for P and S; falsifier 2 not falsified (1,652 vs 1,444 on 1,815 fully split sentences); falsifier 3 "points to wording" is reported and decides nothing; the per-rule rows and the wording hypothesis are descriptive | numbered sentences, closed format the guards use; rules developed and tested on one writer; one run, Q8_0, temperature 0; Claude's audit passed all 240; one splitter defect on new data (s4:L40:75); says nothing about what a 0.6B could learn |
+| F25 | The same clause split harms the 4B reader; one sentence per call stays the chain | reader chain G1: on stage 4's 240 worlds, untrained Qwen3-4B one call per sentence (S) 226 of 240 items exact, one call per piece (P) 214 (lenient) and 202 (strict); discordant 20 vs 8 and 31 vs 7; sentences right→wrong 24 and 38 against wrong→right 9; S reads both W cells on the fresh draw (155/160, 71/80), P misses L40 (66/80); P adds facts (30 against 12) and leaves out as many (15 and 15); right verdicts S 236, P 229 (§5.51) | confirmatory (PREREG_reader_chain_G1): the split enters version 1.0 only if one-sided better, not harmful, under both readings; it is neither, so it stays out; R3 40/40 byte-identical to stage 3 as the gate; why the 4B is harmed is a hypothesis | the same writer, splitter and closed format as F24; one run, Q8_0, temperature 0; the audit is Claude's; says nothing about a splitter written for the 4B or about a trained reader |
 
 ## 2 Setup
 
@@ -312,6 +315,8 @@ verdicts on V and T are right. With the 0.6B readers s44–s46 it is 129, 129 an
 it is 315 of 320 with Qwen4 and 2–20 with the six 0.6B readers. On fresh text by OpenAI's model (F22, §5.46) it is 238 of 239 over 8–44 facts per item, and Qwen4 misses no length bar at about 40 facts. An untrained Qwen3-4B that reads one sentence per call
 also passes every reading bar there (F23, §5.47): with the solver, 476 of 478 verdicts are right (reported, not a decision of that stage).
 For Qwen3-1.7B on the other family's text, neither one call per sentence nor a mechanical clause split reaches the reading bar (F24, §5.48).
+In front of the 4B the same split costs items (226 against 214 of 240, F25, §5.51). The reader chain's version 1.0 is therefore the 4B reading one
+sentence per call, with clingo deriving the verdict (236 of 240 verdicts right there, reported).
 
 ### R5 Does it transfer to real provenance? (F7)
 
@@ -577,6 +582,16 @@ from the 3060 channel (vi-ft-kits 2830bd7, 2235fde, 689e433).
   - The coordinator recounted independently, and keep and gate reran byte-identically.
   - No F row: no reader is trained yet.
 - **Unchanged:** every frozen decision; the abstract.
+
+**Change of 26.12.2026.**
+- **Added:** reader chain gate G1, stage 4's clause split in front of the 4B reader:
+  - §5.51 and F25;
+  - two sentences in the abstract's qread2 bullet;
+  - two sentences in R4 and a clause in open point 1;
+  - reference 151.
+  - Source: RESULTS_reader_chain_G1 (this branch). The prereg PREREG_reader_chain_G1 was frozen at f6ea8c65 and approved before any
+    answer. Score G1.json d8153097…; the coordinator's rerun is byte-identical, and it recounted independently.
+- **Unchanged:** every frozen decision; the abstract's other bullets.
 
 
 ## 3 The runs
@@ -3584,10 +3599,76 @@ project's prover chain.)
 - Batch splits after an out-of-memory error were not logged; only rows that failed at batch size 1 are visible.
 - The name analysis is exploratory and covers 20 items of one run; its categories were fixed before, its rules after the look.
 
+### 5.51 Reader chain gate G1 — stage 4's clause split in front of the 4B reader (pre-registered; scored 26.12.2026)
+
+**Question.** The user asked for a standard reader chain: split into clauses, read one sentence per call with Qwen3-4B, then clingo. Version
+1.0 was set to stage 3's chain A: untrained Qwen3-4B, one call per sentence, clingo on the facts (§5.47). The clause split had been tested
+only in front of the 1.7B (§5.48). Does it help the 4B? The answer decides whether the split enters version 1.0. Nothing is trained.
+
+**Design** (PREREG_reader_chain_G1, frozen at f6ea8c65 and approved by the coordinator before any answer existed).
+- **Material:** stage 4's frozen calls (11,396; sha256 f1706d72…) on its 240 new worlds by OpenAI's writer. The 4B had never read them.
+  - All 240 passed the audit and decide.
+  - Stage 3's W texts are replayed and decide nothing.
+- **Arms:** stage 3's 4B call (temperature 0, thinking off, grammar, five examples).
+  - S is one call per sentence.
+  - P is one call per piece of the frozen splitter.
+- **Gate R3, before any count:** 40 of stage 3's S calls must come back byte-identical to the stored stage-3 4B answers. Otherwise nothing is
+  counted.
+- **Decision:** the split enters version 1.0 only if, under both the lenient and the strict reading:
+  - P is better by an exact one-sided McNemar at α 0.05, with more items exact only with P than only with S;
+  - P is not harmful (stage 3's rule: sentences right→wrong against wrong→right).
+  - In every other case, including readings that disagree, it stays out.
+- **Baselines**, committed before the prereg: the best constant verdict (1 of 240) and the empty reading (0 of 240). The prereg names both as
+  nearly vacuous; S is the comparator.
+- **The one named deviation from stage 4:** the scorer reads stage 3's 4B S files in place of the 1.7B ones.
+  - It was validated on stage 4's spent 1.7B run, where it gave a byte-identical score (8a1c4a02…).
+
+**Run.** RTX 3070, 26.12.2026 12:18:57–14:42:52Z (2.40 h). Image and GGUF matched their pins, and the server read back stage 3's 4B values.
+- Every block was complete at its first attempt; 11,382 of 11,382 answers have finish=stop.
+- R3 gave 40/40 byte-identical, so the gate passed.
+- The server log was saved before the container was removed: 0 error lines.
+- The pilot projected the end too early by 18 min. The addendum's estimate (about 2.4 h) held.
+
+**Result** (RESULTS_reader_chain_G1; the author scored first, G1.json d8153097…; the coordinator's rerun is byte-identical, and the
+coordinator recounted independently). **The split harms the 4B, so it stays out of version 1.0.**
+
+| Reading | S exact | P exact | S only | P only | one-sided p | sentences right→wrong / wrong→right |
+|---|---|---|---|---|---|---|
+| lenient | **226** | 214 | 20 | 8 | 0.994 | 24 / 9 |
+| strict | **226** | 202 | 31 | 7 | 0.99999 | 38 / 9 |
+
+- **S reads both W cells on the fresh draw:** 155/160 (bar 136) and 71/80 (bar 68), 0.995 per sentence. This repeats stage 3's 4B result (157/159,
+  71/79) on new worlds.
+- **P misses L40:** 66/80.
+- **P adds facts:** 30 against 12, while it leaves out as many as S (15 and 15).
+- P also writes 14 duplicate atoms within a sentence's line, which cost it 12 items under the strict reading.
+- **Stage 4's falsifier 2 is reversed for the 4B:** on the 1,815 fully split sentences, P has 1,796 exact against S's 1,811.
+- **Replay on stage 3's texts:** the same picture, P 211 against S 228 of 238.
+- **Right verdicts with clingo:** S 236, P 229 of 240.
+- **Cost:** a split reader needs 1.86 times the calls.
+
+**What it changes.**
+- **The clause split depends on the reader** (F25). The same frozen splitter on the same 240 worlds:
+  - helps the 1.7B: 109 against 71, discordant 48 against 10 (§5.48);
+  - harms the 4B: 214 against 226, discordant 8 against 20.
+- **Hypothesis, not tested:**
+  - The 4B already reads this writer's whole sentences almost perfectly.
+  - The built wording of the pieces carries less context, and the 4B fills it with facts that are not there.
+  - Gunjal and Durrett argue for claim decomposition in fact verification that atomic propositions "may lack context to interpret correctly"
+    [151]. That is about verification, not a reader, so it is a parallel only.
+- **Version 1.0 of the reader chain is the 4B reading one numbered sentence per call, with clingo deriving.** Sentence splitting is its input
+  format; clause splitting was measured and left out.
+
+**Bounds.**
+- The same writer, splitter and closed format as §5.48.
+- One run, Q8_0, temperature 0.
+- The audit is Claude's.
+- It says nothing about a splitter written for the 4B, or about a trained reader.
+
 ## 6 Open points
 
 1. **Reading unseen phrasings** — solved for this seed's test phrasings by run 19 (§5.11), **not solved** at 0.6B for wordings by independent writers (C8
-   in §5.39, N in §5.41, I5 in §5.42). A larger model reads C8's sets untrained (§5.44), also with two or three facts per sentence (§5.45) and on fresh text by another model family up to about 40 facts (§5.46); an untrained Qwen3-4B does too when it reads one sentence per call (§5.47), an untrained Qwen3-1.7B not even with a mechanical clause split (§5.48); on I5's free wording it reaches its gate on the count only. Text without numbered sentences and verbatim names, and human-written text, are open. Still open: the held-out phrasings come from
+   in §5.39, N in §5.41, I5 in §5.42). A larger model reads C8's sets untrained (§5.44), also with two or three facts per sentence (§5.45) and on fresh text by another model family up to about 40 facts (§5.46); an untrained Qwen3-4B does too when it reads one sentence per call (§5.47), an untrained Qwen3-1.7B not even with a mechanical clause split (§5.48), and the same split harms the 4B (§5.51); on I5's free wording it reaches its gate on the count only. Text without numbered sentences and verbatim names, and human-written text, are open. Still open: the held-out phrasings come from
    one generator; a set written by a third generator family (generated, not yet used) and 50–100 human-written sentences must confirm
    it, together with the minimal-pair set (30 sentences whose type flips with one cue word) that run 19 and 20 are measured on.
 2. **Pressure** must be measured separately from reading: a pressure set with *training* phrasings is needed, so the two failures can
@@ -3875,3 +3956,4 @@ verbatim and are not quoted.*
 148. Tango. Equivalence test and confidence interval for the difference in proportions for the paired-sample design. Statistics in Medicine 17, 891–908 (1998). *(typeset article read in full on 22.12.2026 for §5.50, follow-up Z18FT; eqs. (24)–(26), (32)–(33), Sec. 4, Sec. 6.1–6.2 checked against `pdftotext` output; the scorer is tested against every number the paper prints)*
 149. Zhao et al. Automatic Model Selection with Large Language Models for Reasoning. https://arxiv.org/abs/2305.14333 *(v2 PDF, §2.2, read on 23.12.2026 for §5.50, follow-up Z18FT; quote checked against `pdftotext` output; evaluated mainly on arithmetic tasks)*
 150. Liu et al. Plan, Verify and Switch: Integrated Reasoning with Diverse X-of-Thoughts. https://arxiv.org/abs/2310.14628 *(v2 PDF, abstract only, read on 23.12.2026 for §5.50, follow-up Z18FT)*
+151. Gunjal, Durrett. Molecular Facts: Desiderata for Decontextualization in LLM Fact Verification (Findings of EMNLP 2024, 3751–3768). https://arxiv.org/abs/2406.20079 *(abstract read on 26.12.2026 for §5.51 by a subagent; the quoted phrase checked against the arXiv abstract; a parallel only, the paper studies claim decomposition for fact verification)*

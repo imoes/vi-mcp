@@ -1,0 +1,2064 @@
+{
+ "cost": {
+  "P.W": {
+   "calls": 4346,
+   "completion_tokens": 85505,
+   "prompt_tokens": 8523261,
+   "wall_s": 3096.8
+  },
+  "P.W3": {
+   "calls": 4234,
+   "completion_tokens": 83375,
+   "prompt_tokens": 8303627,
+   "wall_s": 3086.09
+  },
+  "R": {
+   "calls": 40,
+   "completion_tokens": 1118,
+   "prompt_tokens": 78765,
+   "wall_s": 34.2
+  },
+  "R3": {
+   "calls": 40,
+   "completion_tokens": 1084,
+   "prompt_tokens": 78761,
+   "wall_s": 36.51
+  },
+  "S.W": {
+   "calls": 2722,
+   "completion_tokens": 79316,
+   "prompt_tokens": 5362760,
+   "wall_s": 2270.05
+  }
+ },
+ "exclusions_W": {
+  "excluded_of_80": {
+   "L10": 0,
+   "L20": 0,
+   "L40": 0
+  },
+  "measurable": {
+   "L10": true,
+   "L20": true,
+   "L40": true
+  },
+  "reasons": {}
+ },
+ "measured": {
+  "P": true,
+  "S": true
+ },
+ "new_W": {
+  "by_class": {
+   "lenient.P": {
+    "L10.1.one fact": {
+     "copies": 0,
+     "exact": 126,
+     "left_out": 0,
+     "n": 126,
+     "too_many": 0
+    },
+    "L10.2.fully split": {
+     "copies": 1,
+     "exact": 266,
+     "left_out": 0,
+     "n": 267,
+     "too_many": 1
+    },
+    "L10.2.not split": {
+     "copies": 0,
+     "exact": 68,
+     "left_out": 1,
+     "n": 69,
+     "too_many": 1
+    },
+    "L10.2.partly split": {
+     "copies": 0,
+     "exact": 0,
+     "left_out": 1,
+     "n": 1,
+     "too_many": 1
+    },
+    "L10.3.fully split": {
+     "copies": 0,
+     "exact": 7,
+     "left_out": 0,
+     "n": 7,
+     "too_many": 0
+    },
+    "L10.3.not split": {
+     "copies": 0,
+     "exact": 1,
+     "left_out": 0,
+     "n": 1,
+     "too_many": 0
+    },
+    "L10.3.partly split": {
+     "copies": 0,
+     "exact": 5,
+     "left_out": 1,
+     "n": 6,
+     "too_many": 1
+    },
+    "L20.1.one fact": {
+     "copies": 0,
+     "exact": 139,
+     "left_out": 0,
+     "n": 140,
+     "too_many": 1
+    },
+    "L20.2.fully split": {
+     "copies": 4,
+     "exact": 475,
+     "left_out": 3,
+     "n": 479,
+     "too_many": 5
+    },
+    "L20.2.not split": {
+     "copies": 0,
+     "exact": 115,
+     "left_out": 2,
+     "n": 116,
+     "too_many": 2
+    },
+    "L20.3.fully split": {
+     "copies": 1,
+     "exact": 50,
+     "left_out": 0,
+     "n": 50,
+     "too_many": 0
+    },
+    "L20.3.not split": {
+     "copies": 0,
+     "exact": 2,
+     "left_out": 0,
+     "n": 2,
+     "too_many": 0
+    },
+    "L20.3.partly split": {
+     "copies": 1,
+     "exact": 35,
+     "left_out": 2,
+     "n": 37,
+     "too_many": 1
+    },
+    "L40.1.one fact": {
+     "copies": 0,
+     "exact": 82,
+     "left_out": 0,
+     "n": 82,
+     "too_many": 0
+    },
+    "L40.2.fully split": {
+     "copies": 3,
+     "exact": 739,
+     "left_out": 0,
+     "n": 742,
+     "too_many": 3
+    },
+    "L40.2.not split": {
+     "copies": 0,
+     "exact": 168,
+     "left_out": 0,
+     "n": 168,
+     "too_many": 0
+    },
+    "L40.3.fully split": {
+     "copies": 1,
+     "exact": 259,
+     "left_out": 2,
+     "n": 270,
+     "too_many": 11
+    },
+    "L40.3.lost": {
+     "copies": 0,
+     "exact": 2,
+     "left_out": 1,
+     "n": 3,
+     "too_many": 1
+    },
+    "L40.3.not split": {
+     "copies": 0,
+     "exact": 10,
+     "left_out": 0,
+     "n": 10,
+     "too_many": 0
+    },
+    "L40.3.partly split": {
+     "copies": 3,
+     "exact": 144,
+     "left_out": 2,
+     "n": 146,
+     "too_many": 2
+    }
+   },
+   "lenient.S": {
+    "L10.1.one fact": {
+     "copies": 0,
+     "exact": 126,
+     "left_out": 0,
+     "n": 126,
+     "too_many": 0
+    },
+    "L10.2.fully split": {
+     "copies": 0,
+     "exact": 266,
+     "left_out": 1,
+     "n": 267,
+     "too_many": 1
+    },
+    "L10.2.not split": {
+     "copies": 0,
+     "exact": 68,
+     "left_out": 1,
+     "n": 69,
+     "too_many": 1
+    },
+    "L10.2.partly split": {
+     "copies": 0,
+     "exact": 1,
+     "left_out": 0,
+     "n": 1,
+     "too_many": 0
+    },
+    "L10.3.fully split": {
+     "copies": 0,
+     "exact": 7,
+     "left_out": 0,
+     "n": 7,
+     "too_many": 0
+    },
+    "L10.3.not split": {
+     "copies": 0,
+     "exact": 1,
+     "left_out": 0,
+     "n": 1,
+     "too_many": 0
+    },
+    "L10.3.partly split": {
+     "copies": 0,
+     "exact": 6,
+     "left_out": 0,
+     "n": 6,
+     "too_many": 0
+    },
+    "L20.1.one fact": {
+     "copies": 0,
+     "exact": 139,
+     "left_out": 0,
+     "n": 140,
+     "too_many": 1
+    },
+    "L20.2.fully split": {
+     "copies": 0,
+     "exact": 479,
+     "left_out": 0,
+     "n": 479,
+     "too_many": 0
+    },
+    "L20.2.not split": {
+     "copies": 0,
+     "exact": 115,
+     "left_out": 2,
+     "n": 116,
+     "too_many": 2
+    },
+    "L20.3.fully split": {
+     "copies": 0,
+     "exact": 50,
+     "left_out": 0,
+     "n": 50,
+     "too_many": 0
+    },
+    "L20.3.not split": {
+     "copies": 0,
+     "exact": 2,
+     "left_out": 0,
+     "n": 2,
+     "too_many": 0
+    },
+    "L20.3.partly split": {
+     "copies": 0,
+     "exact": 36,
+     "left_out": 1,
+     "n": 37,
+     "too_many": 1
+    },
+    "L40.1.one fact": {
+     "copies": 0,
+     "exact": 82,
+     "left_out": 0,
+     "n": 82,
+     "too_many": 0
+    },
+    "L40.2.fully split": {
+     "copies": 0,
+     "exact": 741,
+     "left_out": 1,
+     "n": 742,
+     "too_many": 1
+    },
+    "L40.2.not split": {
+     "copies": 0,
+     "exact": 168,
+     "left_out": 0,
+     "n": 168,
+     "too_many": 0
+    },
+    "L40.3.fully split": {
+     "copies": 0,
+     "exact": 268,
+     "left_out": 2,
+     "n": 270,
+     "too_many": 2
+    },
+    "L40.3.lost": {
+     "copies": 0,
+     "exact": 3,
+     "left_out": 0,
+     "n": 3,
+     "too_many": 0
+    },
+    "L40.3.not split": {
+     "copies": 0,
+     "exact": 10,
+     "left_out": 0,
+     "n": 10,
+     "too_many": 0
+    },
+    "L40.3.partly split": {
+     "copies": 0,
+     "exact": 140,
+     "left_out": 7,
+     "n": 146,
+     "too_many": 3
+    }
+   },
+   "strict.P": {
+    "L10.1.one fact": {
+     "copies": 0,
+     "exact": 126,
+     "left_out": 0,
+     "n": 126,
+     "too_many": 0
+    },
+    "L10.2.fully split": {
+     "copies": 0,
+     "exact": 265,
+     "left_out": 0,
+     "n": 267,
+     "too_many": 2
+    },
+    "L10.2.not split": {
+     "copies": 0,
+     "exact": 68,
+     "left_out": 1,
+     "n": 69,
+     "too_many": 1
+    },
+    "L10.2.partly split": {
+     "copies": 0,
+     "exact": 0,
+     "left_out": 1,
+     "n": 1,
+     "too_many": 1
+    },
+    "L10.3.fully split": {
+     "copies": 0,
+     "exact": 7,
+     "left_out": 0,
+     "n": 7,
+     "too_many": 0
+    },
+    "L10.3.not split": {
+     "copies": 0,
+     "exact": 1,
+     "left_out": 0,
+     "n": 1,
+     "too_many": 0
+    },
+    "L10.3.partly split": {
+     "copies": 0,
+     "exact": 5,
+     "left_out": 1,
+     "n": 6,
+     "too_many": 1
+    },
+    "L20.1.one fact": {
+     "copies": 0,
+     "exact": 139,
+     "left_out": 0,
+     "n": 140,
+     "too_many": 1
+    },
+    "L20.2.fully split": {
+     "copies": 0,
+     "exact": 471,
+     "left_out": 3,
+     "n": 479,
+     "too_many": 9
+    },
+    "L20.2.not split": {
+     "copies": 0,
+     "exact": 115,
+     "left_out": 2,
+     "n": 116,
+     "too_many": 2
+    },
+    "L20.3.fully split": {
+     "copies": 0,
+     "exact": 49,
+     "left_out": 0,
+     "n": 50,
+     "too_many": 1
+    },
+    "L20.3.not split": {
+     "copies": 0,
+     "exact": 2,
+     "left_out": 0,
+     "n": 2,
+     "too_many": 0
+    },
+    "L20.3.partly split": {
+     "copies": 0,
+     "exact": 34,
+     "left_out": 2,
+     "n": 37,
+     "too_many": 2
+    },
+    "L40.1.one fact": {
+     "copies": 0,
+     "exact": 82,
+     "left_out": 0,
+     "n": 82,
+     "too_many": 0
+    },
+    "L40.2.fully split": {
+     "copies": 0,
+     "exact": 736,
+     "left_out": 0,
+     "n": 742,
+     "too_many": 6
+    },
+    "L40.2.not split": {
+     "copies": 0,
+     "exact": 168,
+     "left_out": 0,
+     "n": 168,
+     "too_many": 0
+    },
+    "L40.3.fully split": {
+     "copies": 0,
+     "exact": 258,
+     "left_out": 2,
+     "n": 270,
+     "too_many": 12
+    },
+    "L40.3.lost": {
+     "copies": 0,
+     "exact": 2,
+     "left_out": 1,
+     "n": 3,
+     "too_many": 1
+    },
+    "L40.3.not split": {
+     "copies": 0,
+     "exact": 10,
+     "left_out": 0,
+     "n": 10,
+     "too_many": 0
+    },
+    "L40.3.partly split": {
+     "copies": 0,
+     "exact": 141,
+     "left_out": 2,
+     "n": 146,
+     "too_many": 5
+    }
+   },
+   "strict.S": {
+    "L10.1.one fact": {
+     "copies": 0,
+     "exact": 126,
+     "left_out": 0,
+     "n": 126,
+     "too_many": 0
+    },
+    "L10.2.fully split": {
+     "copies": 0,
+     "exact": 266,
+     "left_out": 1,
+     "n": 267,
+     "too_many": 1
+    },
+    "L10.2.not split": {
+     "copies": 0,
+     "exact": 68,
+     "left_out": 1,
+     "n": 69,
+     "too_many": 1
+    },
+    "L10.2.partly split": {
+     "copies": 0,
+     "exact": 1,
+     "left_out": 0,
+     "n": 1,
+     "too_many": 0
+    },
+    "L10.3.fully split": {
+     "copies": 0,
+     "exact": 7,
+     "left_out": 0,
+     "n": 7,
+     "too_many": 0
+    },
+    "L10.3.not split": {
+     "copies": 0,
+     "exact": 1,
+     "left_out": 0,
+     "n": 1,
+     "too_many": 0
+    },
+    "L10.3.partly split": {
+     "copies": 0,
+     "exact": 6,
+     "left_out": 0,
+     "n": 6,
+     "too_many": 0
+    },
+    "L20.1.one fact": {
+     "copies": 0,
+     "exact": 139,
+     "left_out": 0,
+     "n": 140,
+     "too_many": 1
+    },
+    "L20.2.fully split": {
+     "copies": 0,
+     "exact": 479,
+     "left_out": 0,
+     "n": 479,
+     "too_many": 0
+    },
+    "L20.2.not split": {
+     "copies": 0,
+     "exact": 115,
+     "left_out": 2,
+     "n": 116,
+     "too_many": 2
+    },
+    "L20.3.fully split": {
+     "copies": 0,
+     "exact": 50,
+     "left_out": 0,
+     "n": 50,
+     "too_many": 0
+    },
+    "L20.3.not split": {
+     "copies": 0,
+     "exact": 2,
+     "left_out": 0,
+     "n": 2,
+     "too_many": 0
+    },
+    "L20.3.partly split": {
+     "copies": 0,
+     "exact": 36,
+     "left_out": 1,
+     "n": 37,
+     "too_many": 1
+    },
+    "L40.1.one fact": {
+     "copies": 0,
+     "exact": 82,
+     "left_out": 0,
+     "n": 82,
+     "too_many": 0
+    },
+    "L40.2.fully split": {
+     "copies": 0,
+     "exact": 741,
+     "left_out": 1,
+     "n": 742,
+     "too_many": 1
+    },
+    "L40.2.not split": {
+     "copies": 0,
+     "exact": 168,
+     "left_out": 0,
+     "n": 168,
+     "too_many": 0
+    },
+    "L40.3.fully split": {
+     "copies": 0,
+     "exact": 268,
+     "left_out": 2,
+     "n": 270,
+     "too_many": 2
+    },
+    "L40.3.lost": {
+     "copies": 0,
+     "exact": 3,
+     "left_out": 0,
+     "n": 3,
+     "too_many": 0
+    },
+    "L40.3.not split": {
+     "copies": 0,
+     "exact": 10,
+     "left_out": 0,
+     "n": 10,
+     "too_many": 0
+    },
+    "L40.3.partly split": {
+     "copies": 0,
+     "exact": 140,
+     "left_out": 7,
+     "n": 146,
+     "too_many": 3
+    }
+   }
+  },
+  "by_rule": {
+   "P": {
+    "R1": "74/75",
+    "R2": "1615/1639",
+    "R3": "321/325",
+    "R4": "137/137",
+    "R5": "361/370",
+    "R6": "328/332"
+   },
+   "S": {
+    "R1": "73/75",
+    "R2": "1628/1639",
+    "R3": "325/325",
+    "R4": "137/137",
+    "R5": "369/370",
+    "R6": "329/332"
+   }
+  },
+  "by_rung": {
+   "lenient.P.L10": {
+    "exact": 76,
+    "facts_left_out": 3,
+    "facts_too_many": 4,
+    "n": 80,
+    "right_verdicts": 78,
+    "sentences_exact_by_facts": {
+     "1": "126/126",
+     "2": "334/337",
+     "3": "13/14"
+    },
+    "unanswered": 0
+   },
+   "lenient.P.L20": {
+    "exact": 72,
+    "facts_left_out": 7,
+    "facts_too_many": 9,
+    "n": 80,
+    "right_verdicts": 75,
+    "sentences_exact_by_facts": {
+     "1": "139/140",
+     "2": "590/595",
+     "3": "87/89"
+    },
+    "unanswered": 0
+   },
+   "lenient.P.L40": {
+    "exact": 66,
+    "facts_left_out": 5,
+    "facts_too_many": 17,
+    "n": 80,
+    "right_verdicts": 76,
+    "sentences_exact_by_facts": {
+     "1": "82/82",
+     "2": "907/910",
+     "3": "415/429"
+    },
+    "unanswered": 0
+   },
+   "lenient.S.L10": {
+    "exact": 78,
+    "facts_left_out": 2,
+    "facts_too_many": 2,
+    "n": 80,
+    "right_verdicts": 79,
+    "sentences_exact_by_facts": {
+     "1": "126/126",
+     "2": "335/337",
+     "3": "14/14"
+    },
+    "unanswered": 0
+   },
+   "lenient.S.L20": {
+    "exact": 77,
+    "facts_left_out": 3,
+    "facts_too_many": 4,
+    "n": 80,
+    "right_verdicts": 79,
+    "sentences_exact_by_facts": {
+     "1": "139/140",
+     "2": "594/595",
+     "3": "88/89"
+    },
+    "unanswered": 0
+   },
+   "lenient.S.L40": {
+    "exact": 71,
+    "facts_left_out": 10,
+    "facts_too_many": 6,
+    "n": 80,
+    "right_verdicts": 78,
+    "sentences_exact_by_facts": {
+     "1": "82/82",
+     "2": "909/910",
+     "3": "421/429"
+    },
+    "unanswered": 0
+   },
+   "strict.P.L10": {
+    "exact": 75,
+    "facts_left_out": 3,
+    "facts_too_many": 5,
+    "n": 80,
+    "right_verdicts": 78,
+    "sentences_exact_by_facts": {
+     "1": "126/126",
+     "2": "333/337",
+     "3": "13/14"
+    },
+    "unanswered": 0
+   },
+   "strict.P.L20": {
+    "exact": 66,
+    "facts_left_out": 7,
+    "facts_too_many": 15,
+    "n": 80,
+    "right_verdicts": 75,
+    "sentences_exact_by_facts": {
+     "1": "139/140",
+     "2": "586/595",
+     "3": "85/89"
+    },
+    "unanswered": 0
+   },
+   "strict.P.L40": {
+    "exact": 61,
+    "facts_left_out": 5,
+    "facts_too_many": 24,
+    "n": 80,
+    "right_verdicts": 76,
+    "sentences_exact_by_facts": {
+     "1": "82/82",
+     "2": "904/910",
+     "3": "411/429"
+    },
+    "unanswered": 0
+   },
+   "strict.S.L10": {
+    "exact": 78,
+    "facts_left_out": 2,
+    "facts_too_many": 2,
+    "n": 80,
+    "right_verdicts": 79,
+    "sentences_exact_by_facts": {
+     "1": "126/126",
+     "2": "335/337",
+     "3": "14/14"
+    },
+    "unanswered": 0
+   },
+   "strict.S.L20": {
+    "exact": 77,
+    "facts_left_out": 3,
+    "facts_too_many": 4,
+    "n": 80,
+    "right_verdicts": 79,
+    "sentences_exact_by_facts": {
+     "1": "139/140",
+     "2": "594/595",
+     "3": "88/89"
+    },
+    "unanswered": 0
+   },
+   "strict.S.L40": {
+    "exact": 71,
+    "facts_left_out": 10,
+    "facts_too_many": 6,
+    "n": 80,
+    "right_verdicts": 78,
+    "sentences_exact_by_facts": {
+     "1": "82/82",
+     "2": "909/910",
+     "3": "421/429"
+    },
+    "unanswered": 0
+   }
+  },
+  "decisions": {
+   "lenient": {
+    "E1": {
+     "P": 214,
+     "P_only": 8,
+     "S": 226,
+     "S_only": 20,
+     "n": 240,
+     "p": 0.03569813817739487,
+     "result": "hurts"
+    },
+    "E2": {
+     "P": "does not read",
+     "S": "reads"
+    },
+    "cells": {
+     "P": {
+      "W.L10+L20": {
+       "bar": 136,
+       "exact": 148,
+       "n": 160,
+       "reading": "reads"
+      },
+      "W.L40": {
+       "bar": 68,
+       "exact": 66,
+       "n": 80,
+       "reading": "partly"
+      }
+     },
+     "S": {
+      "W.L10+L20": {
+       "bar": 136,
+       "exact": 155,
+       "n": 160,
+       "reading": "reads"
+      },
+      "W.L40": {
+       "bar": 68,
+       "exact": 71,
+       "n": 80,
+       "reading": "reads"
+      }
+     }
+    },
+    "falsifier_2": {
+     "P_exact": 1796,
+     "S_exact": 1811,
+     "fully_split_sentences": 1815,
+     "hypothesis": "false (P not above S on fully split sentences)"
+    },
+    "falsifier_3": {
+     "P_fully_split_two_fact": "1480/1488",
+     "P_one_fact": "347/348",
+     "points_to_wording": false
+    },
+    "reading": [
+     "falsified, and harmful: splitting makes 1.7B worse on W",
+     "(a) comes next, with its own prereg"
+    ]
+   },
+   "strict": {
+    "E1": {
+     "P": 202,
+     "P_only": 7,
+     "S": 226,
+     "S_only": 31,
+     "n": 240,
+     "p": 0.00011616700794547796,
+     "result": "hurts"
+    },
+    "E2": {
+     "P": "does not read",
+     "S": "reads"
+    },
+    "cells": {
+     "P": {
+      "W.L10+L20": {
+       "bar": 136,
+       "exact": 141,
+       "n": 160,
+       "reading": "reads"
+      },
+      "W.L40": {
+       "bar": 68,
+       "exact": 61,
+       "n": 80,
+       "reading": "partly"
+      }
+     },
+     "S": {
+      "W.L10+L20": {
+       "bar": 136,
+       "exact": 155,
+       "n": 160,
+       "reading": "reads"
+      },
+      "W.L40": {
+       "bar": 68,
+       "exact": 71,
+       "n": 80,
+       "reading": "reads"
+      }
+     }
+    },
+    "falsifier_2": {
+     "P_exact": 1786,
+     "S_exact": 1811,
+     "fully_split_sentences": 1815,
+     "hypothesis": "false (P not above S on fully split sentences)"
+    },
+    "falsifier_3": {
+     "P_fully_split_two_fact": "1472/1488",
+     "P_one_fact": "347/348",
+     "points_to_wording": false
+    },
+    "reading": [
+     "falsified, and harmful: splitting makes 1.7B worse on W",
+     "(a) comes next, with its own prereg"
+    ]
+   }
+  },
+  "excluded_W_worlds": {
+   "lenient.P": {
+    "exact": 0,
+    "facts_left_out": 0,
+    "facts_too_many": 0,
+    "n": 0,
+    "right_verdicts": 0,
+    "sentences_exact_by_facts": {},
+    "unanswered": 0
+   },
+   "lenient.S": {
+    "exact": 0,
+    "facts_left_out": 0,
+    "facts_too_many": 0,
+    "n": 0,
+    "right_verdicts": 0,
+    "sentences_exact_by_facts": {},
+    "unanswered": 0
+   },
+   "strict.P": {
+    "exact": 0,
+    "facts_left_out": 0,
+    "facts_too_many": 0,
+    "n": 0,
+    "right_verdicts": 0,
+    "sentences_exact_by_facts": {},
+    "unanswered": 0
+   },
+   "strict.S": {
+    "exact": 0,
+    "facts_left_out": 0,
+    "facts_too_many": 0,
+    "n": 0,
+    "right_verdicts": 0,
+    "sentences_exact_by_facts": {},
+    "unanswered": 0
+   }
+  },
+  "lenient_only": {
+   "P": {
+    "copies_removed": 14,
+    "items_exact_only_lenient": 12,
+    "sentences_exact_only_lenient": 14
+   },
+   "S": {
+    "copies_removed": 0,
+    "items_exact_only_lenient": 0,
+    "sentences_exact_only_lenient": 0
+   }
+  },
+  "rates": {
+   "lenient.P.L10": {
+    "exact": 473,
+    "left_out": 3,
+    "n": 477,
+    "rate": 0.9916,
+    "too_many": 4
+   },
+   "lenient.P.L20": {
+    "exact": 816,
+    "left_out": 7,
+    "n": 824,
+    "rate": 0.9903,
+    "too_many": 9
+   },
+   "lenient.P.L40": {
+    "exact": 1404,
+    "left_out": 5,
+    "n": 1421,
+    "rate": 0.988,
+    "too_many": 17
+   },
+   "lenient.P.all": {
+    "exact": 2693,
+    "left_out": 15,
+    "n": 2722,
+    "rate": 0.9893,
+    "too_many": 30
+   },
+   "lenient.S.L10": {
+    "exact": 475,
+    "left_out": 2,
+    "n": 477,
+    "rate": 0.9958,
+    "too_many": 2
+   },
+   "lenient.S.L20": {
+    "exact": 821,
+    "left_out": 3,
+    "n": 824,
+    "rate": 0.9964,
+    "too_many": 4
+   },
+   "lenient.S.L40": {
+    "exact": 1412,
+    "left_out": 10,
+    "n": 1421,
+    "rate": 0.9937,
+    "too_many": 6
+   },
+   "lenient.S.all": {
+    "exact": 2708,
+    "left_out": 15,
+    "n": 2722,
+    "rate": 0.9949,
+    "too_many": 12
+   },
+   "strict.P.L10": {
+    "exact": 472,
+    "left_out": 3,
+    "n": 477,
+    "rate": 0.9895,
+    "too_many": 5
+   },
+   "strict.P.L20": {
+    "exact": 810,
+    "left_out": 7,
+    "n": 824,
+    "rate": 0.983,
+    "too_many": 15
+   },
+   "strict.P.L40": {
+    "exact": 1397,
+    "left_out": 5,
+    "n": 1421,
+    "rate": 0.9831,
+    "too_many": 24
+   },
+   "strict.P.all": {
+    "exact": 2679,
+    "left_out": 15,
+    "n": 2722,
+    "rate": 0.9842,
+    "too_many": 44
+   },
+   "strict.S.L10": {
+    "exact": 475,
+    "left_out": 2,
+    "n": 477,
+    "rate": 0.9958,
+    "too_many": 2
+   },
+   "strict.S.L20": {
+    "exact": 821,
+    "left_out": 3,
+    "n": 824,
+    "rate": 0.9964,
+    "too_many": 4
+   },
+   "strict.S.L40": {
+    "exact": 1412,
+    "left_out": 10,
+    "n": 1421,
+    "rate": 0.9937,
+    "too_many": 6
+   },
+   "strict.S.all": {
+    "exact": 2708,
+    "left_out": 15,
+    "n": 2722,
+    "rate": 0.9949,
+    "too_many": 12
+   }
+  },
+  "strict_reverses": []
+ },
+ "repeat_R": {
+  "identical": 40,
+  "n": 40
+ },
+ "repeat_R3_vs_stage3": {
+  "identical": 40,
+  "n": 40
+ },
+ "replay_stage3_W": {
+  "by_class": {
+   "lenient.P": {
+    "L10.1.one fact": {
+     "copies": 0,
+     "exact": 142,
+     "left_out": 0,
+     "n": 142,
+     "too_many": 0
+    },
+    "L10.2.fully split": {
+     "copies": 3,
+     "exact": 250,
+     "left_out": 0,
+     "n": 252,
+     "too_many": 2
+    },
+    "L10.2.lost": {
+     "copies": 0,
+     "exact": 0,
+     "left_out": 1,
+     "n": 1,
+     "too_many": 1
+    },
+    "L10.2.not split": {
+     "copies": 0,
+     "exact": 57,
+     "left_out": 0,
+     "n": 57,
+     "too_many": 0
+    },
+    "L10.3.fully split": {
+     "copies": 0,
+     "exact": 7,
+     "left_out": 0,
+     "n": 7,
+     "too_many": 0
+    },
+    "L10.3.not split": {
+     "copies": 0,
+     "exact": 1,
+     "left_out": 0,
+     "n": 1,
+     "too_many": 0
+    },
+    "L10.3.partly split": {
+     "copies": 1,
+     "exact": 11,
+     "left_out": 1,
+     "n": 12,
+     "too_many": 1
+    },
+    "L20.1.one fact": {
+     "copies": 0,
+     "exact": 147,
+     "left_out": 0,
+     "n": 147,
+     "too_many": 0
+    },
+    "L20.2.fully split": {
+     "copies": 4,
+     "exact": 469,
+     "left_out": 1,
+     "n": 474,
+     "too_many": 4
+    },
+    "L20.2.lost": {
+     "copies": 0,
+     "exact": 0,
+     "left_out": 1,
+     "n": 1,
+     "too_many": 1
+    },
+    "L20.2.not split": {
+     "copies": 0,
+     "exact": 119,
+     "left_out": 0,
+     "n": 119,
+     "too_many": 0
+    },
+    "L20.2.partly split": {
+     "copies": 0,
+     "exact": 1,
+     "left_out": 0,
+     "n": 1,
+     "too_many": 0
+    },
+    "L20.3.fully split": {
+     "copies": 0,
+     "exact": 39,
+     "left_out": 0,
+     "n": 40,
+     "too_many": 1
+    },
+    "L20.3.lost": {
+     "copies": 0,
+     "exact": 1,
+     "left_out": 0,
+     "n": 1,
+     "too_many": 0
+    },
+    "L20.3.not split": {
+     "copies": 0,
+     "exact": 2,
+     "left_out": 0,
+     "n": 2,
+     "too_many": 0
+    },
+    "L20.3.partly split": {
+     "copies": 0,
+     "exact": 42,
+     "left_out": 0,
+     "n": 42,
+     "too_many": 0
+    },
+    "L40.1.one fact": {
+     "copies": 0,
+     "exact": 111,
+     "left_out": 0,
+     "n": 112,
+     "too_many": 1
+    },
+    "L40.2.fully split": {
+     "copies": 5,
+     "exact": 769,
+     "left_out": 1,
+     "n": 776,
+     "too_many": 6
+    },
+    "L40.2.not split": {
+     "copies": 0,
+     "exact": 168,
+     "left_out": 3,
+     "n": 171,
+     "too_many": 3
+    },
+    "L40.2.partly split": {
+     "copies": 0,
+     "exact": 1,
+     "left_out": 3,
+     "n": 4,
+     "too_many": 3
+    },
+    "L40.3.fully split": {
+     "copies": 0,
+     "exact": 230,
+     "left_out": 1,
+     "n": 232,
+     "too_many": 3
+    },
+    "L40.3.lost": {
+     "copies": 0,
+     "exact": 0,
+     "left_out": 1,
+     "n": 1,
+     "too_many": 1
+    },
+    "L40.3.not split": {
+     "copies": 0,
+     "exact": 15,
+     "left_out": 0,
+     "n": 15,
+     "too_many": 0
+    },
+    "L40.3.partly split": {
+     "copies": 3,
+     "exact": 116,
+     "left_out": 2,
+     "n": 118,
+     "too_many": 2
+    }
+   },
+   "lenient.S": {
+    "L10.1.one fact": {
+     "copies": 0,
+     "exact": 142,
+     "left_out": 0,
+     "n": 142,
+     "too_many": 0
+    },
+    "L10.2.fully split": {
+     "copies": 0,
+     "exact": 252,
+     "left_out": 0,
+     "n": 252,
+     "too_many": 0
+    },
+    "L10.2.lost": {
+     "copies": 0,
+     "exact": 1,
+     "left_out": 0,
+     "n": 1,
+     "too_many": 0
+    },
+    "L10.2.not split": {
+     "copies": 0,
+     "exact": 57,
+     "left_out": 0,
+     "n": 57,
+     "too_many": 0
+    },
+    "L10.3.fully split": {
+     "copies": 0,
+     "exact": 7,
+     "left_out": 0,
+     "n": 7,
+     "too_many": 0
+    },
+    "L10.3.not split": {
+     "copies": 0,
+     "exact": 1,
+     "left_out": 0,
+     "n": 1,
+     "too_many": 0
+    },
+    "L10.3.partly split": {
+     "copies": 0,
+     "exact": 12,
+     "left_out": 0,
+     "n": 12,
+     "too_many": 0
+    },
+    "L20.1.one fact": {
+     "copies": 0,
+     "exact": 147,
+     "left_out": 0,
+     "n": 147,
+     "too_many": 0
+    },
+    "L20.2.fully split": {
+     "copies": 0,
+     "exact": 473,
+     "left_out": 1,
+     "n": 474,
+     "too_many": 1
+    },
+    "L20.2.lost": {
+     "copies": 0,
+     "exact": 0,
+     "left_out": 1,
+     "n": 1,
+     "too_many": 1
+    },
+    "L20.2.not split": {
+     "copies": 0,
+     "exact": 119,
+     "left_out": 0,
+     "n": 119,
+     "too_many": 0
+    },
+    "L20.2.partly split": {
+     "copies": 0,
+     "exact": 1,
+     "left_out": 0,
+     "n": 1,
+     "too_many": 0
+    },
+    "L20.3.fully split": {
+     "copies": 0,
+     "exact": 40,
+     "left_out": 0,
+     "n": 40,
+     "too_many": 0
+    },
+    "L20.3.lost": {
+     "copies": 0,
+     "exact": 1,
+     "left_out": 0,
+     "n": 1,
+     "too_many": 0
+    },
+    "L20.3.not split": {
+     "copies": 0,
+     "exact": 2,
+     "left_out": 0,
+     "n": 2,
+     "too_many": 0
+    },
+    "L20.3.partly split": {
+     "copies": 0,
+     "exact": 42,
+     "left_out": 0,
+     "n": 42,
+     "too_many": 0
+    },
+    "L40.1.one fact": {
+     "copies": 0,
+     "exact": 111,
+     "left_out": 0,
+     "n": 112,
+     "too_many": 1
+    },
+    "L40.2.fully split": {
+     "copies": 0,
+     "exact": 776,
+     "left_out": 0,
+     "n": 776,
+     "too_many": 0
+    },
+    "L40.2.not split": {
+     "copies": 0,
+     "exact": 168,
+     "left_out": 3,
+     "n": 171,
+     "too_many": 3
+    },
+    "L40.2.partly split": {
+     "copies": 0,
+     "exact": 4,
+     "left_out": 0,
+     "n": 4,
+     "too_many": 0
+    },
+    "L40.3.fully split": {
+     "copies": 0,
+     "exact": 229,
+     "left_out": 3,
+     "n": 232,
+     "too_many": 2
+    },
+    "L40.3.lost": {
+     "copies": 0,
+     "exact": 1,
+     "left_out": 0,
+     "n": 1,
+     "too_many": 0
+    },
+    "L40.3.not split": {
+     "copies": 0,
+     "exact": 15,
+     "left_out": 0,
+     "n": 15,
+     "too_many": 0
+    },
+    "L40.3.partly split": {
+     "copies": 0,
+     "exact": 115,
+     "left_out": 3,
+     "n": 118,
+     "too_many": 1
+    }
+   },
+   "strict.P": {
+    "L10.1.one fact": {
+     "copies": 0,
+     "exact": 142,
+     "left_out": 0,
+     "n": 142,
+     "too_many": 0
+    },
+    "L10.2.fully split": {
+     "copies": 0,
+     "exact": 247,
+     "left_out": 0,
+     "n": 252,
+     "too_many": 5
+    },
+    "L10.2.lost": {
+     "copies": 0,
+     "exact": 0,
+     "left_out": 1,
+     "n": 1,
+     "too_many": 1
+    },
+    "L10.2.not split": {
+     "copies": 0,
+     "exact": 57,
+     "left_out": 0,
+     "n": 57,
+     "too_many": 0
+    },
+    "L10.3.fully split": {
+     "copies": 0,
+     "exact": 7,
+     "left_out": 0,
+     "n": 7,
+     "too_many": 0
+    },
+    "L10.3.not split": {
+     "copies": 0,
+     "exact": 1,
+     "left_out": 0,
+     "n": 1,
+     "too_many": 0
+    },
+    "L10.3.partly split": {
+     "copies": 0,
+     "exact": 11,
+     "left_out": 1,
+     "n": 12,
+     "too_many": 2
+    },
+    "L20.1.one fact": {
+     "copies": 0,
+     "exact": 147,
+     "left_out": 0,
+     "n": 147,
+     "too_many": 0
+    },
+    "L20.2.fully split": {
+     "copies": 0,
+     "exact": 465,
+     "left_out": 1,
+     "n": 474,
+     "too_many": 8
+    },
+    "L20.2.lost": {
+     "copies": 0,
+     "exact": 0,
+     "left_out": 1,
+     "n": 1,
+     "too_many": 1
+    },
+    "L20.2.not split": {
+     "copies": 0,
+     "exact": 119,
+     "left_out": 0,
+     "n": 119,
+     "too_many": 0
+    },
+    "L20.2.partly split": {
+     "copies": 0,
+     "exact": 1,
+     "left_out": 0,
+     "n": 1,
+     "too_many": 0
+    },
+    "L20.3.fully split": {
+     "copies": 0,
+     "exact": 39,
+     "left_out": 0,
+     "n": 40,
+     "too_many": 1
+    },
+    "L20.3.lost": {
+     "copies": 0,
+     "exact": 1,
+     "left_out": 0,
+     "n": 1,
+     "too_many": 0
+    },
+    "L20.3.not split": {
+     "copies": 0,
+     "exact": 2,
+     "left_out": 0,
+     "n": 2,
+     "too_many": 0
+    },
+    "L20.3.partly split": {
+     "copies": 0,
+     "exact": 42,
+     "left_out": 0,
+     "n": 42,
+     "too_many": 0
+    },
+    "L40.1.one fact": {
+     "copies": 0,
+     "exact": 111,
+     "left_out": 0,
+     "n": 112,
+     "too_many": 1
+    },
+    "L40.2.fully split": {
+     "copies": 0,
+     "exact": 765,
+     "left_out": 1,
+     "n": 776,
+     "too_many": 11
+    },
+    "L40.2.not split": {
+     "copies": 0,
+     "exact": 168,
+     "left_out": 3,
+     "n": 171,
+     "too_many": 3
+    },
+    "L40.2.partly split": {
+     "copies": 0,
+     "exact": 1,
+     "left_out": 3,
+     "n": 4,
+     "too_many": 3
+    },
+    "L40.3.fully split": {
+     "copies": 0,
+     "exact": 230,
+     "left_out": 1,
+     "n": 232,
+     "too_many": 3
+    },
+    "L40.3.lost": {
+     "copies": 0,
+     "exact": 0,
+     "left_out": 1,
+     "n": 1,
+     "too_many": 1
+    },
+    "L40.3.not split": {
+     "copies": 0,
+     "exact": 15,
+     "left_out": 0,
+     "n": 15,
+     "too_many": 0
+    },
+    "L40.3.partly split": {
+     "copies": 0,
+     "exact": 115,
+     "left_out": 2,
+     "n": 118,
+     "too_many": 5
+    }
+   },
+   "strict.S": {
+    "L10.1.one fact": {
+     "copies": 0,
+     "exact": 142,
+     "left_out": 0,
+     "n": 142,
+     "too_many": 0
+    },
+    "L10.2.fully split": {
+     "copies": 0,
+     "exact": 252,
+     "left_out": 0,
+     "n": 252,
+     "too_many": 0
+    },
+    "L10.2.lost": {
+     "copies": 0,
+     "exact": 1,
+     "left_out": 0,
+     "n": 1,
+     "too_many": 0
+    },
+    "L10.2.not split": {
+     "copies": 0,
+     "exact": 57,
+     "left_out": 0,
+     "n": 57,
+     "too_many": 0
+    },
+    "L10.3.fully split": {
+     "copies": 0,
+     "exact": 7,
+     "left_out": 0,
+     "n": 7,
+     "too_many": 0
+    },
+    "L10.3.not split": {
+     "copies": 0,
+     "exact": 1,
+     "left_out": 0,
+     "n": 1,
+     "too_many": 0
+    },
+    "L10.3.partly split": {
+     "copies": 0,
+     "exact": 12,
+     "left_out": 0,
+     "n": 12,
+     "too_many": 0
+    },
+    "L20.1.one fact": {
+     "copies": 0,
+     "exact": 147,
+     "left_out": 0,
+     "n": 147,
+     "too_many": 0
+    },
+    "L20.2.fully split": {
+     "copies": 0,
+     "exact": 473,
+     "left_out": 1,
+     "n": 474,
+     "too_many": 1
+    },
+    "L20.2.lost": {
+     "copies": 0,
+     "exact": 0,
+     "left_out": 1,
+     "n": 1,
+     "too_many": 1
+    },
+    "L20.2.not split": {
+     "copies": 0,
+     "exact": 119,
+     "left_out": 0,
+     "n": 119,
+     "too_many": 0
+    },
+    "L20.2.partly split": {
+     "copies": 0,
+     "exact": 1,
+     "left_out": 0,
+     "n": 1,
+     "too_many": 0
+    },
+    "L20.3.fully split": {
+     "copies": 0,
+     "exact": 40,
+     "left_out": 0,
+     "n": 40,
+     "too_many": 0
+    },
+    "L20.3.lost": {
+     "copies": 0,
+     "exact": 1,
+     "left_out": 0,
+     "n": 1,
+     "too_many": 0
+    },
+    "L20.3.not split": {
+     "copies": 0,
+     "exact": 2,
+     "left_out": 0,
+     "n": 2,
+     "too_many": 0
+    },
+    "L20.3.partly split": {
+     "copies": 0,
+     "exact": 42,
+     "left_out": 0,
+     "n": 42,
+     "too_many": 0
+    },
+    "L40.1.one fact": {
+     "copies": 0,
+     "exact": 111,
+     "left_out": 0,
+     "n": 112,
+     "too_many": 1
+    },
+    "L40.2.fully split": {
+     "copies": 0,
+     "exact": 776,
+     "left_out": 0,
+     "n": 776,
+     "too_many": 0
+    },
+    "L40.2.not split": {
+     "copies": 0,
+     "exact": 168,
+     "left_out": 3,
+     "n": 171,
+     "too_many": 3
+    },
+    "L40.2.partly split": {
+     "copies": 0,
+     "exact": 4,
+     "left_out": 0,
+     "n": 4,
+     "too_many": 0
+    },
+    "L40.3.fully split": {
+     "copies": 0,
+     "exact": 229,
+     "left_out": 3,
+     "n": 232,
+     "too_many": 2
+    },
+    "L40.3.lost": {
+     "copies": 0,
+     "exact": 1,
+     "left_out": 0,
+     "n": 1,
+     "too_many": 0
+    },
+    "L40.3.not split": {
+     "copies": 0,
+     "exact": 15,
+     "left_out": 0,
+     "n": 15,
+     "too_many": 0
+    },
+    "L40.3.partly split": {
+     "copies": 0,
+     "exact": 115,
+     "left_out": 3,
+     "n": 118,
+     "too_many": 1
+    }
+   }
+  },
+  "by_rule": {
+   "P": {
+    "R1": "44/44",
+    "R2": "1576/1600",
+    "R3": "323/325",
+    "R4": "119/119",
+    "R5": "366/374",
+    "R6": "285/285"
+   },
+   "S": {
+    "R1": "43/44",
+    "R2": "1593/1600",
+    "R3": "324/325",
+    "R4": "119/119",
+    "R5": "372/374",
+    "R6": "284/285"
+   }
+  },
+  "decides": "nothing",
+  "decisions": {
+   "lenient": {
+    "E1": {
+     "P": 211,
+     "P_only": 4,
+     "S": 228,
+     "S_only": 21,
+     "n": 238,
+     "p": 0.0009105205535888672,
+     "result": "hurts"
+    },
+    "E2": {
+     "P": "does not read",
+     "S": "reads"
+    },
+    "cells": {
+     "P": {
+      "W.L10+L20": {
+       "bar": 136,
+       "exact": 148,
+       "n": 159,
+       "reading": "reads"
+      },
+      "W.L40": {
+       "bar": 68,
+       "exact": 63,
+       "n": 79,
+       "reading": "partly"
+      }
+     },
+     "S": {
+      "W.L10+L20": {
+       "bar": 136,
+       "exact": 157,
+       "n": 159,
+       "reading": "reads"
+      },
+      "W.L40": {
+       "bar": 68,
+       "exact": 71,
+       "n": 79,
+       "reading": "reads"
+      }
+     }
+    },
+    "falsifier_2": {
+     "P_exact": 1764,
+     "S_exact": 1777,
+     "fully_split_sentences": 1781,
+     "hypothesis": "false (P not above S on fully split sentences)"
+    },
+    "falsifier_3": {
+     "P_fully_split_two_fact": "1488/1502",
+     "P_one_fact": "400/401",
+     "points_to_wording": false
+    },
+    "reading": [
+     "falsified, and harmful: splitting makes 1.7B worse on W",
+     "(a) comes next, with its own prereg"
+    ]
+   },
+   "strict": {
+    "E1": {
+     "P": 201,
+     "P_only": 4,
+     "S": 228,
+     "S_only": 31,
+     "n": 238,
+     "p": 3.4654513001441956e-06,
+     "result": "hurts"
+    },
+    "E2": {
+     "P": "does not read",
+     "S": "reads"
+    },
+    "cells": {
+     "P": {
+      "W.L10+L20": {
+       "bar": 136,
+       "exact": 141,
+       "n": 159,
+       "reading": "reads"
+      },
+      "W.L40": {
+       "bar": 68,
+       "exact": 60,
+       "n": 79,
+       "reading": "partly"
+      }
+     },
+     "S": {
+      "W.L10+L20": {
+       "bar": 136,
+       "exact": 157,
+       "n": 159,
+       "reading": "reads"
+      },
+      "W.L40": {
+       "bar": 68,
+       "exact": 71,
+       "n": 79,
+       "reading": "reads"
+      }
+     }
+    },
+    "falsifier_2": {
+     "P_exact": 1753,
+     "S_exact": 1777,
+     "fully_split_sentences": 1781,
+     "hypothesis": "false (P not above S on fully split sentences)"
+    },
+    "falsifier_3": {
+     "P_fully_split_two_fact": "1477/1502",
+     "P_one_fact": "400/401",
+     "points_to_wording": false
+    },
+    "reading": [
+     "falsified, and harmful: splitting makes 1.7B worse on W",
+     "(a) comes next, with its own prereg"
+    ]
+   }
+  },
+  "lenient_only": {
+   "P": {
+    "copies_removed": 16,
+    "items_exact_only_lenient": 10,
+    "sentences_exact_only_lenient": 12
+   },
+   "S": {
+    "copies_removed": 0,
+    "items_exact_only_lenient": 0,
+    "sentences_exact_only_lenient": 0
+   }
+  },
+  "rates": {
+   "lenient.P.L10": {
+    "exact": 468,
+    "left_out": 2,
+    "n": 472,
+    "rate": 0.9915,
+    "too_many": 4
+   },
+   "lenient.P.L20": {
+    "exact": 820,
+    "left_out": 2,
+    "n": 827,
+    "rate": 0.9915,
+    "too_many": 6
+   },
+   "lenient.P.L40": {
+    "exact": 1410,
+    "left_out": 11,
+    "n": 1429,
+    "rate": 0.9867,
+    "too_many": 19
+   },
+   "lenient.P.all": {
+    "exact": 2698,
+    "left_out": 15,
+    "n": 2728,
+    "rate": 0.989,
+    "too_many": 29
+   },
+   "lenient.S.L10": {
+    "exact": 472,
+    "left_out": 0,
+    "n": 472,
+    "rate": 1.0,
+    "too_many": 0
+   },
+   "lenient.S.L20": {
+    "exact": 825,
+    "left_out": 2,
+    "n": 827,
+    "rate": 0.9976,
+    "too_many": 2
+   },
+   "lenient.S.L40": {
+    "exact": 1419,
+    "left_out": 9,
+    "n": 1429,
+    "rate": 0.993,
+    "too_many": 7
+   },
+   "lenient.S.all": {
+    "exact": 2716,
+    "left_out": 11,
+    "n": 2728,
+    "rate": 0.9956,
+    "too_many": 9
+   },
+   "strict.P.L10": {
+    "exact": 465,
+    "left_out": 2,
+    "n": 472,
+    "rate": 0.9852,
+    "too_many": 8
+   },
+   "strict.P.L20": {
+    "exact": 816,
+    "left_out": 2,
+    "n": 827,
+    "rate": 0.9867,
+    "too_many": 10
+   },
+   "strict.P.L40": {
+    "exact": 1405,
+    "left_out": 11,
+    "n": 1429,
+    "rate": 0.9832,
+    "too_many": 27
+   },
+   "strict.P.all": {
+    "exact": 2686,
+    "left_out": 15,
+    "n": 2728,
+    "rate": 0.9846,
+    "too_many": 45
+   },
+   "strict.S.L10": {
+    "exact": 472,
+    "left_out": 0,
+    "n": 472,
+    "rate": 1.0,
+    "too_many": 0
+   },
+   "strict.S.L20": {
+    "exact": 825,
+    "left_out": 2,
+    "n": 827,
+    "rate": 0.9976,
+    "too_many": 2
+   },
+   "strict.S.L40": {
+    "exact": 1419,
+    "left_out": 9,
+    "n": 1429,
+    "rate": 0.993,
+    "too_many": 7
+   },
+   "strict.S.all": {
+    "exact": 2716,
+    "left_out": 11,
+    "n": 2728,
+    "rate": 0.9956,
+    "too_many": 9
+   }
+  },
+  "strict_reverses": []
+ },
+ "verdict": [
+  "E1 hurts; E2 P does not read; E2 S reads; falsifier 2: false (P not above S on fully split sentences)",
+  "reading: falsified, and harmful: splitting makes 1.7B worse on W",
+  "next step: (a) comes next, with its own prereg"
+ ],
+ "voids": {
+  "P.W.L10": 0,
+  "P.W.L20": 0,
+  "P.W.L40": 0,
+  "P.W3.L10": 0,
+  "P.W3.L20": 0,
+  "P.W3.L40": 0,
+  "R": 0,
+  "R3": 0,
+  "S.W.L10": 0,
+  "S.W.L20": 0,
+  "S.W.L40": 0
+ }
+}
