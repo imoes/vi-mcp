@@ -10,7 +10,7 @@ Contents: [MCP tools](#mcp-tools) · [Command line](#command-line) · [Server co
 
 ### `vi_before`
 
-VI hook for clients, BEFORE an action: report tool + arguments. Answer (JSON): antwort (remembered result if read-only and fresh — then do not run the tool), hinweise (insights, rules, learned searches, reflexes, questions from other instances), args (possibly changed by an active reflex), vorher_id (pass back to vi_after). read_only: optional, overrides the name pattern. context_hashtags: optional, what the client is working on (e.g. host:web1 topic:oom) — more triggers, better hits. **OPEN** · German alias `vi_vorher`
+VI hook for clients, BEFORE an action: report tool + arguments. Answer (JSON): answer (remembered result if read-only and fresh — then do not run the tool), hints (insights, rules, learned searches, reflexes, questions from other instances), args (possibly changed by an active reflex), before_id (pass back to vi_after). read_only: optional, overrides the name pattern. context_hashtags: optional, what the client is working on (e.g. host:web1 topic:oom) — more triggers, better hits. **OPEN** · German alias `vi_vorher`
 
 | Parameter | Type | Required | Meaning |
 |---|---|---|---|
@@ -32,7 +32,7 @@ VI hook for clients, AFTER an action: report the result → experience, remember
 | `duration_ms` | integer |  | duration of the action in milliseconds (German: `dauer_ms`) |
 | `error` | string |  | error text when ok=false (secrets are masked) (German: `fehler`) |
 | `result` | string |  | result when ok=true — a remembered answer for read-only tools (German: `ergebnis`) |
-| `before_id` | string |  | the vorher_id vi_before returned for this action (German: `vorher_id`) |
+| `before_id` | string |  | the before_id vi_before returned for this action (German: `vorher_id`) |
 | `read_only` | boolean |  | true if the tool only reads (then a fresh remembered answer may come back) (German: `lesend`) |
 | `used` | array of string |  | ids of the hints shown before this action that you used; [] = none used; leave out if you cannot say |
 | `before_received` | string (yes, timeout, error) |  | optional (Z7i): whether the client received the vi_before answer for this action |
@@ -584,7 +584,7 @@ VI: tell the memory which of the hints shown to you helped and which misled you 
 | `wrong` | array of string |  | ids of hints that misled |
 | `used` | array of string |  | with before_id: ids of that action's shown hints you followed or cited ([] = none of them); the others count as not used |
 | `note` | string |  | optional |
-| `before_id` | string |  | optional: the vorher_id vi_before returned for the action — books exactly on it (needed when several agents share one instance in parallel, and for used) (German: `vorher_id`) |
+| `before_id` | string |  | optional: the before_id vi_before returned for the action — books exactly on it (needed when several agents share one instance in parallel, and for used) (German: `vorher_id`) |
 | `grades` | object |  | optional, with before_id: how useful each hint SHOWN before that action was — 0 not useful, 1 related, 2 useful, 3 decisive (a hint you did not see is rejected) |
 | `missing` | array of string |  | optional, with before_id: knowledge you needed and did not see — object ids or vi_recall filters (kind:value terms), at most 5 |
 | `reasons` | array of string |  | optional, with before_id: clingo facts — useful("<id>", host_match\|program_match\|error_match\|procedure\|fact\|decision), not_useful("<id>", wrong_host\|wrong_program\|outdated\|generic\|duplicate\|misleading), missing(<index into missing>) |

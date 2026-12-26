@@ -11,7 +11,7 @@ _n = itertools.count()
 def call(s, tool, args, ok, error=None, result=None):
     with session.on_behalf(s):
         v = intuition.before(tool, args, s.instance)
-        return intuition.after(tool, args, ok, 1, error, result, v["vorher_id"], s.instance)
+        return intuition.after(tool, args, ok, 1, error, result, v["before_id"], s.instance)
 
 
 def web_episode(instance="a", fix="systemctl restart borg-agent --now"):
@@ -46,7 +46,7 @@ def test_web_episode_becomes_a_solution_with_command_and_source(gd, monkeypatch)
     # the same error later: the solution is the first hint after it
     s = session.begin("b", "t")
     out = call(s, "Bash", {"command": "borg create ::y /data"}, False, "Error: Failed to create/acquire the lock /repo/lock.exclusive (timeout)")
-    assert out["hinweise"] and sk.id in out["hinweise"][0]
+    assert out["hints"] and sk.id in out["hints"][0]
 
 
 def test_without_language_model_a_template_and_the_same_fix_evolves(gd, monkeypatch):

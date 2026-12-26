@@ -25,7 +25,7 @@ def call(s, name, args=None):
 
 def hints(s):
     with session.on_behalf(s):
-        return intuition.before("Bash", {"command": "true"}, s.instance)["hinweise"]
+        return intuition.before("Bash", {"command": "true"}, s.instance)["hints"]
 
 
 def asked(s):
@@ -186,7 +186,7 @@ def test_a_question_to_an_unpaired_conversation_is_named(gd):
 
 def prompt(s, text="what is open for me?"):
     with session.on_behalf(s):
-        return intuition.prompt_hints(text, s.instance, [])["hinweise"]
+        return intuition.prompt_hints(text, s.instance, [])["hints"]
 
 
 def test_a_question_comes_with_the_prompt_too_and_only_once(gd):

@@ -110,7 +110,7 @@ def switch_state(net: str) -> dict | None:
     _tables()
     with g.lock:
         z = g.db().execute("SELECT enabled, ts, who, reason FROM net_switch WHERE net = ?", (net,)).fetchone()
-    return {"an": bool(z[0]), "zeit": z[1], "wer": z[2], "grund": z[3]} if z else None
+    return {"on": bool(z[0]), "ts": z[1], "who": z[2], "reason": z[3]} if z else None  # 0.87.0: English (vi_net_status)
 
 
 def notice() -> str:
@@ -344,7 +344,8 @@ def preview(instance: str, limit: int = 10, net: str = STANDARD) -> dict:
     if net not in networks():
         raise ValueError(f"unknown network {net!r} — known: {', '.join(networks())}")
     mem_objects, withheld = _collect(instance, net)
-    return {"netz": net, "art": networks()[net]["kind"], "anzahl": len(mem_objects), "zurueckgehalten": withheld, "beispiele": [r for _o, r in mem_objects[:limit]]}
+    return {"net": net, "kind": networks()[net]["kind"], "count": len(mem_objects), "held_back": withheld,  # 0.87.0: English
+            "examples": [r for _o, r in mem_objects[:limit]]}
 
 
 def net_forget(instance: str, token: str | None, ids: list[str] | None, reason: str) -> dict:
@@ -865,7 +866,7 @@ def status() -> dict:
     nets = {}
     for n, d in networks().items():
         s = st.get(n)
-        nets[n] = {"kind": d["kind"], "instance": d["instance"], "an": is_on(n), "schalter": switch_state(n), "stand": state_report(n, d, s)}
+        nets[n] = {"kind": d["kind"], "instance": d["instance"], "on": is_on(n), "switch": switch_state(n), "state": state_report(n, d, s)}
         if s:  # 0.66.1: peers that cannot work, named with their reason (invalid address, paused after failures)
             problems = [{"address": p.get("adresse"), "state": p.get("state"), "reason": p.get("reason"), "resume_at": p.get("resume_at")}
                         for p in s["daten"].get("peers") or [] if isinstance(p, dict) and p.get("state") in ("invalid", "paused")]
@@ -874,7 +875,7 @@ def status() -> dict:
                                                        for r in s["daten"].get("rejected_addresses") or [] if isinstance(r, dict)]
                 nets[n]["peer_problems_hint"] = (f"remove one: vi_net_peer_remove(network={n!r}, address, reason) or, as administrator, "
                                                  f"vi-mcp net{'' if n == STANDARD else ' --network ' + n} peers remove ADDRESS")
-    return {"netze": nets, "quarantaene": q, "grabsteine": gr, "herausgeber": publisher_value(fresh=True)}
+    return {"networks": nets, "quarantine": q, "tombstones": gr, "publisher": publisher_value(fresh=True)}  # 0.87.0: English
 
 
 #: 0.66.1: the instance names of the memory's configuration (set by server.build); None = not known here (CLI, tests)
@@ -906,8 +907,11 @@ def state_report(net: str, d: dict, s: dict | None):
     svc = service_name(net)
     inst = d["instance"]
     if s:
-        out = {"zeit": s["zeit"], **{k: s["daten"].get(k) for k in ("pseudonym", "version", "mitglieder", "peers", "transport", "unbekannte_typen", "wiki_sperre",
-                                                                      "rejected_addresses", "removed_peers")}}
+        # 0.87.0: English in vi_net_status; the network service's own report (s["daten"]) keeps its wire names
+        out = {"ts": s["zeit"], **{en: s["daten"].get(de) for de, en in (("pseudonym", "pseudonym"), ("version", "version"), ("mitglieder", "members"),
+                                                                        ("peers", "peers"), ("transport", "transport"), ("unbekannte_typen", "unknown_types"),
+                                                                        ("wiki_sperre", "wiki_lock"), ("rejected_addresses", "rejected_addresses"),
+                                                                        ("removed_peers", "removed_peers"))}}
         try:
             age = time.time() - datetime.fromisoformat(s["zeit"]).timestamp()
         except (TypeError, ValueError):

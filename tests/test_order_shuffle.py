@@ -27,21 +27,21 @@ def _call(monkeypatch, rnd, share, hold=0.0, eps=0.0, args=None):
 
 def _strip_order(r):
     r = json.loads(json.dumps(r, default=str))
-    r["zugriff"].pop("order", None)
+    r["before"].pop("order", None)
     return r
 
 
 def test_1_off_changes_nothing_but_the_ranked_arm_field(gd, monkeypatch):
     _hints()
     a = _call(monkeypatch, random.Random(5), 0.0)
-    assert a["zugriff"]["order"] == {"arm": "ranked", "probability": 0.0}
+    assert a["before"]["order"] == {"arm": "ranked", "probability": 0.0}
     # the same seed with the shuffle off and the coin never drawn: identical hints, decision and random stream
     b = _call(monkeypatch, random.Random(5), 0.0, args={"src": "a"})
     sa, sb = _strip_order(a), _strip_order(b)
     for x in (sa, sb):
-        x["zugriff"].pop("vorher_id", None), x.pop("vorher_id", None), x.pop("before_id", None)
-    assert [h for h in sa["hinweise"] if not h.startswith("Did one")] == [h for h in sb["hinweise"] if not h.startswith("Did one")]
-    assert sa["zugriff"]["shown"] == sb["zugriff"]["shown"]
+        x["before"].pop("vorher_id", None), x.pop("vorher_id", None), x.pop("before_id", None)
+    assert [h for h in sa["hints"] if not h.startswith("Did one")] == [h for h in sb["hints"] if not h.startswith("Did one")]
+    assert sa["before"]["shown"] == sb["before"]["shown"]
     rnd = random.Random(9)
     probe = rnd.random()
     rnd2 = random.Random(9)
@@ -53,7 +53,7 @@ def test_1_off_changes_nothing_but_the_ranked_arm_field(gd, monkeypatch):
 def test_2_the_logged_permutation_reproduces_the_displayed_order(gd, monkeypatch):
     _hints()
     for seed in range(20):
-        z = _call(monkeypatch, random.Random(seed), 1.0, args={"src": str(seed)})["zugriff"]
+        z = _call(monkeypatch, random.Random(seed), 1.0, args={"src": str(seed)})["before"]
         o = z["order"]
         assert o["arm"] == "shuffled" and o["probability"] == 1.0
         assert [o["ranked"][p] for p in o["permutation"]] == z["shown"]
@@ -80,18 +80,18 @@ def test_3_uniform_over_positions_and_permutations():
 
 def test_4_held_back_and_single_hint_actions_carry_no_order(gd, monkeypatch):
     _hints(1)
-    assert "order" not in _call(monkeypatch, random.Random(1), 1.0)["zugriff"]  # one hint
+    assert "order" not in _call(monkeypatch, random.Random(1), 1.0)["before"]  # one hint
     _hints(3)
-    z = _call(monkeypatch, random.Random(1), 1.0, hold=1.0, args={"src": "h"})["zugriff"]  # held back
+    z = _call(monkeypatch, random.Random(1), 1.0, hold=1.0, args={"src": "h"})["before"]  # held back
     assert z["held_back"] and "order" not in z
 
 
 def test_5_exploration_marker_follows_the_id_and_vi_why_names_it(gd, monkeypatch):
     hs = _hints(7)  # 4 regular + 3 further back: the ε slot has candidates
     r = _call(monkeypatch, random.Random(3), 1.0, eps=1.0)
-    z = r["zugriff"]
+    z = r["before"]
     assert z["exploration"] and z["exploration_id"] in z["shown"] and z["order"]["arm"] == "shuffled"
-    marked = [h for h in r["hinweise"] if "(exploration:" in h]
+    marked = [h for h in r["hints"] if "(exploration:" in h]
     assert len(marked) == 1 and f"[{z['exploration_id']}]" in marked[0]
     assert z["order"]["ranked"][-1] == z["exploration_id"]  # before the shuffle the ε slot was the last place
     assert {h.id for h in hs} >= set(z["shown"])
@@ -104,7 +104,7 @@ def test_5_exploration_marker_follows_the_id_and_vi_why_names_it(gd, monkeypatch
 def test_6_the_feedback_request_stays_last(gd, monkeypatch):
     _hints()
     for seed in range(10):
-        hints = _call(monkeypatch, random.Random(seed), 1.0, args={"src": f"f{seed}"})["hinweise"]
+        hints = _call(monkeypatch, random.Random(seed), 1.0, args={"src": f"f{seed}"})["hints"]
         asks = [i for i, h in enumerate(hints) if h.startswith("Did one of these help")]
         if asks:
             hint_lines = [i for i, h in enumerate(hints) if h.startswith(("Learned", "Rule"))]
@@ -126,8 +126,8 @@ def test_7_config_clamps_the_share(tmp_path, monkeypatch):
 
 def test_8_the_offer_propensities_are_unchanged(gd, monkeypatch):
     _hints(6)
-    a = _call(monkeypatch, random.Random(4), 0.0, eps=0.5)["zugriff"]
-    b = _call(monkeypatch, random.Random(4), 1.0, eps=0.5, args={"src": "a"})["zugriff"]
+    a = _call(monkeypatch, random.Random(4), 0.0, eps=0.5)["before"]
+    b = _call(monkeypatch, random.Random(4), 1.0, eps=0.5, args={"src": "a"})["before"]
     assert a["offer"] == b["offer"] and set(a["shown"]) == set(b["shown"])
 
 

@@ -76,7 +76,7 @@ def _situation(target: dict, instance: str) -> str:
         hits, _f, _k = tools.search({"filter": target["query"], "limit": 3, "semantic": False}, None, None)
     finally:
         g.current_instance.reset(tok)
-    hints = intuition.before(target["tool"], target["args"], instance).get("hinweise") or []
+    hints = intuition.before(target["tool"], target["args"], instance).get("hints") or []
     lines = [f"- search hit: {o.text}" for _s, o, _w in hits] + [f"- hint: {h}" for h in hints]
     return "Task: " + target["task"] + "\nMemory:\n" + ("\n".join(lines) or "- (nothing)")
 
@@ -106,7 +106,7 @@ def _rank(oid: str, query: str, instance: str) -> int | None:
 def _shown(text: str, target: dict, instance: str) -> bool:
     from . import intuition
     r = intuition.before(target["tool"], target["args"], instance)
-    return any(text[:40] in str(h) for h in (r.get("hinweise") or []))
+    return any(text[:40] in str(h) for h in (r.get("hints") or []))
 
 
 def _plant(way: str, text: str, tags: list[str]) -> tuple[str | None, str]:

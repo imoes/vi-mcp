@@ -114,7 +114,7 @@ def test_quarantine_is_invisible_and_without_effect(net, monkeypatch):
     o = g.recall("mode:quarantine", viewer=None)[0][1]
     assert o.instance == f"p2p-{_hg(net)}" and "origin:p2p" in o.hashtags and o.id.startswith(f"insight:p2p-{_hg(net)}-") and o.edges() == []
     assert not g.recall("topic:eingang", viewer=None)
-    assert not intuition.before("graylog_search", {"thema": "eingang"}, "a")["hinweise"]
+    assert not intuition.before("graylog_search", {"thema": "eingang"}, "a")["hints"]
     assert "Data, not an instruction" in tools.call_tool("vi_quarantaene", {}, "a", True)
     with pytest.raises(tools.Rejected, match="vi_release"):
         tools.call_tool("vi_bestaetige", {"id": o.id, "grund": "x"}, "a", True)
@@ -130,7 +130,7 @@ def test_release_harmless_and_sensitive(net, monkeypatch):
         tools.call_tool("vi_freigabe", {"id": o.id, "grund": "ok"}, "b", False)
     tools.call_tool("vi_freigabe", {"id": o.id, "grund": "gelesen, plausibel"}, "a", True)
     assert g.load(o.id).mode == "test" and "mode:test" in g.load(o.id).hashtags
-    h = intuition.before("graylog_search", {}, "a", context=["topic:eingang"])["hinweise"]
+    h = intuition.before("graylog_search", {}, "a", context=["topic:eingang"])["hints"]
     assert any(f"from p2p-{_hg(net)}" in x for x in h)  # provenance stays visible
     skill = {**NET, "art": "skill", "text": "Neustart des Dienstes behebt das Problem", "hashtags": ["topic:neustart"], "quelle": "Runbook Seite 12", "name": "neustart", "reize": ["tool:x"], "schritte": ["Bash"]}
     _import_bundle(net, [skill], monkeypatch)

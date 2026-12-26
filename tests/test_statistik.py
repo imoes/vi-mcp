@@ -5,7 +5,7 @@ from vi_mcp import memory as g
 
 def _action(tool, args, ok, instance):
     v = intuition.before(tool, args, instance)
-    intuition.after(tool, args, ok, 5, None if ok else "Fehler: x", "ok" if ok else None, v["vorher_id"], instance)
+    intuition.after(tool, args, ok, 5, None if ok else "Fehler: x", "ok" if ok else None, v["before_id"], instance)
 
 
 def test_shell_commands_classified_by_effect():
@@ -86,7 +86,7 @@ def test_a_low_project_rate_names_its_dominant_error_class_and_span(gd):
     for i in range(12):
         v = intuition.before("analyse", {"start": f"m{i}"}, "cs")
         intuition.after("analyse", {"start": f"m{i}"}, False, 5, "LLMInvocationError: HTTP 400: model z does not support tools", None,
-                        v["vorher_id"], "cs")
+                        v["before_id"], "cs")
     for i in range(2):
         _action("analyse", {"start": f"ok{i}"}, True, "cs")
     b = tools.call_tool("vi_stats", {"days": 1}, "cs", True)

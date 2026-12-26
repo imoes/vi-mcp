@@ -306,7 +306,7 @@ memory it does act (loop: condense rules, expire questions), every change with a
 A client reports every action:
 
 ```
-vi_before(tool, args, read_only?)  → {antwort, antwort_alter_s, antwort_ttl_s, args, hinweise, vorher_id, zugriff}
+vi_before(tool, args, read_only?)  → {answer, answer_age_s, answer_ttl_s, args, hints, before_id, before}
    1. before-reflexes (active: may change args; test: hint only)
    2. triggers: tool:, skill: (prefix up to the first _), host: (from host/hostname/node/device), instanz:
    3. insights + rules for the triggers → hints
@@ -314,12 +314,15 @@ vi_before(tool, args, read_only?)  → {antwort, antwort_alter_s, antwort_ttl_s,
       At most **4 hints** from memory (working memory, Cowan 2001 — docs/FORSCHUNG.md A2); the rest
       is stated as a count and can be retrieved via `vi_drilldown` (progressive disclosure).
    5. read_only? → fresh remembered answer → client does NOT execute; the experience is stored immediately
-vi_after(tool, args, ok, duration_ms, error?, result?, before_id) → {erfahrung, hinweise, vorher_gefunden, verstaerkt, bewertet}
+vi_after(tool, args, ok, duration_ms, error?, result?, before_id) → {experience, hints, before_found, reinforced, rated, adopted?, used?}
 ```
 
-The answer keys stay German (stored format, see "Data model"): `antwort` = remembered answer, `hinweise` = hints, `vorher_id` = the id
-to pass back as `before_id`, `zugriff` = memory access; `erfahrung` = id of the stored experience, `vorher_gefunden` = a matching
-`vi_before` was found, `verstaerkt` = number of reinforced objects, `bewertet` = number of shown hints whose Thompson counters were updated (`bandit.book_entry`).
+The answer keys are English since 0.87.0 (`names.RESULT_KEYS`; before, they were German): `answer` = remembered answer, `hints` = hints,
+`before_id` = the id to pass back as `before_id`, `before` = the memory access, stored with the experience as `data.before`;
+`experience` = id of the stored experience, `before_found` = a matching `vi_before` was found, `reinforced` = number of reinforced
+objects, `rated` = number of shown hints whose Thompson counters were updated (`bandit.book_entry`), `adopted` = hints whose command,
+path or option the action took over. A client announcing version 1 (an older hook, clingo-object, the code import) also gets the
+German keys until 0.89.0.
 
 **Reinforcement happens on success, not on display.** Up to 0.2.0 every displayed hint counted as an access —
 what was shown became more important merely by being shown and was therefore shown again (self-confirmation, Matthew effect;

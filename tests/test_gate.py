@@ -174,7 +174,7 @@ def test_shadow_shows_exactly_what_off_shows_and_logs_the_verdict(gd, monkeypatc
         monkeypatch.setattr(gate, "STAGE", stage)
         intuition._daily.clear()
         random.seed(7)
-        z = _before(cmd, f"conv-{stage}")["zugriff"]
+        z = _before(cmd, f"conv-{stage}")["before"]
         seen[stage] = (z["shown"], z["offer"], z.get("exploration"))
         if stage == "off":
             assert "gate" not in z
@@ -193,7 +193,7 @@ def test_the_gate_arm_in_before_leaves_removed_places_empty(gd, monkeypatch):
     monkeypatch.setattr(gate, "arm", lambda conv, stage: "gate")
     import vi_mcp.learning as learning
     monkeypatch.setattr(learning, "EPSILON", 0.0)
-    z = _before("ssh web1.example \"nginx -t\"", "c-gate")["zugriff"]
+    z = _before("ssh web1.example \"nginx -t\"", "c-gate")["before"]
     g3 = {h.id for h in hs if "topic:nginx" in h.hashtags}
     assert z["shown"] and set(z["shown"]) <= g3 and z["gate"]["gated_ids"] and not set(z["gate"]["gated_ids"]) & g3
     assert len(z["shown"]) == len(z["gate"]["shown_ids"]) < intuition.HINT_BUDGET + 1
@@ -202,14 +202,14 @@ def test_the_gate_arm_in_before_leaves_removed_places_empty(gd, monkeypatch):
 
 def test_vi_after_records_before_received_and_names_an_invalid_value(gd):
     v = intuition.before("Bash", {"command": "ls"}, "a", None, [], "0123456789abcdef")
-    r = intuition.after("Bash", {"command": "ls"}, True, 5, None, "x", v["vorher_id"], "a", before_received="yes")
-    assert g.load(r["erfahrung"]).data["before_received"] == "yes"
+    r = intuition.after("Bash", {"command": "ls"}, True, 5, None, "x", v["before_id"], "a", before_received="yes")
+    assert g.load(r["experience"]).data["before_received"] == "yes"
     r = intuition.after("Bash", {"command": "pwd"}, True, 5, None, "x", "fedcba9876543210", "a", before_received="timeout")
-    assert g.load(r["erfahrung"]).data["before_received"] == "timeout"
+    assert g.load(r["experience"]).data["before_received"] == "timeout"
     r = intuition.after("Bash", {"command": "pwd"}, True, 5, None, "x", None, "a", before_received="maybe")
-    assert g.load(r["erfahrung"]).data["before_received"] == "invalid"
+    assert g.load(r["experience"]).data["before_received"] == "invalid"
     r = intuition.after("Bash", {"command": "pwd"}, True, 5, None, "x", None, "a")
-    assert "before_received" not in g.load(r["erfahrung"]).data  # an older client: missing, counted as such by the aggregate
+    assert "before_received" not in g.load(r["experience"]).data  # an older client: missing, counted as such by the aggregate
 
 
 def test_the_tool_schema_offers_before_received():
@@ -276,7 +276,7 @@ def test_the_order_shuffle_permutes_the_gated_list(gd, monkeypatch):
     monkeypatch.setattr(intuition, "ORDER_SHUFFLE", 1.0)
     import vi_mcp.learning as learning
     monkeypatch.setattr(learning, "EPSILON", 0.0)
-    z = _before("ssh web1.example \"nginx -t\"", "c-order")["zugriff"]
+    z = _before("ssh web1.example \"nginx -t\"", "c-order")["before"]
     assert len(z["shown"]) >= 2 and z["order"]["arm"] == "shuffled"
     assert z["order"]["ranked"] == z["gate"]["shown_ids"] and sorted(z["order"]["ranked"]) == sorted(z["shown"])
     assert not set(z["gate"]["gated_ids"]) & set(z["order"]["ranked"])
@@ -312,7 +312,7 @@ def test_the_hold_back_coin_is_drawn_on_the_ungated_eligibility(gd, monkeypatch)
     draws = []
     real = random.random
     monkeypatch.setattr(random, "random", lambda: draws.append(1) or 0.99)
-    z = _before("ssh web1.example uptime", "c-hold")["zugriff"]
+    z = _before("ssh web1.example uptime", "c-hold")["before"]
     monkeypatch.setattr(random, "random", real)
     assert z["shown"] == [] and z["gate"]["gated_ids"] and z["gate"]["shown_ids"] == []
     assert draws and z["hold_probability"] == 0.2 and z["held_back"] == []  # the coin was drawn; nothing was there to hold

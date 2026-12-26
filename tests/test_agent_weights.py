@@ -39,7 +39,7 @@ def test_feedback_to_agent_only(company, monkeypatch):
     assert not agent_qualify.feedback_tasks(config.OPEN, [o.id])
     with session.on_behalf(session.begin("reader", "t")):
         v = intuition.before("Bash", {"command": "uptime"}, "reader", False)
-        bid = v["vorher_id"]
+        bid = v["before_id"]
         inline = tools.call_tool("vi_after", dict(tool="Bash", ok=True, before_id=bid, used=[]), "reader", False)
         assert f"{o.id} (pairs, labels)" in inline
 

@@ -38,8 +38,8 @@ def test_switch_off_stops_out_and_in_and_on_again(wnet):
     assert p2p.answer_search("wiki", "borg") == []
     with pytest.raises(tools.Rejected, match="switched off"):
         tools.call_tool("vi_net_search", {"query": "borg", "network": "wiki"}, "a", False)
-    st = p2p.status()["netze"]["wiki"]
-    assert st["an"] is False and st["schalter"]["wer"] == "ki@a" and "does not want" in st["schalter"]["grund"]
+    st = p2p.status()["networks"]["wiki"]
+    assert st["on"] is False and st["switch"]["who"] == "ki@a" and "does not want" in st["switch"]["reason"]
     assert "is on" in tools.call_tool("vi_net_switch", {"network": "wiki", "on": True, "reason": "the user wants it back"}, "a", False)
     assert p2p.outbox("wiki")["objekte"]
 

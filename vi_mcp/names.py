@@ -681,6 +681,58 @@ REPORT_KINDS = ("sleep", "model", "self")
 DOMAIN_KINDS = tuple(k for k in KINDS.values() if k not in REPORT_KINDS)
 HISTORY_KEYS = {"zeit": "ts", "wer": "who", "was": "what", "grund": "reason"}
 
+# ---------------------------------------------------------------- result keys (0.87.0)
+
+#: keys of the results the tools build for every call (nothing stored): vi_before, vi_after, vi_prompt_context, vi_net_status,
+#: vi_net_preview, vi_code_sync. Seen 26.12.2026: a vi_after result still read {"erfahrung", "hinweise", "vorher_gefunden", …}.
+#: One thing, one name: `before` is the record stored in an experience as data.before (DATA_KEYS vorher → before); `adopted` is
+#: the implicit feedback vi_stats calls "adopted". tests/test_english_results.py drives every tool and fails on a German key.
+RESULT_KEYS: dict[str, str] = {
+    # vi_before / vi_after / vi_prompt_context (intuition)
+    "vorher_id": "before_id", "antwort": "answer", "antwort_alter_s": "answer_age_s", "antwort_ttl_s": "answer_ttl_s",
+    "hinweise": "hints", "zugriff": "before", "erfahrung": "experience", "vorher_gefunden": "before_found",
+    "verstaerkt": "reinforced", "bewertet": "rated", "genutzt": "adopted", "woerter": "words",
+    # vi_net_status / vi_net_preview (p2p)
+    "netze": "networks", "an": "on", "schalter": "switch", "stand": "state", "quarantaene": "quarantine",
+    "grabsteine": "tombstones", "herausgeber": "publisher", "netz": "net", "art": "kind", "anzahl": "count",
+    "zurueckgehalten": "held_back", "beispiele": "examples",
+    # vi_code_sync (code_import)
+    "dateien": "files", "stuecke": "chunks", "mit_fakten": "with_facts", "fakten_objekte": "fact_objects", "neu": "new",
+    "aktualisiert": "updated", "archiviert": "archived", "geheimnisse_ersetzt": "secrets_replaced", "fakten_neu": "facts_new",
+    "fakten_aktualisiert": "facts_updated",
+}
+#: clients that parse results and announced themselves with version "1" before 0.87.0 — an older hook (also the served plugin's,
+#: Codex's and Hermes'), clingo-object and the code import. They still get the German keys next to the English ones, so a client
+#: on another machine does not lose its hints after a server update. Every one of them announces version "2" since 0.87.0.
+LEGACY_RESULT_CLIENTS = ("claude-code-hook", "codex-hook", "hermes-hook", "clingo-object", "vi-mcp-code-import")
+#: 0.87.0: clients named by prefix — CentralStation's connector announces "centralstation-<instance>" (version 1) and reads
+#: zugriff, hinweise and vorher_id from vi_before (its connectors/vi_mcp.py and log_watch/vi_bruecke.py, 22.12.2026); it lives in
+#: another repository and must read the English keys and announce version 2 before LEGACY_RESULT_UNTIL
+LEGACY_RESULT_CLIENT_PREFIXES = ("centralstation-",)
+#: the release in which the German result keys go away (servers stop sending them; readers stop falling back to them)
+LEGACY_RESULT_UNTIL = "0.89.0"
+_RESULT_GERMAN = {en: de for de, en in RESULT_KEYS.items()}
+
+
+def legacy_result_client(client: str | None) -> bool:
+    """Is this session's client (session.client: "<name> <version>") one that parses the German result keys? Pure."""
+    name, _, version = (client or "").partition(" ")
+    known = name in LEGACY_RESULT_CLIENTS or name.startswith(LEGACY_RESULT_CLIENT_PREFIXES)
+    return known and version.strip() in ("", "1")
+
+
+def with_legacy_keys(result: dict) -> dict:
+    """The result with the German top-level keys added next to the English ones (for a legacy client). Pure; a new dict."""
+    return {**result, **{_RESULT_GERMAN[k]: v for k, v in result.items() if k in _RESULT_GERMAN}}
+
+
+def result_get(d: dict, key: str, default=None):
+    """Read an English result key, falling back to its German name (a server before 0.87.0). The fallback goes away in
+    LEGACY_RESULT_UNTIL."""
+    if key in d:
+        return d[key]
+    return d.get(_RESULT_GERMAN.get(key, key), default)
+
 
 def history_keys(changes):
     """The change history of an object with English keys (ts, who, what, reason)."""

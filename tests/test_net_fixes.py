@@ -185,16 +185,16 @@ def test_peers_remove_cli_drops_it_from_the_table_and_the_start_list(tmp_path, m
 def test_status_names_why_a_network_has_no_snapshot(gd, monkeypatch):
     monkeypatch.setattr(p2p, "config", {"networks": {"wiki": {"kind": "free", "instance": "netz-wiki"}}})
     monkeypatch.setattr(p2p, "service_instances", frozenset({"a", "netz-wiki"}))  # no instance p2p: standard was never set up
-    st = p2p.status()["netze"]
-    assert "not set up" in st["standard"]["stand"] and "p2p" in st["standard"]["stand"]
-    assert "never reported" in st["wiki"]["stand"]  # set up, but its service has not called
+    st = p2p.status()["networks"]
+    assert "not set up" in st["standard"]["state"] and "p2p" in st["standard"]["state"]
+    assert "never reported" in st["wiki"]["state"]  # set up, but its service has not called
     tools.call_tool("vi_net_outbox", {"state": {"netz": "wiki", "version": "0.66.0", "peers": []}}, "netz-wiki", False)
-    st = p2p.status()["netze"]
-    assert st["wiki"]["stand"]["version"] == "0.66.0" and "stale" not in st["wiki"]["stand"]
+    st = p2p.status()["networks"]
+    assert st["wiki"]["state"]["version"] == "0.66.0" and "stale" not in st["wiki"]["state"]
     with g.lock:
         g.db().execute("UPDATE net_state SET ts = ? WHERE net = 'wiki'", ("2026-11-01T10:00:00+00:00",))
         g.db().commit()
-    st = p2p.status()["netze"]["wiki"]["stand"]
+    st = p2p.status()["networks"]["wiki"]["state"]
     assert "2026-11-01T10:00" in st["stale"] and "vi-p2p" in st["stale"]
 
 

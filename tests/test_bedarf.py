@@ -25,7 +25,7 @@ def fake(gd, monkeypatch):
 def test_experience_and_knowledge_trigger_training(fake):
     prev_hash = on_demand.progress["angestossen"]
     v = intuition.before("Bash", {"command": "ls"}, "a")
-    intuition.after("Bash", {"command": "ls"}, True, 5, None, "ok", v["vorher_id"], "a")
+    intuition.after("Bash", {"command": "ls"}, True, 5, None, "ok", v["before_id"], "a")
     tools.call_tool("vi_lerne", {"text": "Proxy-Timeout auf web1 nach 30 s", "hashtags": ["host:web1"], "quelle": "Beobachtung 9.11."}, "a", True)
     assert on_demand.progress["angestossen"] == prev_hash + 2
 

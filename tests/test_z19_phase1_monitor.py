@@ -96,7 +96,7 @@ def test_monitor_on_a_real_memory(gd, monkeypatch):
     monkeypatch.setattr(random, "random", rng.random)
     for i in range(60):
         r = intuition.before("rsync", {"src": f"s{i}"}, "a", False)
-        intuition.after("rsync", {"src": f"s{i}"}, i % 3 != 0, 5, None, "x", r["vorher_id"], "a")
+        intuition.after("rsync", {"src": f"s{i}"}, i % 3 != 0, 5, None, "x", r["before_id"], "a")
     g.db().commit()
     out = mon.monitor(str(db), t0)
     assert out["rho_logged"] == [0.25]
@@ -112,7 +112,7 @@ def test_monitor_on_a_real_memory(gd, monkeypatch):
     monkeypatch.setattr(random, "random", lambda: 0.99)
     for i in range(5):
         r = intuition.before("rsync", {"src": f"off{i}"}, "a", False)
-        intuition.after("rsync", {"src": f"off{i}"}, True, 5, None, "x", r["vorher_id"], "a")
+        intuition.after("rsync", {"src": f"off{i}"}, True, 5, None, "x", r["before_id"], "a")
     g.db().commit()
     out = mon.monitor(str(db), t0)
     assert out["gate1_completeness"]["stop"] is True and out["decision"] == "STOP"

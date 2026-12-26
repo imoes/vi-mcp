@@ -294,7 +294,7 @@ class Instance:
     def _after_device(self, before, device, arguments, *, ok, result):
         """Telemetry cannot authorize repeating a completed device action; failures are explicitly retained in its observation."""
         try:
-            self.memory.call("vi_after", {"before_id": before.get("vorher_id"), "tool": device.descriptor["tool"],
+            self.memory.call("vi_after", {"before_id": before.get("before_id", before.get("vorher_id")), "tool": device.descriptor["tool"],
                 "args": arguments, "ok": ok, **({"result": canonical(result)} if ok else {"error": canonical(result)})})
             return None
         except Exception as e:
@@ -365,7 +365,7 @@ class Instance:
                         else:
                             telemetry_error = self._after_device(before, device, plan["arguments"], ok=True, result=result)
                             self.call("observe", payload={"reservation": reserved["reservation"], "ok": True,
-                                "result": {"value": result, "telemetry_error": telemetry_error, "hint_count": len(before.get("hinweise", []))}})
+                                "result": {"value": result, "telemetry_error": telemetry_error, "hint_count": len(before.get("hints", before.get("hinweise", [])))}})
                     else:
                         raise ValueError("unknown plan operation")
                 except (ValueError, ServerError) as e:

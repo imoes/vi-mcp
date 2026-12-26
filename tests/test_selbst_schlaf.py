@@ -22,7 +22,7 @@ def _experience(tool, host, ok, instance="a", error=None):
     from memory and counts a second experience (wanted in the VI, not wanted here)."""
     args = {"host": host, "n": next(_n)}
     v = intuition.before(tool, args, instance)
-    return intuition.after(tool, args, ok, 1, error, "ok" if ok else None, v["vorher_id"], instance)["erfahrung"]
+    return intuition.after(tool, args, ok, 1, error, "ok" if ok else None, v["before_id"], instance)["experience"]
 
 
 def test_self_core_and_narrative(gd):
@@ -68,8 +68,8 @@ def test_self_in_initialize_and_repetition(gd):
     s = session.begin("a", "t")
     with session.on_behalf(s):
         for i in range(self_model.REPEAT_PER - 1):
-            assert not any(h.startswith("[Self]") for h in intuition.before("Bash", {"i": i}, "a", False)["hinweise"])
-        assert any(h.startswith("[Self]") for h in intuition.before("Bash", {}, "a", False)["hinweise"])
+            assert not any(h.startswith("[Self]") for h in intuition.before("Bash", {"i": i}, "a", False)["hints"])
+        assert any(h.startswith("[Self]") for h in intuition.before("Bash", {}, "a", False)["hints"])
     assert self_model.hint().startswith("[Self] I am the VI")
 
 

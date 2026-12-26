@@ -75,9 +75,9 @@ RULES_WITHOUT_TOKEN = ("Without an own token: search, read and propose knowledge
 
 TOOLS = [
     {"name": "vi_before",
-     "description": "VI hook for clients, BEFORE an action: report tool + arguments. Answer (JSON): antwort (remembered result if "
-                    "read-only and fresh — then do not run the tool), hinweise (insights, rules, learned searches, reflexes, questions "
-                    "from other instances), args (possibly changed by an active reflex), vorher_id (pass back to vi_after). read_only: "
+     "description": "VI hook for clients, BEFORE an action: report tool + arguments. Answer (JSON): answer (remembered result if "
+                    "read-only and fresh — then do not run the tool), hints (insights, rules, learned searches, reflexes, questions "
+                    "from other instances), args (possibly changed by an active reflex), before_id (pass back to vi_after). read_only: "
                     "optional, overrides the name pattern. context_hashtags: optional, what the client is working on (e.g. host:web1 "
                     "topic:oom) — more triggers, better hits.",
      "inputSchema": _schema({"tool": _S, "args": _O, "read_only": {"type": "boolean"}, "context_hashtags": _TAGS,
@@ -492,7 +492,7 @@ TOOLS = [
                     "reason needed. This is the signal the VI learns from which hint to show; it does not change the knowledge itself (vi_confirm / "
                     "vi_refute do that). If the reply lists QUALIFY tasks, read those objects with vi_object and submit only missing fields via vi_qualify.",
      "inputSchema": _schema({"helped": _TAGS, "wrong": _TAGS, "used": _TAGS, "note": {"type": "string", "description": "optional"},
-                             "before_id": {"type": "string", "description": "optional: the vorher_id vi_before returned for the action — books "
+                             "before_id": {"type": "string", "description": "optional: the before_id vi_before returned for the action — books "
                                            "exactly on it (needed when several agents share one instance in parallel, and for used)"},
                              "grades": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0, "maximum": 3},
                                         "description": "optional, with before_id: how useful each hint SHOWN before that action was — 0 not useful, "
@@ -607,7 +607,7 @@ _TOOL_PARAM_DOCS = {
     ("vi_after", "duration_ms"): "duration of the action in milliseconds",
     ("vi_after", "error"): "error text when ok=false (secrets are masked)",
     ("vi_after", "result"): "result when ok=true — a remembered answer for read-only tools",
-    ("vi_after", "before_id"): "the vorher_id vi_before returned for this action",
+    ("vi_after", "before_id"): "the before_id vi_before returned for this action",
     ("vi_after", "used"): "ids of the hints shown before this action that you used; [] = none used; leave out if you cannot say",
     ("vi_ask", "to"): "target: an instance name, alle (all instances here), netz or net:<name> (the AIs of the other servers)",
     ("vi_ask", "text"): "the question",
@@ -1284,6 +1284,13 @@ def _archive_superseded(new: "g.MemoryObject", ids: list[str], instance: str) ->
     return done
 
 
+def _compat(result: dict) -> dict:
+    """0.87.0: the German result keys next to the English ones for a client that parsed them before (names.LEGACY_RESULT_CLIENTS
+    announcing version 1) — so an older hook on another machine keeps its hints. Gone in names.LEGACY_RESULT_UNTIL."""
+    s = session.current()
+    return names.with_legacy_keys(result) if s is not None and names.legacy_result_client(s.client) else result
+
+
 def call_tool(name: str, args: dict, instance: str, reflex_permission: bool, release_permission: bool = False, family: str | None = None,
               import_permission: bool = False) -> str:
     """Run a tool. Returns text; a domain refusal as Rejected(reason).
@@ -1302,8 +1309,8 @@ def call_tool(name: str, args: dict, instance: str, reflex_permission: bool, rel
     if name == "vi_before":
         if not (args.get("tool") or "").strip():
             raise Rejected("tool is required")
-        return json.dumps(intuition.before(args["tool"].strip(), args.get("args") or {}, instance, args.get("read_only"),
-                                           args.get("context_hashtags") or [], args.get("before_id")), ensure_ascii=False)
+        return json.dumps(_compat(intuition.before(args["tool"].strip(), args.get("args") or {}, instance, args.get("read_only"),
+                                                   args.get("context_hashtags") or [], args.get("before_id"))), ensure_ascii=False)
     if name == "vi_ask":
         to = names.canonical_target((args.get("to") or "").strip())  # 0.67.0: alle/netz/netz:<n> of older clients
         try:
@@ -1387,10 +1394,10 @@ def call_tool(name: str, args: dict, instance: str, reflex_permission: bool, rel
     if name == "vi_after":
         if not (args.get("tool") or "").strip() or not isinstance(args.get("ok"), bool):
             raise Rejected("tool and ok (true/false) are required")
-        return json.dumps(intuition.after(args["tool"].strip(), args.get("args") or {}, args["ok"], int(args.get("duration_ms") or 0),
-                                            args.get("error"), args.get("result"), args.get("before_id"), instance,
-                                            args.get("read_only"), used=_used_arg(args.get("used")),
-                                            before_received=args.get("before_received")), ensure_ascii=False)
+        return json.dumps(_compat(intuition.after(args["tool"].strip(), args.get("args") or {}, args["ok"], int(args.get("duration_ms") or 0),
+                                                  args.get("error"), args.get("result"), args.get("before_id"), instance,
+                                                  args.get("read_only"), used=_used_arg(args.get("used")),
+                                                  before_received=args.get("before_received"))), ensure_ascii=False)
     if name == "vi_self":
         k = self_model.core()
         z = [k.data.get("erzaehlung") or "", f"Version {k.data.get('version')} · actual state computed: {k.data.get('ist', {}).get('berechnet', '— (no sleep yet)')}"]
@@ -1537,7 +1544,8 @@ def call_tool(name: str, args: dict, instance: str, reflex_permission: bool, rel
         return (f"peer {r['address']} removed from network {r['network']} on this server; the network service drops it at its next round "
                 "and does not take it back from the logbook, the start list or peer exchange while it stays removed.")
     if name == "vi_prompt_context":  # 0.44.0
-        return json.dumps(intuition.prompt_hints(str(args.get("prompt") or "")[:4000], instance, args.get("shown") or []), ensure_ascii=False)
+        return json.dumps(_compat(intuition.prompt_hints(str(args.get("prompt") or "")[:4000], instance, args.get("shown") or [])),
+                          ensure_ascii=False)
     if name == "vi_net_switch":  # 0.47.0
         if instance == config.OPEN:
             raise Rejected("switching a network needs an own instance with a token")
@@ -1826,10 +1834,10 @@ def call_tool(name: str, args: dict, instance: str, reflex_permission: bool, rel
             raise Rejected("code goes into a project index, not global")
         repo = code_import.tag_value(str(args.get("repo") or ""))
         if args.get("action") == "state":
-            return json.dumps(code_import.server_state(idx, repo), ensure_ascii=False)
+            return json.dumps(_compat(code_import.server_state(idx, repo)), ensure_ascii=False)
         r = code_import.server_sync(idx, repo, str(args.get("commit") or "?"), list(args.get("files") or []),
                                     [str(p) for p in args.get("removed") or []], instance)
-        return json.dumps(r, ensure_ascii=False)
+        return json.dumps(_compat(r), ensure_ascii=False)
     if name == "vi_indexes":  # 0.61.0
         from . import indexes
         if args.get("index") and any(args.get(k) is not None for k in ("description", "tags", "kind", "explicit", "scope")):

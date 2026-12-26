@@ -92,7 +92,7 @@ def test_session_conversation_and_persist(gd):
     s = session.begin("test", "pytest")
     with session.on_behalf(s):
         v = intuition.before("netbox_get_devices", {"host": "Web1"})
-        intuition.after("netbox_get_devices", v["args"], True, 12, None, "[1,2]", v["vorher_id"])
+        intuition.after("netbox_get_devices", v["args"], True, 12, None, "[1,2]", v["before_id"])
         o = g.new_object("insight", "im Gespräch gelernt", ["topic:x"], reason="T")
     assert o.conversation == s.serial
     assert session.finish(s.id)
@@ -104,24 +104,24 @@ def test_session_conversation_and_persist(gd):
 
 def test_remembered_answer_read_only(gd):
     v1 = intuition.before("netbox_get_devices", {"q": 1})
-    assert v1["antwort"] is None
-    intuition.after("netbox_get_devices", {"q": 1}, True, 5, None, "ERGEBNIS", v1["vorher_id"])
+    assert v1["answer"] is None
+    intuition.after("netbox_get_devices", {"q": 1}, True, 5, None, "ERGEBNIS", v1["before_id"])
     v2 = intuition.before("netbox_get_devices", {"q": 1})
-    assert v2["antwort"] == "ERGEBNIS" and v2["zugriff"]["from_memory"]
+    assert v2["answer"] == "ERGEBNIS" and v2["before"]["from_memory"]
     # writing: never from memory
     v3 = intuition.before("jira_create_ticket", {"q": 1})
-    intuition.after("jira_create_ticket", {"q": 1}, True, 5, None, "OK", v3["vorher_id"])
-    assert intuition.before("jira_create_ticket", {"q": 1})["antwort"] is None
+    intuition.after("jira_create_ticket", {"q": 1}, True, 5, None, "OK", v3["before_id"])
+    assert intuition.before("jira_create_ticket", {"q": 1})["answer"] is None
     # the client's explicit statement beats the name pattern
     v4 = intuition.before("Read", {"f": "a"}, is_read_only=False)
-    intuition.after("Read", {"f": "a"}, True, 1, None, "inhalt", v4["vorher_id"], is_read_only=False)
-    assert intuition.before("Read", {"f": "a"}, is_read_only=False)["antwort"] is None
+    intuition.after("Read", {"f": "a"}, True, 1, None, "inhalt", v4["before_id"], is_read_only=False)
+    assert intuition.before("Read", {"f": "a"}, is_read_only=False)["answer"] is None
 
 
 def test_insight_as_hint_before(gd):
     g.new_object("insight", "web1 antwortet nur über Proxy", ["host:web1"], {"source": "Messung"}, reason="T")
     v = intuition.before("checkmk_get_host", {"host": "web1"})
-    assert any("nur über Proxy" in h for h in v["hinweise"])
+    assert any("nur über Proxy" in h for h in v["hints"])
 
 
 def test_reflex_checks():
@@ -149,13 +149,13 @@ def test_loop_error_becomes_rule_and_hint(gd):
     from vi_mcp import main_loop
     for i in range(3):
         v = intuition.before("graylog_search", {"q": i})
-        intuition.after("graylog_search", {"q": i}, False, 30000, f"TimeoutError: read timed out after {30 + i} s", None, v["vorher_id"])
+        intuition.after("graylog_search", {"q": i}, False, 30000, f"TimeoutError: read timed out after {30 + i} s", None, v["before_id"])
     assert main_loop.step() == 1
     assert main_loop.step() == 0  # idempotent: the same rule not twice
     rule = [o for _, o, _g in g.recall("kind:rule rule_kind:repeated-error")][0]
     assert rule.mode == "test" and rule.data["hits"] == 3 and rule.conversation is None
     v = intuition.before("graylog_search", {"q": "neu"})
-    assert any(h.startswith("Rule [") and "failed 3×" in h for h in v["hinweise"])
+    assert any(h.startswith("Rule [") and "failed 3×" in h for h in v["hints"])
 
 
 def test_before_without_after_does_not_vanish(gd):
@@ -279,7 +279,7 @@ def test_matching_warning_beats_general(gd):
     tools.call_tool("vi_lerne", {"text": "freeipa-client nie auf zeit1 laufen lassen", "hashtags": ["skill:ansible", "topic:ansible-playbook", "host:zeit1"],
                                 "quelle": "Vorfall 13.10.", "wichtigkeit": 3}, "a", False)
     v = intuition.before("Bash", {"command": "ansible-playbook playbooks/freeipa-client.yml -l sites"}, "a", False)
-    assert "zeit1" in v["hinweise"][0] or any("zeit1" in h for h in v["hinweise"][:2])
+    assert "zeit1" in v["hints"][0] or any("zeit1" in h for h in v["hints"][:2])
 
 
 def test_manual_paragraphs_do_not_displace_experience(gd):
@@ -289,7 +289,7 @@ def test_manual_paragraphs_do_not_displace_experience(gd):
         tools.call_tool("vi_lerne", {"text": f"Docker-Doku, Abschnitt {i}: allgemeiner Text", "hashtags": ["skill:docker", "knowledge_kind:external-docs"],
                                     "quelle": "Herstellerdoku"}, "a", False)
     tools.call_tool("vi_lerne", {"text": "ssh nach web1 nur mit Schlüssel und BatchMode", "hashtags": ["host:web1.example", "tool:ssh"], "quelle": "Erfahrung"}, "a", False)
-    h = intuition.before("Bash", {"command": "ssh web1.example 'docker logs nginx'"}, "a", False)["hinweise"]
+    h = intuition.before("Bash", {"command": "ssh web1.example 'docker logs nginx'"}, "a", False)["hints"]
     assert any("Schlüssel" in x for x in h)
     assert sum("Docker-Doku" in x for x in h) <= intuition.LOOKUP_MAX + 1  # +1: an exploration slot may show one more
     searched = tools.call_tool("vi_erinnere", {"filter": "Docker-Doku"}, "a", False)
@@ -329,8 +329,8 @@ def test_state_dependent_tools_are_never_remembered(gd):
         assert intuition.state_dependent(tool), tool
         args = {"time": 5, "n": tool}
         v = intuition.before(tool, args, "a", True)
-        intuition.after(tool, args, True, 5000, None, "Seite geladen: https://x/a", v["vorher_id"], "a", True)
-        assert intuition.before(tool, args, "a", True)["antwort"] is None, tool
+        intuition.after(tool, args, True, 5000, None, "Seite geladen: https://x/a", v["before_id"], "a", True)
+        assert intuition.before(tool, args, "a", True)["answer"] is None, tool
     for tool in ("netbox_get_devices", "checkmk_get_hosts", "Read"):
         assert not intuition.state_dependent(tool), tool
 
@@ -369,6 +369,6 @@ def test_exploration_adds_a_slot_instead_of_displacing_the_only_hint(gd, monkeyp
                                     "source": "vendor docs"}, "a", False)
     tools.call_tool("vi_learn", {"text": "ssh to web1 only with key and BatchMode", "hashtags": ["host:web1.example", "tool:ssh"], "source": "experience"}, "a", False)
     monkeypatch.setattr(random, "random", lambda: 0.0)
-    z = intuition.before("Bash", {"command": "ssh web1.example 'docker logs nginx'"}, "a", False)["zugriff"]
+    z = intuition.before("Bash", {"command": "ssh web1.example 'docker logs nginx'"}, "a", False)["before"]
     assert z["exploration"] is True and len(z["shown"]) == 2
     assert any("ssh to web1" in g.load(i).text for i in z["shown"])

@@ -91,20 +91,20 @@ def test_two_sessions_two_conversations(srv):
     assert {"vi_before", "vi_after", "vi_recall"} <= names and "vi_erinnere" not in names  # 0.22.0: public names English, German only as alias
     # session A reports an action twice → the 2nd time from memory
     v = json.loads(call_tool(port, tok_a, sa, "vi_vorher", {"tool": "netbox_get_devices", "args": {"host": "web1"}})["content"][0]["text"])
-    assert v["antwort"] is None
+    assert v["answer"] is None
     call_tool(port, tok_a, sa, "vi_nachher", {"tool": "netbox_get_devices", "args": {"host": "web1"}, "ok": True, "dauer_ms": 40,
-                                         "ergebnis": "web1: aktiv", "vorher_id": v["vorher_id"]})
+                                         "ergebnis": "web1: aktiv", "vorher_id": v["before_id"]})
     v2 = json.loads(call_tool(port, tok_b, sb, "vi_vorher", {"tool": "netbox_get_devices", "args": {"host": "web1"}})["content"][0]["text"])
-    assert v2["antwort"] is None  # remembered answers are private per instance (may contain credentials)
+    assert v2["answer"] is None  # remembered answers are private per instance (may contain credentials)
     sa2 = init(port, tok_a, "claude-code-2")  # new session of the same instance → gets the answer
     v2b = json.loads(call_tool(port, tok_a, sa2, "vi_vorher", {"tool": "netbox_get_devices", "args": {"host": "web1"}})["content"][0]["text"])
-    assert v2b["antwort"] == "web1: aktiv"
+    assert v2b["answer"] == "web1: aktiv"
     # knowledge learned in B appears before the action in A
     r = call_tool(port, tok_b, sb, "vi_lerne", {"text": "web1 antwortet nur über den Proxy", "hashtags": ["host:web1"],
                                             "quelle": "curl -v am 08.11."})
     assert not r["isError"], r
     v3 = json.loads(call_tool(port, tok_a, sa, "vi_vorher", {"tool": "checkmk_get_host", "args": {"host": "web1"}})["content"][0]["text"])
-    assert any("Proxy" in h for h in v3["hinweise"])
+    assert any("Proxy" in h for h in v3["hints"])
     # status names both open conversations
     status = call_tool(port, tok_a, sa, "vi_status", {})["content"][0]["text"]
     assert "Open conversations: 3" in status
@@ -131,7 +131,7 @@ def test_foreign_session_and_reflex_permission(srv):
                                                    "beschreibung": "meldet jedes Werkzeug", "quelle": "Test Reflex-Recht"})
     assert not r["isError"], r
     n = json.loads(call_tool(port, tok_b, sb, "vi_nachher", {"tool": "x_y", "ok": True, "ergebnis": "e"})["content"][0]["text"])
-    assert n["hinweise"] == ["Reflex echo (test): gesehen: x_y"]
+    assert n["hints"] == ["Reflex echo (test): gesehen: x_y"]
 
 
 def test_stack_and_unknown(srv):

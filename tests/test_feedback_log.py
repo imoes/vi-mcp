@@ -32,7 +32,7 @@ def _act(cmd, conv, ok, rnd, used=None, inst="a"):
     s = session.begin(inst, conv)
     with session.on_behalf(s):
         v = intuition.before("Bash", {"command": cmd}, inst, False, [], "%016x" % rnd.getrandbits(64))
-        return v, intuition.after("Bash", {"command": cmd}, ok, 10, None if ok else "exit 1", "x" if ok else None, v["vorher_id"], inst,
+        return v, intuition.after("Bash", {"command": cmd}, ok, 10, None if ok else "exit 1", "x" if ok else None, v["before_id"], inst,
                                   used=used)
 
 
@@ -41,9 +41,9 @@ def test_vi_after_writes_outcome_and_offered_rows_with_the_joint_propensity(log)
         _k(f"nginx note {i} for web1", ["host:web1.example", "topic:nginx"])
     v, r = _act('ssh web1.example "nginx -t"', "c1", True, random.Random(1))
     out = _events("outcome")
-    assert len(out) == 1 and out[0][1] == r["erfahrung"] and out[0][3]["ok"] == "yes"
+    assert len(out) == 1 and out[0][1] == r["experience"] and out[0][3]["ok"] == "yes"
     off = _events("offered")
-    z = v["zugriff"]
+    z = v["before"]
     assert {h for _e, _x, h, _p in off} == set(z["offer"])
     q = z.get("hold_probability", 0.0)
     for _e, _x, h, p in off:
@@ -53,7 +53,7 @@ def test_vi_after_writes_outcome_and_offered_rows_with_the_joint_propensity(log)
 def test_label_input_changes_are_appended_never_updated(log):
     _k("nginx note for web1", ["host:web1.example", "topic:nginx"])
     _v, r = _act('ssh web1.example "nginx -t"', "c1", True, random.Random(2))
-    e = r["erfahrung"]
+    e = r["experience"]
     g.update_data(e, lambda d: d.__setitem__("judge", {"hints": {"insight:x": "used"}}))
     g.update_data(e, lambda d: d.__setitem__("score", {"note": 0.2, "version": 9}))
     g.update_data(e, lambda d: d.__setitem__("score", {"note": 0.9, "version": 9}))
@@ -74,19 +74,19 @@ def test_equivalence_counters_from_the_log_equal_bandit_recompute(log):
         results.append((v, r))
     # direct feedback, a judge verdict and a scorer code stage on some actions
     for v, r in results[::7]:
-        shown = v["zugriff"]["shown"]
+        shown = v["before"]["shown"]
         if shown:
-            intuition.feedback("a", shown[0], 1 if rnd.random() < 0.5 else -1, v["vorher_id"])
+            intuition.feedback("a", shown[0], 1 if rnd.random() < 0.5 else -1, v["before_id"])
     for v, r in results[3::11]:
-        shown = v["zugriff"]["shown"]
+        shown = v["before"]["shown"]
         if shown:
-            g.update_data(r["erfahrung"], lambda d, h=shown[-1]: d.__setitem__("judge", {"hints": {h: "misleading"}}))
+            g.update_data(r["experience"], lambda d, h=shown[-1]: d.__setitem__("judge", {"hints": {h: "misleading"}}))
     for v, r in results[5::13]:
-        g.update_data(r["erfahrung"], lambda d: d.__setitem__("score", {"note": 0.2, "version": scorer.CODE_VERSION}))
+        g.update_data(r["experience"], lambda d: d.__setitem__("score", {"note": 0.2, "version": scorer.CODE_VERSION}))
     with g.lock:
         g.db().commit()
     # a conversation grade (a human grade counts at once) and an action closed without an outcome
-    serial = g.load(results[30][1]["erfahrung"]).conversation  # the real conversation serial of the actions of "c3"
+    serial = g.load(results[30][1]["experience"]).conversation  # the real conversation serial of the actions of "c3"
     assert serial
     scorer._create_rating("human", 1, serial, "a", 0.1, "bad conversation", {}, "rating:human-c3-test", "human")
     intuition.before("Bash", {"command": "uptime"}, "a", False, [], "f" * 16)
@@ -110,7 +110,7 @@ def test_a_failing_log_never_breaks_the_action_and_is_counted(log, monkeypatch):
     before = feedback_log.FAILURES["RuntimeError"]
     _k("nginx note for web1", ["host:web1.example", "topic:nginx"])
     _v, r = _act('ssh web1.example "nginx -t"', "c1", True, random.Random(3))
-    assert g.load(r["erfahrung"]) is not None and feedback_log.FAILURES["RuntimeError"] > before
+    assert g.load(r["experience"]) is not None and feedback_log.FAILURES["RuntimeError"] > before
     assert "write failures" in feedback_log.line(1)
 
 
@@ -159,8 +159,8 @@ def test_export_from_the_log_equals_the_export_from_the_counters(log):
     hs = {h.id: n for n, h in enumerate(g.load_many([o.id for _, o, _g in g.recall("kind:insight topic:nginx", limit=20)]).values())}
     for i in range(120):
         v, _r = _act(f'ssh web{i % 2}.example "nginx -t"', f"c{i // 6}", rnd.random() < 0.7, rnd)
-        for h in v["zugriff"]["shown"]:  # direct feedback: even notes helped, odd ones misled — the label of the counters
-            intuition.feedback("a", h, 1 if hs.get(h, 1) % 2 == 0 else -1, v["vorher_id"])
+        for h in v["before"]["shown"]:  # direct feedback: even notes helped, odd ones misled — the label of the counters
+            intuition.feedback("a", h, 1 if hs.get(h, 1) % 2 == 0 else -1, v["before_id"])
     bandit.recompute()
     a = dataset.build(agentic=False)
     b = dataset.build(agentic=False, from_log=True)

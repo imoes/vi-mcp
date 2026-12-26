@@ -343,7 +343,7 @@ def report(days: float = 7) -> str:
     d = data(days)
     from . import on_demand, learning, metrics
     n, r, h, w, s, a = d["nutzung"], d["regeln"], d["hinweise"], d["wissen"], d["suche"], d["aufraeumen"]
-    z = [f"Usage statistics of the last {days:g} days (since {d['seit'][:16]} UTC; source: table nutzung, experiences, objects)"]
+    z = [f"Usage statistics of the last {days:g} days (since {d['seit'][:16]} UTC; source: table usage, experiences, objects)"]
     z.append(f"A Usage: {n['aufrufe']} calls of VI tools (recorded since {(n['aufrufe_seit'] or '—')[:16]}), {n['handlungen']} reported actions, conversations per instance "
              + (", ".join(f"{i} {k}" for i, k in n["gespraeche"].items()) or "—"))
     z += [f"    {wz:22} {e['n']:5}×  rejected {e['abgelehnt']}, errors {e['fehler']}, median {e['ms_median']} ms" for wz, e in list(n["je_werkzeug"].items())[:12]]

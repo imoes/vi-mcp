@@ -280,7 +280,7 @@ def _init_session(claude_session: str, cwd: str | None) -> str:
     host = wake_host()
     st, header, a = _post({"jsonrpc": "2.0", "id": 1, "method": "initialize",
                          "params": {"protocolVersion": "2025-06-18", "capabilities": {},
-                                    "clientInfo": {"name": client_name(), "version": "1",
+                                    "clientInfo": {"name": client_name(), "version": "2",  # 0.87.0: reads the English result keys
                                                    "claude_session": claude_session, "cwd": cwd,
                                                    **({"wake_host": host} if host else {})}}})
     sid = next((v for k, v in header.items() if k.lower() == "mcp-session-id"), None)
@@ -352,9 +352,22 @@ FEEDBACK_TOOLS = ("vi_feedback", "vi_confirm", "vi_refute", "vi_bestaetige", "vi
 CONTEXT_TOOLS = ("vi_learn", "vi_lerne", "vi_recall", "vi_erinnere")
 
 
+#: 0.87.0: the server's result keys are English (names.RESULT_KEYS). A server before 0.87.0 still sends the German ones, so the hook
+#: reads both until 0.89.0 (names.LEGACY_RESULT_UNTIL); it announces version "2" at initialize, and the server then sends English only.
+_GERMAN_RESULT = {"before_id": "vorher_id", "answer": "antwort", "answer_age_s": "antwort_alter_s", "answer_ttl_s": "antwort_ttl_s",
+                  "hints": "hinweise", "before": "zugriff"}
+
+
+def rk(v: dict, key: str, default=None):
+    """A result key in English, or its German name from a server before 0.87.0. Pure."""
+    if key in v:
+        return v[key]
+    return v.get(_GERMAN_RESULT.get(key, key), default)
+
+
 def shown_ids(v: dict) -> list[str]:
-    """The hint ids the vi_before answer says were shown: zugriff.shown, fallback zugriff.gezeigt (keys before 0.67.0). Pure."""
-    z = v.get("zugriff") or v.get("access") or {}
+    """The hint ids the vi_before answer says were shown: before.shown, fallback before.gezeigt (keys before 0.67.0). Pure."""
+    z = rk(v, "before") or v.get("access") or {}
     ids = z.get("shown") if z.get("shown") is not None else z.get("gezeigt")
     return [str(x) for x in (ids or []) if x]
 
@@ -362,7 +375,7 @@ def shown_ids(v: dict) -> list[str]:
 def ungated_places(v: dict, shown: list[str]) -> int:
     """The number of hint places BEFORE the abstention gate (Z7i) — arm-neutral (84's PREREG §2.13, 06.12.2026): the gate record's
     candidates without the ε pick; without a gate record (gate off) the shown hints, which are then the ungated ones."""
-    gate = ((v.get("zugriff") or {}).get("gate") or {})
+    gate = ((rk(v, "before") or {}).get("gate") or {})
     cand = gate.get("cand") if isinstance(gate, dict) else None
     if isinstance(cand, list) and cand:
         return sum(1 for c in cand if isinstance(c, dict) and c.get("pick") != "epsilon")
@@ -544,12 +557,12 @@ def _bucket(x: float | None, cuts) -> str:
 
 
 def _diag_fields(e: dict, name: str, v: dict, t_call: float) -> dict:
-    z = v.get("zugriff") or {}
+    z = rk(v, "before") or {}
     held = z.get("zurueckgehalten", z.get("held_back"))
     return {"session": e.get("session_id"), "t_pre": t_call, "tool_class": "shell" if name in SHELL_TOOLS else "other",
             "arm": "not_eligible" if held is None else ("held_back" if held else "shown"),
             "hold_p": z.get("haltewahrscheinlichkeit", z.get("hold_probability")),
-            "hint_kind": "deny_from_memory" if v.get("antwort") is not None else ("context" if v.get("hinweise") else "none"),
+            "hint_kind": "deny_from_memory" if rk(v, "answer") is not None else ("context" if rk(v, "hints") else "none"),
             "before_s": round(time.time() - t_call, 3)}
 
 
@@ -661,17 +674,17 @@ def before_tool(e: dict) -> dict | None:
                                                **_diag_fields(e, name, {}, t_call),
                                                "before_failed": "timeout" if "timed out" in str(ex).lower() else "error"})
         raise
-    shown = shown_ids(v) if v.get("hinweise") and (v.get("zugriff") or {}).get("nudge") != "off" else []  # 0.71.0
+    shown = shown_ids(v) if rk(v, "hints") and (rk(v, "before") or {}).get("nudge") != "off" else []  # 0.71.0
     if e.get("tool_use_id"):
-        write("vorher", e["tool_use_id"], {"vorher_id": v.get("vorher_id") or own_id, "t0": time.time(), "tool": name, "args": v.get("args", args),
+        write("vorher", e["tool_use_id"], {"vorher_id": rk(v, "before_id") or own_id, "t0": time.time(), "tool": name, "args": v.get("args", args),
                                            "shown": shown, "places": ungated_places(v, shown), **_diag_fields(e, name, v, t_call)})
-    if v.get("antwort") is not None:
-        reason = (f"[VI memory] The same request was answered {v.get('antwort_alter_s')} s ago (valid for "
-                 f"{v.get('antwort_ttl_s')} s); here is the remembered answer instead of a new call. Force a fresh call: "
-                 f"vi_forget(tool=\"{name}\").\n\n{v['antwort']}")
+    if rk(v, "answer") is not None:
+        reason = (f"[VI memory] The same request was answered {rk(v, 'answer_age_s')} s ago (valid for "
+                 f"{rk(v, 'answer_ttl_s')} s); here is the remembered answer instead of a new call. Force a fresh call: "
+                 f"vi_forget(tool=\"{name}\").\n\n{rk(v, 'answer')}")
         return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
                                        "permissionDecisionReason": reason[:MAX_RESULT]}}
-    hints = v.get("hinweise") or []
+    hints = rk(v, "hints") or []
     if hints:
         return {"hookSpecificOutput": {"hookEventName": "PreToolUse",
                                        "additionalContext": "[VI memory before " + name + "]\n" + "\n".join(hints)}}
@@ -707,7 +720,7 @@ def after_tool(e: dict, ok: bool) -> dict | None:
         notify["error"] = ("[abgebrochen] " if e.get("is_interrupt") else "") + _result_text(error)[:2000]
     n = call_tool(e["session_id"], e.get("cwd"), "vi_after", notify)
     note_action(e["session_id"], v.get("vorher_id"), name, v.get("shown") or [], v.get("places"))  # 0.71.0: waits for its label at the end of the round
-    hints = n.get("hinweise") or []
+    hints = rk(n, "hints") or []
     if hints:
         return {"hookSpecificOutput": {"hookEventName": e.get("hook_event_name", "PostToolUse"),
                                        "additionalContext": "[VI memory after " + name + "]\n" + "\n".join(hints)}}
@@ -739,7 +752,7 @@ def prompt_context(session: str, cwd: str | None, prompt: str) -> str | None:
         return None
     state = read("prompt", session) or {"gezeigt": []}
     v = call_tool(session, cwd, "vi_prompt_context", {"prompt": mask(text)[:MAX_PROMPT], "shown": state["gezeigt"][-PROMPT_SHOWN_MAX:]})
-    hints = v.get("hinweise") or []
+    hints = rk(v, "hints") or []
     skills = None
     if not state.get("faehigkeiten"):  # 0.53.0: once per session, with its first question — which skills exist, their tools and manuals
         try:

@@ -13,7 +13,7 @@ def _action(tool_args, ok, used, inst="a", conv="t"):
     s = session.begin(inst, conv)
     with session.on_behalf(s):
         v = intuition.before("Bash", tool_args, inst, False)
-        r = json_after = tools.call_tool("vi_after", {"tool": "Bash", "args": tool_args, "ok": ok, "before_id": v["vorher_id"],
+        r = json_after = tools.call_tool("vi_after", {"tool": "Bash", "args": tool_args, "ok": ok, "before_id": v["before_id"],
                                                        **({"used": used} if used is not ... else {})}, inst, False)
     import json
     return v, json.loads(json_after), r
@@ -27,7 +27,7 @@ def test_used_hints_become_feedback_and_unnamed_ones_are_declared_unused(gd):
     a = _k("uptime on the build host lies after a suspend", ["tool:Bash", "topic:uptime"])
     b = _k("uptime -s shows the boot time on the build host", ["tool:Bash", "topic:uptime"])
     v, out, _ = _action({"command": "uptime"}, True, [a.id, "insight:never-shown"])
-    assert set(v["zugriff"]["shown"]) == {a.id, b.id}
+    assert set(v["before"]["shown"]) == {a.id, b.id}
     assert out["used"] == {"booked": [a.id], "unused": [b.id], "ignored": ["insight:never-shown"]}
     e = _experience()
     assert e.data["feedback"] == {a.id: 1}
@@ -87,7 +87,7 @@ def test_judge_labels_used_and_misleading_but_not_unused(gd, monkeypatch):
     a = _k("uptime on the build host lies after a suspend", ["tool:Bash", "topic:uptime"])
     b = _k("uptime -s shows the boot time on the build host", ["tool:Bash", "topic:uptime"])
     v, _out, _ = _action({"command": "uptime"}, True, ...)
-    shown = v["zugriff"]["shown"]
+    shown = v["before"]["shown"]
     seen = _fake_judge(monkeypatch, {1: "used", 2: "misleading"})
     r = hint_judge.run(5, "test")
     assert r["judged"] == 1 and r["verdicts"]["used"] == 1 and r["verdicts"]["misleading"] == 1
@@ -166,8 +166,8 @@ def test_off_arm_hides_the_request_and_records_the_arm(gd, monkeypatch):
         s = session.begin("a", f"t-{arm}")
         with session.on_behalf(s):
             v = intuition.before("Bash", {"command": "uptime"}, "a", False)
-        asked = any(f'vi_feedback(before_id="{v["vorher_id"]}", used=[' in h for h in v["hinweise"])  # Z7: bound to this action
-        assert asked == (arm == "on") and v["zugriff"]["nudge"] == arm
+        asked = any(f'vi_feedback(before_id="{v["before_id"]}", used=[' in h for h in v["hints"])  # Z7: bound to this action
+        assert asked == (arm == "on") and v["before"]["nudge"] == arm
 
 
 def test_nudge_effect_compares_conversations_and_ignores_actions_before_the_test(gd):
@@ -201,7 +201,7 @@ def test_feedback_used_bound_to_one_action_is_outcome_free(gd):
     a = _k("uptime on the build host lies after a suspend", ["tool:Bash", "topic:uptime"])
     b = _k("uptime -s shows the boot time on the build host", ["tool:Bash", "topic:uptime"])
     v, _out, _ = _action({"command": "uptime"}, False, ...)
-    bid = v["vorher_id"]
+    bid = v["before_id"]
     text = tools.call_tool("vi_feedback", {"before_id": bid, "used": [a.id], "wrong": [b.id]}, "a", False)
     assert "used 1, not used 1" in text
     e = _experience()
@@ -213,7 +213,7 @@ def test_feedback_used_empty_is_an_answer_and_needs_a_before_id(gd):
     import pytest
     a = _k("uptime on the build host lies after a suspend", ["tool:Bash", "topic:uptime"])
     v, _out, _ = _action({"command": "uptime"}, True, ...)
-    tools.call_tool("vi_feedback", {"before_id": v["vorher_id"], "used": []}, "a", False)
+    tools.call_tool("vi_feedback", {"before_id": v["before_id"], "used": []}, "a", False)
     e = _experience()
     assert e.data["declared"] == {"used": [], "unused": [a.id], "ignored": []} and "feedback" not in e.data
     with pytest.raises(tools.Rejected, match="before_id"):
@@ -221,14 +221,14 @@ def test_feedback_used_empty_is_an_answer_and_needs_a_before_id(gd):
     with pytest.raises(tools.Rejected, match="no action"):
         tools.call_tool("vi_feedback", {"before_id": "0000000000000000", "used": []}, "a", False)
     with pytest.raises(tools.Rejected, match="no action"):  # another instance's action is not found
-        tools.call_tool("vi_feedback", {"before_id": v["vorher_id"], "used": []}, "b", False)
+        tools.call_tool("vi_feedback", {"before_id": v["before_id"], "used": []}, "b", False)
 
 
 def test_feedback_asked_is_marked_per_experience(gd):
     _k("uptime on the build host lies after a suspend", ["tool:Bash", "topic:uptime"])
     v, _out, _ = _action({"command": "uptime"}, True, ...)
-    assert intuition.mark_feedback_asked("a", [v["vorher_id"], "nope"]) == 1
+    assert intuition.mark_feedback_asked("a", [v["before_id"], "nope"]) == 1
     first = _experience().data["feedback_asked"]
-    intuition.mark_feedback_asked("a", [v["vorher_id"]])
+    intuition.mark_feedback_asked("a", [v["before_id"]])
     assert _experience().data["feedback_asked"] == first  # the first ask counts
-    assert intuition.mark_feedback_asked("b", [v["vorher_id"]]) == 0  # never across instances
+    assert intuition.mark_feedback_asked("b", [v["before_id"]]) == 0  # never across instances

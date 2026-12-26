@@ -168,9 +168,9 @@ def test_tools_take_the_network_from_the_instance(nets):
     assert "objekte" in out and p2p.states()["firma"]["daten"]["mitglieder"] == 3
     with pytest.raises(tools.Rejected, match="network service"):
         tools.call_tool("vi_net_outbox", {}, "a", False)
-    st = p2p.status()["netze"]
-    assert st["firma"]["kind"] == "company" and st["firma"]["stand"]["mitglieder"] == 3
-    assert st["standard"]["stand"].startswith("never reported")  # 0.66.1: the reason instead of "not recorded"
+    st = p2p.status()["networks"]
+    assert st["firma"]["kind"] == "company" and st["firma"]["state"]["members"] == 3
+    assert st["standard"]["state"].startswith("never reported")  # 0.66.1: the reason instead of "not recorded"
     w = "\n".join(usage_stats.network_lines())
     assert "standard (open" in w and "never reported" in w
     assert "firma (company): snapshot" in w and "peers 1 of 1 reachable" in w and "missing there 2" in w

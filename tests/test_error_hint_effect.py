@@ -14,10 +14,10 @@ def _known_error():
 def _fail_then_retry(s, ok_after):
     with session.on_behalf(s):
         v = intuition.before("Bash", {"command": "pkill -f worker.py"}, s.instance)
-        out = intuition.after("Bash", {"command": "pkill -f worker.py"}, False, 1, "Exit code 144", None, v["vorher_id"], s.instance)
+        out = intuition.after("Bash", {"command": "pkill -f worker.py"}, False, 1, "Exit code 144", None, v["before_id"], s.instance)
         v2 = intuition.before("Bash", {"command": "kill 4242"}, s.instance)
         intuition.after("Bash", {"command": "kill 4242"}, ok_after, 1, None if ok_after else "Exit code 1", "ok" if ok_after else None,
-                        v2["vorher_id"], s.instance)
+                        v2["before_id"], s.instance)
     return out
 
 
@@ -25,13 +25,13 @@ def test_error_hints_are_recorded_and_can_be_held_back(gd, monkeypatch):
     _known_error()
     monkeypatch.setattr(intuition, "HOLD_BACK", 0.0)
     shown = _fail_then_retry(session.begin("a", "t"), True)
-    assert any("After this error" in h for h in shown["hinweise"])
-    d = g.load(shown["erfahrung"]).data
+    assert any("After this error" in h for h in shown["hints"])
+    d = g.load(shown["experience"]).data
     assert d["error_hints"] and d["error_held_back"] is False
     monkeypatch.setattr(intuition, "HOLD_BACK", 1.0)
     held = _fail_then_retry(session.begin("a", "t2"), True)
-    assert not any("After this error" in h for h in held["hinweise"])
-    assert g.load(held["erfahrung"]).data["error_held_back"] is True
+    assert not any("After this error" in h for h in held["hints"])
+    assert g.load(held["experience"]).data["error_held_back"] is True
 
 
 def _arm(monkeypatch, held: bool):

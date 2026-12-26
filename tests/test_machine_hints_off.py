@@ -20,7 +20,7 @@ def _before(monkeypatch, instance, off_for=()):
 def test_off_by_default_shows_machine_made_hints(gd, monkeypatch):
     m = _hint("rsync solution from an episode: --partial resumes", g.SERVER_INSTANCE, ("tool:rsync", "origin:episode"))
     assert intuition.MACHINE_HINTS_OFF_FOR == frozenset()
-    z = _before(monkeypatch, "a")["zugriff"]
+    z = _before(monkeypatch, "a")["before"]
     assert m.id in z["shown"] and "machine_left_out" not in z and "machine_filter" not in z
 
 
@@ -29,25 +29,25 @@ def test_left_out_for_the_named_instance_and_the_next_moves_up(gd, monkeypatch):
                for i in range(4)]
     agent = _hint("rsync over ssh: use -e 'ssh -p 2222' for a non-standard port", "a")
     r = _before(monkeypatch, "a", {"a"})
-    z = r["zugriff"]
+    z = r["before"]
     assert not set(z["shown"]) & {o.id for o in machine}
     assert agent.id in z["shown"]  # moved up into a freed place
     assert z["machine_filter"] == "on" and sorted(z["machine_left_out"]) == sorted(o.id for o in machine)  # logged per action
-    assert any("written by the memory itself, left out for this client" in h for h in r["hinweise"])  # counted in the hint line
+    assert any("written by the memory itself, left out for this client" in h for h in r["hints"])  # counted in the hint line
 
 
 def test_the_filter_state_is_logged_on_every_action_of_a_configured_instance(gd, monkeypatch):
     agent = _hint("rsync over ssh: -e 'ssh -p 2222' for a non-standard port", "a")
-    z = _before(monkeypatch, "a", {"a"})["zugriff"]
+    z = _before(monkeypatch, "a", {"a"})["before"]
     assert agent.id in z["shown"]
     assert z["machine_filter"] == "on" and z["machine_left_out"] == []  # on, nothing to drop — not a missing field
-    z = _before(monkeypatch, "b", {"a"})["zugriff"]
+    z = _before(monkeypatch, "b", {"a"})["before"]
     assert "machine_filter" not in z and "machine_left_out" not in z  # an unconfigured instance logs neither
 
 
 def test_other_instances_are_unchanged(gd, monkeypatch):
     m = _hint("rsync repeated-error rule: check free space first", g.SERVER_INSTANCE, ("tool:rsync", "rule_kind:repeated-error"))
-    z = _before(monkeypatch, "b", {"a"})["zugriff"]
+    z = _before(monkeypatch, "b", {"a"})["before"]
     assert m.id in z["shown"] and "machine_left_out" not in z
 
 
@@ -58,7 +58,7 @@ def test_imports_network_and_pages_are_not_machine_made(gd, monkeypatch):
     assert not intuition.machine_made(manual) and not intuition.machine_made(net) and not intuition.machine_made(agent)
     sol = _hint("rsync solution: retry with --timeout", g.SERVER_INSTANCE, ("tool:rsync", "origin:episode"))
     assert intuition.machine_made(sol)
-    z = _before(monkeypatch, "a", {"a"})["zugriff"]
+    z = _before(monkeypatch, "a", {"a"})["before"]
     assert z["machine_left_out"] == [sol.id]
 
 

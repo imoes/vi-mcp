@@ -31,10 +31,10 @@ def test_an_external_index_is_found_by_a_user_search_without_naming_it(gd):
 def test_an_external_index_never_becomes_a_hint(gd):
     page = _page("web1 answers ssh only with BatchMode and the key file", ["host:web1.example", "tool:Bash"])
     v = intuition.before("Bash", {"command": "ssh web1.example uptime"}, "a", False)
-    assert page.id in v["zugriff"]["shown"]  # control: a hint while the index is normal
+    assert page.id in v["before"]["shown"]  # control: a hint while the index is normal
     indexes.describe("se-ext", scope="external")
     v = intuition.before("Bash", {"command": "ssh web1.example uptime"}, "b", False)
-    assert page.id not in v["zugriff"]["shown"]
+    assert page.id not in v["before"]["shown"]
 
 
 def test_an_external_index_is_not_embedded_in_sleep(gd, monkeypatch):

@@ -132,7 +132,7 @@ def test_the_hook_takes_url_and_token_from_the_plugin_options(srv, monkeypatch, 
                      CLAUDE_PLUGIN_OPTION_TOKEN=tok)
     assert h.URL == f"http://127.0.0.1:{port}/mcp" and h._token() == tok
     v = h.call_tool("cc-plugin", "/tmp", "vi_before", {"tool": "Bash", "args": {"command": "true"}})
-    assert v.get("vorher_id")  # authenticated with the option token
+    assert v.get("before_id")  # authenticated with the option token
     empty = _hook_module(monkeypatch, tmp_path, CLAUDE_PLUGIN_ROOT=str(tmp_path), CLAUDE_PLUGIN_OPTION_URL="http://x/mcp",
                          CLAUDE_PLUGIN_OPTION_TOKEN="")
     assert empty._token() is None  # empty option = an open server, no "Bearer " with nothing

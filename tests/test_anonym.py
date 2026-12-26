@@ -135,7 +135,7 @@ def test_withheld_is_named(publisher):
     _mk_obj("Nur einmal gesehen und von niemandem bestätigt", proven=False)
     _mk_obj("Wissen einer Instanz ohne Token bleibt hier", instance="b")
     v = p2p.preview("a")
-    assert v["anzahl"] == 0 and v["zurueckgehalten"] == {"mentions credentials": 1, "no content left after anonymising": 1, "not yet proven": 1}
+    assert v["count"] == 0 and v["held_back"] == {"mentions credentials": 1, "no content left after anonymising": 1, "not yet proven": 1}
     assert p2p.outbox()["objekte"] == []
 
 
@@ -144,7 +144,7 @@ def test_proven_by_measured_benefit(publisher):
     o = _mk_obj("Dieser Hinweis hat sich in der Praxis bewährt", proven=False)
     o.data["useful"] = {"yes": 3, "no": 0}
     g.save(o)
-    assert p2p.preview("a")["anzahl"] == 1
+    assert p2p.preview("a")["count"] == 1
 
 
 def test_right_to_be_forgotten_end_to_end(publisher):
@@ -214,7 +214,7 @@ def test_value_per_publisher_blocks_harmful_source(publisher):
     w = p2p.publisher_value(fresh=True)[p2p.pseudonym(publisher.public_key().public_bytes_raw().hex())]
     assert w["gesperrt"] and w["objekte"] == 1 and w["mittel"] < 0.1
     assert p2p.without_blocked([o]) == []
-    assert "herausgeber" in json.loads(tools.call_tool("vi_netz_status", {}, "a", False))
+    assert "publisher" in json.loads(tools.call_tool("vi_netz_status", {}, "a", False))
 
 
 def test_few_verdicts_do_not_block(publisher):
@@ -256,11 +256,11 @@ def test_tools(publisher):
     t = p2p._token("a")  # 0.66.1: kept by the memory, never in the tool result; a second call names the same token
     assert t not in out and p2p.token_id(t) in tools.call_tool("vi_netz_token", {}, "a", False)
     o = _mk_obj("Das hier wird über das Werkzeug zurückgerufen")
-    assert json.loads(tools.call_tool("vi_netz_vorschau", {}, "a", False))["anzahl"] == 1
+    assert json.loads(tools.call_tool("vi_netz_vorschau", {}, "a", False))["count"] == 1
     with pytest.raises(tools.Rejected):
         tools.call_tool("vi_netz_vergiss", {"token": t, "grund": "x"}, "a", False)
     assert "1 entries" in tools.call_tool("vi_netz_vergiss", {"token": t, "ids": [o.id], "grund": "x"}, "a", False)
-    assert json.loads(tools.call_tool("vi_netz_vorschau", {}, "a", False))["anzahl"] == 0
+    assert json.loads(tools.call_tool("vi_netz_vorschau", {}, "a", False))["count"] == 0
 
 
 def test_credentials_are_never_stored(gd):
@@ -275,7 +275,7 @@ def test_credentials_are_never_stored(gd):
 def test_location_tags_do_not_leave(publisher):
     p2p.generate_token("a")
     _mk_obj("Wissen mit Standort im Hashtag bleibt ohne ihn", tags=("topic:a", "location:MUC-1", "customer:acme", "host:x"))
-    assert p2p.preview("a")["beispiele"][0]["hashtags"] == ["thema:a"]  # the preview shows the wire form of 0.66
+    assert p2p.preview("a")["examples"][0]["hashtags"] == ["thema:a"]  # the preview shows the wire form of 0.66
     assert checks.check({**GOOD, "hashtags": ["topic:a", "location:MUC-1"]}).verdict == "ablehnen"
 
 

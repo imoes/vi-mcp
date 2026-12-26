@@ -189,10 +189,10 @@ def test_the_first_prompt_carries_the_full_block_once_per_conversation(gd, monke
     _models(monkeypatch)
     philosophy.translate_bound()
     r = intuition.prompt_hints("How should I decide whether this claim is accepted?", "a", [])
-    assert r["hinweise"][0].startswith("[Philosophy]") and PROSE in r["hinweise"][0] and "philosophy-bound:a" in r["ids"]
+    assert r["hints"][0].startswith("[Philosophy]") and PROSE in r["hints"][0] and "philosophy-bound:a" in r["ids"]
     again = intuition.prompt_hints("And the next one?", "a", r["ids"])
-    assert not any(h.startswith("[Philosophy]") for h in again["hinweise"])
-    assert not any(h.startswith("[Philosophy]") for h in intuition.prompt_hints("a question", "b", [])["hinweise"])
+    assert not any(h.startswith("[Philosophy]") for h in again["hints"])
+    assert not any(h.startswith("[Philosophy]") for h in intuition.prompt_hints("a question", "b", [])["hints"])
 
 
 def test_the_context_line_suggests_only_unbound_philosophies(gd, monkeypatch):

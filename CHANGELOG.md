@@ -17,6 +17,41 @@ Linked from [README.md](README.md).
   The [recount](research/vi_candidates/qwen/README.md) covers page identity, candidate coverage and four-page selection.
   AI clients use MCP only. The replay accepts previously recorded decisions. Live behavior is unchanged.
 
+### What has changed
+
+- **Tool results have English keys.** The MCP interface has been English since 0.22.0 and the stored names since 0.67.0, but the
+  results that tools build for every call still had German keys (seen 26.12.2026 in a `vi_after` result). The table is
+  `names.RESULT_KEYS`:
+
+  | Tool | German → English |
+  |---|---|
+  | `vi_before` | vorher_id → before_id · antwort → answer · antwort_alter_s → answer_age_s · antwort_ttl_s → answer_ttl_s · hinweise → hints · zugriff → before (the record an experience stores as `data.before`) |
+  | `vi_after` | erfahrung → experience · hinweise → hints · vorher_gefunden → before_found · verstaerkt → reinforced · bewertet → rated · genutzt → adopted (the implicit feedback `vi_stats` calls "adopted") |
+  | `vi_prompt_context` | hinweise → hints · woerter → words |
+  | `vi_net_status` | netze → networks · an → on · schalter → switch (an/zeit/wer/grund → on/ts/who/reason) · stand → state (zeit/mitglieder/unbekannte_typen/wiki_sperre → ts/members/unknown_types/wiki_lock) · quarantaene → quarantine · grabsteine → tombstones · herausgeber → publisher |
+  | `vi_net_preview` | netz → net · art → kind · anzahl → count · zurueckgehalten → held_back · beispiele → examples |
+  | `vi_code_sync` | dateien → files · stuecke → chunks · mit_fakten → with_facts · fakten_objekte → fact_objects · neu → new · aktualisiert → updated · archiviert → archived · geheimnisse_ersetzt → secrets_replaced · fakten_neu → facts_new · fakten_aktualisiert → facts_updated |
+
+  - **Older clients keep working.** A hook (also the served plugin's, Codex's and Hermes'), clingo-object, the code import or
+    CentralStation's connector (`centralstation-<instance>`) that announces version 1 still gets the German keys next to the English
+    ones (`names.legacy_result_client`). CentralStation lives in another repository: it must read the English keys and announce
+    version 2 before 0.89.0. These clients now
+    announce version 2 and read the English keys, falling back to the German ones of an older server. Both the German keys
+    for old clients and the fallback go away in **0.89.0** (`names.LEGACY_RESULT_UNTIL`).
+  - Not changed: the network service's wire tools (`vi_net_outbox`, `vi_net_inbox`, `vi_net_answer_search`), whose German form is
+    the signed logbook's. Also unchanged for now: the stored reports of sleep, model and self, shown by `vi_sleep` and
+    `vi_object`. They follow with their migration (names.py step 4b).
+  - Fixed on the way: `vi_stats` named its source "table nutzung"; that table has been called `usage` since 0.67.0.
+  - **Evidence:**
+    - `tests/test_english_results.py` drives every one of the 68 tools through the server (every `action` value, a real sleep, the
+      report objects) and fails on a German key. The exemptions are named: the wire tools, the step-4b reports, and one
+      hash-covered key of an exported philosophy package.
+    - The real hook file of v0.86.0, from git, still prints its hint line against this server. A counter-probe without the version
+      gate loses it.
+    - Z19 Phase 1 (running since 2026-12-26T13:35:00Z) is untouched. A deterministic test memory written by the old (91aa1c3e) and
+      by the new code has the same stored experience keys. The frozen monitor `scripts/z19_phase1_monitor.py` (sha256 bd9faf18…)
+      prints byte-identical output on both (sha256 d04eeadb…), with exit code 0 both times.
+
 ### What is new
 
 - **The wake dispatcher**, off by default. A question asked with `vi_ask` to an idle or ended session is answered by one model run in

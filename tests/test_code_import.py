@@ -102,9 +102,9 @@ def test_search_and_the_file_line(gd, repo, monkeypatch):
     s = session.begin("a", "claude-code-hook 1", "toolbox")
     with session.on_behalf(s):
         r = intuition.before("Edit", {"file_path": f"{repo}/pkg/msi.py", "old_string": "x", "new_string": "y"}, "a", False)
-    line = [h for h in r["hinweise"] if h.startswith("Code index toolbox:")]
+    line = [h for h in r["hints"] if h.startswith("Code index toolbox:")]
     assert line and "pkg/msi.py holds decode_name, Compound" in line[0]
-    assert r["zugriff"]["code_datei"] == "pkg/msi.py" and not any(i.startswith("erkenntnis:code-") for i in r["zugriff"]["shown"])
+    assert r["before"]["code_datei"] == "pkg/msi.py" and not any(i.startswith("erkenntnis:code-") for i in r["before"]["shown"])
 
 
 def test_code_needs_a_token_and_never_reaches_an_open_network(gd, repo, monkeypatch):

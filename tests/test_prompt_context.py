@@ -31,10 +31,10 @@ def test_follow_up_question_finds_the_memory(gd):
     k = _k("ssh to the build host hangs at the password prompt without -i; use the key file", ["tool:ssh", "topic:ssh"])
     _k("Borg restore needs the repository key", ["tool:borg"])
     r = intuition.prompt_hints("und warum hängt ssh am build host?", "a")
-    assert r["ids"] == [k.id] and "vi_object" in r["hinweise"][0]
+    assert r["ids"] == [k.id] and "vi_object" in r["hints"][0]
     assert intuition.prompt_hints("und warum hängt ssh am build host?", "a", shown=[k.id])["ids"] == []  # not repeated in one conversation
-    assert intuition.prompt_hints("danke, das war es", "a")["hinweise"] == []
-    assert intuition.prompt_hints("wie ist das wetter morgen am meer", "a")["hinweise"] == []  # no shared words, no noise
+    assert intuition.prompt_hints("danke, das war es", "a")["hints"] == []
+    assert intuition.prompt_hints("wie ist das wetter morgen am meer", "a")["hints"] == []  # no shared words, no noise
 
 
 def test_a_host_name_alone_is_enough_and_compounds_are_split(gd):

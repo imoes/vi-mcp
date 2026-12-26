@@ -16,16 +16,16 @@ def test_tool_only_and_generic_word_hints_stay_away_from_shell_commands(gd):
     grep_noise = _k("A commit chain with pytest | tail commits on red tests", ["tool:Bash", "topic:grep"])
     specific = _k("web1 answers ssh only with BatchMode and the key file", ["host:web1.example", "tool:Bash"])
     v = intuition.before("Bash", {"command": "grep -n foo vi_mcp/web.py"}, "a", False)
-    shown = v["zugriff"]["shown"]
+    shown = v["before"]["shown"]
     assert noise.id not in shown and grep_noise.id not in shown
-    assert any("share only the tool or generic words, not shown" in h for h in v["hinweise"])  # counted, not silent
+    assert any("share only the tool or generic words, not shown" in h for h in v["hints"])  # counted, not silent
     v = intuition.before("Bash", {"command": "ssh web1.example uptime"}, "a", False)
-    assert specific.id in v["zugriff"]["shown"]
+    assert specific.id in v["before"]["shown"]
 
 
 def test_mcp_tools_keep_their_tool_hints(gd):
     k = _k("netbox_get_devices pages at 50 results", ["tool:netbox_get_devices"])
-    assert k.id in intuition.before("netbox_get_devices", {"name": "x"}, "a", False)["zugriff"]["shown"]
+    assert k.id in intuition.before("netbox_get_devices", {"name": "x"}, "a", False)["before"]["shown"]
 
 
 def test_a_hint_at_most_daily_max_times_a_day_per_instance(gd, monkeypatch):
@@ -36,9 +36,9 @@ def test_a_hint_at_most_daily_max_times_a_day_per_instance(gd, monkeypatch):
         s = session.begin("a", f"t{i}")  # a new conversation every time: the per-conversation guard does not apply
         with session.on_behalf(s):
             v = intuition.before("Bash", {"command": "uptime"}, "a", False)
-        seen += k.id in v["zugriff"]["shown"]
-    assert seen == intuition.DAILY_MAX and any(f"shown {intuition.DAILY_MAX}× today already" in h for h in v["hinweise"])
-    assert k.id in intuition.before("Bash", {"command": "uptime"}, "other-instance", False)["zugriff"]["shown"]  # per instance
+        seen += k.id in v["before"]["shown"]
+    assert seen == intuition.DAILY_MAX and any(f"shown {intuition.DAILY_MAX}× today already" in h for h in v["hints"])
+    assert k.id in intuition.before("Bash", {"command": "uptime"}, "other-instance", False)["before"]["shown"]  # per instance
 
 
 def test_feedback_in_one_call_and_the_nudge(gd, monkeypatch):
@@ -47,8 +47,8 @@ def test_feedback_in_one_call_and_the_nudge(gd, monkeypatch):
     s = session.begin("a", "t")
     with session.on_behalf(s):
         v = intuition.before("Bash", {"command": "uptime"}, "a", False)
-        intuition.after("Bash", {"command": "uptime"}, True, 5, None, None, v["vorher_id"], "a", False)
-    assert any(f'vi_feedback(before_id="{v["vorher_id"]}", used=[' in h for h in v["hinweise"])  # Z7: the request names this action
+        intuition.after("Bash", {"command": "uptime"}, True, 5, None, None, v["before_id"], "a", False)
+    assert any(f'vi_feedback(before_id="{v["before_id"]}", used=[' in h for h in v["hints"])  # Z7: the request names this action
     # the unbound call (helped/wrong without before_id) stays valid for older clients:
     out = tools.call_tool("vi_feedback", {"helped": [k.id], "wrong": ["erkenntnis:nie-gezeigt"]}, "a", False)
     assert "feedback recorded for 1 hint(s)" in out and "erkenntnis:nie-gezeigt" in out
@@ -65,7 +65,7 @@ def test_opening_a_shown_hint_counts_as_use(gd):
     s = session.begin("a", "t")
     with session.on_behalf(s):
         v = intuition.before("Bash", {"command": "uptime"}, "a", False)
-        intuition.after("Bash", {"command": "uptime"}, True, 5, None, None, v["vorher_id"], "a", False)
+        intuition.after("Bash", {"command": "uptime"}, True, 5, None, None, v["before_id"], "a", False)
         tools.call_tool("vi_object", {"id": k.id}, "a", False)
     assert usage_stats.data(1)["regeln"]["geoeffnet"] == 1
     assert "opened with vi_object after being shown 1" in usage_stats.report(1)
@@ -105,7 +105,7 @@ def test_measured_useful_hints_and_warnings_are_not_capped(gd):
     for i in range(intuition.DAILY_MAX + 3):
         s = session.begin("a", f"t{i}")
         with session.on_behalf(s):
-            shown = intuition.before("Bash", {"command": "uptime"}, "a", False)["zugriff"]["shown"]
+            shown = intuition.before("Bash", {"command": "uptime"}, "a", False)["before"]["shown"]
         assert useful.id in shown and warning.id in shown
 
 
@@ -118,7 +118,7 @@ def test_feedback_with_before_id_books_exactly_that_action(gd):
         s = session.begin("cs", t)
         with session.on_behalf(s):
             v = intuition.before("Bash", {"command": "uptime"}, "cs", False)
-        ids.append((v["vorher_id"], intuition.after("Bash", {"command": "uptime"}, True, 5, None, None, v["vorher_id"], "cs", False)["erfahrung"]))
+        ids.append((v["before_id"], intuition.after("Bash", {"command": "uptime"}, True, 5, None, None, v["before_id"], "cs", False)["experience"]))
     (first_before, first_exp), (_second_before, second_exp) = ids
     assert g.load(first_exp).data["before"]["id"] == first_before
     out = tools.call_tool("vi_feedback", {"helped": [k.id], "before_id": first_before}, "cs", False)
@@ -210,7 +210,7 @@ def test_opening_a_hint_the_hook_showed_in_another_session_counts(gd):
     hook = session.begin("a", "claude-code-hook")
     with session.on_behalf(hook):
         v = intuition.before("Bash", {"command": "uptime"}, "a", False)
-        intuition.after("Bash", {"command": "uptime"}, True, 5, None, None, v["vorher_id"], "a", False)
+        intuition.after("Bash", {"command": "uptime"}, True, 5, None, None, v["before_id"], "a", False)
     agent = session.begin("a", "claude-code")
     with session.on_behalf(agent):
         tools.call_tool("vi_object", {"id": k.id}, "a", False)
@@ -230,16 +230,16 @@ def test_archive_hints_need_specific_triggers_and_feedback_on_them_is_booked(gd)
     for o in (noise, fit):
         archive.store_in_archive(g.load(o.id), "test: unused")
     v = intuition.before("Bash", {"command": "grep -n foo vi_mcp/web.py"}, "a", False)
-    assert not any("long-term archive" in h for h in v["hinweise"]) and "archive_shown" not in v["zugriff"]
+    assert not any("long-term archive" in h for h in v["hints"]) and "archive_shown" not in v["before"]
     s = session.begin("a", "t")
     with session.on_behalf(s):
         v = intuition.before("Bash", {"command": "ssh web1.example grep -c rotate /var/log/syslog"}, "a", False)
-        intuition.after("Bash", {"command": "ssh web1.example"}, True, 5, None, None, v["vorher_id"], "a", False)
-    assert any(fit.id in h and "long-term archive" in h for h in v["hinweise"]) and v["zugriff"]["archive_shown"] == [fit.id]
+        intuition.after("Bash", {"command": "ssh web1.example"}, True, 5, None, None, v["before_id"], "a", False)
+    assert any(fit.id in h and "long-term archive" in h for h in v["hints"]) and v["before"]["archive_shown"] == [fit.id]
     out = tools.call_tool("vi_feedback", {"wrong": [fit.id]}, "a", False)
     assert "feedback recorded for 1 hint(s)" in out
     assert g.load(fit.id).data["archive_feedback"] == {"wrong": ["a"]}
     v = intuition.before("Bash", {"command": "ssh web1.example uptime"}, "a", False)
-    assert not any(fit.id in h for h in v["hinweise"])  # reported wrong: not offered to this instance again
+    assert not any(fit.id in h for h in v["hints"])  # reported wrong: not offered to this instance again
     v = intuition.before("Bash", {"command": "ssh web1.example uptime"}, "b", False)
-    assert any(fit.id in h for h in v["hinweise"])  # another instance still sees it
+    assert any(fit.id in h for h in v["hints"])  # another instance still sees it

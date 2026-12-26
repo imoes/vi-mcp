@@ -88,9 +88,9 @@ def test_no_shared_answer_cache(open_):
     port, _ = open_
     _, sid, _ = _init(port)
     v = json.loads(_call(port, sid, "vi_vorher", {"tool": "netbox_get_vms", "args": {"a": 1}, "lesend": True})[1])
-    _call(port, sid, "vi_nachher", {"vorher_id": v["vorher_id"], "tool": "netbox_get_vms", "args": {"a": 1}, "ok": True, "ergebnis": "geheime Liste", "lesend": True})
+    _call(port, sid, "vi_nachher", {"vorher_id": v["before_id"], "tool": "netbox_get_vms", "args": {"a": 1}, "ok": True, "ergebnis": "geheime Liste", "lesend": True})
     v2 = json.loads(_call(port, sid, "vi_vorher", {"tool": "netbox_get_vms", "args": {"a": 1}, "lesend": True})[1])
-    assert v2["antwort"] is None and not g.recall("kind:answer", viewer=None)
+    assert v2["answer"] is None and not g.recall("kind:answer", viewer=None)
 
 
 def test_without_open_stays_401(tmp_path, monkeypatch):
