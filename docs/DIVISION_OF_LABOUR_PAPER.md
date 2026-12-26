@@ -14,7 +14,7 @@ the other sections carry their own earlier state, marked where it is older. Adde
 (§2.12), the Z1 lever test, the end of its teacher route, the second-reader test, a stopped pre-check and the question-aware reader (§2.12, state 09.12.2026), the bridge check and the rival-paragraph training (§2.12, state 10.12.2026), the PDR lever, the span chooser and Z1-F, which reaches goal Z1 (§2.12, state 11.12.2026), Z3-F, Z3-F A, the exploratory Z3-F research note, Z3-F B and Z3F-Z13 (§2.4, state 02.12.2026), the Z2-HY CPU arms
 (§2.10, state 02.12.2026), the Z2-HY and Z2-TR results with the research and development after them (§2.10, state
 04.12.2026), CT S2's Qwen part, seeds 0–2 (§2.11.3, recounted 01.12.2026; an exploratory failure anatomy added and recounted
-04.12.2026), the levers toward goal Z12 (§2.11.4, state 09.12.2026), expert iteration on the from-scratch model, stage A and its valid rerun EI-A1 (§2.11.5, state 13.12.2026), logic core step 2 (§2.13, recounted 01.12.2026), L1S3 (§2.10) and logic core
+04.12.2026), the levers toward goal Z12 (§2.11.4, state 09.12.2026), expert iteration on the from-scratch model, stage A and its valid rerun EI-A1 (§2.11.5, state 13.12.2026), and expert iteration stage B on Qwen3-0.6B (§2.11.5, state 25.12.2026), logic core step 2 (§2.13, recounted 01.12.2026), L1S3 (§2.10) and logic core
 step 3 (§2.14; both state 01.12.2026), the end of goal Z2 (§2.15, state 08.12.2026), which the user corrected on 10.12.2026, and the sound prunes for binder-G2 with their window test (§2.16, state 12.12.2026). §2.11.1 carries a corrected table number (04.12.2026).*
 
 *Research questions (the sections answer them; the chronology of the work is kept in the research diaries):*
@@ -100,7 +100,12 @@ and budgets, the evidence points this way:
    - **Goal Z2 was not met, and work on it was stopped on 08.12.2026 by the user.**
      - *Added 12.12.2026:* on 10.12.2026 the user corrected this end: Z2 is not closed. Sound prunes for binder-G2 (W2N) pass stage 1
        and a window test, which finds that the prunes help through the budget, not through the window. Both are development on spent
-       sets; the confirmatory stage on a new blind set is not opened (§2.16).
+       sets.
+     - *Added 26.12.2026:* two confirmatory tests on new blind sets followed (§2.16).
+       - On blind_z2b (stage 2), the efficiency claim failed narrowly (median P/B 0.916 > 0.9) and the coverage claim was not
+         falsified.
+       - On a hard stratum of blind_z2h fixed in advance, the efficiency claim was not falsified (14 of 15 tasks faster, p = 6.1·10⁻⁵,
+         median 0.890 ≤ 0.9, no task lost), by a narrow margin.
    - **Externally unverified (aggregates only; U).**
      - A fine-tuned 0.6B model writes exact rules for 17 / 300 synthetic tasks, and expert iteration does not raise that (17 → 15).
      - The original training-free binder solves 450 / 450 fresh tasks of the trained shapes (5.7 vs 83.7 solver calls), 150 / 150 of two
@@ -170,6 +175,11 @@ and budgets, the evidence points this way:
        +2.263 points, ahead in 5 of 8 seeds, which is the registered minimum. The variants arm fails (4 of 8). Reported only:
        the same gold data with as many total steps is +24.488 points over the control, so steps matter more than the source of
        the programs.
+     - *Added 25.12.2026:* stage B on Qwen3-0.6B (3 seeds, family 4 at depths 5 and 7, pre-registered; recounted within the
+       project, not yet in the examiner artifact; §2.11.5). At equal total trained tokens, SFT on gold beats expert iteration:
+       −7.373 points (1 against 218 of 2,943 items; p 5.2e-64), with b ahead in 0 of 3 seeds. That is reading R2. The control
+       is at the ceiling (0.999–1.000). The hand check finds no false positive. But 37 of 60 accepted training programs carry
+       wrong rules outside the answer cone, which the verifier cannot see.
    - When the rules are only varied English, depth lives in the facts and one phrasing family is held out (CT S2, §2.11.3), the
      registered primary test does **not** hold: on held-out-template depth-7 items, seed 0's program arm is right alone on 22 items
      and the derivation arm on 106 (p 2.2e-14). Seeds 1 and 2 point the other way (174 vs 51, 229 vs 29), which the registered rule
@@ -206,6 +216,7 @@ and budgets, the evidence points this way:
 | CT S0, S1A, S1B, A2 (program vs derivation; gate) | §2.11–2.11.2, §0 item 5 | ct/ | A: all analyses recomputed byte-identically from stored per-item records; checker mutation tests |
 | CT S2, Qwen part, seeds 0–2 (01.12.2026; failure anatomy 04.12.2026) | §2.11.3, §0 item 5 | — (branch clingo-think, research/clingo_think/results_s2/; not yet packaged) | A: analysis recomputed byte-identically by the coordinating session from 20 hash-checked per-item files; failure anatomy (z12_anatomy.json) likewise, exploratory; the per-item eval files are on the local data store, not yet in the artifact |
 | Z12: lever 2 (vote), lever 1 (many wordings), Amendment 2 (80 new wordings), balance check, lever 1b stage 1 and repair (state 09.12.2026) | §2.11.4, §0 item 5 | — (branch clingo-think, research/clingo_think/results_z12/; not yet packaged) | **recounted by the coordinating session**: lever 1, Amendment 2, the balance check and lever 1b's stage 1 and repair with its own code before the authors read them, lever 2 by a byte-identical rerun plus an independent count of testD7. **Rescored** are only first-try programs: lever 1's on testD7F4, testD5F4 and testD7 (9 of 5,400 differ, each more lenient in the rerun) and the balance check's and lever 1b's (0 differ each). GR-P's C1 and D-P's trace-valid counts rest on the stored flags: the repaired programs were not stored, and D-P's traces were rescored only by the authors, with the frozen scorer (0 of 9,000 differ). Per-sentence counts and error classes are post hoc. EI stage A (RESULT_CT_EI_A.md, 875b0b24; §2.11.5): counted first by the coordinating session, the authors' recount byte-identical (82ba04ad…); the run is INVALID by its frozen audit rule; the audit-failure kinds, the empty-gold share of the fact sets and the loss comparison are post hoc |
+| EI stage B: expert iteration on Qwen3-0.6B against SFT on gold at equal total trained tokens (state 25.12.2026) | §2.11.5, §0 | — (branch clingo-think, research/clingo_think/RESULT_CT_EI_B.md; not yet packaged) | **recounted**: the authors scored first with the frozen ei_b_score.py (output c5f9e962…); the coordinating session's independent recount (own code, frozen verifier as the instrument; 6f2a2604…) is identical on every decision field. The §6 hand check (ei_b_handcheck.json e4907e60…) and the hand reading of its 30 blind entries (d0e4cde1) were recounted by the coordinating session with its own code. pass@8 and entropy are not recounted. The off-cone breakdown by rule head is the authors' count only |
 | EI-A1: verifier-filtered expert iteration on the from-scratch model, the valid rerun | §2.11.5, §0 | — (branch clingo-think, research/clingo_think/RESULT_CT_EI_A1.md; not yet packaged) | **recounted**: the coordinating session counted first with the frozen scorer; the authors' recount is byte-identical (ei_a1_94.json 33b10a41…; result 8d1c3c6c). The run outputs' SHA256SUMS (e7308bd6…) check 148 of 148 |
 | Logic core step 2 (01.12.2026) | §2.13, §0 item 6 | — (branch clingo-think, research/logic_core/results_step2/; runs in the exchange repository b5f897d; not yet packaged) | A: analysis recomputed byte-identically by the coordinating session from the hash-checked run files |
 | T1 teacher measurement | §2.10 | l1/ | A: all 1,278 answered rows re-scored with the solver; teacher re-sampling not possible |
@@ -229,6 +240,7 @@ and budgets, the evidence points this way:
 | W: two library changes on the fresh set blind_z2 | §2.15, §0 item 2 | — (not yet in the artifact) | **recounted by the coordinating session**: the frozen scorer rerun byte-identically, and Z2 counts, harm and solved runs with its own code (score_w.json 5825d6e1…; result 26b653d3) |
 | CORE3: one added core shape, on two spent sets | §2.15, §0 item 2 | — (not yet in the artifact) | **development, recounted by the coordinating session**: the scorer rerun byte-identically, and Z2 counts, harm, solved runs and gained runs with its own script (score_core3.json 7e353047…; result 2558f54a) |
 | W2N: sound prunes for binder-G2, stage 1 and the window test, on three spent sets | §2.16, §0 item 2 | — (not yet in the artifact) | **development, counted first by the coordinating session** with its own run of the frozen scorer (results 35d9e967 and 21f1053e). The first window run gave no reading because of a solver defect; it is superseded by the valid rerun, not erased |
+| W2N: stage 2 on blind_z2b and the hard stratum on blind_z2h; the memory and time follow-ups | §2.16, §0 item 2 | — (not yet in the artifact) | **confirmatory (stage 2, hard stratum) and descriptive or exploratory (follow-ups), counted first by the coordinating session** (results c6a46f72 with correction 3a469373, 6d3bb915, b0ec7c46) |
 | H13s g3 | §2.5, §0 item 4 | h13_g3/ | A, **exploratory**: the analysis recomputed; a seeded 4 of 40 runs re-scored |
 | W lab (meaning from use) | §2.7 | — | **U**; not used for any conclusion |
 | RAG-0, RAG-1, RAG-1c, reader-guided hop | §2.6, §0 item 4 | symrag/ | A: retrieval recomputed; RAG-1c per-question files and RAG-1's test file reproduce. RAG-1's per-arm files are **regenerated** from the pool reads (the November files were not found); the dense embeddings are not stored |
@@ -306,8 +318,9 @@ level A only (§0.1); U results are named as such and carry no answer.
   recounted within the project) misses it too: TH 26 of 40, TR 27 of 40, and 29 for the best arm per task.
   A learned rule library lowers the count on g8h (18 to 15 of 40) and, in three variants, on a fresh set (23 to 16, 14 and 20); one
   added clause shape misses its own bar (§2.15, recounted within the project). Goal Z2 ended unmet on 08.12.2026. *Added 12.12.2026:*
-  the user corrected that end on 10.12.2026; sound prunes (W2N) pass their development gates on spent sets, and the blind confirmatory
-  stage is not opened (§2.16).
+  the user corrected that end on 10.12.2026; sound prunes (W2N) pass their development gates on spent sets. On blind sets, their
+  efficiency claim fails narrowly over all tasks (blind_z2b) and is not falsified, narrowly, on a hard stratum fixed in advance
+  (blind_z2h) (§2.16).
 - *Answer.* On the verified evidence the binder is not shown to beat gp2.
   Whether a learned proposer finds rules more reliably than the binder is **not answered by the A evidence**. The project's own later
   tests of one 4.8 M from-scratch model do not favour it: used as a search prior it was neutral or harmful in three registered tests
@@ -1655,7 +1668,7 @@ connector rule kept out words that appear in one form only. The pre-registered r
 - Amendment 2's author and checker are Claude models, like the authors of every phrasing family: other wordings, not another kind of author.
 - One model size, one GPU, synthetic items of one generator.
 
-#### 2.11.5 Verifier-filtered expert iteration on the from-scratch model: INVALID by its audit rule (stage A; pre-registered; added 10.12.2026)
+#### 2.11.5 Verifier-filtered expert iteration on the from-scratch model: INVALID by its audit rule (stage A; pre-registered; added 10.12.2026); stage B on Qwen3-0.6B: SFT on gold wins (added 25.12.2026)
 
 *PREREG_CT_EI_A.md (9bee361f…) frozen in a41e7018 after the user's yes and before any training step; result RESULT_CT_EI_A.md,
 875b0b24, branch clingo-think. The coordinating session counted first with the frozen scorer (ei_a_score.py 4210e8ad…); the
@@ -1736,6 +1749,53 @@ interrupted by an operating-system restart in the last seed and resumed on 2026-
   - Only depths 1–3, in distribution.
   - One blind set.
   - The start models do not reproduce bit-exactly from their recipe, even on the same card, so they are identified by sha256.
+
+**Stage B on Qwen3-0.6B (PREREG_CT_EI_B.md, frozen at 2a01c081; added 25.12.2026).** *Result RESULT_CT_EI_B.md, 98605b42, branch
+clingo-think. The authors scored first with the frozen ei_b_score.py (output c5f9e962…). The coordinating session's independent
+recount is identical on every decision field. Run on one RTX 3070, 2026-12-14T12:35Z → 2026-12-17T04:03Z, three seeds in sequence.*
+- **Design:**
+  - **Start:** three CT-S2 start adapters (§2.11.3).
+  - **Training questions:** 985 per seed after removing uninformative ones, family 4 at depths 5 and 7.
+  - **Arm b:** two rounds of expert iteration, each reset to the start adapter. Each round samples 8 programs at T = 1, and the
+    stage-B verifier (n = 200 informative fact sets) keeps the accepted ones.
+  - **Arm a_tot, the primary control:** SFT on the gold programs of the same questions, matched to b's **total** trained tokens.
+    This is the comparison that EI-A1's reported-only arm a2 had shown to matter.
+  - **Arm a_fin, reported only:** matched to b's final round.
+  - **Arm c′:** b plus code variants.
+  - **Test and blind set:** fixed-sequence testing, H1 (b against a_tot) at α = 0.025. 981 scored blind items per seed, after 1
+    item excluded as seen before the freeze and 18 uninformative.
+- **Verdict: R2,** fixed before the data as "SFT on gold at equal total trained tokens beats EI".
+  - b − a_tot is **−7.373 points** pooled (1 against 218 of 2,943; p 5.2e-64), and b is ahead in **0 of 3** seeds.
+  - b's confident-wrong rate is +7.204 points above a_tot's.
+  - H1c is not tested.
+  - The run is valid: the audit refuses 0 of 10,105 kept programs, and there are 0 time-outs.
+- **Accuracies:**
+  - a_tot is **0.999–1.000** on every seed, and so is a_fin;
+  - b is 0.984, 0.867 and 0.928;
+  - start is 0.396–0.460.
+  - So both controls are at the ceiling. a_tot against a_fin is 1 against 1, and "steps matter" cannot be read here.
+  - b against a_fin gives the same pooled counts as b against a_tot, by a different split, as checked by arithmetic.
+- **Hand check, complete; 0 false positives:**
+  - A code search on 2,000 dense fact sets per program finds no counter-example among the 90 listed programs.
+  - 60 of 60 kept training programs have gold's answer cone.
+  - The 30 blind entries were read by hand on 25.12.2026, with the user's own yes to that access. 30 of 30 agree. A code
+    cross-check and the coordinating session's independent recount give the same counts.
+  - The blind set is therefore spent for this strand.
+- **What the verifier does not see:** 37 of 60 (61.7 %) accepted training programs derive something different from gold for a
+  predicate **outside** the answer cone. Mostly a union is written as a conjunction, or a direction is flipped. The same kinds
+  appear in 13 of the 30 blind entries read.
+  - The verifier, the audit and the metric judge answer/1 only, so these errors are invisible to them by design.
+  - *Hypothese,* not tested: b learns these wrong translations from its own kept programs. A test would need a new sealed blind
+    set and the user's yes.
+- **For the division of labour:** at equal total training cost, a model trained on the code's gold programs saturates, and the
+  same model trained on its own clingo-filtered programs stays 7.4 points below. Here, the code's programs are worth more than
+  the model's own. This continues EI-A1's finding that steps on gold data dominate.
+- **Limits** (RESULT_CT_EI_B.md):
+  - Both controls are at the ceiling, so only the size of b's deficit is measured. Whether EI could beat gold SFT on harder data
+    is untested.
+  - One task family, in distribution, and one base model.
+  - The instrument judges answer/1 only.
+  - pass@8 and entropy are reported only and not recounted.
 
 ### 2.12 Where reading still loses: an oracle intervention, a sampling probe, two teacher probes and a blind audit of the measure (goal Z1)
 *Development evidence on the spent sets fresh3 and fresh4. Both probes were planned and frozen before their reads
@@ -2339,9 +2399,11 @@ synthetic tasks.
 ### 2.16 Where not to search: sound prunes for binder-G2, and whether their gain is a window effect (W2N; added 12.12.2026)
 
 *Status: registered before every counted run (PREREG_Z2_W2N, frozen 55c0ef84; PREREG_Z2_W2N_WINDOW, frozen 87d58527; its amendment for a
-solver defect, frozen e20fed81). Stage 1 and the window test are development: all three sets were already spent. The confirmatory test
-is stage 2 on a new blind set, which is not opened. The coordinating session counted each result first, with its own run of the frozen
-scorer. The run outputs are not in the examiner artifact, so §3 does not use them.*
+solver defect, frozen e20fed81; amendment 3 for stage 2, frozen 4f9adee9; PREREG_Z2_W2N_HARD, frozen 67f0e067; the follow-ups
+PREREG_Z2_W2N_MEM and PREREG_Z2_W2N_HARD_TIME, frozen 7ddafca9). Stage 1 and the window test are development: all three sets were already
+spent. The confirmatory tests are stage 2 on the blind set blind_z2b and the hard-stratum test on the blind set blind_z2h; both have run
+and are reported below. The two follow-ups only read existing runs; the time follow-up is exploratory. The coordinating session counted
+each result first, with its own code. The run outputs are not in the examiner artifact, so §3 does not use them.*
 
 **Why Z2 continues.** On 10.12.2026 the user corrected the end of Z2 in §2.15: Z2 is not closed. The target of 35 of 40 stays, and two measured
 sub-goals were added: coverage and efficiency.
@@ -2428,6 +2490,195 @@ P went through the unfixed wrapper, so the user had them rerun with the fix. The
   - Neither row moves a task median.
 - **The solver counters:** 7 early returns in 2.27 M calls, all absorbed, and no real timeout.
 
+**Stage 2, the confirmatory test on blind_z2b** (amendment 3, frozen 4f9adee9; docs/RESULT_Z2_W2N_STAGE2.md; 40 new tasks; seeds 0–9).
+- **Who wrote the set.** Another session wrote blind_z2b from a task grammar and sealed its class file. Strand 72 saw only task names
+  until the coordinating session had recounted the result.
+- **The arms.**
+  - B, P and gp2 U (G) were run, all with the solver fix.
+  - The pair B-seen/P-seen was added as a reported measure, not a verdict.
+  - The 40 shadow runs on seed 0 test soundness.
+- **Validity holds.**
+  - Every ok run of every arm went through the fix, G included, and no solver call hit a real timeout (the fix's counters). The 41
+    job-level wall stops below are a different thing.
+  - The shadow runs show 0 soundness violations (F3), on 39 of 40; the 40th hit the wall.
+
+| | B | P | G |
+|---|---|---|---|
+| coverage (task median < 15,100) | 29 | 31 | 21 |
+| pairs solved (of 400) | 193 | 203 | 214 |
+| median wall per run | 5.2 s | 4.9 s | — |
+
+| falsifier | rule | value | holds? |
+|---|---|---|---|
+| F1-Cov | C(P) ≤ C(B) | 31 vs 29 | no |
+| F1-Eff | sign p > 0.05 or median P/B > 0.9 on co-covered tasks | 29 co-covered, P faster on 22, slower on 1, p = 2.9·10⁻⁶, ratio 0.916 | **yes** |
+| F2 | harm > 3 | 1 | no |
+| F4 | median wall P > 2 × B | 4.9 vs 5.2 s | no |
+
+- **H-Eff fails; H-Cov is not falsified.**
+  - The efficiency claim fails through its ratio clause alone. P is faster than B on 22 of 29 co-covered tasks and slower on one, but
+    its median ratio, 0.916, lies above the frozen bound of 0.9.
+  - The coverage claim stands. P covers 31 tasks and B 29, and B covers no task that P does not.
+  - "Cutting is harmless" stands: harm is 1 task, z2b_iris, where both arms solve, B at median 114.5 and P at 216.0.
+  - "Not falsified" is not "confirmed".
+- **The deadline cut the binder runs short.** 579 of the 1,640 binder jobs were never launched before the 16 h deadline.
+  - The binder arms have seeds 0–5 complete, seed 6 partial and seeds 7–9 missing; G has all 10 seeds.
+  - Every missing run, and each of the 41 runs stopped at the wall, counts as CENSOR, as registered. Nothing was restarted.
+  - *Hypothese:* the unequal seeds move the ratio and the comparison with G. How far is not known, and the frozen reading is not
+    reinterpreted.
+- **The pair, reported only.**
+  - B-seen → P-seen: coverage 27 → 28, harm 0, median ratio 0.896.
+  - M1 held on 206 of 206 rows.
+- **Per class, after unsealing** (descriptive):
+
+  | class | coverage B / P / G | median P/B |
+  |---|---|---|
+  | 1 positive only | 4 / 4 / 1 | 0.960 |
+  | 2 negated input | 4 / 4 / 3 | 0.873 |
+  | 3 negated helper | 4 / 4 / 0 | 0.875 |
+  | 4 nested negation | 1 / 1 / 0 | 0.922 |
+  | 5 recursion, union | 4 / 4 / 2 | 1.000 |
+  | 6 inequality | 4 / 4 / 4 | 0.800 |
+  | free (16 tasks) | 8 / 10 / 11 | 0.884 |
+
+  - P's two extra tasks, z2b_acorn and z2b_lupin, are both in the free class.
+  - On z2b_acorn, B had two wall stops (seeds 2 and 5) that P did not.
+  - P accepted the same clauses as B on 200 of 240 pairs where both have a result.
+- **Two corrections on the record.**
+  - Strand 72 first reported 154 and 163 missing result files for B and P. The coordinating session caught the miscount; the scorer's
+    file gives 151 and 158.
+  - The coordinating session first gave its check window as an estimate. Its tool log shows that the GO preceded every reading.
+
+**The hard stratum, a new confirmatory test on blind_z2h** (PREREG_Z2_W2N_HARD, frozen 67f0e067; docs/RESULT_Z2_W2N_HARD.md, 6d3bb915;
+60 new tasks; test seeds 0–9, classification seeds 10–14).
+- **Why.** Stage 2 failed H-Eff narrowly, at a median ratio of 0.916. A post hoc note on stage 2 found that the saving grows with B's
+  search length: by tercile of B's evaluations, P/B was 1.000, 0.948 and 0.833. The preregistration turns that pattern into one
+  prospective claim, tested on a set nobody had seen.
+- **H-Eff-hard.** On tasks that are hard for B, P needs fewer evaluations than B. "Fewer" keeps both clauses of F1-Eff: on the stratum
+  tasks both arms cover, the exact one-sided sign test gives p ≤ 0.05 **and** the median P/B is ≤ 0.9. The bound 0.9 was kept on purpose,
+  so the goalposts did not move after 0.916.
+- **The stratum was fixed before the set existed.**
+  - A task is hard when B's classification value is at least N evaluations.
+  - N is the smallest B task value in the top third of the B-covered tasks of four spent sets (seeds 0–4). It came out at
+    **N = 390**. The coordinating session read and recounted N before the author saw it.
+  - Membership uses classification seeds 10–14 that enter nothing else. So a task cannot enter the stratum because of an unlucky B
+    run that is also in the test, and selection cannot produce the effect.
+  - Fewer than 10 tasks in the test would have given the named third state "undecided".
+- **The set and the run.**
+  - A fresh author run wrote blind_z2h from a pinned brief. Two strict reviews followed, and the coordinating session froze the
+    set and sealed its class file.
+  - B, P, G (gp2 U) and a shadow sample ran with the solver fix and with no deadline: 1,560 binder jobs in 42.37 h.
+  - The coordinating session counted first, starting from a checksum list over 7,697 output files that was written before any
+    output was read. The class file was unsealed only after its recount, and its sha256 equalled the seal.
+
+| primary test (stratum from seeds 10–14, N = 390) | value |
+|---|---|
+| stratum tasks (of 60) | 37 |
+| S: stratum tasks both arms cover on seeds 0–9 (n_S) | 15 |
+| P below B / above B / tie | 14 / 0 / 1 |
+| exact one-sided sign test (tie dropped) | p = 6.10·10⁻⁵ |
+| median P/B over S | **0.8904** |
+| F1-Hard (p > 0.05 or median > 0.9) | **false** |
+| C6: stratum tasks B covers and P loses / P covers and B does not | 0 / 3 |
+
+- **H-Eff-hard is not falsified on blind_z2h, with 0 lost stratum tasks.**
+  - P gains three stratum tasks: z2h_bakery_queued, z2h_granary_listed and z2h_theatre_tagged.
+  - "Not falsified" is not "confirmed".
+- **The ratio clause holds by a narrow margin.**
+  - The median is the 8th of 15 sorted ratios, 0.8904; the 9th is 0.9015.
+  - If one task moved from below 0.9 to above it, the median would be 0.9015 and F1-Hard would hold.
+  - The sign clause is far from its bound.
+- **The controls.**
+  - **C1, selection:** B on seeds 0–9 over B on seeds 10–14 has a median of 0.9714 over 13 tasks. A stratum chosen on the test
+    seeds would have flattered P by about 3 %.
+  - **C2, membership from seeds 0–9:** 38 stratum tasks, n_S 16, P below B on 15, above on 0, 1 tie, p = 3.05·10⁻⁵, median 0.8960.
+    That is the same verdict.
+  - **C3, mechanism** (scorer output, not recounted by the coordinator): on the 137 co-solved pairs in S, the median of
+    (P.evals + P.skipped)/B.evals is 1.0046, and the accepted clauses are the same on 135. Each skip still saves about one
+    evaluation, as in stage 2.
+- **Over all tasks** (reported, not tested; seeds 0–9).
+  - **Coverage** is B 38, P 41 and G 40.
+  - **C4** (scorer output, not recounted): median P/B 0.937 over the 38 co-covered tasks, P below B on 27 and above on 1, with 10 ties.
+    It would fail the 0.9 bound, as stage 2 did. The saving reaches the bound on the hard tasks and is too small over all tasks,
+    which is the pattern the stratum was built to test.
+  - **F2** is false: harm on 1 task, z2h_papermill_chosen (not recounted).
+  - **F3** is clean: 0 violations on 54 of 60 shadow runs. Of the 6 missing runs, 5 were memory kills and 1 hit the wall.
+  - **Validity:** bad 0 in every arm. 157 early solver returns were absorbed, all in G, and no call hit a real timeout.
+- **F4 is false, but P is slower per run than B:** median wall 30.3 s against 24.2 s (1.25×). In stage 2 it was 4.9 s against 5.2 s.
+- **Memory, not time, is now the main reason a job gives no result.**
+  - Of 1,560 binder jobs, 1,381 ended ok, 149 were killed at the 8 GB memory cap and 30 stopped at the 3,600 s wall. Stage 2 had 0
+    memory kills and 41 wall stops.
+  - The two arms are hit about equally: B test seeds 55 memory and 14 wall, P 60 and 11.
+  - Every such job counts CENSOR, as frozen.
+- **Class 4 (nested negation) stays out of reach.** Neither binder arm covers any of its 6 tasks. All 6 are in the stratum, so none is in
+  S. G solves 9 of its 60 pairs and covers none of its tasks. P's three gained stratum tasks are in classes 2 and 6 (descriptive, after
+  unsealing; not recounted).
+- **One correction on the record.** The coordinating session's first count found 61 distinct task ids among G's exit lines, because it
+  read two workers' end-marker lines as a task. The result files have 60.
+
+**Two follow-ups on existing runs** (PREREG_Z2_W2N_MEM and PREREG_Z2_W2N_HARD_TIME, frozen 7ddafca9). Both were written after the hard
+result and read only runs that already existed. Each ran once, after the coordinating session's GO; strand 72's session transcript
+dates the GO before the first command. The coordinating session recounted both first.
+
+*Memory* (docs/RESULT_Z2_W2N_MEM.md, b0ec7c46). It is descriptive: no hypothesis is tested for a verdict, and the readings have
+thresholds fixed in advance.
+- **Data.** It uses the development sets g8e, g8h, blind_z2 and blind_z2b only, and never blind_z2h. Each job's peak comes from the
+  cgroup memory peak that systemd logs when the job's scope ends.
+- **Task size** is held_atoms: the atoms of the verification domain plus the median over seeds of the training and stress worlds.
+  It is computed from the task file before any peak was read.
+
+| reading (n) | g8e | g8h | blind_z2 | blind_z2b |
+|---|---|---|---|---|
+| R1 Spearman ρ, task size vs B's median peak (40 tasks each) | 0.160 | 0.462 | 0.508 | 0.398 |
+| R2 median P peak / B peak, pairs with both runs ok and both peaks logged | 1.000 (134) | 0.9997 (158) | 0.9955 (149) | 0.9976 (227) |
+| R3 ok runs with a peak ≥ 6 GiB | 0 of 378 | 0 of 398 | 0 of 399 | 12 of 491 |
+
+- **P costs no extra memory.**
+  - R2 reads "no extra memory" (≤ 1.05) on every set.
+  - No pair has one arm killed by memory and the other ok. All 20 memory kills fall on 10 g8e pairs where both arms were killed.
+- **Task size drives peak memory only weakly.** Pooled over 160 tasks, ρ is 0.392, which reads "weak" (0.3–0.5). Only blind_z2 reaches
+  the bound of 0.5, at 0.508. On g8e, ρ is below 0.3.
+- **On blind_z2b, class 4 fails by the evaluation budget, not by memory.** B and P each solve 5 of its runs and stop 21 at the budget,
+  with 0 memory kills and 0 wall stops.
+- **A named limit: the logging threshold is not memory alone.**
+  - Ok jobs without a logged peak entered as 0, below every logged value; memory-killed jobs entered at the cap.
+  - Yet 920 of the 1,923 logged peaks lie under 80 MiB, so systemd also logs short jobs for their CPU time.
+  - So R1's lowest ranks are uncertain. R2 and R3 are unaffected.
+- **The question "does the evaluation count at stop drive memory" is not answered.** It had no reading fixed in advance, and it was
+  not computed afterwards.
+- **For comparison only, not as support:** Moito (Johnson et al. 2024) ran under an 8 GiB memory limit and reports that its pruning
+  needed "less memory" on benchmarks both configurations solve.
+
+*Time per evaluation* (docs/RESULT_Z2_W2N_HARD_TIME.md, b0ec7c46). It is **exploratory and post hoc** over the closed blind_z2h
+outputs, and it cannot change the result above.
+- **The question:** why is P slower per run when it needs fewer evaluations? There are two explanations:
+  - **E1, the check costs time.** Moito explains its own slowdowns the same way, citing Guria et al. 2023: "computing an abstract
+    semantics and checking whether every partial program can be pruned can be more expensive than simply exploring the search space,
+    especially if few programs are pruned".
+  - **E2, unsolved P runs see more candidates.** The budget counts only evaluated candidates, so a P run that skips goes on longer
+    before it stops.
+- **Groups:** S (15 tasks), the other stratum tasks H\S (22) and the tasks outside the stratum E (23). A cell under 10 pairs supports
+  no reading.
+
+| group | solved pairs | P/B seconds, solved | P/B seconds per evaluation, solved (E1) | unsolved pairs | E2 |
+|---|---|---|---|---|---|
+| S | 137 | 0.9922 | **1.1045 → E1 supported** | 5 | too few |
+| H\S | 9 | 1.0074 | 1.2841 (no reading) | 113 | too few |
+| E | 229 | 1.0000 | 1.0202 (no reading) | 1 | too few |
+
+- **E1 holds on S, narrowly** (bound 1.10). P pays about 10 % more per evaluation but needs fewer evaluations, so a solved run takes
+  the same time.
+- **E2 cannot be read in any group.** In H\S the unsolved pairs suffice (113), but the solved pairs (9) do not.
+  - Described only, on those 113 pairs: P/B seconds is 1.0744, under the 1.10 of E2's first condition. P's seconds per seen
+    candidate over B's per evaluation is 0.8713, outside E2's band of [0.95, 1.05].
+- **Where the all-run slowdown sits** (description):
+  - In S and E the paired seconds are 0.99 and 1.00.
+  - In H\S, P solves 39 runs and B 9, and P's solved runs there have a median of 334.6 s.
+  - *Hypothese:* the all-run 30.3 s against 24.2 s comes mainly from H\S, where P runs on through tasks B gives up on. Testing it
+    needs a new blind set.
+- **One correction on the record.** The coordinating session's first recount defined S as "any seed solved" and found 18 tasks. It
+  corrected this to the frozen rule (test medians below CENSOR), which gives 15.
+
 **What this does not show.**
 - **Seeds 5–9 of stage 1 stay unfixed.** Only seeds 0–4 of stored B and P were rerun under the fix. The stage 1 gate on seeds 0–9
   stands as counted, and so do the stage 0 shadow runs and the stage 1 diagnostics.
@@ -2435,8 +2686,23 @@ P went through the unfixed wrapper, so the user had them rerun with the fix. The
   One wall, blind_z2 scriptorium_chosen s2, falls in B only, as it did in the stored runs. A missing run counts as CENSOR.
 - **B-wide is one dose**, so a fail of C2 does not show that the window is irrelevant for long runs.
 - **Five seeds** are fewer than stage 1's ten.
-- **The sets are spent.** Nothing here is about the blind stage 2 set.
-- **The prunes do not reach class 4** (§2.15): on blind_z2's four class 4 tasks, P solves 0 of 40 pairs in stage 1.
+- **Stage 2 is one blind set** with unequal seeds between the binder arms and G (above). A failure of H-Eff there is a failure on that
+  set under those conditions, not a law.
+- **The prunes barely reach class 4** (§2.15).
+  - On blind_z2's four class 4 tasks, P solves 0 of 40 pairs in stage 1.
+  - On blind_z2b's four, B and P each cover 1 and solve 5 pairs, and the other 21 runs stop at the evaluation budget.
+  - On blind_z2h's six, neither binder arm covers a task.
+- **The hard-stratum pass is one set with a narrow margin.**
+  - The ratio clause is met by 0.0096, and one task crossing 0.9 would flip it.
+  - The pass holds for this set under these conditions; it is not a law.
+  - The stratum is defined by B's search length, not by a task property known beforehand. So it gives no rule for predicting where
+    P pays off.
+  - The form of N's rule (the top third) was chosen knowing stage 2's terciles. The preregistration names this.
+- **149 memory kills on blind_z2h count CENSOR.** What the 8 GB cap does to the stratum test is not known.
+  - *Hypothese:* a task killed in both arms leaves S, so it can neither help nor hurt the sign test.
+  - The memory follow-up excludes blind_z2h by design, so it cannot explain these kills.
+- **gp2 U's 4 GB cap is not the binder's 8 GB cap**, as in every earlier comparison with G.
+- **The time follow-up is post hoc on a closed set.** Its E1 reading describes blind_z2h and is not a test.
 
 ## 3 Interpretation (H)
 On the verified evidence (§0.1, rows A), the models tested here did not learn derivation reliably at the tested goals and budgets: the tiny GPT of Z3-1 does not apply
@@ -2521,8 +2787,11 @@ Step 3, L1S3 and the later Z2 tests have further limits:
 - L1S2 is table-verified only.
 - Z3-1 has raw generations for 24 of its 40 runs.
 - Z3-F, Z3-F A, Z3-F B, Z3F-Z13, the Z2-HY CPU counts, the Z2-HY and Z2-TR results, L-DEV, W and CORE3 (§2.15), the Z12
-  levers (§2.11.4), Z1's second reader, the Z1 levers of 11.12.2026 (§2.12) and W2N's stage 1 and window test (§2.16) are not yet in
-  the examiner artifact.
+  levers (§2.11.4), Z1's second reader, the Z1 levers of 11.12.2026 (§2.12) and W2N's stage 1, window test, stage 2, hard stratum and
+  its two follow-ups (§2.16) are not yet in the examiner artifact.
+  - W2N, hard stratum (result 6d3bb915): the checksum list over the run outputs, written before any read, has 7,697 entries and
+    sha256 99d98af8…; `sha256sum -c` by the coordinating session was clean. hard.json has sha256 1829f139…. The follow-ups' outputs
+    are mem_report.json (d5917096…) and time.json (bf01afde…).
   - They are recounted within the project from stored per-item files.
   - The raw hashes are committed: scores_z3f/RAW_RESULTS.sha256 and RAW_RESULTS_FS.sha256 and z3f_z13/test_runs.sha256 on
     sr-binder, and z2_cpu/RAW_RESULTS.sha256 on symbolic-regression. For Z12, Z1's second reader and the Z1 levers of 11.12.2026 they are in the RESULT files named in §2.11.4 and §2.12; for L-DEV, W
@@ -2689,7 +2958,7 @@ pre-registration:
    sampling, while goal Z12 names greedy decoding).
 3. The same recipe on a larger model (Qwen3-1.7B).
 
-*State 10.12.2026:* EI stage A on the from-scratch model is INVALID by its audit rule, and as counted expert iteration loses to SFT on gold (§2.11.5). *Added 13.12.2026:* its valid rerun EI-A1 holds H1 at the registered minimum (+2.263 points, 5 of 8 seeds) and fails H1c; more steps on gold data give +24.488 points, reported only (§2.11.5). Z1's bridge check was falsified and its rival-paragraph training was inconclusive (§2.12). *Added 11.12.2026:* Z1's PDR lever and span chooser were falsified, and Z1-F, clingo with a span-reader fallback, reached goal Z1 on fresh8 (670 of 800 against 639; §2.12). *Added 12.12.2026:* Z2 continues after the user's correction of 10.12.2026; sound prunes for binder-G2 pass stage 1 and the window test, which reads their gain as budget, not window, on spent sets (§2.16). Lever 1 met goal Z12 and lever 2 did not hold; lever 1b, a follow-up to lever 1, passed its first stage with a broken guard, and its registered repair failed another guard, which ends lever 1b (§2.11.4); lever 3 has not started. A pilot of reinforcement learning with clingo as
+*State 10.12.2026:* EI stage A on the from-scratch model is INVALID by its audit rule, and as counted expert iteration loses to SFT on gold (§2.11.5). *Added 13.12.2026:* its valid rerun EI-A1 holds H1 at the registered minimum (+2.263 points, 5 of 8 seeds) and fails H1c; more steps on gold data give +24.488 points, reported only (§2.11.5). *Added 25.12.2026:* EI stage B on Qwen3-0.6B gives reading R2: at equal total trained tokens, SFT on gold beats expert iteration by 7.373 points (p 5.2e-64, 0 of 3 seeds), with the control at the ceiling; the hand check finds no false positive, and blind_BF4 is spent (§2.11.5). Z1's bridge check was falsified and its rival-paragraph training was inconclusive (§2.12). *Added 11.12.2026:* Z1's PDR lever and span chooser were falsified, and Z1-F, clingo with a span-reader fallback, reached goal Z1 on fresh8 (670 of 800 against 639; §2.12). *Added 12.12.2026:* Z2 continues after the user's correction of 10.12.2026; sound prunes for binder-G2 pass stage 1 and the window test, which reads their gain as budget, not window, on spent sets (§2.16). *Added 26.12.2026:* two confirmatory tests on new blind sets followed. On blind_z2b (stage 2), the efficiency claim failed narrowly (median P/B 0.916 > 0.9) and the coverage claim was not falsified. On a hard stratum of blind_z2h fixed in advance, the efficiency claim was not falsified (14 of 15 tasks faster, p = 6.1·10⁻⁵, median 0.890 ≤ 0.9, no task lost), by a narrow margin. Two follow-ups on existing runs find that the prunes cost no extra memory on the development sets and, exploratory and post hoc, that on solved pairs of the stratum tasks both arms cover, P pays more time per evaluation but needs fewer evaluations (§2.16). Lever 1 met goal Z12 and lever 2 did not hold; lever 1b, a follow-up to lever 1, passed its first stage with a broken guard, and its registered repair failed another guard, which ends lever 1b (§2.11.4); lever 3 has not started. A pilot of reinforcement learning with clingo as
 the reward was withdrawn before its freeze, without a scored run (PREREG_CT_Z12_RLVR_WITHDRAWN.md, 6675225f): lever 1 answers its
 question more cheaply.
 
@@ -2708,6 +2977,9 @@ question more cheaply.
   checked on arxiv.org/abs, 30.11.2026.
 - Cropper & Morel 2021: Learning programs by learning from failures (Popper), Machine Learning 110:801–856; arXiv 2005.02259
   (verified via arxiv.org/abs/2005.02259).
+- Johnson, Krishnan, Reps, D'Antoni 2024: Automating Pruning in Top-Down Enumeration for Program Synthesis Problems with Monotonic
+  Semantics (Moito), arXiv 2408.15822v1 (read in full in the arXiv PDF, 24.12.2026; the quotes in §2.16 rechecked against the PDF
+  text, 26.12.2026).
 - Muggleton, Lin, Tamaddoni-Nezhad 2015: Meta-interpretive learning of higher-order dyadic datalog: predicate invention revisited,
   Machine Learning 100:49–73, doi 10.1007/s10994-014-5471-y (Metagol; cited for §2.8 by strand 72).
 - Cropper, Dumančić 2022: Inductive logic programming at 30: a new introduction, JAIR 74:765–850, doi 10.1613/jair.1.13507; quotes

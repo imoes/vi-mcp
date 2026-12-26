@@ -20,6 +20,10 @@ install -m 0644 deploy/vi-p2p@.service "$r/lib/systemd/system/vi-p2p@.service"
 install -m 0644 README.md README.de.md AGENTS.md CHANGELOG.md "$r/usr/share/doc/vi-mcp/"
 # docs/LOKAL* holds host details and the reviewer prompt and must never go into a package
 find docs -maxdepth 1 -name "*.md" ! -name "LOKAL*" -exec install -m 0644 {} "$r/usr/share/doc/vi-mcp/docs/" \;
+# Only the linked research notes belong in the documentation, never local inputs or model files.
+for note in research/{role_lookup,vi_roles,vi_candidates,vi_candidates/qwen}/README.md research/vi_candidates/qwen/PLAN.md; do
+    install -Dm0644 "$note" "$r/usr/share/doc/vi-mcp/$note"
+done
 install -m 0755 hook/vi_hook.py "$r/usr/share/vi-mcp/hook/vi_hook.py"
 install -m 0755 deploy/nach-installation.sh "$r/usr/share/vi-mcp/nach-installation.sh"
 for s in postinst prerm postrm; do install -m 0755 "deploy/debian/$s" "$r/DEBIAN/$s"; done

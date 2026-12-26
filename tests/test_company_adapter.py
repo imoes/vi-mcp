@@ -21,13 +21,18 @@ def active(gd, monkeypatch, tmp_path):
 def make(text, complete=True, **kw):
     d = (
         {
-            "class": {"version": {"prompt": classify.prompt_hash()}},
+            "class": {"answers": "how", "memory": "procedure", "version": {"prompt": classify.prompt_hash()}},
             "qa": {"version": {"schema": qa_pairs.SCHEMA_VERSION, "prompt": "agent-v1"}},
         }
         if complete
         else {}
     )
-    return g.new_object("insight", text, ["topic:uptime", "tool:Bash"], d, instance="b", index="global", **kw)
+    o = g.new_object("insight", text, ["topic:uptime", "tool:Bash"], d, instance="b", index="global", **kw)
+    if complete:
+        o.data["qa"].update(pairs=[{"question": "When?", "answer": text}],
+                            content_sha256=qa_pairs.content_sha256(classify.document_of(o)))
+        g.save(o)
+    return o
 
 
 def test_current_and_missing(active):

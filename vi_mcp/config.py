@@ -15,6 +15,7 @@ Path: $VI_MCP_CONFIG or ~/.config/vi-mcp/config.json. Content:
     "withhold": 0.0,                                       share of each would-be shown hint withheld on its own coin (Z19 Phase 1, 0.86.0; at most 0.25, else 0 = off)
     "machine_hints_off_for": [],                           instances whose hints before actions leave out the hints the server wrote itself (Z7k, 0.84.0; [] = off)
     "use_rate_share": 0.0,                                 share of conversations whose hints are ranked by the agents' use rate instead of the bandit — its A/B test (Z7; 0 = off)
+    "wake": "off",                                         answer vi_ask questions to idle sessions by a local dispatcher (0.87.0; off | on — off by default, docs/DESIGN_VI_WAKE.md)
     "search_anchor": "auto",                               vi_recall: the page titled with a host the question names first (0.72.0; auto | on | off | ab — auto = on exactly when the release's offline gate passed)
     "search_anchor_share": 0.0,                            with ab: the share of conversations that get it (0.72.0; at most 0.5)
     "router_infra_exclusion": "on",                        model-provider failures in router labels: on = classified and counted, the classes in router_infra_classes left out; off = as before 0.74.0
@@ -181,6 +182,7 @@ class Config:
     order_shuffle: float = 0.0  # Z7g (0.74.0): share of actions whose shown hints are shuffled (intuition.ORDER_SHUFFLE)
     withhold: float = 0.0  # Z19 Phase 1 (0.86.0): per-hint withholding probability (intuition.WITHHOLD)
     machine_hints_off_for: tuple = ()  # Z7k (0.84.0): instances without machine-made hints before actions (intuition.MACHINE_HINTS_OFF_FOR)
+    wake: str = "off"  # 0.87.0: wake dispatcher (wake.MODE): off | on
     search_anchor: str = "auto"  # 0.72.0: title anchor + mention hop in vi_recall (anchor.MODE): auto | on | off | ab
     search_anchor_share: float = 0.0  # 0.72.0: with ab, the share of conversations that get it (anchor.SHARE)
     router_infra_exclusion: str = "on"  # 0.74.0: infra_labels.MODE — on | off
@@ -274,6 +276,8 @@ def load(p: Path | None = None) -> Config:
     off_for = raw.get("machine_hints_off_for", [])
     k.machine_hints_off_for = tuple(sorted({str(x).strip() for x in off_for if isinstance(x, str) and str(x).strip()})) \
         if isinstance(off_for, list) else ()
+    # 0.87.0 (A2): only "on" by name switches the wake dispatcher on; anything else is off, never on by accident
+    k.wake = "on" if str(raw.get("wake", "off")).strip().lower() == "on" else "off"
     mode = str(raw.get("search_anchor", "auto")).strip().lower()
     # auto (default, user decision 25.11.2026): on exactly when the release's offline gate passed (anchor.GATE); an unknown value is
     # off, never on by accident

@@ -111,11 +111,36 @@ order memories that exist and have a source — a wrong weight shows a less help
 the audit window of 14.11.2026 shows 4.7 ± 3.1 points — not conclusive on its own. Whether showing hints at all raises success is
 measured with a random 5 % hold-back (`vi_stats`); that needs weeks of data.
 
+### How the VI finds an object
+
+A document stays in the database with its source and access rules. In hybrid search the VI combines
+literal matches with embedding similarity. When enabled, learned weights transform the query vector.
+An edit to the source object does not require retraining a language model.
+
+```text
+Live     AI client → MCP server → visible objects → text + vector ranks → optional reranking → results
+Research recorded results ─────────────────────────┐
+         authorized copy → BM25 + role matches ───┴→ distinct pages → Qwen4 → four choices
+```
+
+AI clients connect exclusively through MCP. The second path documents a past offline experiment.
+The server has no Qwen4 selector connection. Replay reads saved decisions. It tests two different questions. Did the candidate list
+contain the source page? Did the model select it among four? A larger pool can help the first measure
+while hurting the second. See [retrieval architecture](docs/ARCHITECTURE.md#retrieval-and-page-selection)
+and [measurements](docs/PAPER.md#qwen4-page-selection).
+
+In the 139-request replay, the existing order put the target among the first four 124 times. Qwen4
+reached 114 when choosing all four and 125 when filling only the fourth slot. The one-hit gain is inconclusive.
+
+With the company adapter installed, `vi_feedback` asks the connected MCP client to complete missing
+fields via `vi_qualify`. During sleep, scikit-learn tests a correction to the search weights on held-out
+questions. See [training and activation](docs/ARCHITECTURE.md#mcp-qualification-and-search-weights).
+
 ## Training a model from the memory
 
 Fine-tuning is a person's explicit decision; vi-mcp prepares and measures it, the training runs on a GPU host of your choice.
 
-1. **Knowledge is stored training-ready.** While it sleeps the server writes grounded question-answer pairs and one never-trained
+1. **Knowledge is stored training-ready.** Without the company adapter the server can write grounded question-answer pairs and one never-trained
    probe question onto each knowledge object (`vi-mcp classify --pairs`).
 2. **The incubator says when a VI is ripe** — measured, never declared: `vi-mcp incubator status [--index X]` (or `vi_incubator`)
    shows each criterion with threshold, value and state (met, open, or not measured — never counted as met):
@@ -595,7 +620,7 @@ Commands, modes and every rule: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and
 | `vi_qualify` · `vi_rate` | qualify what you just read (pairs, labels, tags in one call); rate your own conversation (a self-review, half weight) |
 | `vi_tag` · `vi_confirm` · `vi_refute` · `vi_forget` · `vi_set_visibility` | change knowledge — always with a reason; each other instance is a line of its own, a review of your own object counts half |
 | `vi_solved` · `vi_skills` · `vi_skill` · `vi_skill_merge` | problem → solution, skills |
-| `vi_ask` · `vi_answer` · `vi_questions` | questions between instances (and to the network) |
+| `vi_ask` · `vi_answer` · `vi_questions` | questions between instances (and to the network); with the wake dispatcher (0.87.0, off by default, [docs/WAKE.md](docs/WAKE.md)) a question to an idle session is answered by a read-only fork of it |
 | `vi_prompt_context` · `vi_context` · `vi_capabilities` · `vi_tools_register` · `vi_vocabulary` | knowledge for a prompt, the installation's skills (knowledge_kind:skill, extensible with vi_learn; initial: clingo, finetune, philosophy), the memory's words |
 | `vi_finetune` · `vi_incubator` · `vi_philosophy` | train a model from the memory: maturity, kit, runbook; philosophy packages — handed over MCP, bound ones in every session (0.73.0), unbound ones suggested for the situation that fits, rated after use |
 | `vi_logic` · `vi_machine` | clingo-object logic over the memory; persistent VIL machines |

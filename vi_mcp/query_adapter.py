@@ -64,13 +64,17 @@ def _table() -> None:
         g.db().commit()
 
 
-def _row() -> tuple | None:
-    if _cache["db"] != id(g.db()) or time.monotonic() - _cache["at"] > 300:
+_company_cache = dict(_cache)
+
+
+def _row(slot=1) -> tuple | None:
+    cache = _cache if slot == 1 else _company_cache
+    if cache["db"] != id(g.db()) or time.monotonic() - cache["at"] > 300:
         _table()
         with g.lock:
-            r = g.db().execute("SELECT state, ts, model, dim, weights, measurement FROM query_adapter WHERE id = 1").fetchone()
-        _cache.update(at=time.monotonic(), db=id(g.db()), row=tuple(r) if r else None, model=_model() if r and r[0] == "on" else ("", 0))
-    return _cache["row"]
+            r = g.db().execute("SELECT state, ts, model, dim, weights, measurement FROM query_adapter WHERE id = ?", (slot,)).fetchone()
+        cache.update(at=time.monotonic(), db=id(g.db()), row=tuple(r) if r else None, model=_model() if r and r[0] == "on" else ("", 0))
+    return cache["row"]
 
 
 def state() -> str:
@@ -103,14 +107,14 @@ def transform(q: np.ndarray) -> np.ndarray:
     return q if s is None else q * s
 
 
-def _set(s: str, model: str, dim: int, weights: dict | None, measurement: dict) -> None:
+def _set(s: str, model: str, dim: int, weights: dict | None, measurement: dict, slot=1) -> None:
     _table()
     with g.lock:
-        g.db().execute("DELETE FROM query_adapter WHERE id = 1")
-        g.db().execute("INSERT INTO query_adapter (id, state, ts, model, dim, weights, measurement) VALUES (1, ?, ?, ?, ?, ?, ?)",
-                       (s, g.now(), model, dim, json.dumps(weights) if weights else None, json.dumps(measurement)))
+        g.db().execute("DELETE FROM query_adapter WHERE id = ?", (slot,))
+        g.db().execute("INSERT INTO query_adapter (id, state, ts, model, dim, weights, measurement) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                       (slot, s, g.now(), model, dim, json.dumps(weights) if weights else None, json.dumps(measurement)))
         g.db().commit()
-    _cache.update(at=0.0, db=None)
+    (_cache if slot == 1 else _company_cache).update(at=0.0, db=None)
 
 
 # ── data ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -258,7 +262,7 @@ def prune_vectors(keep: list[str], model: str) -> int:
     _table()
     want = {_sha(t, model) for t in keep}
     with g.lock:
-        have = [r[0] for r in g.db().execute("SELECT sha FROM query_vector").fetchall()]
+        have = [r[0] for r in g.db().execute("SELECT sha FROM query_vector WHERE model = ?", (model,)).fetchall()]
         gone = [s for s in have if s not in want]
         for i in range(0, len(gone), 500):
             part = gone[i:i + 500]
