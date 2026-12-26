@@ -49,3 +49,15 @@ def test_tuples_dedupe_in_first_order():
 def test_void_reading_is_a_named_failure_without_a_solver_call():
     v = RC.derive_facts(Counter(), program=None, void="budget")
     assert (v.verdict, v.failure) == (None, "void")
+
+
+def test_the_two_splitter_copies_are_identical():
+    other = HERE.parents[0] / "philosophy" / "qread3s4" / "split_s4.py"
+    assert other.read_bytes() == (HERE / "split_s4.py").read_bytes()
+
+
+def test_one_sided_mcnemar():
+    import g1_score as G
+    assert G.one_sided(0, 0) == 1.0
+    assert G.one_sided(48, 10) == pytest.approx(2.2583095815598142e-07)
+    assert G.one_sided(5, 5) > 0.5
