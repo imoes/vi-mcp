@@ -39,7 +39,9 @@ Linked from [README.md](README.md).
       objects.
     - A static test checks that every step name in `sleep_cycle.py` has an English name.
     - The word list was collected from the code (an AST scan of every dict key) and from a real sleep.
-  - Fixed on the way: `vi_stats` named its source "table nutzung"; that table has been called `usage` since 0.67.0.
+  - Fixed on the way: `vi_stats` named its source "table nutzung"; that table has been called `usage` since 0.67.0. The hook
+    reported a failure without text as "unbekannter Fehler" and an interrupted call as "[abgebrochen]"; now "unknown error" and
+    "[interrupted]" (stored with the experience, so it later showed up in hints).
   - **Evidence:**
     - `tests/test_english_results.py` drives every one of the 68 tools through the server (every `action` value, a real sleep, the
       report objects) and fails on a German key. The exemptions are named: the wire tools, the step-4b reports, and one

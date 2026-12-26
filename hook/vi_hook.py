@@ -715,9 +715,9 @@ def after_tool(e: dict, ok: bool) -> dict | None:
         elif tool_name in WEB_TOOLS:  # 0.56.0: what a web search found may be the solution of an episode — an excerpt, masked
             notify["result"] = _result_text(e.get("tool_response"))[:WEB_EXCERPT]
     else:
-        error = e.get("error") or e.get("tool_response") or "unbekannter Fehler"
+        error = e.get("error") or e.get("tool_response") or "unknown error"
         error = mask(error) if isinstance(error, str) else error
-        notify["error"] = ("[abgebrochen] " if e.get("is_interrupt") else "") + _result_text(error)[:2000]
+        notify["error"] = ("[interrupted] " if e.get("is_interrupt") else "") + _result_text(error)[:2000]
     n = call_tool(e["session_id"], e.get("cwd"), "vi_after", notify)
     note_action(e["session_id"], v.get("vorher_id"), name, v.get("shown") or [], v.get("places"))  # 0.71.0: waits for its label at the end of the round
     hints = rk(n, "hints") or []
