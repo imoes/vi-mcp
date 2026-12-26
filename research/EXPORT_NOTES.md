@@ -179,3 +179,5 @@ Cited sources and where they are:
   - A sanitised copy can follow in a later export.
 - PAPER §4.16 and §6.5 point to the Z19 and Z13-small sections, which are in this commit.
 - PAPER §7.1 points to FINETUNING_PAPER §5.47, which is public on `built-for`.
+
+Update 2026-12-26: docs/DIVISION_OF_LABOUR_PAPER.md from clingo-think ffadefef (sha256 9e97d234…). It restores two qualifiers in the §P.4 sentence ("on the development sets", "solved pairs of"); no number changed.
