@@ -1457,11 +1457,11 @@ def call_tool(name: str, args: dict, instance: str, reflex_permission: bool, rel
                 return "A sleep is already running; vi_sleep shows the report once it is done."
             if b is None:
                 return f"The sleep is still running (longer than {sleep_cycle.WAIT_S} s, usually because of many new vectors); vi_sleep shows the report once it is done."
-            return b.text + "\n" + json.dumps({k: v for k, v in b.data.items() if k != "top"}, ensure_ascii=False)[:3000]
+            return b.text + "\n" + json.dumps(names.report_keys({k: v for k, v in b.data.items() if k != "top"}), ensure_ascii=False)[:3000]
         l = sleep_cycle.last()
         if not l:
             return f"no sleep yet — next at {sleep_cycle.SLEEP_HOUR:02d}:00 UTC or from an importance sum of {sleep_cycle.THRESHOLD}"
-        return l.text + "\n" + json.dumps({k: v for k, v in l.data.items() if k != "top"}, ensure_ascii=False)[:3000]
+        return l.text + "\n" + json.dumps(names.report_keys({k: v for k, v in l.data.items() if k != "top"}), ensure_ascii=False)[:3000]
     if name == "vi_solved":
         try:
             o = skills.new(args.get("name") or "", args.get("triggers") or [], args.get("steps") or [], args.get("instructions") or "",
@@ -1993,7 +1993,9 @@ def call_tool(name: str, args: dict, instance: str, reflex_permission: bool, rel
             z.append(f"  as a hint: {bandit.line(o)}")
         if (nl := net_score.line(o)):  # 0.40.0
             z.append(f"  {nl}")
-        d = {k: v for k, v in o.data.items() if k not in ("result", "code", "content", "image", "regions", "ergebnis", "inhalt")}  # the reports of sleep/model keep German keys until 0.68
+        d = {k: v for k, v in o.data.items() if k not in ("result", "code", "content", "image", "regions", "ergebnis", "inhalt")}
+        if o.kind in names.REPORT_KINDS:  # 0.87.0: the reports of sleep, model and self are stored with German keys (step 4b, internal
+            d = names.report_keys(d)      # storage only) and shown in English
         z.append("  data: " + json.dumps(d, ensure_ascii=False)[:800])
         pics = []
         if o.data.get("image"):  # 0.35.0

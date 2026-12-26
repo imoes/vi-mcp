@@ -174,8 +174,8 @@ def test_tool_results_carry_no_german_keys(run):
     assert {k: v for k, v in f.items() if v} == {}, f
 
 
-#: stored reports still German until part B (names.py step 4b) migrates them with every reader — named, never silent
-EXEMPT = {"vi_sleep", "vi_object:sleep", "vi_object:model", "vi_object:self"}
+#: 0.87.0 (part B-display): the stored reports of sleep, model and self are shown in English (names.report_keys) — no tool is exempt
+EXEMPT: set[str] = set()
 #: single keys that are content, not names: an exported philosophy package is shown as it is stored, and its package_hash covers
 #: these keys (names.OPAQUE_DATA "philosophie"/"philosophy") — renaming them would break the hash
 EXEMPT_KEYS = {"vi_philosophy:export": {"grund"}}
@@ -229,3 +229,24 @@ def test_the_hook_of_0_86_0_still_prints_its_hints_against_this_server(srv, tmp_
 
 #: the last release before the English result keys
 OLD_RELEASE = "v0.86.0"
+
+
+def test_every_sleep_step_has_an_english_name():
+    """A new sleep step with a German name would show up untranslated in vi_sleep: every step name in sleep_cycle.py is English
+    already or listed in names.SLEEP_STEPS."""
+    import re as _re
+    src = (Path(__file__).resolve().parent.parent / "vi_mcp" / "sleep_cycle.py").read_text()
+    steps = set(_re.findall(r'step\("([0-9a-z_]+)"', src))
+    assert len(steps) >= 30
+    german = german_words() | {w for s in names.SLEEP_STEPS for w in s.split("_")[1:]}
+    untranslated = sorted(s for s in steps if s not in names.SLEEP_STEPS and any(w in german for w in s.split("_")[1:]))
+    assert untranslated == [], untranslated
+    assert all(names.report_keys({s: 1}) == {names.SLEEP_STEPS.get(s, s): 1} for s in steps)
+
+
+def test_report_keys_leave_the_stored_report_unchanged_and_opaque_subtrees_alone():
+    stored = {"8_lernen": {"gewichte": {"tool:Bash": 0.5}, "zustand": "gelernt"}, "satz": "x", "philosophie": {"grund": "y"}}
+    before = json.dumps(stored, sort_keys=True)
+    shown = names.report_keys(stored)
+    assert json.dumps(stored, sort_keys=True) == before  # a new value; the stored report is not touched
+    assert shown == {"8_learning": {"weights": {"tool:Bash": 0.5}, "state": "gelernt"}, "sentence": "x", "philosophy": {"grund": "y"}}

@@ -39,8 +39,18 @@ Linked from [README.md](README.md).
     announce version 2 and read the English keys, falling back to the German ones of an older server. Both the German keys
     for old clients and the fallback go away in **0.89.0** (`names.LEGACY_RESULT_UNTIL`).
   - Not changed: the network service's wire tools (`vi_net_outbox`, `vi_net_inbox`, `vi_net_answer_search`), whose German form is
-    the signed logbook's. Also unchanged for now: the stored reports of sleep, model and self, shown by `vi_sleep` and
-    `vi_object`. They follow with their migration (names.py step 4b).
+    the signed logbook's.
+- **Reports of sleep, model and self are shown in English.** `vi_sleep` and `vi_object` (kinds sleep, model, self) pass a stored
+  report through `names.report_keys`. The step names change (`4_abstraktion` → `4_abstraction`, `8_lernen` → `8_learning`, …
+  `names.SLEEP_STEPS`), and so do the keys inside (`gewichte` → `weights`, `merkmale` → `features`, `zustand` → `state`, `satz` →
+  `sentence` …, 350 words in `names.REPORT_KEYS`).
+  - The stored report is not changed. Inner keys of opaque subtrees (weights by feature name, variants, a philosophy package) and
+    the values stay as they are.
+  - **Evidence:**
+    - `tests/test_english_results.py` now has no exemption for these tools. It runs a real sleep and reads the sleep, model and self
+      objects.
+    - A static test checks that every step name in `sleep_cycle.py` has an English name.
+    - The word list was collected from the code (an AST scan of every dict key) and from a real sleep.
   - Fixed on the way: `vi_stats` named its source "table nutzung"; that table has been called `usage` since 0.67.0.
   - **Evidence:**
     - `tests/test_english_results.py` drives every one of the 68 tools through the server (every `action` value, a real sleep, the
@@ -51,6 +61,14 @@ Linked from [README.md](README.md).
     - Z19 Phase 1 (running since 2026-12-26T13:35:00Z) is untouched. A deterministic test memory written by the old (91aa1c3e) and
       by the new code has the same stored experience keys. The frozen monitor `scripts/z19_phase1_monitor.py` (sha256 bd9faf18…)
       prints byte-identical output on both (sha256 d04eeadb…), with exit code 0 both times.
+
+### What is still missing
+
+- **The stored reports themselves (names.py step 4b, internal storage only).** Sleep, model and self reports are still stored with
+  German keys, and the code that writes and reads them uses those keys. Clients no longer see them (`names.report_keys`). Renaming
+  them in storage, in every writer and reader, with a migration is a release of its own. It comes after Z19 and after a night of sleep
+  and learning has been watched on a test copy.
+- Values inside the reports (e.g. `"zustand": "gelernt"`) are not translated.
 
 ### What is new
 
