@@ -1066,6 +1066,10 @@ z19-phase1, commit 7a536616, sha256 0c04f62b…, recounted by the coordinator).
 
 [Result counts and source checksums](RESULT_SELECTOR.md)
 
+The per-query outputs behind §4.17–4.20 are kept in a local, gitignored experiment archive that also holds internal
+inference data and is not published; [RESULT_SELECTOR.md](RESULT_SELECTOR.md) lists the aggregate counts and the SHA-256 of
+every file used, so the counts can be checked against the archive but not replicated from the repository alone.
+
 Can the VI supply an object through weights, and does that improve which object a language model chooses?
 We separated selection from readout. These exploratory tests reuse synthetic German IT questions with one assigned
 English title each. Success means choosing that title. No production feedback or free-form answer quality is measured.
@@ -1285,6 +1289,10 @@ Restricting promotion to the first four distinct pages gave 103 and 124. Three g
 on keyword searches explain the first-place difference. No first position changed for 70 full questions.
 Entity overlap alone reduced first hits to 23/76 on later logged searches and 75/139 on development.
 Production ordering remains unchanged.
+Like §4.17–4.20, this section rests on local, unpublished data (the private vi_roles evidence, including ranks.json).
+The restricted-promotion scores 103/124, its three gains and one loss, the unchanged first positions on the 70 questions
+and the entity-overlap scores 23/76 and 75/139 come from a rerun against a private database snapshot whose outputs are not
+stored; all other numbers here were recounted against stored private outputs.
 
 ### 4.23 Separating stale page references from missing candidates
 
@@ -1303,6 +1311,9 @@ Alternating unseen symbolic and lexical candidates in a separate list preserved 
 Two extra places raised candidate coverage from 130 to 133 of 139. Thirty raised it to 137.
 This exploratory extension uses a larger candidate budget. It does not demonstrate improved top-four
 ranking or better answers.
+The catalog size of 197,322 objects and the coverage gains to 133 (two extra places) and 137 (thirty) come from a rerun
+against a private database snapshot whose outputs are not stored; all other numbers here were recounted against stored
+private outputs (ranks.json).
 
 <a id="qwen4-page-selection"></a>
 
