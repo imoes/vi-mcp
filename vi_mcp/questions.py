@@ -202,6 +202,11 @@ def _due_here(d: dict, instance: str, conv: str | None) -> bool:
         return False
     if _per_conversation(d):
         from . import session
+        if d["state"] == "answered":
+            # 0.87.0: a question to one conversation, an alias or the own instance has one target — once answered it is not asked
+            # again. Measured 26.12.2026: after the coordinator re-claimed its alias in a new conversation, its hook listed 63 long
+            # answered questions as new (that conversation had not been shown them, and only "expired" was excluded here).
+            return False
         if not conv or (d["from"] == instance and session.same_session(d.get("from_conversation"), conv)):
             return False  # no conversation to deliver to, or the asker's own session
         if d.get("to_conversation") and not session.same_session(d["to_conversation"], conv) and not _target_ended(d):

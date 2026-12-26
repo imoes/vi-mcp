@@ -17,6 +17,19 @@ Linked from [README.md](README.md).
   The [recount](research/vi_candidates/qwen/README.md) covers page identity, candidate coverage and four-page selection.
   AI clients use MCP only. The replay accepts previously recorded decisions. Live behavior is unchanged.
 
+### What was fixed
+
+- **Answered questions came back as new after an alias takeover.** A question to one conversation, to an alias or to the own
+  instance is delivered per conversation; `questions._due_here` excluded only expired questions, so a conversation that had not been
+  shown such a question got it as new even when it was long answered. Now an answered question of this kind is no longer due.
+  Questions to `all` or to another instance keep their behaviour (delivered once per instance).
+  - Seen in production on 26.12.2026 at about 13:18Z: after the coordinator session re-claimed its alias in a new conversation (its
+    client had reconnected, the server restarted at 13:13:36Z), the next hook output listed about 63 questions from 15–25 December as
+    "Question from codex#… — answer with vi_answer"; `vi_questions(id=…)` showed them answered.
+  - Evidence: reproduced in a test before the fix (`pending()` showed the answered alias question to the new holder);
+    `tests/test_ask_same_instance.py` `test_an_answered_alias_question_is_not_asked_again_after_a_takeover` and
+    `test_an_answered_question_to_the_own_instance_is_not_asked_again`.
+
 ## 0.86.0 — 2026-12-25 — per-hint withholding for Z19 Phase 1 (off by default)
 
 ### What is new

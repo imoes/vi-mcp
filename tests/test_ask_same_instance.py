@@ -270,3 +270,25 @@ def test_an_answered_question_to_an_ended_conversation_stays_quiet(gd):
     call(c, "vi_answer", {"id": qid, "text": "c answers while it is open", "evidence": "the question named c"})
     session.finish(c.id)
     assert not asked(other) and qid not in call(other, "vi_questions").split("Own questions")[0]
+
+
+def test_an_answered_alias_question_is_not_asked_again_after_a_takeover(gd):
+    """0.87.0: a new conversation that takes over an alias is not shown the alias's answered questions as new (26.12.2026: 63 were)."""
+    old = session.begin(I, "claude-code 1")
+    call(old, "vi_questions", {"alias": "coordinator"})
+    codex = session.begin("codex", "codex 1")
+    qid = _qid(call(codex, "vi_ask", {"to": f"{I}@coordinator", "text": "Is the design note committed yet?", "source": "t"}))
+    assert [x["id"] for x in questions.pending(I, old.serial) if x["kind"] == "question"] == [qid]
+    call(old, "vi_answer", {"id": qid, "text": "Yes, on branch vi-wake, locally", "evidence": "git log -1"})
+    session.finish(old.id, "ended")
+    new = session.begin(I, "claude-code 1")
+    call(new, "vi_questions", {"alias": "coordinator"})
+    assert not [x for x in questions.pending(I, new.serial) if x["kind"] == "question"]
+
+
+def test_an_answered_question_to_the_own_instance_is_not_asked_again(gd):
+    a, b = session.begin(I, "claude-code 1"), session.begin(I, "claude-code 1")
+    qid = _qid(call(a, "vi_ask", ASK))
+    call(b, "vi_answer", {"id": qid, "text": "This one, on branch ask-same-instance", "evidence": "git worktree list"})
+    c = session.begin(I, "claude-code 1")  # a conversation that started after the answer
+    assert not asked(c)
