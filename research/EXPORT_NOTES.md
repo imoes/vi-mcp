@@ -156,3 +156,26 @@ No file needed sanitising.
 | research/clingo_think/run_z12_l1br_stress_3070.sh | 95ec7dba98704f90c38778ae3b81b2658a420d72ee60025da166ec5873e1a053 | ae2b3403b0c0970c5daedc20b4209b3c5b5fb96199c2c21413c06345866c8704 | yes |
 | research/clingo_think/run_z12_l2_3070.sh | 1648e72f051bfb7164705aca13887b71f0dc4b68dc0865a33da426a441a00844 | e2da16143e963e0c2e6e93f38b221551815dcef36efd9bede9b0be5e70820f15 | yes |
 | research/clingo_think/stop_before_F.sh | 7447defdb303efedd9da650db48dab4483b10f0b87521900ffea662a9cf24872 | 6186b01eab38fcd03d519cf0473d52b1770cf149452716dc1f4743ddbee459de | no |
+
+## Export 2026-12-26: papers of the finished Z blocks
+
+Byte copies of the paper files (and the V6 result the main paper cites) from their research branches; placeholders replace internal names where marked. Results cited by these papers that live in strands not yet exported are not part of this commit.
+
+| File | source branch tip | original sha256 | exported sha256 | sanitised |
+|---|---|---|---|---|
+| docs/PAPER.md | 8e0abaf8 | 56ee6a59803e7cc7562861fdaa179064c6971f1edfc145ae7591730243c9c063 | 56ee6a59803e7cc7562861fdaa179064c6971f1edfc145ae7591730243c9c063 | no |
+| docs/DIVISION_OF_LABOUR_PAPER.md | fe0b0656 | 4e4980a70c56c66d7b7df48810f8866d9aed61a8dca50da0cbfde7ed398210fe | 4e4980a70c56c66d7b7df48810f8866d9aed61a8dca50da0cbfde7ed398210fe | no |
+| docs/PAPER_Z2_W2N_HARD_SECTION.md | e4517903 | 2b8a17cdbd4cc5a04026970a6a07005f89ec43159d3e31aa871f228695374637 | 2b8a17cdbd4cc5a04026970a6a07005f89ec43159d3e31aa871f228695374637 | no |
+| docs/PAPER_Z13_SMALL_SECTION.md | 5996d3e1 | a9630cc198c3db636c25ea5cdc3cad58151afbd23fa53c6cb2c7b60273915299 | a9630cc198c3db636c25ea5cdc3cad58151afbd23fa53c6cb2c7b60273915299 | no |
+| docs/PAPER_Z19_SECTION.md | 7a536616 | 0c04f62b2981724d24afee88b697ee69e3e4cd7bbe4f6713317c7ef5d3f57760 | 0c04f62b2981724d24afee88b697ee69e3e4cd7bbe4f6713317c7ef5d3f57760 | no |
+| research/hybrid_followup/RESULT_V6.md | 42db2d4c | 8ac6e704cf31bae735fba3efef4b05e08b2b75b69ed5932fa55ea1b3d3eb9c57 | 8ac6e704cf31bae735fba3efef4b05e08b2b75b69ed5932fa55ea1b3d3eb9c57 | no |
+| research/hybrid_followup/RESULT_V6.result.json | 42db2d4c | 70c4db639171b9c162b13e030f5f78b65cbe354f867f82e6ff47b1824f18a643 | 70c4db639171b9c162b13e030f5f78b65cbe354f867f82e6ff47b1824f18a643 | no |
+| research/hybrid_followup/RESULT_V6.seal_counts.json | 42db2d4c | d181930ee4fdba6610e143c8f66043fc3fe68ad2fc7665b8b067cc6a461b6615 | d181930ee4fdba6610e143c8f66043fc3fe68ad2fc7665b8b067cc6a461b6615 | no |
+
+Cited sources and where they are:
+- PAPER §4.14 cites `research/z7r/RESULT_Z7RS.md` and `.json` (commit 3f14847f). They are public on the branch `z7r-direction`.
+- PAPER §4.15 cites the V6 pre-registration files `CLAUDE_V6.md`, `AMEND_V6_1.md` and `AMEND_V6_2.md` (hybrid-followup 0bd11389). They are **not** public yet.
+  - `CLAUDE_V6.md` contains internal names, so a byte copy is not possible.
+  - A sanitised copy can follow in a later export.
+- PAPER §4.16 and §6.5 point to the Z19 and Z13-small sections, which are in this commit.
+- PAPER §7.1 points to FINETUNING_PAPER §5.47, which is public on `built-for`.

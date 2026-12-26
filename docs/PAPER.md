@@ -1,6 +1,6 @@
 # Learning What to Put in Front of the Model: Measured Memory, Incubation and a Weighted Language for AI Agents
 
-*vi-mcp technical report · draft, first written for 0.67.0 (15 November 2026); it covers releases up to 0.76.0, and of 0.81.0 the rule path (§5.10) · revised 8 December 2026*
+*vi-mcp technical report · draft, first written for 0.67.0 (15 November 2026); it covers releases up to 0.76.0, and of 0.81.0 the rule path (§5.10) · revised 26 December 2026*
 
 **Abstract.** vi-mcp is a shared memory for many AI agents, served over the Model Context Protocol (MCP). It never trains the language
 model it serves. Instead it learns, from the measured outcome of every action of every connected agent, *which context to put in front
@@ -920,6 +920,145 @@ follow-up, 01.–02.12.2026). Two remedies were tested:
 
 Consequence for every search A/B comparison in this paper: reranked top-ten lists near the cut can differ between runs without any change
 of code or data, so such comparisons report the repeat-run variance.
+
+### 4.14 Learned retrieval weights on generated searches (Z7R-S, stopped at DEV)
+
+Z7 asks whether the memory can learn what to put first. Z7R-S tested one concrete form: a learned, centred correction of the bge-m3 query
+vector, mixed into plain cosine ranking with a weight α. The estimand is agreement with a blinded second model on synthetic searches
+from one generator, not relevance for real users:
+- a teacher model (Qwen4-35B-A3B) wrote searches about memory objects;
+- the encoder was bge-m3 (1,024 dimensions, mean pooling);
+- a blinded rater (Qwen3.6-35B-A3B) graded the candidates.
+
+The pre-registration was frozen on 16.12.2026 (sha256 90229dcd…, commit 03f24de0), with amendments 1 to 3a and 4. Its rule (line 53)
+says: if the largest mean lower paired Hit@4 gain over cosine on DEV is below +0.02, α = 0 is locked and TEST is never generated.
+
+**TRAIN.**
+- 750 sources gave 686 accepted questions. The others were excluded for length (34) or for evidence not grounded in the source (30).
+- Of 684 graded rows, 658 had an agreed pair of sets, and the first 500 were used.
+- The fit had 1,817 positive–negative pairs. Its objective was 0.71198, against 3.46574 at zero, with gradient norm 1.0e-8.
+- The learned direction was nonzero, so the study went on to DEV.
+
+**DEV** (100 cases, 23.12.2026; pool 109,007 objects; [min, max] are the bounds over 10 unknown grades, all from one task the rater
+answered invalid twice):
+
+| α | Hit@4 [min, max] | mean lower paired gain vs α = 0 |
+|---:|---|---:|
+| 0 (cosine) | 0.86 – 0.87 | — |
+| 0.0625 | 0.85 – 0.86 | −0.01 |
+| 0.125 | 0.85 – 0.86 | −0.02 |
+| 0.25 | 0.87 – 0.88 | 0.00 |
+| 0.5 | 0.72 – 0.73 | −0.15 |
+
+The largest mean lower gain is 0.00 < +0.02. So α = 0 is locked and TEST was not generated; at α = 0.5 the correction is clearly worse.
+Cosine already ranked the source among the first four in 86–87 of the 100 cases, so at most 13–14 cases were left to win. The
+coordinator recounted from the sealed inputs with its own kit, taking 26 file pins only from the receipt chain, and agreed in every
+field.
+
+Named deviations:
+- DEV ran on 23.12.2026, 10:51–11:07 UTC, inside the inference host's weekday production hours. That was a direct user decision,
+  frozen as amendment 4 before any DEV stage; the frozen code bytes are unchanged.
+- The grader's first start failed before any rater request, and the second start graded all 100 tasks.
+- A data-loss recovery on the analysis host on 21.12.2026 is named in the result.
+
+*What it does not show:* equivalence with cosine (100 cases, one generator, one rater), or anything about field searches. Nothing was
+activated. (Source: `research/z7r/RESULT_Z7RS.md` and `RESULT_Z7RS.json`, branch z7r-direction, commit 3f14847f.)
+
+### 4.15 A frozen reorder adapter on questions written by another model family (hybrid follow-up V6, adapter chosen)
+
+A separate follow-up worked on a masked copy of a company knowledge base: titles of at most 300 characters and bodies of at most 600, with
+bge-m3 vectors. Its adapter is a frozen linear correction (weights W, b) of the question vector, which only reorders the cosine top 20.
+- It was fitted in an exploratory step V3, on 1,205 training families with index questions written by Qwen4.
+- The depth of 20 was chosen after the V3 results were known.
+- Two held-out checks before V6 used Qwen4-written questions, the same model family that wrote the adapter's training questions. Their
+  result files are not public, so their numbers are left out here.
+
+V6 removes that one limit: Claude writes the questions.
+
+**Design.** The pre-registration `CLAUDE_V6.md` was frozen on 25.12.2026 (commit 8d43bd19). Amendment 1 seals the question vectors
+before ranking (ad0f5fc2). Amendment 2 aligns author answers by position instead of by a copied family ID (0bd11389). Both were made
+before any question was sealed or any rank existed.
+- **Pool and draw.** The pool is 11,012 fresh families (all earlier locks removed), and 12,512 objects are ranking candidates. 2,600
+  families were drawn in SHA-256 order.
+- **Authors.** Claude subagents (claude-sonnet-5-5) saw only the masked excerpts. Each wrote one question with a verbatim evidence span,
+  or a skip with a reason.
+- **Fixed rules.** A question has 4–25 words and at most 250 characters. Its evidence occurs verbatim and has at least 4 characters. It
+  contains neither the evidence nor the family ID, shares no four-word sequence with the passage, and is no duplicate.
+- **Seal.** The first 2,000 valid questions in draw order were sealed.
+- **Primary measure.** Top 4, with an exact two-sided sign test on the discordant questions. The adapter is chosen if it has more wins
+  than losses and p < 0.05. The planned power was 0.93 at n = 2,000.
+
+**Counts.** Of 2,600 drawn, 2,000 were valid:
+- 206 excluded for a copied four-word sequence;
+- 65 skipped;
+- 2 duplicates;
+- 1 with evidence not verbatim;
+- 326 not needed beyond the 2,000.
+The encoder parity gate gave a minimum cosine of 1.0.
+
+| on 2,000 questions | cosine | adapter |
+|---|---:|---:|
+| source in top 4 | 1,488 | 1,513 |
+| source in top 1 (descriptive) | 1,084 | 1,131 |
+| source in top 20 | 1,759 | 1,759 |
+| MRR@20 (descriptive) | 0.6427 | 0.6600 |
+
+Top 4: **64 wins, 39 losses, p = 0.0176, so the adapter is chosen**. The net gain is +1.25 points (25 questions). At top 1 the adapter has
+113 wins and 66 losses, reported only.
+
+Codex recounted independently with its own code. It rebuilt the selection, the seal counts and all 2,000 rank pairs from the sealed
+vectors and the adapter weights, with 0 deviations. Encoder parity was checked from the report only.
+
+*Post hoc, not pre-registered:* in 55 accepted questions, the family ID typed by the author did not match its batch (amendment 2).
+Without them, n = 1,945, top 4 rises from 1,446 to 1,472, with 63 wins and 37 losses (p = 0.012).
+
+Three deviations are named:
+- One author ran shell commands against its own answer files.
+- One author used helper subagents.
+- After a counts-only dry run, the two remaining reserve batches of the draw went to new authors.
+
+*Limits:* the questions are synthetic, by one model family, about the source passage. Only the source family counts as a hit, and the
+four-word rule may make questions harder than real searches. The coordinator wrote the plan, supervised the authors and ran the
+measurement; the recount guards the computation, not the questions. The adapter was not activated, and nothing in the product changed.
+
+Z7R-S (4.14) and V6 differ in corpus, correction and label (a rater-graded set against the source passage), so neither result predicts
+the other. (Sources: `research/hybrid_followup/CLAUDE_V6.md`, `AMEND_V6_1.md`, `AMEND_V6_2.md`, branch hybrid-followup, commit 0bd11389;
+the result `research/hybrid_followup/RESULT_V6.md`, commit 42db2d4c, with the sealed `RESULT_V6.result.json` and
+`RESULT_V6.seal_counts.json` beside it; recounted by the coordinator and by Codex.)
+
+### 4.16 A label for each single hint: per-hint withholding (Z19 Phase 1, methods only — no data yet)
+
+Z7 lacked a label that says whether showing *this* hint raises the chance that the action succeeds (4.8). Phase 0 tried to estimate it
+from the logs of the existing design and ended with no decision:
+- the doubly robust router arm had an effective sample size of 21;
+- it was identifiable on only 1,120 of 4,354 test actions;
+- only 7 of 870 labels could be formed for a single hint.
+
+The cause is in the design. The whole-set hold-back (4.3) hides all hints of an action at once, so a policy that drops one hint has
+probability 0.
+
+Phase 1 gives every shown hint its own coin (pre-registration frozen at 2c69efa8; implementation c121796d, released in 0.86.0):
+- **Coins.** On eligible actions that the whole-set hold-back (q = 0.2) did not hide, each hint is withheld independently with
+  probability ρ = 0.25.
+- **Exemption.** Hints that carry a rule of the user (`topic:requirement`) get no coin. They held 4.84 % of the shown slots in the
+  pinned window.
+- **Cost.** A non-exempt hint is not shown in 40 % of eligible actions, instead of 20 % before.
+- **Label.** For each hint, the mean of its known-propensity inverse-probability scores of r(shown) − r(withheld), fitted on 60 % of
+  conversations, with the stratum baseline cross-fitted.
+- **Decision.** The AUTOC of the label's ranking on the other 40 %, with a one-sided 95 % half-sample bootstrap bound by conversation.
+  The result is "yes" if that bound is above 0, the point estimate without the stratum baseline (m = 0) is also above 0, and all
+  gates passed.
+- **Size.** The decision is taken only at 41,100 coin pairs, about day 60 on the pinned volume of 254.4 eligible actions a day.
+  Otherwise the result is "no decision (underpowered)".
+- **Guardrails.** A daily monitor checks four gates: logging completeness, sample ratio, a one-sided harm confidence sequence, and
+  technical errors.
+- **Power.** Even at the target, Phase 1 can detect only large differences between hints: with a perfect ranking, a split of ±δ/2
+  needs δ of about 6.6 points of success.
+  A harm of about 4 points is caught by the target in 81 % of simulated runs.
+
+As of 26.12.2026, 0.86.0 is deployed with withholding **off** (ρ = 0), so no Phase 1 action exists. Switching it on needs the user's
+separate yes to the harm the run accepts. The full methods section, with every source, is `docs/PAPER_Z19_SECTION.md` (branch
+z19-phase1, commit 7a536616, sha256 0c04f62b…, recounted by the coordinator).
 
 ## 5 VIL — a language for AIs, with meaning in weights
 
@@ -1965,6 +2104,35 @@ memory, reached the same leading hypothesis from the literature and added a cons
 itself would be training on feedback about the withheld target, so GRPO with that reward is used only on synthetic programs. Run 8
 addresses both causes; run 8b removes one of them to attribute the effect.
 
+**Z13 small: fine-tuned encoders as a CPU translator — two pre-registered attempts, both failed.** The rule path of 5.10 needs a
+translator from an inventory question to one of seven goal atoms or `goal(none)`. The question was whether a model small enough for the
+production host's CPU can do this. Code builds the candidate atoms and renders each as an English and a German sentence. A fine-tuned
+cross-encoder only ranks them, and a threshold τ decides whether to answer at all.
+
+The bar was frozen on 10.12.2026:
+- at most 1 % wrong goals among the answered fresh questions, as a one-sided 95 % Clopper–Pearson bound;
+- more correct answers than the template parser, by an exact McNemar test;
+- a p95 latency of at most 300 ms on that CPU, and a model file of at most 1.2 GB.
+The rule was fixed beforehand: two failed attempts end the approach.
+
+- **Attempt 1.** mDeBERTa-v3-base was chosen on dev data that were mostly teacher-written. On 1,186 fresh questions by three writers of other model
+  families, sealed before training, it answered 702 and got 23 wrong (bound 4.61 %).
+  - All 23 wrong answers were to out-of-scope questions. Of 679 in-scope answers none was wrong (bound 0.44 %).
+  - It answered 7.7 % of the fresh out-of-scope questions, against 0.9 % on dev.
+  - Its p95 latency was 996 ms.
+  - The template parser answered 5 of the 888 answerable questions correctly, so use was not the problem. A permuted-mapping control
+    was wrong on 647 of 702.
+- **Attempt 2.** τ was calibrated on questions from the gate writers' own process, the faster MiniLM cross-encoder was used (p95
+  87–169 ms), and out-of-scope training data came from one more writer.
+  - On the calibration part, no configuration that answered at least 500 questions had fewer than 6 wrong goals, so every bound was at
+    least 2.2 %.
+  - The gate part was never opened.
+
+So the approach ended, and the production translator was not changed. What remains is a property of the score curve, not of the
+calibration: near-miss questions outside the scope outscore "none of these". At 500 answered, the bound allows 1 wrong, so 99.6 % of
+the out-of-scope items would have to be declined; the small model declined 83–98.6 %. The full section, with every source, is
+`docs/PAPER_Z13_SMALL_SECTION.md` (branch concept-small-vi, commit 5996d3e1, sha256 a9630cc1…, recounted by the coordinator).
+
 ## 7 What went wrong, and what we learned from it
 
 A system built on "evidence or hypothesis" must report its own errors. In the work for this report:
@@ -2025,6 +2193,61 @@ A system built on "evidence or hypothesis" must report its own errors. In the wo
   boundary rule. But the two strata meant to supply the exposure assigned 0 of 140 targets with a "/", so they could not reach them.
   The result was NO DECISION after a full writer, labeller and adjudicator pipeline. Since then, exposure is counted by script on the
   frozen assignments before a freeze.
+- **A threshold calibrated on teacher data did not carry over to independent writers** (6.5, Z13 small). On teacher-written dev data
+  the chosen configuration answered 0.9 % of the out-of-scope questions. On fresh questions by writers of other model families it
+  answered 7.7 %, and all 23 of its wrong goals were of that kind. The second attempt calibrated on the test writers' own process, as
+  selective-classification guarantees assume, and then failed before the gate. That showed the limit lies in the model's score, not in
+  the calibration.
+
+### 7.1 What the goal blocks taught us (state 26.12.2026)
+
+The goals Z1–Z20 were each pre-registered and judged on their own. Read side by side, they suggest seven lessons. The lessons are our
+reading, not a measurement. Each number below comes from one of three sources:
+- the goal log (`GOALS.md`, commit 8ae832be, a research repository not published with this report);
+- the result file named with it;
+- a section of this report.
+
+1. **The model translates, the solver derives.**
+   - Z13: of 844 two-host questions, the rule path answered 691 right, every question whose two pages retrieval had placed in the top
+     four, and none wrong; for the other 153 it answered "unknown" (5.10).
+   - Z12: on wordings unseen in training, the clingo loop solved 1,132, 1,127 and 1,135 of 1,200 items in three seeds (0.94). On the
+     depth-7 set it solved 566, 566 and 564 of 600, against 176, 244 and 220 for the prose arm at equal training.
+   - Z1 closed at 670 of 800 (83.75 %) with clingo plus a span fallback.
+2. **Reading depends on the size of the model.**
+   - The untrained Qwen4 (35B-A3B) read 160 of 160 items of set V and 159 of 160 of set T exactly right.
+   - Our trained 0.6B readers read 22–32 of 160 (`docs/RESULTS_qread2.md`, main 624d876b).
+   - The sentences were readable; the small model was the limit.
+   - Read one sentence per call, an untrained Qwen3-4B got 468 of 478 items exact, against 341 for the whole text. Qwen3-1.7B rose
+     from 150 to 318 but stayed far below the bar on sentences with two or three facts (`FINETUNING_PAPER.md` §5.47).
+3. **The labels were the bottleneck, not the model.**
+   - Z7's pre-registered placebo failed. Hints held back at random and never seen were "adopted" at 5.8 %, shown hints at 4.6 % (risk
+     ratio 0.79, CI 0.62–1.03). The heuristic label measured token commonness (4.8).
+   - Machine-made hints were declared used in 0.3 % of cases (17 of 5,541), the agents' own hints in 21.7 % (628 of 2,892).
+   - Where the truth was known by construction, a check could be measured. Z20a planted errors in a copy of the inventory exports. 13 of
+     14 rule-shaped classes were found 30 of 30 times, one 29 of 30, and the classes running in production 208 of 209 times. The errors
+     came from the rules' own definitions, so this shows that the code fires on them, not how many real errors it finds.
+4. **One run per arm carries no comparison.** In kit42, training the control again at seed 44 alone gave 199 against 182.
+5. **Trivial baselines must be beaten, and are often not.** Z20b's three-class rollout checker scored 0.448 against 0.801 for "same as
+   this host's last run" (ΔM2 −0.353, 95 % [−0.517, −0.169], 29 rollouts). In Z2, a learned rule library made the search worse:
+   on 40 tasks, the Z2 count was 18 for the plain search and 15 with the library (`RESULT_SYMLIB_LDEV`, branch sr-binder, commit
+   6c08a947).
+6. **A teacher must know our notation.** The distillation plan was refuted before any student was trained. A student that followed the
+   planned loss perfectly would have written 0 of 90,554 translations and 0 of 10,843 programs right. In Z1, a post-hoc reading of
+   the levers study found that the teacher reader gained 29 questions and lost 28 (`RESULT_Z1_levers`, branch z1-levers, commit
+   50d6dbcd).
+7. **Findability is not answer quality.**
+   - Z6's anchor put both pages into the top four for 81.1 % instead of 6.4 % of questions, and it is switched on (4.12).
+   - In Z11 (297 questions), documents in the prompt gave 161 correct answers. The token store gave 44 and LoRA 42.
+   - Retrieval decides what the model can see; it does not decide whether the answer is right.
+
+What follows for the work ahead. These are proposals, each needing its own decision:
+- several seeds per arm in every training comparison;
+- a trivial baseline in every pre-registration;
+- labels from randomised experiments rather than from a model's judgment (Z19);
+- reader chains that split sentences, read one sentence per call with a larger model, and leave the derivation to clingo.
+
+Two other blocks are reported in companion papers and are not repeated here. Z2 (W2N-hard, with memory and time limits) is in
+`DIVISION_OF_LABOUR_PAPER.md` §2.16. The qread3 stage-5 dev reading and its choice are in `FINETUNING_PAPER.md`.
 
 ## 8 Limitations and open problems
 
