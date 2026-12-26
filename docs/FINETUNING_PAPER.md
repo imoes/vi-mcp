@@ -551,6 +551,33 @@ from the 3060 channel (vi-ft-kits 2830bd7, 2235fde, 689e433).
   - No F row: it stops a training source and is not a reader finding.
 - **Unchanged:** every frozen decision; the abstract.
 
+**Change of 15.12.2026.**
+- **Added:** §5.49 continued. The role check by code (amendment 4) fails its frozen rule: r = 34/139, Wilson upper bound 0.322 > 0.15,
+  yield 103/120. It is falsified as a filter; nothing is filtered, built or trained.
+  - Source: amendment 4 (vi-mcp-sr 2f1e6349) and its §5a script (d56164f1).
+  - Score fbe4da35…, §5a report 155c3f38…; the coordinator's rerun is byte-identical, and the coordinator recounted independently.
+  - No F row: it rejects a filter for a training source and is not a reader finding.
+- **Unchanged:** every frozen decision; the abstract.
+
+**Change of 16.12.2026.**
+- **Added:** §5.49 continued, option B. Claude's blind re-read of all 200 sample worlds meets the frozen bound against its own 14.12
+  read: n = 124, k = 5, Wilson upper 0.091 ≤ 0.15, kept 118/120. This is one run, with the guard deviation of amendment 6a named.
+  - Source:
+    - research note RESEARCH_qread3_stage5_B (vi-mcp-sr 80edad01);
+    - amendment 6 (ced08ad1), amendment 6a (62e6e74c);
+    - result RESULTS_qread3_stage5_B (bc583f0a); score ba64ecd9….
+  - The coordinator recounted independently; the result matches.
+  - References 133–140, read for the research note; [130] was read further (§§ 1–5).
+  - No F row: it measures the stability of a reference reader, not a reader finding.
+- **Added (later the same day):** §5.49 continued, option A. Nine blind Claude subagents audited the 416 unaudited texts. Of those, 214
+  passed; 66 were not kept because two agents broke the transcript guard. The code gate then reached both share floors with each world
+  counted once (Tq 0.8723 / 0.1995, Tw 0.8954 / 0.2157), so the gate reads "ready".
+  - Source: amendment 7 (vi-mcp-sr draft 5a9e65e8, frozen 7fb62c2d); result RESULTS_qread3_stage5_A (93ef52a3); keep.json a22bad30…,
+    gate.json dd701b75….
+  - The coordinator recounted independently, and keep and gate reran byte-identically.
+  - No F row: no reader is trained yet.
+- **Unchanged:** every frozen decision; the abstract.
+
 
 ## 3 The runs
 
@@ -2680,6 +2707,299 @@ addendum 3dd88b09; addendum 2, the stop rule, 14a2e27e; all accepted by the coor
   content is a hypothesis.
 - It says nothing about what a 0.6B reader would learn.
 
+**Continued 15.12.2026: a role check by code, falsified as a filter** (amendment 4, frozen in vi-mcp-sr 2f1e6349 before the run; its
+§5a report script d56164f1, also before the run; accepted by the coordinator).
+- **The user's choice.** After the stop rule the user chose a role check by code:
+  - the local Qwen4 only extracts the facts each sentence states, without seeing the gold facts;
+  - code compares the extracted facts with the world's gold facts;
+  - it is measured first on the same 200 sample worlds against Claude's classes (pass 120, strict 78, borderline 2, fixed 14.12.2026).
+- **Design.**
+  - There is one extraction call per sentence, 1,302 calls for 2,210 gold facts. The prompt holds the fact definitions, the number of
+    facts and their kinds; thinking is off and there is no token cap. An unreadable reply gets one re-ask.
+  - A sentence matches iff the extracted facts equal its gold facts as a multiset. A world passes iff every sentence matches.
+- **The frozen rule (F-role).** It holds iff the Wilson 95 % upper bound of r ≤ 0.15 and at least 60 of Claude's 120 passes are kept, where
+  r = Claude-strict worlds among the passes / the passes. Otherwise the role check is falsified as a filter.
+- **Run** (15.12.2026, 16:00:00–16:38:08Z on the shared server, exit 0).
+  - The pin (model and build) held from start to end.
+  - Production load had priority: 2 slots were busy at the start, and all 4 at 16:04:57Z. This cost time only, against an estimate of
+    10–30 min; the verdicts do not depend on it.
+- **Result.** The sentence verdicts were 1,220 match, 72 mismatch and 10 unreadable (22 re-asks); 9 worlds hold an unreadable sentence.
+  - The check passed 139 of the 200 worlds. Claude had classed 34 of them strict and 2 borderline.
+  - r = 34/139 = 0.245, Wilson 95 % [0.181, 0.322], so the bound of 0.15 is missed.
+  - The yield is 103 of 120, so the yield floor of 60 holds.
+  - The frozen code, the author's separate recount and the coordinator's own recount from the rule text agree. The coordinator's rerun
+    of the frozen code on a copy is byte-identical (score fbe4da35…, §5a report 155c3f38…).
+
+  | Role check | Claude pass | Claude strict | Claude borderline |
+  |---|---|---|---|
+  | pass | 103 | 34 | 2 |
+  | fail | 17 | 44 | 0 |
+
+  - Reported only:
+    - sensitivity to Claude's strict class: 44/78, Wilson [0.454, 0.669];
+    - specificity: 103/120, Wilson [0.785, 0.910];
+    - Cohen's κ, pass against strict: 0.439.
+  - §5a, reported only: the final reads had a "missing" line in 1 of 1,302 sentences (in a strict world). Without the 3 worlds whose text
+    states a fact in notation itself, r = 34/138 = 0.246, Wilson [0.182, 0.325], yield 102/117.
+- **Reading by the frozen rule: F-role fails.** The role check, with Qwen4 as the extractor, is falsified as a filter on this writer's
+  texts. Nothing is filtered, built or trained.
+
+**What it changes.**
+- In this sample, the check by code let through fewer of Claude's strict worlds than Qwen4's own audit did: 34 of 139 passes against 55
+  of 153. Still it let through 34 of the 78. This comparison of point estimates was not tested.
+- The writer's texts as they stand do not become a training source through this filter. Whether Claude audits instead, as the user's
+  decision of 15.12.2026 foresees if this fails, is the user's decision.
+
+**Bounds.**
+- The reference is again one model family's blind audit, not a code check.
+- The extractor is one model at one setting.
+- Unreadable sentences count as no match, so 9 worlds fail for a reading failure rather than a role error.
+- The sample is 200 worlds from L10 and L20 only.
+- It says nothing about what a 0.6B reader would learn.
+
+**Continued 16.12.2026: option B, Claude's own read is stable against itself** (amendment 6, frozen in vi-mcp-sr ced08ad1 before any call;
+amendment 6a, 62e6e74c, before the score; result RESULTS_qread3_stage5_B, bc583f0a; recounted by the coordinator).
+- **The user's choice.** "4B aber es soll recherchiert werden": before Claude filters the remaining texts (option A), measure whether
+  Claude's single blind read is stable. Research first; A only if B holds, otherwise stop the source (D). The user then chose all 200
+  sample worlds over a seeded 50, because on 50 the frozen bound lets no strict world through and cannot tell a moderately unstable
+  reader from a bad one.
+- **Research** (RESEARCH_qread3_stage5_B, vi-mcp-sr 80edad01).
+  - LLM judges are not self-consistent across runs, even at temperature 0 [133–135].
+  - They favour their own outputs [130, 140].
+  - Under skewed base rates kappa is paradoxically low; the remedy is to report agreement per class beside it [136, 137]. AC1 is not a
+    substitute [138].
+  - For small n the Wilson interval is recommended [139].
+  - So the decision reuses amendment 4's single quantity and bound, with the re-read as the filter and the 14.12 read as the reference.
+    Agreement, p_pos/p_neg, κ and AC1 are reported only.
+- **Design.**
+  - Four fresh subagents (Opus 5.5) read 50 worlds each, with the 14.12 brief word for word and the 14.12 prompts byte for byte. The
+    order comes from seed 20261216, so each batch mixes the 14.12 batches.
+  - A guard checks each transcript by code: only reads of its own batch and writes of its own replies, and no world id anywhere.
+  - B holds iff all guards are valid, the Wilson upper 95 % bound of r_B = k/n is ≤ 0.15, and kept ≥ 60 of 120. Here n is the re-read
+    passes, k those of them the 14.12 read classed strict, and kept those it passed.
+- **Deviation (amendment 6a).** The frozen guard allowed reads and writes only. Every transcript ended with one call returning the final
+  report the brief asks for, so all four guards were invalid.
+  - Nothing else was a violation, and no world id appeared.
+  - The coordinator decided, before any score, to allow exactly one such report as the last call; the user confirmed.
+  - The guard was thus changed after the replies existed, and after the author and the coordinator saw the per-agent counts of prompts
+    with a "no" (16, 15, 21, 24). There was no rerun.
+- **Result** (10:54–10:57Z; 200 replies, none missing).
+
+  | Re-read | 14.12 pass | 14.12 strict | 14.12 borderline |
+  |---|---|---|---|
+  | pass | 118 | 5 | 1 |
+  | strict | 2 | 73 | 1 |
+
+  - n = 124 and k = 5, so r_B = 0.040, Wilson 95 % [0.017, 0.091]. Kept 118 of 120. **B holds.**
+  - Reported only: raw agreement 0.96, Wilson [0.923, 0.980]; p_pos 0.967; p_neg 0.949; κ 0.916; AC1 0.924; prevalence index 0.22;
+    bias index 0.02.
+  - The frozen code, the author's recount and the coordinator's own recount agree. The coordinator's recount also re-checked the guards
+    from the transcripts.
+
+**What it changes.**
+- Claude's single read of these prompts reproduces itself well enough to serve as the filter amendment 4 asked for: a fresh read let 5 of
+  the 78 strict worlds through, where the role check let 34 through.
+- Option A may now follow, after its own frozen addendum. Training on filtered data needs a separate user decision.
+
+**Bounds.**
+- Agreement with itself is not correctness. Misses Claude repeats stay invisible, so B is necessary for A, not proof that A's filter is
+  valid.
+- The same model read the same prompts. Shared errors raise agreement; prompt sensitivity and other models are not measured.
+- The guard deviation above.
+- It is one run. The sampling settings of a subagent can be neither set nor read.
+- The sample is 200 worlds from L10 and L20 of one writer.
+
+**Continued 16.12.2026: option A, Claude's blind audit as the filter; the floors are reachable** (amendment 7, frozen in vi-mcp-sr
+7fb62c2d before any call; result RESULTS_qread3_stage5_A, 93ef52a3).
+
+**What was run.**
+- Nine fresh blind Claude subagents (Opus 5.5) audited the 416 texts Claude had not yet audited: the 402 Q texts outside the sample and
+  all 14 Q3 texts. They used the 14.12 brief and prompts, in a seeded order, 8 × 50 + 16.
+- A text is kept only if its class is pass (the frozen class rules). A sample world is kept only if both the 14.12 read and B's re-read
+  pass it: 118 of 120.
+- A code gate then ran the frozen joiner as a dry count on the kept pool, counting each world at most once per arm.
+- The transcript guard of amendment 6a ran per agent. Two agents (3 and 8) each made one Bash call (`ls`, `mkdir`), so their 66 texts
+  count as not audited and are not kept. Two invalid guards is the stop limit, so A went on; nothing was rerun.
+
+**Result.**
+- Classes of the 416: pass 214, strict 133, borderline 3, not audited 66. Kept: Q 323, Q3 9.
+- **The gate reads "ready".** Four Q3 texts were left out because their world also has a kept Q text.
+
+  | Arm | rows | two or three facts (floor 0.8722) | three facts (floor 0.1954) | joins |
+  |---|---|---|---|---|
+  | Tq | 4206 | 0.8723 | 0.1995 | 735 |
+  | Tw | 10217 | 0.8954 | 0.2157 | none beyond Tq's |
+  | Tn (control) | 4571 | 0.7388 | 0.0761 | none |
+
+- The coordinator recounted independently: shas, guards (with their own parser), the seeded order and the class totals. They reran keep
+  and gate from a clean copy, and the outputs are byte-identical.
+
+**What it changes.**
+- The Q pool, filtered by a reader that passed its own frozen stability check (B), reaches both share floors. The filter and the gate
+  were fixed before the data.
+- The coordinator released build, kit and training under the prereg. The build's keep source and the Q3 overlap in a built kit are fixed
+  in their own addendum before any build. No reader has been trained yet, so no F row changes.
+
+**Bounds.**
+- There is no independent reference: the filter's miss rate is unknown. B showed stability, not correctness.
+- One model family wrote the reference classes and is the filter.
+- 66 texts were lost to a procedural rule. That only tightens: the pool is smaller than the audit allowed.
+- The orchestrating session saw the agents' reports before the code counted; the decision is by code.
+- It is one run, and the gate is a dry count. It shows the floors can be reached, not what a trained reader learns.
+
+**Continued 23.12.2026: training under way; the reader path on the RTX 3060 works and is deterministic on one block** (Amendment 7e,
+frozen in vi-mcp-sr 98c0a5e3 before any reader call; result RESULTS_qread3_stage5_SD; both recounted by the coordinator).
+
+**Training so far.** These are the frozen recipe's runs (LoRA r 64, α 128, lr 2e-4 cosine, 3 epochs, fp32, batch 1, one adapter per
+epoch), on the RTX 3060:
+- Tq seeds 44–48: 12,618 steps each, about 2 h 11 min per run, all exit 0 (TASK 1B).
+- Tw seeds 44 and 45: 30,651 steps each, exit 0 (TASK 2; seed 44 ran 08:13:54–13:31:59Z on 22.12.).
+- Both were recounted by the coordinator. Tw46 and Tn44–46 follow; the epoch choice runs once over all eleven runs.
+- No reader has read a test sentence yet.
+
+**The smoke dev check** (TASK-QREAD3-S5-SD, Amendment 7e § 9). This is a measurement only; it decides nothing (prereg F4).
+- **The question.** Does the stage-5 reader path work on the Windows 3060 before the eleven runs are read?
+  - The build: llama.cpp b12973's Windows CUDA 12.4 release.
+  - The base and adapter conversions.
+  - The pinned runner.
+- **What happened.**
+  - `/props` reported stage 4's build string `b12973-59b716523`.
+  - The base GGUF first differed from the reference. The 3060's snapshot holds a README.md, and the converter turns it into 7
+    model-card keys. An addendum fixed the input to the 7 model files, and the GGUF then matched (50746e6b…).
+  - Scoring ran in two attempts. The first stopped at an import (a wrong path in the run script) before any input was read.
+- **The reading.** The smoke adapter, which is not one of the eleven runs, read the 148 dev calls with no void block.
+  - Sentences: 146 of 148 exact.
+  - Items: 17 of 19 exact.
+  - By number of facts: 56 of 57, 78 of 79 and 12 of 12.
+  - Median 0.24 s per call. The server took about 3.6 GiB.
+- **Determinism.** Block D.L20 was read again in the same server session, and once more after a restart. Both times all 30 answer
+  texts matched the first reading. The rows differ only in time stamps and wall times. `cached_tokens` was 0 in all 208 rows.
+- **Why it plausibly held.** llama.cpp's server is not bit-exact across batch shapes, prompt-cache reuse or concurrent slots:
+  - the server README on `cache_prompt`;
+  - issues #2838 and #7052, https://github.com/ggml-org/llama.cpp/issues/2838 and https://github.com/ggml-org/llama.cpp/issues/7052.
+  
+  Stage 5 reads with the prompt cache off and one request at a time. That this is why it held is a hypothesis. Later readings keep
+  these settings; any change would need its own check.
+
+**Bounds.**
+- One adapter, one seed, the dev set only: 19 items and 148 sentences.
+- One build on one GPU. Any comparison with stage 4 crosses a change of binary, GPU and operating system (Amendment 7e § 7).
+- Determinism was observed on one block of 30 calls.
+
+**Continued 24.12.2026: all eleven runs are trained** (TASK-QREAD3-S5-3, on the RTX 3060; checked against the TASK by the author and
+recounted by the coordinator from a git archive of the pushed results).
+- The chain ran from 23.12. 12:23:19Z to 24.12. 00:46:04Z and stopped as written.
+- Steps 1–3 checked kit_Tn before any weights were loaded:
+  - the token audit: 4,571 rows, none rejected, 125,258 target tokens, longest sequence 588;
+  - the preflight: passed, float32, rank 64, base revision c1899de2.
+- The four runs:
+
+| Run | Steps | Time | s/step | Training loss |
+|---|---|---|---|---|
+| Tw46 | 30,651 | 12:24:16–17:41:10Z | 0.620 | 0.0213 |
+| Tn44 | 13,713 | 17:41:36–20:02:55Z | 0.617 | 0.0262 |
+| Tn45 | 13,713 | 20:03:09–22:24:21Z | 0.617 | 0.0261 |
+| Tn46 | 13,713 | 22:24:35–00:45:53Z | 0.617 | 0.0262 |
+
+- Every run passed its checks:
+  - exit 0;
+  - three adapters, one per epoch;
+  - optimizer steps as planned;
+  - the trainer received the frozen options. The saved `training_args.bin` loads as TRL's `SFTConfig` with the seed, no step limit,
+    lr 2e-4, cosine, epoch saves, batch 1 and 3 epochs;
+  - `run.json` was restored to its pinned sha;
+  - no error lines in the logs.
+- The training loss says nothing about reading. The epoch is chosen on the dev set by generation (prereg § "Reader and training").
+- **An observation for the reading.** `adapter_config.json` has a different sha in each run, but the same sha on all three of that run's
+  checkpoints. The 3060's comparison found the same set of target modules and no other differing key. That PEFT writes the module list
+  in a per-process order is a hypothesis. An adapter is therefore identified by the sha of its weights, never by its config.
+- **Next.** The 33 adapters, B0 and B1 each read the dev set once, under Amendment 7e's setup. Then the epoch choice runs once over the
+  eleven runs. No reader has read a test sentence yet.
+
+**Continued 26.12.2026: the dev reading and the epoch choice. Every run chooses epoch 3, and none collapsed.** Sources:
+- the result: vi-mcp-sr `docs/RESULTS_qread3_stage5_DEV.md`, commit 5c996a60;
+- `CHOICE.json`, sha d8aa0b37…, stored next to the result;
+- the readings: in the kit repository under `results/qread3-s5-dev2-3060/`, commits 84a3b75 and 9c3c261;
+- the governing texts: TASK-QREAD3-S5-DEV, and its addendum DEV2 at a26fa7e4.
+
+The coordinator recounted the readings before the choice ran.
+
+**The reading.** 35 readers each read the dev set once on the RTX 3060, with Amendment 7e's build `b12973-59b716523` and 4 slots:
+- the 33 epoch adapters of the eleven runs, with the short prompt;
+- B0 and B1, with stage 3's o0 head.
+
+Every reader:
+- read the blocks D.L10, D.L20 and D.L40 (87, 30 and 31 calls), one attempt each;
+- exited with 0.
+
+In total there are 5,180 answer rows (35 × 148). `SHA256SUMS` f179ae6b… checks 483/483. No test sentence was opened.
+
+**The choice.** `control_s5.py choose` (b94287bc…) ran once, on the work host, on 26.12. from 11:18:35Z to 11:18:39Z. Its manifest
+(eb064ff0…) pins each adapter by the GGUF sha from `adapters_dev.json` (5fc20c27…).
+- The rule (prereg § "Reader and training"): the epoch with the most exact dev items wins; a tie takes the later epoch.
+- "Collapsed" (F6) means the chosen adapter's per-sentence exact rate is below B1's.
+- The numbers are under the lenient reading, from `CHOICE.json`.
+
+| Run | Exact items e1 / e2 / e3 (of 19) | Sentences exact e1 / e2 / e3 (of 148) | Chosen | Chosen rate | Collapsed |
+|---|---|---|---|---|---|
+| Tq44 | 10 / 16 / 18 | 135 / 145 / 147 | 3 | 0.9932 | no |
+| Tq45 | 15 / 16 / 18 | 138 / 145 / 147 | 3 | 0.9932 | no |
+| Tq46 | 13 / 17 / 19 | 138 / 146 / 148 | 3 | 1.0 | no |
+| Tq47 | 10 / 18 / 18 | 134 / 147 / 147 | 3 (tie) | 0.9932 | no |
+| Tq48 | 14 / 18 / 18 | 141 / 146 / 147 | 3 (tie) | 0.9932 | no |
+| Tw44 | 13 / 17 / 18 | 139 / 146 / 147 | 3 | 0.9932 | no |
+| Tw45 | 13 / 16 / 18 | 140 / 145 / 147 | 3 | 0.9932 | no |
+| Tw46 | 13 / 18 / 19 | 138 / 147 / 148 | 3 | 1.0 | no |
+| Tn44 | 1 / 18 / 19 | 76 / 147 / 148 | 3 | 1.0 | no |
+| Tn45 | 12 / 19 / 19 | 139 / 148 / 148 | 3 (tie) | 1.0 | no |
+| Tn46 | 12 / 16 / 18 | 137 / 144 / 147 | 3 | 0.9932 | no |
+| B0 (o0 head) | 2 | 107 | — | 0.723 | — |
+| B1 (o0 head) | 12 | 137 | — | 0.9257 | — |
+
+- No reader had a void attempt.
+- Under the strict reading, the chosen adapters reach 17–19 exact items.
+
+**What it shows (descriptive; it decides nothing about E1, E2 or the decision table, which are read on W5).**
+- **The trained readers beat B1 on the dev set.** Each chosen 0.6B adapter is above the 1.7B B1: 18–19 against 12 of 19 items, and
+  0.9932–1.0 against 0.9257 per sentence.
+  - The two prompts differ by design (F6).
+  - The dev set is the training writer's own held-out text, so this is not a test result.
+- **The dev set is nearly saturated at epoch 3.** Seven runs miss one item and four miss none (Tq46, Tw46, Tn44, Tn45). The choice
+  separates epochs, but it hardly separates runs.
+- **Tn44's first epoch is the outlier,** with 1 of 19 items and 76 of 148 sentences. The other runs' first epochs reach 10–15 items.
+  - By epoch 2, Tn44 has 18 items.
+  - Why is not known. The hypothesis is the one the prereg gives for choosing by generation: the output form is learned late (Celikik et al.
+    2610.10827 § 6).
+
+**Deviations (named in the result).**
+1. **The first dev run (kit f7f89d0) stopped at reader 1, and the GPU idled for 28.5 h.**
+   - Its driver started the server through a captured pipe with no timeout, and the server inherited the pipe. That this inheritance was the
+     mechanism is a hypothesis; it fits CPython bpo-26731.
+   - The idle server held the GPU from 24.12. 09:57:16Z to 25.12. 14:28:56Z, against a granted 45–60 min. It was then stopped by hand.
+   - 0 calls were made, and nothing was retried.
+2. **Readers 1–3 were read under an approval that was later suspended.**
+   - The rerun started on 25.12. at 14:33:23Z, before the coordinator's hold reached the 3060.
+   - The coordinator decided that these readings count, once.
+3. **The start path changed between reader 3 and reader 4.**
+   - Readers 1–3: `Start-Process` with its output to a file and a 60 s timeout.
+   - From reader 4: `Popen` with no pipe, plus a heartbeat and a watchdog (addendum DEV2 § D4–D5).
+   - The server command, the checks and the reading did not change.
+4. **The STATUS entry a550380 named the wrong sha for B1.** It gave the adapter table's sha. The data carry the pinned 061b54da…. The 3060
+   corrected the entry in cab8aa9.
+
+**Bounds.**
+- One dev set: 19 items and 148 sentences.
+- One build on one GPU. Every comparison with stage 4 crosses Amendment 7e § 7's change of binary, GPU and operating system. The choice
+  does not: all 35 readers read on the same build.
+- Whether the snapshot's README.md changes an adapter GGUF's metadata is untested. The adapter GGUF shas are host-specific and pinned where
+  they were made.
+
+**The recount of the choice.** The coordinator rebuilt the manifest from its own archive of the readings and ran the same frozen call
+on the same six inputs. Its `CHOICE.json` was byte-identical to the author's (d8aa0b37…), and its own check confirmed every number above.
+
+**Next.** The W5 reading gets its own TASK: the eleven chosen adapters plus B0 and B1. The runner refuses W blocks unless `CHOICE.json`
+names an adapter for all eleven runs.
+
 ### 5.50 Z18 — a ≤ 1.7B reader that writes logic sentence by sentence, with clingo deciding, against a fine-tuned 4B translator (pre-registered; scored 14.12.2026)
 
 **Question.** Thatikonda et al. fine-tune Qwen3-4B to translate a whole problem into first-order logic for Prover9 and report
@@ -2961,6 +3281,302 @@ ProverQA-hard, R1.7 seed 3; counted 15.12.2026; the coordinator reran it byte-id
 - **Bounds.** One run, one benchmark, all in-sample. The rewrites were chosen after a first look and after the inventory (both
   recorded). The inventory's classes are heuristics by code, not exclusive, and not checked against a human reading.
 
+**Follow-up Z18 B: does a reader given the item's vocabulary read ProverQA-hard better?** (PREREG_Z18INV, frozen in vi-mcp-z18
+30455d68; Amendment 1, 972f1469, accepted by the coordinator after the slot and before any output was read; RESULT_Z18INV 65289751.
+RTX 3070, 17.12.2026, 9.6 h, every step exit 0, the Z18 image unchanged. The coordinator recounted the verdicts with its own code;
+the mechanism checks are my count only.)
+- **What B tests, and what it does not.** B tests explanation (i) of Z18 A in its **upper-bound form**. Every prompt carries the
+  item's vocabulary: predicate names with arity, and constants, all taken from the item's **gold** FOL. The format is
+  "Use only these predicates and constants. Predicates: … Constants: …".
+  - No constrained decoding is used.
+  - The recipe is otherwise Z18's R1.7: Qwen3-1.7B, LoRA r16, the same 21,544 sentences, three seeds. Batch 8 × 2 instead of 16 × 1.
+  - **B is not a deployable reader.** The vocabulary leaks names and arities from gold, not structure.
+- **Controls.**
+  - **K:** retrained by the same recipe, but every training row and test item carries the vocabulary of another problem (a seeded
+    derangement). Same prompt length, same training amount. B vs K is the clean comparison.
+  - **B-shuf:** B's adapters, tested with K's shuffled vocabularies.
+  - The Z18 baseline R1.7 with no vocabulary.
+  - Decision (prereg §5): B must beat both K and the baseline, each by an exact one-sided McNemar test at α 0.05, as an
+    intersection-union test.
+- **Result, ProverQA-hard (500 of 500 items testable): SUPPORTED, stable over seeds.**
+
+| arm | s1 | s2 | s3 | deciding (median seed) |
+|---|---|---|---|---|
+| B (own vocabulary) | 283 | 260 | 239 | **260 / 500 (52.0 %)** |
+| K (another item's vocabulary, retrained; s2 and s3 lost 44 items each to OOM, see Corrections) | 151 | 147 | 145 | 147 (29.4 %) |
+| Z18 baseline (no vocabulary) | 156 | 163 | 156 | 156 (31.2 %) |
+| B-shuf (B's adapters, another item's vocabulary) | 33 | 48 | 6 | — |
+
+  - B vs K: 125 items right only for B, against 12; p = 3.5 × 10⁻²⁵. K's numbers are lower bounds: on seeds 2 and 3, 44 items each
+    were lost to OOM and scored wrong (see Corrections).
+  - B vs the baseline: 115 against 11; p = 2.6 × 10⁻²³.
+  - Every B seed beats both deciding runs.
+  - B-shuf falls far below the baseline. On ProverQA-hard that is mostly because reader output was lost to OOM (302 of 452 wrong
+    on seed 2; see Corrections), an infrastructure failure scored as wrong. On FOLIO it is not (12 of 145). How much of B-shuf's
+    collapse is the model's own is therefore not known.
+  - That B uses the vocabulary's content rather than its presence rests on K: retrained on shuffled vocabularies, 147 against
+    260. B-shuf adds that B depends on a matching vocabulary.
+  - The frozen red flag (B-shuf reaching half of B's gain) does not fire.
+- **Mechanism** (descriptive, deciding runs).
+  - **Right answers by gold label.** The baseline's 156 right answers were almost all "Uncertain" (152). B is right on 51 of 183
+    "False" and 49 of 143 "True" items, against 3 and 1. The gain sits where a chain must connect, as the Z18 A hypothesis
+    predicts.
+  - **Lines equal to gold:** 0.784 for B against 0.081 for the baseline. This is partly by construction, since without the
+    vocabulary gold names cannot be hit.
+  - **Z18 A error classes** among the decided-wrong items (item share, 276 baseline vs 190 B):
+
+    | class | baseline | B |
+    |---|---|---|
+    | dropped arguments or modifiers | 0.88 | 0.05 |
+    | wrong constants | 0.76 | 0.04 |
+    | facts written as universals | 0.71 | 0.05 |
+    | dropped conjuncts | 0.45 | 0.02 |
+    | ⊕/∨ swaps | 0.66 | **0.49** |
+
+    The ⊕/∨ swap is now the dominant remaining error. A vocabulary does not carry connectives.
+  - Off-vocabulary lines: B 0.049, B-shuf 0.565.
+- **FOLIO v0.0** (secondary, 193 of 204 testable; never used to rescue the primary).
+  - Deciding runs: B 137, K 68, baseline 73. McNemar: 76 vs 7 and 71 vs 7.
+  - **Verdict by the frozen code: NOT TESTABLE.** The code applies the primary's floor of 400 testable items, and FOLIO has only
+    204. The prereg's wording "the same table with FOLIO's numbers" is ambiguous here. The frozen reading stands and is not
+    re-decided after the data.
+- **Arm C-c** (descriptive). Z18's R1.7 read the corrected FOLIO release [131, 132]:
+  - 70 of 159 right (0.440) on the conclusions decided on corrected gold, without the 2 background-knowledge items among them;
+    81 of 202 overall (0.401).
+  - FOLIO v0.0 gave 0.373. The decided-set difference (+0.068) lies outside the frozen 0.05 band; the all-items difference (+0.028)
+    lies inside.
+  - Version change and gold correction cannot be separated here.
+- **Corrections, stated as such.**
+  - The prereg's count of 581 reader calls for C-c was wrong. The correct count is 579 distinct texts: 378 story sentences +
+    202 conclusions − 1 shared.
+  - Amendment 1: the first scoring run crashed in the **baseline's** FOLIO m1 path (a gold formalisation exceeds the solver's
+    limit of fresh constants). That one call is now guarded, and the excluded item is counted (`too_big`: 1).
+  - One expectation written before the data was wrong: dropped conjuncts fell strongly, not "less".
+  - **What this section first called "runaway generations" was lost output, not looping** (found 17.12.2026 in the Z18V post-hoc
+    analysis; counted independently by the coordinator and by me; RESULT_Z18INV correction e2624c86).
+    - When a single-item batch hit a CUDA out-of-memory error, the inference code wrote the row as `runaway` with no tokens and
+      threw away what had been generated.
+    - In this run every `runaway` row is such a row. Testable ProverQA-hard items lost this way: B 0; B-shuf 282 / 302 / 458; K 0 /
+      44 / 44. On FOLIO: B-shuf 45 / 12 / 15, K 0 / 0 / 2.
+    - The code retried an out-of-memory batch inside the exception handler. PyTorch's FAQ warns against this pattern because the
+      exception keeps the failed batch's tensors alive [PyTorch FAQ, "My out of memory exception handler can't allocate memory",
+      docs.pytorch.org/docs/2.15/notes/faq.html, read for PyTorch 2.15; the run used torch 2.7.1]. That this caused the losses here
+      is the likely mechanism, not tested in this run.
+    - The docker container itself was never OOM-killed, so the earlier "no OOM" referred to the container only.
+    - B vs the baseline is unaffected: B lost nothing, and the baseline's deciding seed has no such rows. B vs K is affected
+      through K's 44 lost items per seed. B vs K still holds in the worst case. In that case every lost K item is
+      counted right, giving K 151 / 191 / 189, and the median rule re-picks seed 3. The result is 107 : 36, p = 1.1 × 10⁻⁹.
+      - The coordinator recounted this with its own code.
+      - It is a post-hoc robustness check, not a new test.
+      - Every B seed stays above 189.
+      - The gain over K is at least +14.2 points.
+- **Reading and bounds.**
+  - With an oracle vocabulary, the same 1.7B recipe goes from 31 % to 52 % on ProverQA-hard. A control of equal prompt length
+    with the wrong vocabulary stays at the baseline.
+  - This **supports explanation (i)**: the chains broke mainly because the lines of one item did not share names.
+  - It is an **upper bound**. Whether a reader that writes the vocabulary itself closes the gap is the next, separate prereg (§6
+    item 17).
+  - One model size. ProverQA-hard stays out of domain for every arm.
+
+**Follow-up Z18V (stage 1): can the model write the vocabulary itself?** (PREREG_Z18V rev 2, frozen 5bfac438, plus Amendment 1,
+frozen 9cf216cb; RESULT_Z18V in vi-mcp-z18 a00830e5; verdict recounted by the coordinator with its own code on 19.12.2026, reusing
+only the frozen solver.)
+- **Design.**
+  - V, a Qwen3-1.7B LoRA with the Z18 recipe and three seeds, writes each item's vocabulary from its sentences: predicate names with
+    arity, and the constants.
+  - W: the B reader of the same seed reads the item with V's vocabulary.
+  - W-other, a sanity control: the same reader, given the vocabulary V wrote for another item.
+  - B, K and the baseline are reused unchanged.
+  - Hypothesis HV: W closes at least half of B's gap, i.e. W ≥ 208 of 500 on ProverQA-hard, and beats the baseline in an exact
+    one-sided McNemar test at α 0.05.
+- **The first run was NOT TESTABLE.** Its inference code retried a failed out-of-memory batch inside the exception handler, which
+  the PyTorch FAQ warns against (above). It lost V's output for 272–313 of 500 items per seed.
+  - Amendment 1 changed only the inference: recovery outside the handler, batch 8, a measured memory limit L\* = 37,928 tokens,
+    and a gate. The gate gives NOT TESTABLE if more than 5 items per seed are lost to an out-of-memory error early in a generation
+    ("infra"). A row that runs out of memory near L\* is a genuine runaway, counted wrong.
+- **The rerun hit its deadline.** It ended at its HARD_END with one sanity-control file unfinished: W-other, seed 3.
+  - The prereg contradicted itself on this case. The gate says W-other is "never gated", while the cost section says "a missing
+    output makes the result NOT TESTABLE". This was the author's defect.
+  - The coordinator ruled, blind and before the unseal, that the gate governs. It withdrew its own earlier "NOT TESTABLE" call
+    (RESULT_Z18V §0).
+- **Gate: TESTABLE.** 0 infra rows in any file. There were 52 out-of-memory rows at batch size 1: 37 in the counted files and 15
+  in the cut W-other s3 file, which is used for no test. All reached 37,040–37,858 tokens, so all are genuine runaways.
+- **HV: FALSIFIED** (ProverQA-hard, n = 500):
+
+  | arm | s1 | s2 | s3 | deciding |
+  |---|---|---|---|---|
+  | W (V's vocabulary) | 145 | 135 | 103 | **135** (s2) |
+  | W-other | 84 | 96 | missing | — |
+  | B (gold vocabulary) | 283 | 260 | 239 | 260 (s2) |
+  | baseline | 156 | 163 | 156 | 156 (s3) |
+
+  - g = (135 − 156) / 104 = **−0.20**. W vs baseline: W alone right on 65 items, the baseline alone on 86, p = 0.96.
+  - W is below the baseline on every seed.
+  - The sanity control passes: W beats W-other 135 to 96 (100 : 61, p = 0.0013). So V's vocabularies are item-specific.
+- **Where W fails (descriptive; my count).** The written vocabularies parse: 13–17 of 500 items unparsed. Constants match gold well
+  (F1 0.84–0.88), and the arity signatures mostly match (F1 0.83–0.88). The predicate names rarely match gold (F1 0.26–0.30).
+  - W's main failure is that the solver finds the translated premises contradictory: 171–183 items per seed, against 36 for B and
+    8 for the baseline.
+  - W is right on 58 True/False items, against the baseline's 4. On Uncertain items it is right on 77, against the baseline's 152.
+  - **Interpretation (a hypothesis):** the self-written vocabulary makes the reader's theories prove things, but often
+    contradictory things. Meanwhile the baseline's theories, which prove nothing, land on Uncertain by default.
+  - This agrees in direction with [141], where a predicted predicate list scored below no list.
+- **FOLIO (descriptive, no verdict):** W 109 against the baseline's 73 on the deciding seed (54 : 18). Three FOLIO sentences in V's
+  training data are near duplicates of test sentences (token Jaccard ≥ 0.8, the coordinator's count). With FOLIO v0.0's known label
+  errors, this is no evidence for HV.
+- **Batch size changes greedy output (descriptive, post hoc; my count, not recounted).**
+  - Only about 60 % of V's lines were identical between batch 64 (run 1) and batch 8 (run 2).
+  - 14 out-of-memory cascades ended without a single-item failure. In each, a padded batch ran to 4,471–18,906 tokens in total
+    (prompts of at most 467 tokens), while every member alone stopped after at most 196 new tokens. The stopping rule is per row and padding is left-sided, so this is not a
+    stopping bug.
+  - Common inference kernels are not batch-invariant, so even greedy output depends on the batch size [142]. That this explains our
+    cases is a hypothesis.
+  - Such cascades and the genuine runaways took 92.6 % of the 48-hour slot (160,138 of 172,915 s). The prereg's estimate of
+    10–25 min per runaway was too low by a factor of about 2–5.
+- **Reading.** On ProverQA-hard, this 1.7B recipe cannot replace the oracle vocabulary with one it writes itself. Explanation (i)
+  stands as an upper bound only (§6 item 17).
+- **Lesson.** The project's memory had held the exception-handler pitfall since 27.11.2026. The Z18 inference code was written later
+  without looking it up.
+
+**Follow-up Z18FB (step 2): does the inconsistency fallback beat the baseline on ProverQA medium?** (PREREG_Z18FB, frozen in
+vi-mcp-z18 982146b3 and 41f1d89c, plus Amendment 1, 854b3f2a; RESULT_Z18FB in vi-mcp-z18 b9dc74d7. The verdict was recounted by the
+coordinator with its own code on 21.12.2026, reusing only the frozen solver.)
+- **Why.** After Z18V, an exploratory count on ProverQA-hard found a promising rule:
+  - The rule: take W's answer, unless the solver finds W's theory inconsistent; then take the baseline's answer.
+  - On hard it gave 197 / 186 / 152 against the baseline's 156.
+  - That rule was **chosen after seeing the hard data**.
+  - Z18FB froze it and tested it on a new difficulty level, ProverQA medium. That is 500 items with 3–5 steps. No Z18 model had read
+    or trained on them: training overlap 0 exact and 0 near for B, K, R1.7 and V.
+- **Scope.** This confirms a post-hoc rule on a new difficulty. It says **nothing about hard**; the hard numbers stay exploratory.
+- **A scorer defect, before any verdict data.** The first gate run gave NOT TESTABLE.
+  - Cause: the medium item ids are integers, and the gate compared them with string keys. Every vocabulary file looked partial,
+    although each had 500 of 500 rows. The out-of-memory check also counted 0 by construction.
+  - The synthetic test ids had been strings, so the tests missed it.
+  - Amendment 1 changed one line (compare both as strings). The coordinator approved it after checking the keys and before any
+    accuracy existed.
+  - With the fix, the gate passed: 0 infrastructure items; 2 / 1 / 2 vocabulary rows were genuine runaways.
+- **Verdict: SUPPORTED, stable over seeds** (n = 500; the baseline is R1.7, 193 / 195 / 199, deciding run 195):
+
+  | seed | W alone | routed (inconsistent) | fallback | fallback-only : baseline-only | one-sided McNemar p |
+  |---|---|---|---|---|---|
+  | 1 | 270 | 42 | 283 | 115 : 27 | 2.0·10⁻¹⁴ |
+  | **2 (deciding)** | 251 | 54 | **272** | **103 : 26** | **2.4·10⁻¹²** |
+  | 3 | 240 | 63 | 263 | 98 : 30 | 6.5·10⁻¹⁰ |
+
+  - The control W-other uses the vocabulary V wrote for another item, with the same routing. It stays below the baseline on every
+    seed: 158 / 181 / 176. So the gain needs the item's own vocabulary; the routing alone does not carry it.
+- **What carries the gain on medium (descriptive; my count, not recounted):**
+  - **W alone already beats the baseline:** 251 against 195 on the deciding seed. The routing adds only 13 / 21 / 23 items.
+  - On hard it was the other way round. W alone lost (135 against 156), and the routing carried the exploratory gain.
+  - Only 8–13 % of W's theories are inconsistent on medium, against 34–37 % on hard. That the shorter chains and shorter vocabulary
+    prompts cause this is a hypothesis.
+  - **The baseline is close to a constant answer.** R1.7 is right almost only on Uncertain items: 188–190 of 199, and 5–9 of 301
+    True/False items.
+  - W is right on 94–112 True/False items, and on 30–44 fewer Uncertain items than the baseline.
+- **The frozen comparator is below a constant answer.** Answering "Uncertain" to every item scores 199 (gold distribution
+  recounted by the coordinator). That is above the deciding baseline run, 195.
+  - SUPPORTED is therefore a verdict against the **preregistered comparator** only.
+  - The fallback also beats the constant answer, 272 against 199. That is descriptive, **not the preregistered test**.
+- **Against published numbers** (research after the result, RESEARCH_Z18FB in vi-mcp-z18; every cited cell re-read from the raw
+  arXiv HTML tables on 21.12.2026, with table, row and column recorded there). These are percentages on ProverQA medium.
+  - The comparator R1.7 (39.0) sits near a FOLIO-trained Gemma-2-2B translator (35.9 [145]).
+  - W alone (50.2) is about the level of Mistral-7B chain of thought (51.0, 2-shot [143]).
+  - The fallback (54.4) stays below the strongest small translator we found, Phi-3.5-mini SFT+KTO at 57.9 [145].
+  - So the verdict holds against the preregistered comparator, **not against the published small-model state of the art.**
+  - Qwen3-8B with its native thinking mode reaches 96.83 [146]. Our pipeline runs with thinking off, and [146]'s evaluation split
+    was not identified, so that row is not comparable.
+- **Is the routing rule new?**
+  - Logic-LM falls back to chain of thought only when the program does not execute [94]. SatLM abstains on an unsatisfiable theory
+    [144].
+  - We found no method that routes an **inconsistent** theory to another method's answer. Whether the rule is new is a hypothesis
+    from one search.
+  - The collapse to Uncertain is known in direction. LINC predicts Uncertain far more often than chain of thought [95], and LogicPO
+    names inconsistent predicate use [145]. We found no published per-label count of the collapse.
+- **Cost.** 19.1 h on the RTX 3070; the prereg estimated 23–55 h.
+
+**Follow-up Z18COT (step 3): does the fallback beat a same-size model that reasons in words?** (PREREG_Z18COT, frozen in
+vi-mcp-z18 1fc351dc; RESULT_Z18COT in vi-mcp-z18 2537d1a8. Gate, verdict and every count below were recounted by the coordinator
+with its own parser and its own McNemar test on 22.12.2026; it reused only the frozen fallback rebuild.)
+- **Why.** Z18FB's comparator R1.7 sits below a constant answer. A fair comparator at the same size is needed.
+- **The comparator C:** Qwen3-1.7B with thinking off, the ProverQA chain-of-thought prompt [143] and one fixed answer parser, on the
+  same 500 medium items.
+  - Two decodings: greedy, and the model card's non-thinking sampling (0.7 / 0.8 / 20 / 0) with three seeds.
+  - No token cap. An answer that only ends by running out of GPU memory counts as wrong.
+- **Verdict: FALSIFIED** (exact one-sided McNemar test, fallback better, n = 500):
+  - fallback 272 against C-greedy 270, discordant 136 : 134, p 0.48;
+  - fallback 272 against the median sampled run 274 (the sampled runs score 268 / 278 / 274), discordant 130 : 132, p 0.57.
+  - The route does not beat plain chain of thought at this size. **No difference was detected:** two-sided p is 0.95 in both
+    comparisons. This is not an equivalence test; n = 500 with about 265 discordant pairs cannot rule out a few points either way.
+- **R1.7 was not a fair comparator.** C beats it clearly (exact two-sided McNemar test):
+  - greedy 270 against 195, discordant 192 : 117, p 2.35·10⁻⁵;
+  - sampled median 274 against 195, discordant 189 : 110, p 5.74·10⁻⁶.
+  - So Z18FB's SUPPORTED stands only against a weak comparator.
+- **Against published numbers.** C scores 53.6–55.6 % on medium, above Llama3.1-8B with the same prompt (46.60 [143]). It is close to
+  the fallback's 54.4 % and still below Phi-3.5-mini SFT+KTO (57.9 [145]).
+- **Hard, descriptive and partial.**
+  - The 24-hour slot ended during C-greedy on hard, at 448 of 500 items. The three sampled hard runs did not start.
+  - C-greedy hard: 183 of 500, with the 52 items that were not run counted as wrong. The baseline scores 156 and the constant
+    "False" 183. Two-sided p against the baseline is 0.10, which is not significant.
+  - 21 answers on hard and 9 on medium only ended by running out of memory. Those failing attempts took 14.6 of the 15.0 hours of
+    the hard run.
+- **The prereg's expectations failed in our disfavour.** It expected C at 35–50 % on medium and H-C SUPPORTED or NOT SHOWN.
+- **Three disclosures** (RESULT_Z18COT §0):
+  - the slot driver was written after the freeze; it is infrastructure only;
+  - the logged generation config is the one before transformers 5.23.0 merges in the model's defaults. For greedy decoding, the
+    merged sampling values are inactive;
+  - the model revision is pinned only by the single cached snapshot.
+- **Research after the result.** Canoğlu and Qara report the same pattern for hosted models on the ProverQA hard split [147]: "The
+  raw proof-tree verdict is barely better than CoT (Figure 2); validation and gated repair supply most of the gain". Their gate keeps
+  a decisive True/False verdict and lets the prover act only on Uncertain. That paper gives no model sizes.
+- **Next (not run):** two routes that pass C's answers through were accepted for the next prereg's draft, to be tested on fresh
+  items only, with conditions (sources read in full, post-hoc origin disclosed, one primary hypothesis, a time limit and a
+  partial-run rule, the GPU only after a checked freeze):
+  - W where its theory is consistent, else C;
+  - C's True/False kept, with the route replacing only C's Uncertain or runaway answers.
+  Both were proposed after this result.
+
+**Follow-up Z18FT (step 4): does the fallback target matter, and can the route add to chain of thought, on fresh items?**
+(PREREG_Z18FT, frozen in vi-mcp-z18 bc7bd306; one slot-driver fix after the freeze, D1, 8d54daa4, accepted before any step ran;
+RESULT_Z18FT in vi-mcp-z18 4011a276 and 32234ac4. Both scores were rerun byte-identically by the coordinator on 23.12.2026, and
+their tests, deciding seeds and paired counts recomputed with its own code; per-item correctness of the route comes from the
+project's prover chain.)
+- **Items F:** 500 three-option records drawn with a fixed seed from ProverQA's train file `provergen-5000.json` [143], which no Z18
+  model trained on. F is the pool minus overlapping records: 31 records failed the format parse, and 117 that share a line with
+  the dev items were removed before the draw. On F, 0 lines overlap any training file, dev item or prompt template. Gold True 200 /
+  False 192 / Uncertain 108. The difficulty of F is unknown.
+- **Rules**, each on the one deciding W seed:
+  - R-B, the Z18FB rule: W, else R1.7 when W's theory is inconsistent;
+  - R-U: W, else "Uncertain";
+  - R-C: W, else C;
+  - R-G: C's True/False answer; else W; else R1.7 when W is inconsistent; else C's own answer.
+- **Primary H-T: SUPPORTED.** R-U is non-inferior to R-B at a margin of one point: 255 against 252, discordant 3 : 0. The one-sided
+  95 % upper bound for p(R-B) − p(R-U), from Tango's score interval [148], is −0.0006 < 0.01 (Z 2.84, p 0.0022). On routed items
+  R1.7 answers "Uncertain" or nothing in 76 of 77, 85 of 85 and 80 of 81 cases (W seeds 1, 2, 3). On F, the second reader can be replaced by the constant "Uncertain" without a measurable loss
+  (non-inferior at one point).
+- **Secondaries** (exact one-sided McNemar, both decodings of C must agree, Holm over the two):
+  - **S-a, R-C beats C: FALSIFIED.** 283 against C-greedy 347 (65 : 129), 282 against the sampled median 344. The route's answers
+    on the items it keeps are right 53–58 % of the time; C is far better.
+  - **S-b, R-G beats C: SUPPORTED.** 361 against 347 and 358 against 344, discordant 16 : 2 in both, Holm-adjusted p 0.0013. Keeping
+    C's decisive answers and asking the route only where C abstains gains 2.8 points. **This is the first preregistered gain of
+    the route over a same-size chain-of-thought model in Z18.** It is small, it rests on 18 discordant items, and it holds on F
+    only. R-G greedy beats C greedy on all three W seeds (357 / 361 / 350).
+- **The prereg's secondary expectations failed.** It expected S-a NOT SHOWN with a small positive direction, and S-b FALSIFIED or
+  NOT SHOWN. Both were built on D, where C scored 270 and its True/False answers were right about half the time (49.7 %). On F, C
+  scores 341–349, and its True/False answers are as precise as its Uncertain ones (69.6 % against 70.1 %, greedy). This is a
+  description, not a tested explanation.
+- **Cost:** the route took 16.1 h on the RTX 3070 (expected 7.5–8.5 h; the vocabulary writer V alone took 12.0 h), C 8.1 h for four
+  runs. Every out-of-memory row in both slots was a long generation, none an infrastructure failure.
+- **Against published work** (PDFs hashed, quotes checked against their text): Logic-LM falls back to chain of thought on
+  un-executable forms [94]; R-C moves that fallback to inconsistent theories and loses at 1.7B. Canoğlu and Qara keep a decisive
+  LLM verdict and let the prover act on Uncertain [147]; R-G keeps C's decisive verdict the same way, at 1.7B. LINC reports with
+  GPT-4 on FOLIO that the solver's True/False answers are more precise than chain of thought's (93 % against 81 %) [95]; at 1.7B on
+  F the order is reversed. That comparison crosses models, data and definitions; it is no test. Selection between chain of thought
+  and a program route by disagreement and an extra LLM call [149], or by verification [150], is published; selection by C's own
+  abstention needs neither. No logic-solver paper using exactly that gate was found, in a search that was not systematic.
+- **Next (not run, each needs a prereg and fresh items, because F is now used):** a lazy R-G that runs the route only on C's
+  non-decisive items (about 80 % less per-item route compute, a Schätzung); the route's branch by majority over the three W seeds
+  (LINC's K-way vote [95]); R-U instead of R-B inside R-G.
+
 **Bounds.**
 - This recipe, these models, this run: LoRA r16, three seeds, Qwen3-1.7B and -0.6B, the 4B's two training sources, one solver
   encoding (a finite-model check over the named constants plus fresh ones, not full first-order entailment).
@@ -3042,8 +3658,18 @@ ProverQA-hard, R1.7 seed 3; counted 15.12.2026; the coordinator reran it byte-id
    items): supported in its core, since the plural surface form is the main break; its coverage wording is not supported, since the
    frequent "All Xs are" frame with invented plurals also fails. The earlier breaks on ProverQA-hard and FOLIO are **analysed**
    (§5.50, follow-up Z18c, by code on the existing outputs): the plural universal form is not their main break; on ProverQA-hard
-   the fact lines are the largest single recovery class (104 of 304), on FOLIO the breaks are spread over mixed items. **(i) stays
-   open**; Z18c's hypothesis (inconsistent predicate–argument decomposition) points at it and does not test it.
+   the fact lines are the largest single recovery class (104 of 304), on FOLIO the breaks are spread over mixed items. **(i) is
+   tested in its upper-bound form** (§5.50, follow-up Z18 B, an oracle vocabulary from gold, no constrained decoding): SUPPORTED
+   on ProverQA-hard, 156 → 260 of 500, with a retrained shuffled-vocabulary control at 147. **A vocabulary the model writes itself
+   is FALSIFIED** (§5.50, follow-up Z18V: 135 against the baseline's 156; it makes the theories contradictory rather than empty).
+   **A routing rule chosen post hoc on hard is confirmed on ProverQA medium** (§5.50, follow-up Z18FB): falling back to the baseline
+   when the written theory is inconsistent gives 272 against 195, SUPPORTED against the preregistered comparator. That comparator
+   is below a constant "Uncertain" (199); beating 199 is descriptive only. On medium, W alone already beats the comparator; the
+   result says nothing about hard. **The route does not beat a same-size chain-of-thought model** (§5.50, follow-up Z18COT):
+   Qwen3-1.7B with chain of thought scores 270 / 274 against the fallback's 272 on medium, so H-C is FALSIFIED (no difference
+   detected, two-sided p 0.95; not an equivalence test); it beats R1.7
+   (two-sided p ≤ 2.35·10⁻⁵). **Open:** constrained decoding against a written inventory, and a writer trained toward the names that give consistent theories
+   rather than toward gold names. The ⊕/∨ swap, now B's dominant error, is a separate question.
 
 ## 7 Threats to validity
 
@@ -3231,3 +3857,21 @@ verbatim and are not quoted.*
 130. Panickssery, Bowman, Feng. LLM Evaluators Recognize and Favor Their Own Generations (NeurIPS 2024). https://arxiv.org/abs/2404.13076 *(abstract only, read on 14.12.2026 for §5.49; full text not read)*
 131. Brunello, Curaba, Geatti, Mignani, Montanari, Saccomanno. Fixing FOLIO and MALLS: Verified Annotations and an LLM-assisted Framework to Focus Human Relabeling (EMNLP 2026). https://arxiv.org/abs/2606.02837 *(v2; abstract read on 15.12.2026 by a subagent for §5.50; for follow-up C-b the full text was extracted and read verbatim: Introduction with Contributions, §2–2.1, Table 1, Appendices B and D and the start of E; the rest of E and F–N not read. Its "17 such labels (∼8.4% of the dataset)" is quoted as found: 17/275 = 6.2 %, 17/202 = 8.4 %)*
 132. dslab-uniud. Fixing-FOLIO-and-MALLS (code and curated FOLIO/MALLS data for [131]). https://github.com/dslab-uniud/Fixing-FOLIO-and-MALLS, commit bac88aa1ca01c4b2fcf7ca05dad0a2c5623b2588 (13.11.2026) *(README and FOLIO data file read on 15.12.2026 for §5.50, follow-up C-b; data file sha256 9265b6d3…)*
+133. Schroeder, Wood-Doughty. Can You Trust LLM Judgments? Reliability of LLM-as-a-Judge. https://arxiv.org/abs/2412.12509 *(v2, HTML §§ 1–7 read on 16.12.2026 for §5.49, option B)*
+134. Haldar, Hockenmaier. Rating Roulette: Self-Inconsistency in LLM-As-A-Judge Frameworks (EMNLP 2025). https://arxiv.org/abs/2510.27106 *(HTML §§ 1–5.2 read on 16.12.2026 for §5.49, option B)*
+135. Yagubyan. The Coin Flip Judge? Reliability and Bias in LLM-as-a-Judge Evaluation. https://arxiv.org/abs/2606.13685 *(§§ 1–5.8 read on 16.12.2026 for §5.49, option B; later sections only partly)*
+136. Cicchetti, Feinstein. High agreement but low kappa: II. Resolving the paradoxes. J Clin Epidemiol 43(6), 1990, PMID 2189948 *(abstract only, via Europe PMC, 16.12.2026)*
+137. Byrt, Bishop, Carlin. Bias, prevalence and kappa. J Clin Epidemiol 46(5), 1993, PMID 8501467 *(abstract only, via Europe PMC, 16.12.2026)*
+138. Vach, Gerke. Gwet's AC1 is not a substitute for Cohen's kappa – A comparison of basic properties. MethodsX 2023, PMID 37234937 *(abstract only, via Europe PMC, 16.12.2026)*
+139. Brown, Cai, DasGupta. Interval Estimation for a Binomial Proportion. Statistical Science 16(2):101–133, 2001, doi 10.1214/ss/1009213286 *(abstract only, via Crossref, 16.12.2026)*
+140. Zheng et al. Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena (NeurIPS 2023). https://arxiv.org/abs/2306.05685 *(v4, HTML §§ 1–4.2 and Tables 2–7 read on 16.12.2026 for §5.49, option B)*
+141. Vossel, Mossakowski, Gehrke. arXiv 2509.22338 (predicate-conditioned NL→FOL translation; a predicted predicate list below no list: Flan-T5-XXL exact 25.96 vs 35.79). https://arxiv.org/abs/2509.22338 *(v2, HTML §§ 1–5 and Tables 1–7 read for the Z18V prereg, December 2026; one number reconstructed across a fetch boundary, marked "check" in RESEARCH_Z18_STAGE1.md)*
+142. He (Thinking Machines Lab). Defeating Nondeterminism in LLM Inference (10.09.2025). https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/ *(read in full on 19.12.2026 by a subagent for §5.50, follow-up Z18V; quoted: "our forward pass lacks 'batch invariance', causing our request's output to depend on the batch size of our forward pass")*
+143. Qi et al. Large Language Models Meet Symbolic Provers for Logical Reasoning Evaluation (ProverQA; ICLR 2025). https://arxiv.org/abs/2502.06563 *(raw HTML Tables 2, 4 and 7 read cell by cell on 21.12.2026 for §5.50, follow-up Z18FB; Table 2 is 2-shot; the label distribution is not stated in the paper, README or dataset card)*
+144. Ye, Chen, Dillig, Durrett. SatLM: Satisfiability-Aided Language Models Using Declarative Prompting (NeurIPS 2023). https://arxiv.org/abs/2305.09656 *(raw HTML §3 and §4.4 read on 21.12.2026: ERROR, UNSAT and AMBIG let SatLM "abstain from potentially incorrect predictions")*
+145. Vishwanadha et al. LogicPO: Efficient Translation of NL-based Logical Problems to FOL using LLMs and Preference Optimization. https://arxiv.org/abs/2506.18383 *(v1 raw HTML Tables 10–11 read cell by cell on 21.12.2026, Table 10 an average of 5 runs; §5.2 through a subagent's summary; translators trained on FOLIO; the solver used for ProverQA is not confirmed)*
+146. Zhang et al. Learning to Prove, Not Just to Answer: Reinforcement Learning from Formal Verification for Natural-Language Logical Reasoning (Proof-R1). https://arxiv.org/abs/2609.37203 *(id and title checked on the abs page, 29.09.2026; v1 raw HTML Tables 1 and 5 read cell by cell on 21.12.2026; §4.1 and the prompt appendix say Qwen3-8B uses its native thinking mode; the evaluation split was not identified)*
+147. Canoğlu, Qara. Prove What You Can: Hybrid Neurosymbolic Reasoning for Logical Natural Language Inference (v1, 06.11.2026; under review at ARR). https://arxiv.org/abs/2611.10319 *(abstract and HTML v1 read by a subagent on 22.12.2026 for §5.50, follow-up Z18COT: Sec. 3.2–3.4, Sec. 5 and Tables 1–3 verbatim; Table 11 and Appendices C–L only through a summary and not cited; five hosted models without stated sizes; ProverQA hard split only)*
+148. Tango. Equivalence test and confidence interval for the difference in proportions for the paired-sample design. Statistics in Medicine 17, 891–908 (1998). *(typeset article read in full on 22.12.2026 for §5.50, follow-up Z18FT; eqs. (24)–(26), (32)–(33), Sec. 4, Sec. 6.1–6.2 checked against `pdftotext` output; the scorer is tested against every number the paper prints)*
+149. Zhao et al. Automatic Model Selection with Large Language Models for Reasoning. https://arxiv.org/abs/2305.14333 *(v2 PDF, §2.2, read on 23.12.2026 for §5.50, follow-up Z18FT; quote checked against `pdftotext` output; evaluated mainly on arithmetic tasks)*
+150. Liu et al. Plan, Verify and Switch: Integrated Reasoning with Diverse X-of-Thoughts. https://arxiv.org/abs/2310.14628 *(v2 PDF, abstract only, read on 23.12.2026 for §5.50, follow-up Z18FT)*
