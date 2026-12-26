@@ -3,19 +3,7 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
-## 0.86.1 — 2026-12-26 — MCP qualification, learned search weights and optional wake dispatcher
-
-- Fixed PostgreSQL 15 subquery aliases for semantic edge limits and wiki statistics.
-  Covered by `tests/test_bedarf.py` and `tests/test_anchor.py`.
-
-- Feedback now requests missing fields from the authenticated MCP agent. With the company adapter
-  installed, sleep trains a scikit-learn correction and checks it against both current and original
-  search weights. [Design](docs/ARCHITECTURE.md#mcp-qualification-and-search-weights) and
-  [synthetic regression tests](tests/test_agent_weights.py).
-
-- Documented live retrieval and the separate [offline selection experiment](docs/ARCHITECTURE.md#retrieval-and-page-selection).
-  The [recount](research/vi_candidates/qwen/README.md) covers page identity, candidate coverage and four-page selection.
-  AI clients use MCP only. The replay accepts previously recorded decisions. Live behavior is unchanged.
+## 0.87.0 — 2026-12-26 — English tool results and reports
 
 ### What has changed
 
@@ -69,6 +57,20 @@ Linked from [README.md](README.md).
   them in storage, in every writer and reader, with a migration is a release of its own. It comes after Z19 and after a night of sleep
   and learning has been watched on a test copy.
 - Values inside the reports (e.g. `"zustand": "gelernt"`) are not translated.
+
+## 0.86.1 — 2026-12-26 — MCP qualification, learned search weights and optional wake dispatcher
+
+- Fixed PostgreSQL 15 subquery aliases for semantic edge limits and wiki statistics.
+  Covered by `tests/test_bedarf.py` and `tests/test_anchor.py`.
+
+- Feedback now requests missing fields from the authenticated MCP agent. With the company adapter
+  installed, sleep trains a scikit-learn correction and checks it against both current and original
+  search weights. [Design](docs/ARCHITECTURE.md#mcp-qualification-and-search-weights) and
+  [synthetic regression tests](tests/test_agent_weights.py).
+
+- Documented live retrieval and the separate [offline selection experiment](docs/ARCHITECTURE.md#retrieval-and-page-selection).
+  The [recount](research/vi_candidates/qwen/README.md) covers page identity, candidate coverage and four-page selection.
+  AI clients use MCP only. The replay accepts previously recorded decisions. Live behavior is unchanged.
 
 ### What is new
 
