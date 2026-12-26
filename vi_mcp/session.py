@@ -43,6 +43,7 @@ class Session:
     project: str | None = None  # 0.24.0: name of the client's working directory (hook: clientInfo.cwd), for statistics per project
     shown: dict = field(default_factory=dict)  # 0.24.0: hint id → monotonic time last shown in this conversation (no repetition)
     family: str | None = None  # 0.34.0: model family announced by the client (header X-VI-Family) or recognised from its name
+    wake: str | None = None  # 0.87.0: the question a wake run's connection belongs to (header X-VI-Wake) — then read-only (wake.WAKE_TOOLS)
 
     def turn(self, z: dict) -> None:
         with self.lock:

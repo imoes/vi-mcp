@@ -1093,6 +1093,7 @@ options:
 | `gate_tau` | `null` | With `gate_stage: randomised`, τ of G2 (0 < τ < 1), set from the stage-S aggregate by the pre-registered rule (PREREG_Z7H §2.10); `null` = not set. |
 | `feedback_log` | `"on"` | `on` \| `off` (PREREG_FEEDBACK_TRAINING step 2, `feedback_log.py`): the append-only training form — every write of an experience's or a conversation grade's data appends events (outcome, offered with the joint propensity, error_offered, feedback, declared, judge, score, rating). Its counters equal `bandit.recompute`'s on the same actions (tested). A write failure never breaks the action and is counted (`vi_stats` C). |
 | `feedback_log_days` | 365 | Retention of the feedback log in days (at least 30); older whole days are deleted daily and counted in `vi_stats` C. |
+| `wake` | `"off"` | `off` \| `on` (0.87.0): the wake dispatcher — a question to an idle or ended session is answered by one model turn in a fork of that session, started by a local dispatcher (`vi-mcp wake serve`) and posted with a one-time grant, marked *via wake*. `off` (default): nothing is registered, `POST /wake` refuses with the reason. Anything other than `on` is off. vi_stats and the start-up log name the state. [WAKE](WAKE.md), [DESIGN_VI_WAKE](DESIGN_VI_WAKE.md). |
 | `search_anchor_share` | 0.0 | With `search_anchor: ab`, the share of conversations that get the anchor (0.72.0, at most 0.5), by a hash of the conversation serial — one conversation keeps one arm; the search kind is `hybrid+anchor` (or `hybrid+rerank+anchor`) where it was applied. |
 | `local_models` | — | `auto`/`off` (0.60.0): whether the packages set up the own embedding service and reranker (`vi-mcp embed auto`); configure question `local_models`. |
 | `llm` | — | Language model `{url, token, model}` [`modell`]: OpenAI-compatible chat endpoint for sleep, scorer and reviewer. |
@@ -1205,6 +1206,8 @@ Besides the `VI_MCP_<KEY>` of the configuration catalogue above.
 | `VI_MCP_TOKEN_DIR` | Where `vi-mcp configure` writes the token of a new instance (default `/root`, file `vi-mcp-token-<name>`, 0600). |
 | `VI_MCP_TOKEN_FILE` | Client side (hook, `vi-mcp image`): file with the instance token. |
 | `VI_MCP_URL` | Client side (hook, `vi-mcp image`): URL of the VI server. |
+| `VI_MCP_WAKE_FILE` | Hook and wake dispatcher (0.87.0): the machine's wake opt-in, default `~/.config/vi-mcp/wake.json` (0600). Only while it exists does the hook name the machine at initialize and report the turn state; the dispatcher reads its server, clients, senders and `max_context_tokens` from it. |
+| `VI_MCP_WAKE_STATE` | Wake dispatcher (0.87.0): its private state directory (0700), default `~/.local/state/vi-mcp/wake` — the local record of decisions and the lock. |
 | `VI_P2P_CONFIG` | Path of a network service's configuration (default `/etc/vi-p2p/config.json`; `--network NAME` → `/etc/vi-p2p/NAME.json`). |
 | `VI_P2P_DIR` | Directory of the network configurations (default `/etc/vi-p2p`). |
 
@@ -1215,7 +1218,8 @@ Besides the `VI_MCP_<KEY>` of the configuration catalogue above.
 | memory server | POST | `/mcp` | MCP over Streamable HTTP (JSON-RPC): initialize, tools/list, tools/call. Bearer token = instance. |
 | memory server | DELETE | `/mcp` | End the conversation (`Mcp-Session-Id`). |
 | memory server | GET | `/health` | Health: `ok vi-mcp <version>`. Old name `/gesund` still answered. |
-| memory server | POST | `/signal` | User signals from the hook (correction, grade) — token of a human instance. Since 0.71.0 also `feedback_asked` (the hook asked the agent to label these actions, `before_ids`) — any instance, for its own session. |
+| memory server | POST | `/signal` | User signals from the hook (correction, grade) — token of a human instance. Since 0.71.0 also `feedback_asked` (the hook asked the agent to label these actions, `before_ids`) — any instance, for its own session. Since 0.87.0 also `turn` (`state`: busy, idle or ended — the wake dispatcher's view of the session), any instance for its own session. |
+| memory server | POST | `/wake` | The local wake dispatcher (0.87.0, config `wake`): `action` due · claim · answer · report, with the machine's `host` id. 409 with the reason when refused (switch off, not wakeable, claimed before, rate limit, no valid grant, `answer_secret`). |
 | memory server | GET | `/web` | Read-only web page of the free and open networks (config `web`). |
 | memory server | GET | `/plugins` | Client integration (0.71.0, config `plugins`): index, `/plugins/claude/marketplace.json`, `/plugins/claude/vi-mcp-<version>.zip` (sha256 in the marketplace), `/plugins/vi-mcp-setup.pyz` (installer for Codex and Hermes: the package's setup with the hook), `/plugins/hook/vi_hook.py`. No token. |
 | network service | GET | `/netz/health` | Health and version (peers gate new entry types on it). Old name `/netz/gesund` still answered. |
@@ -1352,6 +1356,8 @@ First line of each module's docstring.
 | `vector_import` | 0.70.4: vectors of a large external index are computed on another host and imported — the shared embedding service stays free. |
 | `vil` | VIL — the language in which an AI asks the memory and the memory answers (0.62.0, first executable part). |
 | `vocabulary` | The vocabulary of the memory (0.62.0) — "what is there, what can I search?" before searching. |
+| `wake` | Wake (0.87.0, docs/DESIGN_VI_WAKE.md): a question to an idle session is answered by one model turn in a fork of that session. |
+| `wake_dispatch` | The local wake dispatcher (0.87.0, docs/DESIGN_VI_WAKE.md): `vi-mcp wake setup\|probe\|status\|serve`. Standard library only. |
 | `web` | 0.46.0: the web page of a server — a read-only window onto what the free and open networks carry: search, wiki, forum, knowledge. |
 | `web_internal` | 0.62.0: the internal knowledge search in the browser — "wie bei Wikipedia darin suchen" (the user, 13.11.2026). |
 | `weight_audit` | Weight audit (0.29.0) — fixed rules that read the router weights after training and name what looks wrong. |

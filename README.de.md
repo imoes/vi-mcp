@@ -646,7 +646,7 @@ Befehle, Betriebsarten und jede Regel: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.
 | `vi_qualify` · `vi_rate` | Gelesenes qualifizieren (Paare, Labels, Tags in einem Aufruf); das eigene Gespräch bewerten (Selbstprüfung, halbes Gewicht) |
 | `vi_tag` · `vi_confirm` · `vi_refute` · `vi_forget` · `vi_set_visibility` | Wissen ändern — immer mit Begründung; jede andere Instanz ist eine eigene Linie, die Prüfung eines eigenen Objekts zählt halb |
 | `vi_solved` · `vi_skills` · `vi_skill` · `vi_skill_merge` | Problem → Lösung, Skills |
-| `vi_ask` · `vi_answer` · `vi_questions` | Fragen zwischen Instanzen (und ans Netz) |
+| `vi_ask` · `vi_answer` · `vi_questions` | Fragen zwischen Instanzen (und ans Netz); mit dem Weck-Dispatcher (0.87.0, standardmäßig aus, [docs/WAKE.md](docs/WAKE.md)) beantwortet ein nur lesender Fork einer ruhenden Sitzung die Frage an sie |
 | `vi_prompt_context` · `vi_context` · `vi_capabilities` · `vi_tools_register` · `vi_vocabulary` | Wissen zu einem Prompt, die Skills der Installation (knowledge_kind:skill, mit vi_learn erweiterbar; initial: clingo, finetune, philosophy), die Wörter des Gedächtnisses |
 | `vi_finetune` · `vi_incubator` · `vi_philosophy` | ein Modell aus dem Gedächtnis trainieren: Reife, Kit, Runbook; Philosophie-Pakete — per MCP übergeben, gebundene in jeder Sitzung (0.73.0), nicht gebundene für die passende Situation vorgeschlagen, nach Gebrauch bewertet |
 | `vi_logic` · `vi_machine` | clingo-object-Logik über das Gedächtnis; dauerhafte VIL-Maschinen |

@@ -270,6 +270,19 @@ def _collect(instance: str | None, conversation: str | None, mark: bool) -> list
                         _set_state(o, "delivered")
                     o.change("vi", f"delivered to {where}", "next vi_before of the target")
                     g.save(o)
+            wn = d.get("wake_notice")  # 0.87.0: what a wake run answered in this session's name, told to the session once
+            if wn and not wn.get("shown") and d["to"] == instance and conv:
+                from . import session
+                if session.same_session(wn["target"], conv) or not session.is_open(wn["target"]):
+                    a = next((x for x in reversed(d["answers"]) if x.get("via") == "wake"), None)
+                    if a:
+                        items.append({"kind": "wake_notice", "id": o.id,
+                                      "text": f"Your wake run answered the question [{o.id}] from {_who(d)} in your name (via wake: an "
+                                              f"automatic answer from a fork of this session): {a['text'][:400]}"
+                                              + (f" … (complete: vi_questions(id={o.id}))" if len(a["text"]) > 400 else "")})
+                        if mark:
+                            d["wake_notice"] = {**wn, "shown": True}
+                            g.save(o)
             if _answers_due_here(d, instance, conv):  # not elif: another conversation of the asker may get the question and its answers
                 new = d["answers"][d.get("reported", 0):]
                 ended = (f" (the asking conversation {d['from_conversation']} has ended — shown here so it is not lost)"
@@ -301,6 +314,14 @@ def answer_question(oid: str, instance: str, text: str, evidence_list: str, conv
     if d.get("to_conversation") and not session.same_session(d["to_conversation"], conversation) and not _target_ended(d):
         raise ValueError(f"the question went to conversation {d['to']}#{d['to_conversation']}, not to this one ({conversation or 'none'}) "
                          "— it becomes answerable by any conversation of the instance once that conversation has ended")
+    return add_answer(o, instance, text, evidence_list, conversation)
+
+
+def add_answer(o: g.MemoryObject, instance: str, text: str, evidence_list: str, conversation: str | None, via: str | None = None,
+               extra: dict | None = None) -> g.MemoryObject:
+    """Append one answer after the caller checked who may answer (answer_question: the conversation rules; wake.answer: a grant).
+    0.87.0: via="wake" marks an answer written by a wake run in the name of `conversation` (docs/DESIGN_VI_WAKE.md)."""
+    d = o.data
     if len((text or "").strip()) < 10 or len((evidence_list or "").strip()) < 8:
         raise ValueError("text (the answer) and belege (command/URL/measurement) are required")
     # 14.11.2026: answers were cut to 2000 and evidence to 500 characters without notice (a review ended mid-sentence). Stored whole
@@ -309,7 +330,7 @@ def answer_question(oid: str, instance: str, text: str, evidence_list: str, conv
         raise ValueError(f"an answer has at most {ANSWER_MAX} characters and its evidence at most {EVIDENCE_MAX} — put longer material "
                          "into an object (vi_learn) and name its id in the answer")
     entry = {"instance": instance, "text": text.strip(), "evidence": evidence_list.strip(), "ts": g.now(),
-             **({"conversation": conversation} if conversation else {})}
+             **({"conversation": conversation} if conversation else {}), **({"via": via} if via else {}), **(extra or {})}
     # The object's data has a size limit, past which the generic shortening drops the oldest half of the longest list — here the
     # answers (Codex's review, 14.11.2026). Refuse before that happens; nothing already answered may vanish.
     if len(json.dumps({**d, "antworten": d["answers"] + [entry]}, ensure_ascii=False)) > g.DATA_MAX - 2000:
@@ -317,7 +338,7 @@ def answer_question(oid: str, instance: str, text: str, evidence_list: str, conv
                          f"({g.DATA_MAX} characters) — ask a new question or put the material into an object (vi_learn) and name its id")
     d["answers"] = d["answers"] + [entry]
     _set_state(o, "answered")
-    o.change(f"ki@{instance}", "answered", "vi_answer")
+    o.change(f"ki@{instance}", "answered" + (f" (via {via})" if via else ""), "vi_answer" if not via else f"{via}: grant of the dispatcher")
     return g.save(o)
 
 

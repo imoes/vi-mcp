@@ -421,6 +421,8 @@ def report(days: float = 7) -> str:
     z.append(search_questions.line())
     from . import anchor  # 0.72.0
     z.append(anchor.line())
+    from . import wake  # 0.87.0 (A2)
+    z.append(wake.line())
     from . import inventory_shadow  # Z13 stage A: candidates, model calls, the cap and the named states of the shadow
     from . import inventory_auto  # Z13 stage C: the pin, the canary, the auto states, model calls and latency
     if inventory_auto.MODE != "auto":  # under auto the shadow does not run, and its line would call the config "off"

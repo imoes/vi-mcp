@@ -620,7 +620,7 @@ Commands, modes and every rule: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and
 | `vi_qualify` · `vi_rate` | qualify what you just read (pairs, labels, tags in one call); rate your own conversation (a self-review, half weight) |
 | `vi_tag` · `vi_confirm` · `vi_refute` · `vi_forget` · `vi_set_visibility` | change knowledge — always with a reason; each other instance is a line of its own, a review of your own object counts half |
 | `vi_solved` · `vi_skills` · `vi_skill` · `vi_skill_merge` | problem → solution, skills |
-| `vi_ask` · `vi_answer` · `vi_questions` | questions between instances (and to the network) |
+| `vi_ask` · `vi_answer` · `vi_questions` | questions between instances (and to the network); with the wake dispatcher (0.87.0, off by default, [docs/WAKE.md](docs/WAKE.md)) a question to an idle session is answered by a read-only fork of it |
 | `vi_prompt_context` · `vi_context` · `vi_capabilities` · `vi_tools_register` · `vi_vocabulary` | knowledge for a prompt, the installation's skills (knowledge_kind:skill, extensible with vi_learn; initial: clingo, finetune, philosophy), the memory's words |
 | `vi_finetune` · `vi_incubator` · `vi_philosophy` | train a model from the memory: maturity, kit, runbook; philosophy packages — handed over MCP, bound ones in every session (0.73.0), unbound ones suggested for the situation that fits, rated after use |
 | `vi_logic` · `vi_machine` | clingo-object logic over the memory; persistent VIL machines |

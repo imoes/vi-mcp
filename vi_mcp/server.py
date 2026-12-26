@@ -63,7 +63,11 @@ def process(msg: dict, s: session.Session | None, inst: config.Instance) -> dict
             if method == "ping":
                 return _answer(mid, {})
             if method == "tools/list":
-                return _answer(mid, {"tools": tools.listing(inst.name)})
+                listed = tools.listing(inst.name)
+                if s is not None and s.wake:  # 0.87.0: a wake run sees only the reading tools
+                    from . import wake
+                    listed = [t for t in listed if t.get("name") in wake.WAKE_TOOLS]
+                return _answer(mid, {"tools": listed})
             if method == PENDING:  # 0.70.4: the push channel of `vi-mcp stdio --channel` asks; nothing is marked delivered
                 from . import questions
                 return _answer(mid, {"items": questions.pending(inst.name)})
@@ -74,6 +78,12 @@ def process(msg: dict, s: session.Session | None, inst: config.Instance) -> dict
                 t0 = time.monotonic()
                 client = s.client if s else None
                 public = tools.api_en.canonical_name(name)  # statistics uniformly under the public (English) name
+                if s is not None and s.wake:  # 0.87.0: read-only, enforced here and not only by the client's tool list
+                    from . import wake
+                    why = wake.allowed(public, params.get("arguments") or {})
+                    if why:
+                        usage_stats.record(inst.name, client, public, "rejected", 0)
+                        return _answer(mid, {"content": [{"type": "text", "text": f"rejected: {why}"}], "isError": True})
                 ms = lambda: int((time.monotonic() - t0) * 1000)  # noqa: E731
                 try:
                     text = tools.call_tool(name, params.get("arguments") or {}, inst.name, inst.reflexes, inst.release,
@@ -122,16 +132,21 @@ def client_family(announced: str | None, client_name: str | None) -> tuple[str |
     return None, None
 
 
-def _initialize(msg: dict, inst: config.Instance, announced: str | None = None) -> tuple[dict, session.Session]:
+def _initialize(msg: dict, inst: config.Instance, announced: str | None = None, wake_nonce: str | None = None) -> tuple[dict, session.Session]:
     params = msg.get("params") or {}
+    from . import wake
+    question = wake.attach(wake_nonce, inst.name) if wake_nonce else None  # 0.87.0: raises wake.Refused, the caller answers 403
     requested = params.get("protocolVersion")
     version = requested if requested in PROTOCOL_VERSIONS else PROTOCOL_VERSIONS[0]
     ci = params.get("clientInfo") or {}
     client = f"{ci.get('name', '?')} {ci.get('version', '')}".strip()
     family, source = client_family(announced, ci.get("name"))
     s = session.begin(inst.name, client, project_name(ci.get("cwd")), family=family, family_source=source)
+    s.wake = question
+    registered = wake.register(s.serial, inst.name, client, ci.get("claude_session"), ci.get("wake_host")) if not question else False
     log(f"session {s.serial} started: instance {inst.name}, client {client}, protocol {version}"
-        + (f", family {family} ({source})" if family else ""))
+        + (f", family {family} ({source})" if family else "") + (f", wake run for {question} (read-only)" if question else "")
+        + (", registered for wake" if registered else ""))
     return _answer(msg.get("id"), {
         "protocolVersion": version, "capabilities": {"tools": {"listChanged": False}},
         "serverInfo": {"name": SERVER_NAME, "version": __version__},
@@ -401,6 +416,14 @@ class Handler(BaseHTTPRequestHandler):
         if not isinstance(d, dict):
             return self._send(400, "not a JSON object")
         s = session.find_without_touching(d.get("mcp_session_id") or "")
+        if d.get("art") == "turn":  # 0.87.0: the hook reports its session's turn state for the wake dispatcher — its OWN session only
+            from . import wake
+            if not s or s.instance != inst.name:
+                return self._send(404, "session unknown")
+            try:
+                return self._send(200, {"registered": wake.turn(s.serial, str(d.get("state") or ""))})
+            except wake.Refused as e:
+                return self._send(400, str(e))
         if d.get("art") == "feedback_asked":
             ids = d.get("before_ids")
             if not s or s.instance != inst.name:
@@ -424,9 +447,32 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(400, "art must be korrektur or note (0–1)")
         self._send(204)
 
+    def _wake(self):
+        """0.87.0: the local wake dispatcher (vi-mcp wake serve) — due, claim, answer, report (wake.handle). Deliberately not an MCP
+        tool: no agent's tool list grows, and a grant's nonce never passes through a model."""
+        from . import wake
+        inst = self._check()
+        if not inst:
+            return
+        length = int(self.headers.get("Content-Length") or 0)
+        if not 0 < length <= 65536:
+            return self._send(400, "body missing or too large")
+        try:
+            d = json.loads(self.rfile.read(length))
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            return self._send(400, "not JSON")
+        if not isinstance(d, dict):
+            return self._send(400, "not a JSON object")
+        try:
+            return self._send(200, wake.handle(inst.name, d))
+        except wake.Refused as e:
+            return self._send(409, {"refused": str(e)})
+
     def do_POST(self):
         if self.path.rstrip("/") == "/signal":
             return self._signal()
+        if self.path.rstrip("/") == "/wake":
+            return self._wake()
         if self.k.web_internal and (self.path in ("/intern/login", "/intern/logout")
                                     or (self.path.startswith("/intern/o/") and self.path.endswith("/gold"))):  # 0.62.0: forms, at most 4 KB
             n = int(self.headers.get("Content-Length") or 0)
@@ -434,7 +480,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(413, "form too large")
             return self._internal("POST", self.rfile.read(n) if n > 0 else b"")
         if self.path.rstrip("/") != "/mcp":
-            return self._send(404, "only /mcp and /signal")
+            return self._send(404, "only /mcp, /signal and /wake")
         from . import sleep_cycle
         inst = self._check()
         if not inst:
@@ -457,7 +503,11 @@ class Handler(BaseHTTPRequestHandler):
         if init:
             if len(stack) != 1:
                 return self._send(400, _error(None, -32600, "initialize must come alone"))
-            answer, s = _initialize(init[0], inst, self.headers.get("X-VI-Family"))
+            from . import wake
+            try:
+                answer, s = _initialize(init[0], inst, self.headers.get("X-VI-Family"), self.headers.get("X-VI-Wake"))
+            except wake.Refused as e:
+                return self._send(403, _error(init[0].get("id"), -32001, str(e)))
             return self._send(200, answer, {"Mcp-Session-Id": s.id})
         if not sid:
             return self._send(400, _error(None, -32600, "header Mcp-Session-Id missing — initialize first"))
@@ -517,6 +567,9 @@ def build(k: config.Config) -> list[Server]:
     intuition.MACHINE_HINTS_OFF_FOR = frozenset(k.machine_hints_off_for)  # Z7k (0.84.0)
     from . import anchor
     anchor.MODE, anchor.SHARE = k.search_anchor, k.search_anchor_share  # 0.72.0
+    from . import wake
+    wake.MODE = k.wake  # 0.87.0 (A2: off by default, the effective state in the log and in vi_stats)
+    log(wake.line())
     from . import infra_labels
     infra_labels.MODE, infra_labels.EXCLUDE = k.router_infra_exclusion, k.router_infra_classes  # 0.74.0
     from . import inventory_shadow  # Z13 stage A: the inventory rule path beside vi_recall, only logged

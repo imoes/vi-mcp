@@ -1349,7 +1349,8 @@ def call_tool(name: str, args: dict, instance: str, reflex_permission: bool, rel
             z = [f"[{o.id}] from {frm} to {to_} · {d['state']} · {o.ts[:16]}", "Question:", str(d.get("content") or o.text),
                  f"Source: {d.get('source') or '—'}", f"Answers: {len(d['answers'])}"]
             for a in d["answers"]:
-                z += [f"--- {a['instance']}{'#' + a['conversation'] if a.get('conversation') else ''} {a['ts'][:16]}", a["text"],
+                z += [f"--- {a['instance']}{'#' + a['conversation'] if a.get('conversation') else ''} {a['ts'][:16]}"
+                      + (" · via wake (an automatic answer from a fork of that session, not seen by its user)" if a.get("via") == "wake" else ""), a["text"],
                       f"Evidence: {a.get('evidence') or '—'}"]
             return "\n".join(z)
         conv = questions.own_conversation()
@@ -1379,7 +1380,8 @@ def call_tool(name: str, args: dict, instance: str, reflex_permission: bool, rel
                     nl = net_score.line(ao)
                     extra = f" [{ao.id}{' · accepted' if ao.confirmed else ''}{' · ' + nl if nl else ''}]"
                 cut = len(a["text"]) > 300 or len(a.get("evidence") or "") > 120
-                z.append(f"     ↳ {a['instance']}{'#' + a['conversation'] if a.get('conversation') else ''} {a['ts'][:16]}: {a['text'][:300]} [evidence: {a['evidence'][:120]}]{extra}"
+                z.append(f"     ↳ {a['instance']}{'#' + a['conversation'] if a.get('conversation') else ''} {a['ts'][:16]}"
+                         f"{' (via wake)' if a.get('via') == 'wake' else ''}: {a['text'][:300]} [evidence: {a['evidence'][:120]}]{extra}"
                          + (f" … (complete: vi_questions(id={o.id}))" if cut else ""))
         return "\n".join(z)
     if name == "vi_after":

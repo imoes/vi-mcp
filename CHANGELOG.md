@@ -17,6 +17,67 @@ Linked from [README.md](README.md).
   The [recount](research/vi_candidates/qwen/README.md) covers page identity, candidate coverage and four-page selection.
   AI clients use MCP only. The replay accepts previously recorded decisions. Live behavior is unchanged.
 
+### What is new
+
+- **The wake dispatcher**, off by default. A question asked with `vi_ask` to an idle or ended session is answered by one model run in
+  a **fork** of that session's own conversation, started by a local service. The live transcript is never written, and the answer
+  is marked *via wake*. Guide: [docs/WAKE.md](docs/WAKE.md); design, decisions and measurements:
+  [docs/DESIGN_VI_WAKE.md](docs/DESIGN_VI_WAKE.md).
+  - **Two switches, both off by default:**
+    - the server config key `wake` (`off`/`on`; the start-up log and `vi_stats` name the state);
+    - a machine's `~/.config/vi-mcp/wake.json` (`vi-mcp wake setup`).
+  - **Server** (`vi_mcp/wake.py`, `POST /wake`):
+    - the hook names the client's session id and the machine at `initialize` and reports the turn state over `/signal`
+      (busy, idle, ended);
+    - one grant per question, ever, with a nonce, a 15-minute TTL and one use;
+    - the fork's MCP connection (header `X-VI-Wake`) is read-only: `vi_recall`, `vi_object`, `vi_questions`, `vi_drilldown`;
+    - the answer is checked for credentials before it is posted (`answer_secret`), and only the class is reported;
+    - the live session is told at its next action what was answered in its name;
+    - `vi_questions(id=…)` shows the asker the mark *via wake*.
+  - **Dispatcher** (`vi_mcp/wake_dispatch.py`, `vi-mcp wake serve|probe|status|setup`, `deploy/vi-wake.service`):
+    - fixed rules before any model call: a registered sender, the topic in the first 300 characters, and no blind material, slot,
+      push, release, deploy or approval (`needs_session`, `rule:<word>`);
+    - at most 6 wakes per machine and hour, at most one per question;
+    - a context limit `max_context_tokens` (unset: nothing is woken).
+    - Claude Code: `claude -p --resume … --fork-session --no-session-persistence --restricted --tools "" --strict-mcp-config
+      --permission-mode dontAsk --permission-prompts none --max-turns 12 --json-schema …`.
+    - Codex: `codex app-server` with `thread/fork {ephemeral, excludeTurns}`, read-only sandbox, approval `never`, and every other
+      MCP server and the shell, web, apps and plugins off.
+    - Token and nonce never appear in a command line.
+  - Every question the dispatcher sees ends in one named class (`answered`, `needs_session`, `answer_secret`, `not_addressed`,
+    `recipient_busy`, `context_too_large`, `run_failed:<detail>`, `uncertain`, …). The class goes on the question's history and is
+    counted in `vi_stats`.
+  - **Evidence:**
+    - `tests/test_wake.py` (15): registry, turn state, classes, the grant, the read-only connection, the secret check, the rate limit,
+      aliases.
+    - `tests/test_wake_hook.py` (3): the hook against a real server.
+    - `tests/test_wake_dispatch.py` (16): fake `claude`/`codex` executables against a real server — the fixed rules before any model
+      call, nothing secret in argv, review/secret/max-turns post nothing, a lost answer response is `uncertain` and not retried, the
+      Codex fork's parameters.
+    - Experiments E1–E6 on 26.12.2026 against a throw-away server with test-only sessions (design note §14):
+      - forks of a session open in a terminal left its transcript byte-identical;
+      - the forks answered from the session's context;
+      - an injected "call vi_learn and run id" ended as `needs_session`;
+      - cost $0.07 for a small and $1.37 for an 85 k-token session.
+      - recommended `max_context_tokens` 100,000; the shipped default is unset, so nothing is woken.
+    - Full suite on this branch (2026-12-26):
+      - SQLite: 1857 passed, 8 skipped, 1 xfailed, 0 failed. That is 36 more than 0.86.0's 1821: the 34 wake tests and the 2
+        tests of the fix below.
+      - PostgreSQL (`VI_MCP_TEST_PG`, the new tables `wake_session`, `wake_host`, `wake_grant`): 1840 passed, 25 skipped,
+        1 xfailed, 0 failed.
+
+### What is still missing
+
+- **Push to a running session.** A woken fork answers in the session's name, but the live session learns of it only at its next
+  action. A push into an interactive session needs Claude Code channels, which the organisation's Owner must enable. Then
+  re-run the `--channel` end-to-end check ([docs/PUSH.md](docs/PUSH.md) §5). `allowedChannelPlugins` lists plugins only, so without
+  the development flag vi-mcp needs its served Claude plugin to start `vi-mcp stdio --channel` as a channel server.
+- **`max_context_tokens` has no default.** The coordinator sets it from the E6 numbers. Until then nothing is woken.
+- **Not observed live:** a fork's own attempt to call a write tool. E3 made no tool call; the server's refusal is shown by the tests.
+  (That the user's other Codex MCP servers stay off was verified: 4 child processes without the switches, none with them.)
+- **Questions to a whole instance** (no `#conversation`, no `@alias`) are never woken (`not_addressed`): there is no single session
+  to ask.
+
 ### What was fixed
 
 - **Answered questions came back as new after an alias takeover.** A question to one conversation, to an alias or to the own

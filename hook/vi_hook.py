@@ -8,6 +8,9 @@ Claude Code calls the script as a hook (event from stdin: `hook_event_name`):
   PostToolUse         → vi_after with ok=true, result, duration.
   PostToolUseFailure  → vi_after with ok=false, error.
   SessionEnd          → end the conversation in vi-mcp (DELETE).
+  0.87.0, only with the machine's wake opt-in (~/.config/vi-mcp/wake.json, VI_MCP_WAKE_FILE): initialize names the machine's wake id,
+                        and the turn state goes to /signal (art=turn): UserPromptSubmit → busy, Stop without a block → idle,
+                        SessionEnd → ended — so the wake dispatcher answers questions only to idle or ended sessions.
   Stop                → 0.71.0: once per round with actions whose hints were shown, the turn is held once with a request to label
                         each of them: vi_feedback(before_id, used=[ids followed or cited], wrong=[ids that misled]). Not in the
                         nudge "off" arm, not when hints were held back; the server is told it asked (/signal feedback_asked).
@@ -100,6 +103,10 @@ TOKEN_FILE = Path(os.environ.get("VI_MCP_TOKEN_FILE", f"~/.config/vi-mcp/token-{
 STATE = Path(os.environ.get("VI_HOOK_STATE", "~/.cache/vi-mcp/hook")).expanduser()
 TIMEOUT = float(os.environ.get("VI_HOOK_TIMEOUT", "3"))
 SIGNAL_TOKEN_FILE = Path(os.environ.get("VI_MCP_SIGNAL_TOKEN_FILE", "~/.config/vi-mcp/token-nutzer")).expanduser()
+#: 0.87.0: the machine's wake opt-in (`vi-mcp wake setup`, docs/DESIGN_VI_WAKE.md). Only while it exists does the hook name the machine's
+#: wake id at initialize and report its session's turn state (busy, idle, ended); the server registers nothing while its switch is off.
+WAKE_FILE = Path(os.environ.get("VI_MCP_WAKE_FILE", "~/.config/vi-mcp/wake.json")).expanduser()
+WAKE_HOST = re.compile(r"[A-Za-z0-9-]{8,64}")
 CORRECTION = re.compile(r"^\s*(nein\b|falsch\b|das (ist|war) falsch\b|das stimmt nicht\b|nicht so\b|stop+\b|doch nicht\b|no\b[,.! ]|wrong\b|that'?s (wrong|not)\b)", re.I)
 GRADE = re.compile(r"(?:^|\s)#note\s+(0(?:[.,]\d+)?|1(?:[.,]0+)?)(?=\s|$)", re.I)
 GOOD, BAD = re.compile(r"(?:^|\s)#gut(?=\s|$)", re.I), re.compile(r"(?:^|\s)#schlecht(?=\s|$)", re.I)
@@ -260,11 +267,22 @@ def client_name() -> str:
     return "codex-hook" if "--codex" in sys.argv else "hermes-hook" if "--hermes" in sys.argv else "claude-code-hook"
 
 
+def wake_host() -> str | None:
+    """0.87.0: the machine's wake id from wake.json, or None (no opt-in, unreadable, malformed)."""
+    try:
+        host = json.loads(WAKE_FILE.read_text(encoding="utf-8")).get("host")
+    except (OSError, ValueError, AttributeError):
+        return None
+    return host if isinstance(host, str) and WAKE_HOST.fullmatch(host) else None
+
+
 def _init_session(claude_session: str, cwd: str | None) -> str:
+    host = wake_host()
     st, header, a = _post({"jsonrpc": "2.0", "id": 1, "method": "initialize",
                          "params": {"protocolVersion": "2025-06-18", "capabilities": {},
                                     "clientInfo": {"name": client_name(), "version": "1",
-                                                   "claude_session": claude_session, "cwd": cwd}}})
+                                                   "claude_session": claude_session, "cwd": cwd,
+                                                   **({"wake_host": host} if host else {})}}})
     sid = next((v for k, v in header.items() if k.lower() == "mcp-session-id"), None)
     if st != 200 or not sid:
         raise Outage(f"initialize: HTTP {st}")
@@ -383,6 +401,23 @@ def report_asked(claude_session: str, before_ids: list[str]) -> None:
         urllib.request.urlopen(req, timeout=TIMEOUT).read()
     except (urllib.error.URLError, TimeoutError, OSError) as e:  # an older server (403/400) or an outage: the request still goes out
         log_output(f"feedback_asked: {type(e).__name__}: {e}")
+
+
+def report_turn(claude_session: str, state: str) -> None:
+    """0.87.0: the turn state of this session for the wake dispatcher (busy, idle, ended) — only with the machine's opt-in. An outage
+    or an older server (400) is logged; the session goes on."""
+    z = read("sitzung", claude_session)
+    if not z or not wake_host():
+        return
+    token = _token()
+    req = urllib.request.Request(URL.rsplit("/mcp", 1)[0] + "/signal",
+                                 data=json.dumps({"art": "turn", "state": state, "mcp_session_id": z["mcp_session_id"]}).encode(),
+                                 headers={**({"Authorization": f"Bearer {token}"} if token else {}), "Content-Type": "application/json"},
+                                 method="POST")
+    try:
+        urllib.request.urlopen(req, timeout=TIMEOUT).read()
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        log_output(f"turn {state}: {type(e).__name__}: {e}")
 
 
 def feedback_request(e: dict) -> dict | None:
@@ -755,6 +790,7 @@ def process(e: dict) -> dict | None:
     if event == "PostToolUseFailure":
         return after_tool(e, ok=False)
     if event == "UserPromptSubmit":
+        report_turn(e["session_id"], "busy")  # 0.87.0: also for a harness prompt (a peer's message starts a turn too)
         if from_harness(e.get("prompt") or ""):  # 0.59.2: no search, no signal — the user did not write it
             return None
         ctx = prompt_context(e["session_id"], e.get("cwd"), e.get("prompt") or "")
@@ -768,6 +804,7 @@ def process(e: dict) -> dict | None:
             diag_session_end(e)
         except Exception as ex:  # noqa: BLE001 — the diagnostic must never cost the session's end
             log_output(f"diag at SessionEnd: {type(ex).__name__}: {ex}")
+        report_turn(e["session_id"], "ended")  # 0.87.0: before the DELETE, which forgets the session's MCP id
         finish(e["session_id"])
         return None
     if event == "SessionStart":
@@ -779,6 +816,8 @@ def process(e: dict) -> dict | None:
             log_output(f"diag at Stop: {type(ex).__name__}: {ex}")
         duty, feedback = status_duty(e), feedback_request(e)
         reasons = [r for r in (duty, feedback and feedback["reason"]) if r]
+        if not reasons:  # 0.87.0: idle only when this hook does not hold the turn itself
+            report_turn(e["session_id"], "idle")
         return {"decision": "block", "reason": "\n".join(reasons)} if reasons else None
     return None
 

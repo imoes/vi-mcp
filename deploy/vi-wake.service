@@ -1,0 +1,21 @@
+# vi-mcp wake dispatcher (0.87.0, docs/WAKE.md) — a systemd USER service on the machine where the Claude Code / Codex sessions run:
+#   install -m 644 deploy/vi-wake.service ~/.config/systemd/user/vi-wake.service
+#   systemctl --user daemon-reload && systemctl --user enable --now vi-wake.service
+# It needs ~/.config/vi-mcp/wake.json (vi-mcp wake setup) with max_context_tokens set, and the server's switch `wake` = "on".
+[Unit]
+Description=vi-mcp wake dispatcher (answers vi_ask questions to idle sessions)
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/vi-mcp wake serve
+Restart=on-failure
+RestartSec=30
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+TimeoutStopSec=15
+KillMode=control-group
+
+[Install]
+WantedBy=default.target
