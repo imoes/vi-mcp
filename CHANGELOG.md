@@ -3,6 +3,12 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
+## Unreleased
+
+- Documented live retrieval and the separate [offline selection experiment](docs/ARCHITECTURE.md#retrieval-and-page-selection).
+  The [recount](research/vi_candidates/qwen/README.md) covers page identity, candidate coverage and four-page selection.
+  AI clients use MCP only. The replay accepts previously recorded decisions. Live behavior is unchanged.
+
 ## 0.86.0 — 2026-12-25 — per-hint withholding for Z19 Phase 1 (off by default)
 
 ### What is new

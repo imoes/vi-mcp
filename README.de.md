@@ -117,6 +117,28 @@ anderen (AUC 0,88, 12.11.2026). Im randomisierten Vergleich schlug der gewählte
 (12.11.2026); das Prüffenster vom 14.11.2026 zeigt 4,7 ± 3,1 Punkte — für sich allein nicht schlüssig. Ob Hinweise überhaupt den Erfolg
 heben, misst ein zufälliges Zurückhalten bei 5 % (`vi_stats`); das braucht Wochen an Daten.
 
+### Wie die VI ein Objekt findet
+
+Ein Dokument bleibt mit Quelle und Zugriffsrechten in der Datenbank. Die hybride Suche verbindet
+Worttreffer mit der Ähnlichkeit von Vektoren. Ist der gelernte Adapter aktiv, verändert er den
+Fragevektor. Änderungen am Quellobjekt erfordern kein erneutes Training des Sprachmodells.
+
+```text
+Betrieb  KI-Client → MCP-Server → sichtbare Objekte → Text- und Vektorsuche → ggf. neu sortieren → Treffer
+Versuch  gespeicherte Treffer ──────────────────────────┐
+         erlaubte Kopie → BM25 + Bedeutungsmerkmale ───┴→ Seiten → Qwen4 → vier Vorschläge
+```
+
+KI-Clients greifen ausschließlich über MCP zu. Der zweite Weg beschreibt einen früheren Offline-Versuch.
+Der Server ruft für die Auswahl kein Qwen4 auf. Die Nachprüfung liest gespeicherte Entscheidungen. Wir prüfen getrennt, ob die gesuchte Seite in der Liste
+vorkommt und ob das Modell sie unter die ersten vier wählt. Eine größere Auswahl kann die erste
+Quote erhöhen und die zweite senken. Details stehen in der [Architektur](docs/ARCHITECTURE.md#retrieval-and-page-selection)
+und im [Paper](docs/PAPER.md#qwen4-page-selection).
+
+Bei 139 Prüfungen lag die Zielseite bisher 124-mal unter den ersten vier Treffern. Qwen4 erreichte
+114 Treffer bei freier Wahl und 125 bei Wahl nur des vierten Platzes. Der einzelne zusätzliche Treffer
+belegt keine verlässliche Verbesserung.
+
 ## Ein Modell aus dem Gedächtnis trainieren
 
 Fine-Tuning ist die ausdrückliche Entscheidung eines Menschen; vi-mcp bereitet es vor und misst es, das Training läuft auf einem

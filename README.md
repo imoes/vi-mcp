@@ -111,6 +111,27 @@ order memories that exist and have a source — a wrong weight shows a less help
 the audit window of 14.11.2026 shows 4.7 ± 3.1 points — not conclusive on its own. Whether showing hints at all raises success is
 measured with a random 5 % hold-back (`vi_stats`); that needs weeks of data.
 
+### How the VI finds an object
+
+A document stays in the database with its source and access rules. In hybrid search the VI combines
+literal matches with embedding similarity. When enabled, learned weights transform the query vector.
+An edit to the source object does not require retraining a language model.
+
+```text
+Live     AI client → MCP server → visible objects → text + vector ranks → optional reranking → results
+Research recorded results ─────────────────────────┐
+         authorized copy → BM25 + role matches ───┴→ distinct pages → Qwen4 → four choices
+```
+
+AI clients connect exclusively through MCP. The second path documents a past offline experiment.
+The server has no Qwen4 selector connection. Replay reads saved decisions. It tests two different questions. Did the candidate list
+contain the source page? Did the model select it among four? A larger pool can help the first measure
+while hurting the second. See [retrieval architecture](docs/ARCHITECTURE.md#retrieval-and-page-selection)
+and [measurements](docs/PAPER.md#qwen4-page-selection).
+
+In the 139-request replay, the existing order put the target among the first four 124 times. Qwen4
+reached 114 when choosing all four and 125 when filling only the fourth slot. The one-hit gain is inconclusive.
+
 ## Training a model from the memory
 
 Fine-tuning is a person's explicit decision; vi-mcp prepares and measures it, the training runs on a GPU host of your choice.

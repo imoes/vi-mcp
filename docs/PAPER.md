@@ -1060,6 +1060,287 @@ As of 26.12.2026, 0.86.0 is deployed with withholding **off** (ρ = 0), so no Ph
 separate yes to the harm the run accepts. The full methods section, with every source, is `docs/PAPER_Z19_SECTION.md` (branch
 z19-phase1, commit 7a536616, sha256 0c04f62b…, recounted by the coordinator).
 
+<a id="vi-retrieval-studies"></a>
+
+### 4.17 Programming a writable output layer and retrieving by question meaning
+
+[Result counts and source checksums](RESULT_SELECTOR.md)
+
+Can the VI supply an object through weights, and does that improve which object a language model chooses?
+We separated selection from readout. These exploratory tests reuse synthetic German IT questions with one assigned
+English title each. Success means choosing that title. No production feedback or free-form answer quality is measured.
+
+**Changing the scores.** For eight visible titles we added 20 times the cosine with each title to its choice logit.
+The query was either the unit BGE embedding q or the normalized 1,024-dimensional VI projection qW + b.
+On 80 questions Qwen3-0.6B scored 24 unchanged, 27 with cosine and 30 with the VI projection.
+Rotating the options by four places gave 24, 31 and 32. Qwen4-35B-A3B scored 73 in all three original conditions
+through an external logit bias. On a further 64 questions the unchanged, fixed and learned adaptive interventions
+scored 33, 33 and 32 for Qwen3 and 61, 60 and 60 for Qwen4. We found no consistent benefit.
+
+**Writing values.** We attached a key matrix and a per-object, per-step one-hot token table to frozen Qwen3.
+The selected row added 80 to the corresponding token logit at each step, including the end token.
+Titles were absent from the prompt. With exact addresses, all 64 titles and all 64 revisions were reproduced.
+Clearing each value produced immediate termination in all 64 cases. Keys remained as tombstones.
+The dense tensors took 1,060,736 bytes for 1,592 bytes of title text. This demonstrates programmable copying.
+A database lookup can return the same title directly. There is no evidence here of factual learning in the backbone.
+With semantic addresses over all 64 objects, a generated German question per title gave 43 correct choices by cosine
+and 40 with the VI projection. With the topic supplied, Qwen4 chose 8/64 from opaque labels alone, 43 with external
+memory bias, 57 with four titles in context and 59 with eight. Prompt totals were 4,338, 4,338, 5,774 and 7,290
+tokens respectively, excluding key generation.
+
+**Which question describes the object?** Qwen4 saw groups of eight titles without the test queries.
+We pooled both sets into 144 objects across 18 topics and removed the topic restriction at retrieval.
+The five keys represent a detailed question, a symptom, a goal, an administrator formulation and an everyday phrase.
+
+| Cosine scoring rule | Correct first | Correct within four |
+|---|---:|---:|
+| Detailed question | 70 | 108 |
+| Normalized centroid of five unit keys | 63 | 99 |
+| Maximum of five | 72 | 106 |
+| Mean of the two largest scores | 71 | 108 |
+| Fitted convex combination, post hoc | 77 | 114 |
+
+The planned centroid comparison won 21 and lost 28 queries (two-sided exact sign flips of whole topics, p = 0.3705).
+The output layer copied 144/144 selected titles, including all 81 retrieval errors.
+The exploratory combination fitted regularized cross-entropy on 17 topics at a time, excluding the remaining topic
+from both training questions and objects. We searched all 144 objects for the omitted questions.
+Only the detailed and symptom keys received weight. A single unnormalized weighted key preserves this score by linearity.
+The 11 wins and four losses (p = 0.1875) need independent replication. These tests assume independent topics.
+
+On the reused 64-object subset, averaging three detailed questions raised first-place hits from 43 to 50
+(p = 0.125) and top-four coverage from 61 to 63. With the topic supplied, all 64 targets then appeared among
+four displayed titles, yet Qwen4 chose 56 correctly against 57 with one key. Four responses named hidden options.
+Question length varied and semantic equivalence was unchecked. The next test will restrict valid choices to
+visible candidates and examine whether a small selector can learn from model feedback.
+
+### 4.18 Can a small network learn the final choice from Qwen4?
+
+[Result counts and source checksums](RESULT_SELECTOR.md)
+
+We fixed the four highest cosine matches to the detailed question from §4.17. The assigned title was present
+for 108 of 144 queries. Qwen4-35B-A3B received the query and four titles in seeded random order, then in reverse.
+A grammar allowed only A through D. The model had to choose even when the target was absent.
+Each pass cost 13,005 prompt tokens. The choices agreed on 111/144 queries and 92/108 with the target present.
+These are offline model votes on reused examples. They do not measure user satisfaction.
+
+We scored each candidate with a shared 24 → 12 → 1 network (tanh, 313 parameters). For the five keys and the
+title we computed cosine scores with both the original and VI-projected query, plus each score's difference
+from the maximum across the four. The network received neither text nor option letters.
+We standardized features on each training fold and minimized four-way cross-entropy with AdamW
+(60 full-batch updates, learning rate 0.02, seed 26). The primary target mixed 75% assigned label with 25%
+mean model vote. Each of 18 folds omitted one topic, including any training list containing a candidate from it.
+We trained on 81–100 lists per fold with the target present and scored all eight held-out questions.
+Repeating the fits without loading the omitted votes reproduced all predictions.
+
+| Selection rule | Correct out of 144 |
+|---|---:|
+| First cosine match | 70 |
+| Network with mixed targets | 70 |
+| Network with assigned labels alone | 73 |
+| Network with model votes alone | 69 |
+| Linear score with assigned labels | 73 |
+| Earlier fitted combination within the same four | 76 |
+| Qwen4 reading the titles directly | 97 |
+| Qwen4 with order reversed | 96 |
+
+The planned mixed network corrected 14 errors and introduced 14 (two-sided topic sign flips, p = 1).
+Direct Qwen4 selection corrected 31 and introduced four against cosine (exploratory p = 0.000275).
+Its 97/108 conditional accuracy becomes 97/144 end to end. Of 47 errors, 36 originated in retrieval.
+The model read text unavailable to the network. The observed advantage cannot be attributed to reading VI weights.
+The same model family also wrote the retrieval keys. Reused topics, overlapping training folds and multiple
+comparisons limit inference. A fresh test should measure candidate coverage, abstention and answer quality separately.
+
+We passed the held-out addresses from the mixed network to the programmed Qwen3 output layer.
+All 144 decoded sequences matched the selected titles exactly. Only 70 matched the requested objects.
+The layer transmitted every selection error.
+
+### 4.19 Which negative examples did the selector learn from?
+
+[Result counts and source checksums](RESULT_SELECTOR.md)
+
+Section 4.18 already contrasted four candidates. For score sᵢ the cross-entropy gradient is pᵢ − yᵢ.
+Each zero-target competitor is pushed down. Mixing teacher votes into y can reward a mistaken choice.
+We also dropped lists without the target, so the model never learned to decline. The preference exports
+in §6.2 and the distractor and missing-evidence design in [the training guide](FINETUNING.md) address
+different tasks. Here we trained only the selector.
+
+**Sampling test.** On the same synthetic queries we rebuilt each training index after removing the held-out
+topic, retaining all 136 remaining objects. Test lists stayed fixed at four global hits. The architecture,
+optimizer and seed followed §4.18 with assigned labels alone. Natural lists containing the target supplied
+100–108 training rows per fold. For the augmented condition we included every training query, inserting the
+target alongside the three highest scoring non-targets. This also changes the population of training queries.
+
+| Training lists | Right object /144 | Wrong object | Correct declines | Declines with target present |
+|---|---:|---:|---:|---:|
+| Natural, target present | 74 | 70 | 0 | 0 |
+| Target plus three nearest alternatives | 57 | 87 | 0 | 0 |
+| Target plus three random alternatives outside the nearest three | 67 | 77 | 0 | 0 |
+| Target plus two nearest and one random | 57 | 87 | 0 | 0 |
+| Natural, including misses, with a fifth fixed zero logit for decline | 60 | 46 | 12 | 26 |
+
+The planned augmentation comparison gained six and lost 23 (topic sign flips, p = 0.0039).
+Against random alternatives on the same queries it gained nine and lost 19 (p = 0.063).
+Allowing decline yielded 72 correct actions versus 74 (p = 0.875). A missing assigned ID is only a proxy
+for missing evidence. Other titles might also be valid.
+
+**Explicit penalties.** Returning to the original §4.18 folds reproduced all assigned-label predictions.
+Across 108 reachable questions, 23 of 216 votes selected a different ID on 19 questions.
+In a post-hoc test each wrong training vote added half of softplus(s_wrong − s_target) to that row's loss.
+Both models scored 73/144, with two gains and two losses. This is a pairwise ranking loss, distinct from DPO.
+All tests reuse topics and a single seed. These results do not establish how language model fine-tuning would respond.
+
+The design draws on [negative sampling in retrieval](https://arxiv.org/abs/2104.08051),
+[false-negative filtering](https://arxiv.org/abs/2407.15831), [RAFT distractors](https://arxiv.org/abs/2403.10131)
+and [unanswerable questions in SQuAD 2.0](https://arxiv.org/abs/1806.03822).
+
+### 4.20 Predicting an object symbol with a tiny GPT
+
+[Result counts and source checksums](RESULT_SELECTOR.md)
+
+Can a model predict a stable address from another description of a known object? We randomly assigned
+one atomic output symbol to each of the 144 objects of §4.17. Each symbol maps to a VIL topic filter.
+We verified parser acceptance for all addresses. The experiment ends at ID prediction, before any database call.
+This adapts the idea of [direct identifier prediction](https://arxiv.org/abs/2202.06991) to a closed vocabulary.
+It does not test the execution of VIL programs or generalization to newly added objects.
+
+Training used five generated German formulations per title (720 rows). No normalized training string matched
+a test query. All 143 other IDs competed in the softmax. The 144 evaluation queries were already known to the
+experimenters. The linear model minimized summed cross-entropy plus 0.05 times the squared Frobenius norm
+of its bias-free weight matrix over frozen BGE embeddings.
+
+We reused the tiny GPT blocks from the from-scratch study (branch llm-from-scratch, 777721fd, three layers,
+width 64, four heads, RoPE). Each run predicted only the next object symbol at a final marker. Inputs were
+either word tokens learned from scratch or one learned linear projection of a frozen 1,024-dimensional BGE
+embedding followed by the marker. Of 1,584 test word occurrences, 378 were outside the training vocabulary.
+We used AdamW at 0.002, batch 48, 30 epochs and seeds 0, 1 and 2, with no test-based checkpoint selection.
+
+| Input and predictor | Training hits /720 | First /144 | Within four /144 |
+|---|---:|---:|---:|
+| Single detailed question, cosine | — | 70 | 108 |
+| Five-question centroid, cosine | — | 63 | 99 |
+| BGE to linear symbol scores | 717 | 68 | 106 |
+| Words to tiny GPT | 720 each | 23, 15, 20 | 33, 29, 32 |
+| BGE to tiny GPT | 720 each | 27, 27, 27 | 56, 62, 53 |
+
+The planned linear comparison against the centroid gave p = 0.28125 by two-sided topic sign flips.
+Shifting symbol bindings by one object reduced first-place hits to 0–2 per run. Reloading all seven checkpoints
+and using the original GPT forward path reproduced the predictions. Perfect training accuracy did not transfer
+to new phrasings. This small, balanced pilot provides no evidence for replacing cosine retrieval with a tiny GPT.
+The usefulness of shared semantic symbols across objects remains open.
+
+### 4.21 Composing an address from shared roles and learning a correction rule
+
+[Experiment, predictions and controls](../research/role_lookup/README.md).
+Following the rule search in EXAPTATION_PAPER §5.9, we enumerated small conjunctions and decision rules.
+We supplied the vocabulary and the candidate operators. The task measures recombination within a synthetic
+schema. Its scores cannot be compared directly to §4.20.
+
+A catalog crossed eight resources, six operations and three environments. We held out 48 of 144 tuples
+by index sum modulo three. Each remaining tuple supplied six German requests. The first pilot overused
+a few decoys. In a post-hoc control we paired each request with a reversal, so that each tuple was equally
+often requested and rejected. The tiny GPT used the blocks and optimizer schedule of §4.20, with either
+one ID head or three role heads. Each role head competed only against values of the same role.
+
+| Predictor | Exact hits across three new templates /144, seeds 0–2 | Extra correction pattern /48 |
+|---|---|---|
+| Single ID | 0, 0, 0 | 0, 0, 0 |
+| Word counts with linear role heads | 61, 57, 62 | 3, 6, 8 |
+| Tiny GPT with role heads | 122, 113, 100 | 0, 0, 0 |
+| Handwritten correction parser | 144 | 48 |
+| Induced rules requiring agreement | 144 | 0 (48 declines) |
+
+Test IDs had no positive examples for the single head. All role GPTs solved both paired correction
+templates perfectly, yet scored only 26, 17 and 4 of 48 on a reordered simple request. The additional
+pattern dropped the conjunction before the negation. This broke every neural run.
+
+A search over 16 conjunctions selected equality of resource, operation and environment and discarded
+a nuisance bit. We verified all tuple pairs in memory and checked missing and duplicate records there.
+Each of 144 complete VIL addresses returned exactly its assigned object in temporary SQLite.
+
+For language interpretation, four of 26 candidate rules tied at zero training errors with one condition.
+Their disagreement caused all 48 declines. Adding one training example of the troublesome pattern removed
+one rule. The other three agreed correctly on all 48 held-out tuples. This post-hoc repair had seen the
+pattern. On two further patterns using “stattdessen” the system declined all 96 requests. The simple
+handwritten baseline already solved the original templates. No advantage on unrestricted prose is established.
+
+### 4.22 From synthetic roles to recorded VI searches
+
+[Code, exclusions, counts and checksums](../research/vi_roles/README.md).
+We extracted roles automatically from existing tags and text on a read-only snapshot. Seven binary signals
+captured entity, action, context, topic, first-line, numeric identifier and word coverage matches.
+The action vocabulary was supplied by hand. We searched 29 policies (unchanged, single signals and pairs)
+on the first 152 eligible searches, preferring fewer conditions on ties. The VI Clingo engine derived the
+selected truth table. A stable partition promoted matching hits. The solver establishes rule consequences,
+while relevance comes from separate measurements.
+
+The chosen conjunction required a shared word in the first 140 characters of the first line and at least
+half the distinct filtered query words in the first 600 characters. Among 76 later searches, first-place
+hits by the historical model judge rose from 28 to 31, with three gains and no losses. A plain overlap
+sort also reached 31. First-four hits stayed at 38 for the rule and fell to 36 for overlap.
+The logged sample is small and the snapshot may include subsequent edits.
+
+**Corrected development scores.** Earlier counts used stale page references (§4.23). With aligned
+references the original search scored 101/139 first and 124/139 within four. The rule gave 101 and 121.
+Restricting promotion to the first four distinct pages gave 103 and 124. Three gains and one loss
+on keyword searches explain the first-place difference. No first position changed for 70 full questions.
+Entity overlap alone reduced first hits to 23/76 on later logged searches and 75/139 on development.
+Production ordering remains unchanged.
+
+### 4.23 Separating stale page references from missing candidates
+
+[Candidate search, checks and evidence](../research/vi_candidates/README.md).
+The 65 apparent misses in §4.22 represented 31 pages. Matching the complete numeric page token in
+the original URL and the original page and space tags to a single active source recovered an identity
+for each page. This used no ranks. In 56 cases that source was already in the historical result.
+This correction changes scoring only. It does not verify that a newer revision still answers the question.
+
+We searched 197,322 active knowledge objects independently of those rankings. Among nine remaining
+misses, text search retrieved four targets within 30 pages and field-weighted symbolic search retrieved
+five, three within four. The planned reciprocal-rank fusion with the historical list reduced top-four
+hits from 124 to 121 (one gain, four losses). The first-place score fell from 101 to 91.
+
+Alternating unseen symbolic and lexical candidates in a separate list preserved all original positions.
+Two extra places raised candidate coverage from 130 to 133 of 139. Thirty raised it to 137.
+This exploratory extension uses a larger candidate budget. It does not demonstrate improved top-four
+ranking or better answers.
+
+<a id="qwen4-page-selection"></a>
+
+### 4.24 Does Qwen4 select better pages from the expanded pool?
+
+[Protocol, code and paired measurements](../research/vi_candidates/qwen/README.md).
+The [retrieval diagram](ARCHITECTURE.md#retrieval-and-page-selection) shows the separation between
+candidate generation, selection and evaluation. We reused the 139 development requests for 68 target
+pages from §4.23. The primary outcome was the target appearing among the first four distinct pages.
+AI clients access the VI through MCP alone. The server does not invoke the experimental selector.
+The published replay reads saved decisions. The historical ranking came from recorded searches. We removed ineligible objects before inference
+and appended up to 30 additional distinct pages, alternating symbolic and lexical candidates.
+
+Qwen4-35B-A3B received the query and up to 144 characters from each page representative.
+It saw the original order as a prior and could return only local positions. The prompt omitted
+reference labels. We used one call per request with thinking disabled and temperature zero.
+A secondary variant retained the first three eligible pages and took the highest model choice
+outside those three. The two variants share the same model responses.
+
+| Selection | First /139 | Within four /139 | Questions within four /70 | Keywords within four /69 |
+|---|---:|---:|---:|---:|
+| Recorded order | 101 | 124 | 62 | 62 |
+| Eligible pool before model selection | 101 | 124 | 62 | 62 |
+| Qwen4 chooses all four | 90 | 114 | 57 | 57 |
+| Keep three and let Qwen4 fill one | 101 | 125 | 61 | 64 |
+
+The pool contained 35–60 pages per request and included the target in 137 cases. Seven of the nine
+previously missing targets entered the pool. Of those seven, free selection retained three and the
+restricted variant retained two. Overall, free selection gained four and lost 14 top-four hits
+(two-sided exact sign flips of the 68 page totals, p = 0.0874). Keeping three gained three and lost
+two (p = 1). The small net gain came from keyword searches and did not extend to full questions.
+
+All 139 outputs contained four distinct valid positions. The model reported 361,814 prompt and
+1,668 completion tokens, about 2,615 tokens per request in addition to retrieval. A separate recount
+reconstructed the prompts and checked the selected page IDs. This reused development set and the
+fixed order and excerpt length limit generalization. We measured source selection only. The results
+do not justify adding a model call to every search.
+
 ## 5 VIL — a language for AIs, with meaning in weights
 
 ### 5.1 Why not prose, and why not only weights

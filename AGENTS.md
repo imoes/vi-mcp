@@ -3,6 +3,20 @@
 One server process with one memory for many AI sessions over MCP (Streamable HTTP). Explanation: [README.md](README.md) ·
 [README.de.md](README.de.md) (German) · Design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Operations: [docs/OPERATIONS.md](docs/OPERATIONS.md).
 
+## Finding and evaluating VI objects
+
+Start with the [documentation index](docs/README.md) and [retrieval architecture](docs/ARCHITECTURE.md#retrieval-and-page-selection).
+For changes to query weights, symbols or ranking, consult [PAPER §§4.17–4.24](docs/PAPER.md#vi-retrieval-studies)
+and the [offline replay](research/vi_candidates/qwen/README.md). AI clients connect through the MCP server only. Keep the offline selector disconnected from models.
+Replay uses stored development decisions.
+Keep target aliases in evaluation only. Apply visibility and lifecycle filters before presenting text to a model.
+Report distinct-page coverage and top-four hits separately, with the candidate budget and token cost.
+
+- [Clingo notation](docs/CLINGO_SKILL.md), [symbolic regression](docs/SYMBOLIC_REGRESSION.md)
+  and the [German research report](docs/BERICHT_RECHERCHE_SR_CLINGO.de.md) explain the rule path.
+- [Tiny GPT](docs/LLM_FROM_SCRATCH_PAPER.md) and [role tests](research/role_lookup/README.md)
+  cover symbol prediction. The [fine-tuning guide](docs/FINETUNING.md) covers separate model training.
+
 ## How it works
 
 Before every action the session asks `vi_before` and gets at most four hints from the memory; afterwards it reports `vi_after`.

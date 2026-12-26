@@ -11,6 +11,61 @@ The [instance runtime](INSTANCE_RUNTIME.md) additionally owns context, model ide
 resumable client-side loop. External calls have durable reservations and observations; uncertain writes are never silently replayed.
 Local kNN checkpoints hold the inference datastore writer lock across the symbolic capture and boot against today's host capabilities.
 
+## Retrieval and page selection
+
+### MCP client boundary
+
+AI clients initiate requests through the MCP server. The server returns visible records to the
+requesting client. It has no outbound connection to an external AI for page selection.
+The offline Qwen4 experiment below records a historical measurement. The replay accepts saved
+responses only. It adds no model endpoint, credential, tool or background service. Existing
+operator-configured local embedding, classification and reranking services are separate.
+
+### Live recall
+
+The caller determines which objects can enter the search. Visibility, index and lifecycle filters
+apply before model scoring. For hybrid recall, [vector.py](../vi_mcp/vector.py) embeds the query.
+The optional [query adapter](../vi_mcp/query_adapter.py) changes its direction using learned weights.
+[tools.py](../vi_mcp/tools.py) fuses text and vector ranks and can run a cross-encoder and page anchors
+when configured. The source object remains addressable by ID. The hint router used by `vi_before`
+learns separately from recall. A model selection by itself provides no user feedback.
+
+### Offline experiment
+
+```mermaid
+flowchart TD
+    Q[Question] --> H[Recorded hybrid results]
+    Q --> B[BM25 text search]
+    Q --> S[Field and role matches]
+    D[Authorized active snapshot] --> B
+    D --> S
+    C[Clingo truth table] --> S
+    B --> A[Alternate unseen pages]
+    S --> A
+    H --> P[Original pages first]
+    A --> P
+    P --> L[Recorded Qwen4 choices for numbered excerpts]
+    L --> F[Validate four distinct positions]
+    F --> E[Evaluate selected pages]
+    G[Page reference and aliases] --> E
+```
+
+| Stage | Contract | Evidence |
+|---|---|---|
+| Input | Read only eligible records from a frozen copy. Keep private, archived and withdrawn text out of prompts. | [Role replay](../research/vi_roles/README.md) |
+| Rule induction | Extract entities, context, actions and word matches. Clingo verifies a conjunction over binary facts. Python scores and orders candidates. | [Rule implementation](../research/vi_roles/roles.py) |
+| Retrieval | Search the catalog, group chunks by source, then alternate unseen symbolic and lexical hits. Keep at most 30 extra pages. | [Catalog replay](../research/vi_candidates/README.md) |
+| Selection | Use one excerpt per eligible page. Preserve original order as a prior. The model emits four local numbers with no tool access. | [Qwen4 protocol](../research/vi_candidates/qwen/PLAN.md) |
+| Evaluation | Map positions back to pages. Compare both free choice and retaining the first three historical pages. Keep the answer key outside inference. | [Paper §4.24](PAPER.md#qwen4-page-selection) |
+
+The old URL of a page can stop matching its successor. The [evaluation helper](../research/vi_candidates/identity.py)
+requires a complete numeric page token, matching page and space tags, and one unambiguous active source.
+This tests identity across versions. Whether the newer version answers the question requires a separate check.
+
+This path has no live hook, scheduled job, write to the source database or model update. The Qwen4
+interface reads text. Direct weight readout and Tiny GPT role prediction are separate experiments in
+[§§4.17–4.21](PAPER.md#vi-retrieval-studies).
+
 ## Target picture
 
 A **VI** is an AI that loops — with two layers:

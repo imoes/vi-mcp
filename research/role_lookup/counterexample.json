@@ -1,0 +1,1 @@
+{"rules": [[["before", "nicht"], 1, 0], [["inside", "nicht"], 0, 1], [["inside", "sondern"], 1, 0]], "stats": [{"correct": 48, "wrong": 0, "skip": 0}, {"correct": 48, "wrong": 0, "skip": 0}, {"correct": 0, "wrong": 0, "skip": 48}, {"correct": 0, "wrong": 0, "skip": 48}]}

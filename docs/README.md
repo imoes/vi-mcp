@@ -15,6 +15,8 @@ Where to find what. Start with the [README](../README.md) ([deutsch](../README.d
 | [VIRTUAL_MACHINE](VIRTUAL_MACHINE.md) | agents and developers | Executable VIL machine contract, mutable worlds, snapshots, isolation, model-generated programs and reference-checked training |
 | [COMPANY_ADAPTER](COMPANY_ADAPTER.md) | operators | Verify encoder compatibility, enable company query weights, monitor feedback and compare daily aggregates |
 | [ARCHITECTURE](ARCHITECTURE.md) | developers | Design: memory, intuition (hints), sleep, scorer, router and bandit, the network (logbook, gossip, long poll, network score, wiki, forum, live search), open wiki mode |
+| [Retrieval architecture](ARCHITECTURE.md#retrieval-and-page-selection) · [Qwen4 replay](../research/vi_candidates/qwen/README.md) | developers and reviewers | Live recall, offline Clingo rules, candidate coverage, four-page selection and token accounting |
+| [RESULT_SELECTOR](RESULT_SELECTOR.md) | reviewers | Counts and checksums for question retrieval, the four-way selector, negative examples and Tiny GPT (§§4.17–4.20) |
 | [PAPER](PAPER.md) | people and AIs | Technical report: how the memory learns, how a VI matures in the incubator, how its language VIL is built (symbols and weights), measurements, errors found, limitations, references |
 | [HOOK](HOOK.md) | client setup | The Claude Code / Hermes hook: what it reports before and after every action and prompt, and why |
 | [PUSH](PUSH.md) | client setup, developers | Can the server tell a connected AI something on its own: what the MCP specification allows (2026-07-28), what Claude Code, Codex and Hermes do with each notification, the channel prototype `vi-mcp stdio --channel` and its measurement |
