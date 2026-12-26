@@ -135,13 +135,43 @@ def _names_lines(con, table: str | None) -> str:
 
 USAGE = """usage: vi-mcp db status
        vi-mcp db migrate --to postgresql://USER@HOST/DB [--from FILE --schema NAME]
+       vi-mcp db migrate-ids FILE [--backup PATH | --no-backup]   (0.87.0 part C, in place, the archive next to it too)
 Without --from: the configured memory (and its archive). Stop the service first; then set the URL (vi-mcp configure --set db=URL)
 and start it again. The password never goes into the URL: ~/.pgpass of the service user, PGPASSFILE or peer authentication."""
+
+
+def migrate_ids_file(path: Path, backup: str | None = "auto", say=print) -> dict:
+    """0.87.0 (part C): the id migration of one SQLite memory file in place, and of its long-term archive next to it (<stem>-lager.db)
+    if there is one — what open_db and archive.db would do at the next start, without starting anything else. backup: "auto" = next to
+    each file, a path = the memory's backup there (the archive's next to it with -lager), None = none (the file is a copy, itself the
+    backup). Returns {label: counts, "seconds": …}. Stop the service first."""
+    import json
+    import time
+    from . import names
+    t0 = time.monotonic()
+    out: dict = {}
+    for label, f in (("memory", path), ("archive", path.with_name(f"{path.stem}-lager.db"))):
+        if not f.exists():
+            continue
+        dest = backup if backup in ("auto", None) else (backup if label == "memory" else f"{backup}-lager")
+        con = sqlite3.connect(str(f))
+        try:
+            out[label] = names.migrate_ids(con, f, label, backup_to=dest)
+            con.commit()
+        finally:
+            con.close()
+    out["seconds"] = round(time.monotonic() - t0, 1)
+    say(json.dumps(out, indent=1, sort_keys=True))
+    return out
 
 
 def main(argv: list[str]) -> int:
     if argv[:1] == ["status"]:
         print(status())
+        return 0
+    if argv[:1] == ["migrate-ids"] and len(argv) >= 2:
+        backup = None if "--no-backup" in argv else (argv[argv.index("--backup") + 1] if "--backup" in argv else "auto")
+        migrate_ids_file(Path(argv[1]), backup)
         return 0
     if argv[:1] != ["migrate"] or "--to" not in argv:
         print(USAGE, file=sys.stderr)

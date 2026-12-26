@@ -3,6 +3,36 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
+## Unreleased
+
+### What has changed
+
+- **Object ids are English, also the old ones.** The user's decision of 26.12.2026 replaces the rule of 15.11.2026 ("only new ids
+  English"). At the first start the memory renames every id with a German prefix in place: `erkenntnis:` → `insight:`, `erfahrung:`
+  → `experience:`, `gespraech:` → `conversation:`, `frage:` → `question:`, `regel:` → `rule:` …, and `skill:loesung-` →
+  `skill:solution-`. The long-term archive is renamed the same way (`names.migrate_ids`, step `0.87.0-ids`).
+  - **The alias rule:** an old id stays resolvable for ever. Table `id_alias` holds old → new; `vi_object`, `vi_questions(id=…)`,
+    `vi_answer(id=…)`, `vi_feedback` (used, wrong, helped, grades), `vi_archive_restore` and the other id arguments take an old id;
+    `memory.load` falls back to it.
+  - **Rewritten** (structural references): edges, tags (also `skill:` hashtags), vectors, content clusters, the classification and
+    pair queues, the feedback log's hint and experience ids, relevance judgments, logic ratings, network content holders
+    (`p2p_content`), the full-text rows, and every exact id value or id key in object data, including the hint ids Z19 records.
+  - **Kept as written** (records of what was said or seen): conversation transcripts, change histories, object texts, the search
+    log, feedback payloads, self versions, feature rules, word weights, ids inside prose, recorded tool arguments.
+  - **The networks see no change:** a renamed object keeps its network id and deletion token (`memory.wire_id`), revocations stay
+    in the form the network knows.
+  - **Safe:** a backup copy first (`<file>.pre-0.87.0-ids.db`; PostgreSQL: a schema copy); a second start does nothing. An old
+    id whose English form already belongs to another object is kept German with every reference to it (`id_clash`), never merged.
+  - For an operator: `vi-mcp db migrate-ids FILE [--backup PATH | --no-backup]` runs the same step on a stopped memory file and its
+    archive.
+  - **Evidence:**
+    - `tests/test_id_migration.py` (6) covers the split, the alias table, the backup, a second run, old ids through the tools, the
+      network identity (same netz_id and deletion token, so an old signed entry and an old revocation still match), the archive, and
+      a clash.
+    - A synthetic memory of production size (544,907 objects, 51,558 with a German id; 875,837 edges; 2.4 M tags; 559,702 ids in
+      29,458 data objects; 1.0 GB on disk) migrated in 26.0 s, 28.1 s with the backup, 86 MB peak memory. The second run took
+      0.13 s. `PRAGMA quick_check` ok, no German id left in any rewritten column, the full-text map consistent for all 544,907.
+
 ## 0.87.0 — 2026-12-26 — English tool results and reports
 
 ### What has changed

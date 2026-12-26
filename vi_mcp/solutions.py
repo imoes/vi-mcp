@@ -11,7 +11,7 @@ says nothing. Here the same episode keeps what solved it:
   write-up    the language model turns this into problem, cause, solution, commands, sources (JSON schema, thinking off, no max_tokens);
               without a language model a template from the same evidence
 
-The result is a skill `skill:loesung-<hash>` in mode test, visible `intern` (company knowledge, never into an open network), with the
+The result is a skill `skill:solution-<hash>` (before 0.87.0 `skill:loesung-<hash>`, still found by its old id) in mode test, visible `intern` (company knowledge, never into an open network), with the
 complete write-up in `inhalt`, tagged `origin:episode` and, with web sources, `origin:web`. Whether it helps is measured like every
 hint (bandit, router with the error signature as feature). An episode without content — the same call simply repeated, nothing read in
 between — is counted, not stored (nothing silently).
@@ -196,7 +196,7 @@ def name_for(ev: dict) -> str:
     fix = " | ".join([str(m["args"].get("command") or _norm(m["args"])) for m in ev["massnahmen"]]
                      + [str(ev["loesung"]["args"].get("command") or _norm(ev["loesung"]["args"]))])
     fix = re.sub(r"\s+", " ", fix)[:600]
-    return f"loesung-{g.hash_value(ev['tool'] or '', ev['signatur'] or '', fix)[:12]}"
+    return f"solution-{g.hash_value(ev['tool'] or '', ev['signatur'] or '', fix)[:12]}"  # 0.87.0: English (was loesung-, names.SKILL_KEYS)
 
 
 def store(ev: dict) -> tuple[g.MemoryObject | None, str]:

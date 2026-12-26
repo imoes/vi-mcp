@@ -100,7 +100,7 @@ Stored names become English in 0.67.0 (`vi_mcp/names.py`, the one table; an old 
 copy): tables, columns, indexes, stored values (kinds, modes, visibilities, …), hashtag kinds and system values (`topic:`, `state:open`, …)
 and the data keys of the domain objects (`source`, `content`, `before`, …; `names.DATA_KEYS`, written English by `memory.save` and
 `update_data`) are done. The reports of `sleep`, `model` and `self` objects (`names.REPORT_KINDS`) keep German keys until 0.68: their
-modules read them fresh and stored, so they change at the source together with every reader. Object ids: existing ones keep their German prefix, new ones are English; lookups take both (`memory.load_keyed`). The P2P wire
+modules read them fresh and stored, so they change at the source together with every reader. Object ids are English (the user's decision of 26.12.2026: existing ids with a German prefix were renamed in place by `names.migrate_ids`, table `id_alias` old → new); an old id stays resolvable for ever (`memory.load`, `memory.canonical_id` at the tool boundary), and the network keeps knowing a renamed object by its old id (`memory.wire_id` in `p2p._object_token`). The P2P wire
 format and content hashes stay German (signed by every server) and are translated at the boundary. The configuration files are English since
 0.51.0 (keys and the network kinds free/open/company); `config.normalize` and `net_service.english_file` still read the German keys of
 older files, and the package rewrites them in English at install (`configure.migrate_configs`, a copy of the old file stays).

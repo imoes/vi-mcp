@@ -51,7 +51,7 @@ def test_feedback_in_one_call_and_the_nudge(gd, monkeypatch):
     assert any(f'vi_feedback(before_id="{v["before_id"]}", used=[' in h for h in v["hints"])  # Z7: the request names this action
     # the unbound call (helped/wrong without before_id) stays valid for older clients:
     out = tools.call_tool("vi_feedback", {"helped": [k.id], "wrong": ["erkenntnis:nie-gezeigt"]}, "a", False)
-    assert "feedback recorded for 1 hint(s)" in out and "erkenntnis:nie-gezeigt" in out
+    assert "feedback recorded for 1 hint(s)" in out and "insight:nie-gezeigt" in out  # 0.87.0: an old id is named in its English form
     d = usage_stats.data(1)
     assert d["regeln"]["rueckmeldungen"] == 1
     e = [o for _s, o, _g in g.recall("kind:experience", viewer=None)][0]

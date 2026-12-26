@@ -280,9 +280,9 @@ def wire(mapping: dict[str, str], value):
 
 
 def id_prefix(kind: str) -> str:
-    """The prefix of a new object id: the English kind (the user's decision, 15.11.2026: "only new ids English"). An existing id keeps
-    its German prefix (erkenntnis:…, gespraech:<serial>) — edges, vectors, network ids, other objects' data and hints already shown refer
-    to it. So every lookup by prefix accepts both (ids, id_has_kind, memory.load_keyed)."""
+    """The prefix of a new object id: the English kind. Since 0.87.0 (part C, the user's decision of 26.12.2026, insight:42214726,
+    replacing "only new ids English" of 15.11.2026) existing ids with a German prefix are renamed too (migrate_ids, table id_alias);
+    lookups by prefix still accept both (ids, id_has_kind, memory.load_keyed), because an old id is cited in commits, docs and texts."""
     return english(KINDS, kind)
 
 
@@ -964,13 +964,13 @@ def _require_writable(con: Any, label: str) -> None:
                            "no backup made") from None
 
 
-def _backup(con: Any, target: Any, label: str) -> str:
-    """A copy of the database before the first change. SQLite: <file>.pre-0.67.0.db next to it (0600); PostgreSQL: the schema
-    <schema>_pre_0_67_0 with a copy of every table. An existing copy is kept — it is the older state. Refuses (RuntimeError) when the
-    disk cannot hold the copy, before anything is changed."""
+def _backup(con: Any, target: Any, label: str, suffix: str = "pre-0.67.0", dest: Any = None) -> str:
+    """A copy of the database before the first change. SQLite: <file>.<suffix>.db next to it (0600), or `dest`; PostgreSQL: the schema
+    <schema>_<suffix> with a copy of every table. An existing copy is kept — it is the older state. Refuses (RuntimeError) when the
+    disk cannot hold the copy, before anything is changed. 0.87.0: suffix and dest for the id step."""
     from . import db as dbmod
     if dbmod.backend(con) == "postgres":
-        dest = f"{con.schema}_pre_0_67_0"
+        dest = f"{con.schema}_{re.sub(r'[^a-z0-9]+', '_', suffix)}"
         con.execute(f'CREATE SCHEMA IF NOT EXISTS "{dest}"')
         have = {r[0] for r in con.execute("SELECT table_name FROM information_schema.tables WHERE table_schema = ?", (dest,))}
         for t in sorted(_tables(con) - have):
@@ -978,7 +978,7 @@ def _backup(con: Any, target: Any, label: str) -> str:
         con.commit()
         return f"schema {dest}"
     src = Path(str(target))
-    dest_path = src.with_name(f"{src.name}.pre-0.67.0.db")
+    dest_path = Path(str(dest)) if dest is not None else src.with_name(f"{src.name}.{suffix}.db")
     if dest_path.exists():
         return f"{dest_path} (kept from an earlier start)"
     size = sum(f.stat().st_size for f in (src, Path(f"{src}-wal")) if f.exists())
@@ -1037,4 +1037,266 @@ def migrate_db(con: Any, tables: dict[str, str], target: Any, label: str) -> dic
         counts.update(migrate_data(con))
     _record(con, counts, backup)
     log(f"migration {STEP} ({label}): " + ", ".join(f"{n} {cls}" for cls, n in counts.items()))
+    return counts
+
+# ---------------------------------------------------------------- object ids (0.87.0, part C)
+
+#: The user's decision of 26.12.2026 (insight:42214726) replaces the rule of 15.11.2026 ("only new ids English"): existing ids with a
+#: German prefix become English too, in one step, and stay resolvable for ever. An old id is cited in commits, docs, the paper, the VI's
+#: own texts and the users' memory files, so: the id_alias table records old → new; english_id gives the same answer without a table;
+#: memory.load falls back to it; the tool boundary canonicalizes every id argument.
+#: What is rewritten (structural references) and what is not (records of what was said — the coordinator's rule, Leibniz):
+ID_STEP = "0.87.0-ids"
+_ID_KINDS = {de: en for de, en in KINDS.items() if de != en}
+SKILL_KEYS = {"loesung-": "solution-"}  # solutions.key: skill:loesung-<hash> → skill:solution-<hash>
+#: an id with a German prefix: a German kind, colon, then id characters (a word followed by ": " in prose is not an id)
+ID_PATTERN = re.compile(r"(?<![A-Za-z0-9_])(?:(?:" + "|".join(sorted(_ID_KINDS, key=len, reverse=True)) + r"):[A-Za-z0-9][A-Za-z0-9._-]*"
+                        r"|skill:loesung-[A-Za-z0-9][A-Za-z0-9._-]*)")
+_ID_LIKE = tuple(f"{p}:%" for p in _ID_KINDS) + ("skill:loesung-%",)
+#: (table, column) holding one id per value — rewritten in place, set-based
+ID_COLUMNS = (("object", "id"), ("edge", "a"), ("edge", "b"), ("tag", "object_id"), ("vector", "id"), ("content_cluster", "id"),
+              ("class_queue", "id"), ("pairs_queue", "id"), ("feedback_event", "hint_id"), ("feedback_event", "experience_id"),
+              ("relevance_judgment", "object_id"), ("p2p_content", "oid"), ("object_fts", "id"), ("object_fts_row", "id"))
+#: (table, column) holding ids inside a text — rewritten by pattern
+ID_TEXT_COLUMNS = (("logic_rating", "conclusion"),)
+#: not rewritten, on purpose: records of what was said or seen (transcripts conversation_raw, change histories object.changes, prose
+#: object.text, search_log, feedback_event.payload, self_version, feature_rule, vil_weight) and the network's wire form
+#: (net_revocation.oid: the id the network knows — p2p translates at the boundary, memory.wire_id)
+ID_KEPT = ("conversation_raw", "object.changes", "object.text", "search_log", "feedback_event.payload", "self_version", "feature_rule",
+           "vil_weight", "net_revocation.oid")
+
+
+def english_id(oid):
+    """The English form of an object id: a German kind prefix becomes English (erkenntnis:… → insight:…), skill:loesung-… becomes
+    skill:solution-…; anything else unchanged. Pure."""
+    if not isinstance(oid, str) or ":" not in oid:
+        return oid
+    p, rest = oid.split(":", 1)
+    if p in _ID_KINDS and rest[:1].isalnum():
+        return f"{_ID_KINDS[p]}:{rest}"
+    if p == "skill":
+        for de, en in SKILL_KEYS.items():
+            if rest.startswith(de):
+                return f"skill:{en}{rest[len(de):]}"
+    return oid
+
+
+def is_german_id(oid) -> bool:
+    return english_id(oid) != oid
+
+
+def ids_in_data(d, _depth: int = 0, keep: frozenset = frozenset()):
+    """(new value, count): exact id values and exact id dict keys made English, outside the opaque subtrees (recorded tool arguments,
+    offers, weights … — OPAQUE_DATA: a record of what was called). Ids inside a prose string stay; ids in `keep` (clashes) stay. Pure."""
+    if _depth > 14:
+        return d, 0
+    if isinstance(d, str):
+        e = english_id(d)
+        return (e, 1) if e != d and d not in keep and ID_PATTERN.fullmatch(d) else (d, 0)
+    if isinstance(d, dict):
+        out, n = {}, 0
+        for k, v in d.items():
+            k2 = english_id(k) if isinstance(k, str) and k not in keep and ID_PATTERN.fullmatch(k) else k
+            n += k2 != k
+            if k in OPAQUE_DATA:
+                out[k2] = v
+                continue
+            v2, m = ids_in_data(v, _depth + 1, keep)
+            out[k2], n = v2, n + m
+        return out, n
+    if isinstance(d, list):
+        out, n = [], 0
+        for x in d:
+            x2, m = ids_in_data(x, _depth + 1, keep)
+            out.append(x2)
+            n += m
+        return out, n
+    return d, 0
+
+
+def ids_in_text(text: str, keep: frozenset = frozenset()):
+    """(new text, count): every id inside a text made English, except those in `keep` (for columns that hold ids inside a text:
+    logic_rating.conclusion). Pure."""
+    n = 0
+
+    def rep(m):
+        nonlocal n
+        if m.group(0) in keep:
+            return m.group(0)
+        n += 1
+        return english_id(m.group(0))
+    return ID_PATTERN.sub(rep, text or ""), n
+
+
+def _id_where(col: str) -> tuple[str, tuple]:
+    return "(" + " OR ".join(f'"{col}" LIKE ?' for _ in _ID_LIKE) + ")", _ID_LIKE
+
+
+def _clashes(con: Any) -> frozenset:
+    """German ids whose English form belongs to another object — kept German for ever (table id_clash), never pending again."""
+    if "id_clash" not in _tables(con):
+        return frozenset()
+    return frozenset(r[0] for r in con.execute("SELECT old FROM id_clash"))
+
+
+def _ids_pending(con: Any, label: str) -> bool:
+    present = _tables(con)
+    keep = _clashes(con)
+    cols = (("object", "id"),) if label == "archive" else ID_COLUMNS
+    for t, c in cols:
+        if t in present and c in _columns(con, t):
+            where, args = _id_where(c)
+            for (v,) in con.execute(f'SELECT DISTINCT "{c}" FROM "{t}" WHERE {where}', args):
+                if is_german_id(v) and v not in keep:
+                    return True
+    return False
+
+
+def _alias_table(con: Any) -> None:
+    con.execute("CREATE TABLE IF NOT EXISTS id_alias (old TEXT PRIMARY KEY, new TEXT NOT NULL, ts TEXT NOT NULL)")
+    con.execute("CREATE INDEX IF NOT EXISTS id_alias_new ON id_alias(new)")
+
+
+def _rewrite_column(con: Any, t: str, c: str, exclude: set) -> tuple[int, int]:
+    """Set-based: the distinct German ids of one column (minus `exclude`), mapped through english_id into a temporary table, then one
+    UPDATE. A row whose English form exists already under the same key is a duplicate: the old one is deleted (counted). Portable SQL.
+    Returns (rows changed, duplicates dropped)."""
+    where, args = _id_where(c)
+    old = [r[0] for r in con.execute(f'SELECT DISTINCT "{c}" FROM "{t}" WHERE {where}', args)]
+    old = [o for o in old if is_german_id(o) and o not in exclude]
+    if not old:
+        return 0, 0
+    con.execute("DROP TABLE IF EXISTS id_map")
+    con.execute("CREATE TEMP TABLE id_map (old TEXT PRIMARY KEY, new TEXT NOT NULL)")
+    con.executemany("INSERT INTO id_map (old, new) VALUES (?, ?)", [(o, english_id(o)) for o in old])
+    dropped = 0
+    if t == "edge":  # primary key (a, b)
+        other = "b" if c == "a" else "a"
+        dropped = con.execute(f'DELETE FROM edge WHERE "{c}" IN (SELECT old FROM id_map) AND EXISTS (SELECT 1 FROM edge e2 JOIN id_map m '
+                              f'ON e2."{c}" = m.new WHERE m.old = edge."{c}" AND e2."{other}" = edge."{other}")').rowcount
+    elif t == "tag":  # primary key (object_id, tag)
+        dropped = con.execute('DELETE FROM tag WHERE object_id IN (SELECT old FROM id_map) AND EXISTS (SELECT 1 FROM tag t2 JOIN id_map m '
+                              'ON t2.object_id = m.new WHERE m.old = tag.object_id AND t2.tag = tag.tag)').rowcount
+    elif t in ("vector", "content_cluster", "class_queue", "pairs_queue", "object_fts_row", "p2p_content"):  # one row per id
+        dropped = con.execute(f'DELETE FROM "{t}" WHERE "{c}" IN (SELECT m.old FROM id_map m WHERE EXISTS '
+                              f'(SELECT 1 FROM "{t}" x WHERE x."{c}" = m.new))').rowcount
+    n = con.execute(f'UPDATE "{t}" SET "{c}" = (SELECT new FROM id_map WHERE old = "{t}"."{c}") '
+                    f'WHERE "{c}" IN (SELECT old FROM id_map)').rowcount
+    con.execute("DROP TABLE id_map")
+    return n, dropped
+
+
+def _data_ids_pending(con: Any) -> bool:
+    if "object" not in _tables(con):
+        return False
+    keep = _clashes(con)
+    for (raw,) in con.execute("SELECT data FROM object WHERE " + " OR ".join("data LIKE ?" for _ in _ID_LIKE), tuple(f"%{p}" for p in _ID_LIKE)):
+        try:
+            if ids_in_data(json.loads(raw or "{}"), keep=keep)[1]:
+                return True
+        except ValueError:
+            continue
+    return False
+
+
+def migrate_ids(con: Any, target: Any, label: str, backup_to: Any = "auto") -> dict[str, int]:
+    """Part C (0.87.0): the ids of objects with a German prefix become English — in the memory and in the long-term archive (label).
+    Nothing to do → {} and nothing written. Otherwise: a backup copy first (backup_to: "auto" = next to the database, a path, or None
+    = none — for a copy that is itself the backup), the alias rows, the structural references (ID_COLUMNS, ID_TEXT_COLUMNS, object.data,
+    id-valued hashtags; in the archive its ids and the data inside raw), the counts into name_migration (step ID_STEP). Idempotent: a
+    second run finds nothing. The caller commits."""
+    if "name_migration" in _tables(con) and con.execute("SELECT 1 FROM name_migration WHERE step = ? LIMIT 1", (ID_STEP,)).fetchone():
+        return {}  # done here: after the step no code writes a German id (new ids are English, old ones are translated at the boundary)
+    if not _ids_pending(con, label) and not (label == "memory" and _data_ids_pending(con)):
+        return {}
+    _require_writable(con, label)
+    backup = None if backup_to is None else _backup(con, target, label, suffix="pre-0.87.0-ids",
+                                                     dest=None if backup_to == "auto" else backup_to)
+    log(f"migration {ID_STEP} ({label}): backup copy before renaming ids: {backup or 'none (the caller keeps one)'}")
+    from datetime import datetime, timezone
+    ts = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    counts: dict[str, int] = {}
+    present = _tables(con)
+    _alias_table(con)
+    con.execute("CREATE TABLE IF NOT EXISTS id_clash (old TEXT PRIMARY KEY, ts TEXT NOT NULL)")
+    clash: set = set(_clashes(con))
+    if "object" in present:
+        where, args = _id_where("id")
+        olds = [r[0] for r in con.execute(f"SELECT id FROM object WHERE {where}", args) if is_german_id(r[0]) and r[0] not in clash]
+        new_clash = {o for o in olds if con.execute("SELECT 1 FROM object WHERE id = ?", (english_id(o),)).fetchone()}
+        if new_clash:  # named instead of merged: both objects stay, the German one keeps its id and every reference to it
+            con.executemany("INSERT INTO id_clash (old, ts) VALUES (?, ?) ON CONFLICT (old) DO NOTHING", [(o, ts) for o in new_clash])
+            counts["id clashes kept"] = len(new_clash)
+            log(f"migration {ID_STEP} ({label}): {len(new_clash)} object id(s) whose English form exists already — kept unchanged (id_clash)")
+        olds = [o for o in olds if o not in new_clash]
+        clash |= new_clash
+        con.executemany("INSERT INTO id_alias (old, new, ts) VALUES (?, ?, ?) ON CONFLICT (old) DO NOTHING",
+                        [(o, english_id(o), ts) for o in olds])
+        counts["aliases"] = len(olds)
+    for t, c in ((("object", "id"),) if label == "archive" else ID_COLUMNS):
+        if t in present and c in _columns(con, t):
+            n, dropped = _rewrite_column(con, t, c, clash)
+            if n:
+                counts[f"{t}.{c}"] = n
+            if dropped:
+                counts[f"{t}.{c} duplicates dropped"] = dropped
+    if label == "memory":
+        for t, c in ID_TEXT_COLUMNS:
+            if t in present and c in _columns(con, t):
+                rows = con.execute(f'SELECT DISTINCT "{c}" FROM "{t}" WHERE ' + " OR ".join(f'"{c}" LIKE ?' for _ in _ID_LIKE),
+                                   tuple(f"%{p}" for p in _ID_LIKE)).fetchall()
+                n = 0
+                for (text,) in rows:
+                    new, k = ids_in_text(text, frozenset(clash))
+                    if k and new != text:
+                        n += con.execute(f'UPDATE "{t}" SET "{c}" = ? WHERE "{c}" = ?', (new, text)).rowcount
+                if n:
+                    counts[f"{t}.{c}"] = n
+        if "tag" in present:  # hashtags whose value is an id (skill:loesung-…)
+            n = 0
+            for oid, tag in con.execute("SELECT object_id, tag FROM tag WHERE tag LIKE 'skill:loesung-%'").fetchall():
+                new = english_id(tag)
+                if new == tag or tag in clash:
+                    continue
+                if con.execute("SELECT 1 FROM tag WHERE object_id = ? AND tag = ?", (oid, new)).fetchone():
+                    con.execute("DELETE FROM tag WHERE object_id = ? AND tag = ?", (oid, tag))
+                else:
+                    con.execute("UPDATE tag SET tag = ? WHERE object_id = ? AND tag = ?", (new, oid, tag))
+                n += 1
+            if n:
+                counts["tag.tag"] = n
+        n_obj = n_ref = 0
+        for oid, raw in con.execute("SELECT id, data FROM object WHERE " + " OR ".join("data LIKE ?" for _ in _ID_LIKE),
+                                    tuple(f"%{p}" for p in _ID_LIKE)).fetchall():
+            try:
+                d = json.loads(raw or "{}")
+            except ValueError:
+                continue
+            d2, k = ids_in_data(d, keep=frozenset(clash))
+            if k:
+                con.execute("UPDATE object SET data = ? WHERE id = ?", (json.dumps(d2, ensure_ascii=False), oid))
+                n_obj, n_ref = n_obj + 1, n_ref + k
+        if n_obj:
+            counts["object.data objects"], counts["object.data ids"] = n_obj, n_ref
+    if label == "archive" and "object" in present:
+        import zlib
+        n = 0
+        for oid, raw in con.execute("SELECT id, raw FROM object").fetchall():
+            try:
+                doc = json.loads(zlib.decompress(raw).decode())
+            except Exception:  # noqa: BLE001 — an unreadable entry stays as it is, counted
+                counts["archive raw unreadable"] = counts.get("archive raw unreadable", 0) + 1
+                continue
+            part, k = ids_in_data({"data": doc.get("data"), "hashtags": doc.get("hashtags")}, keep=frozenset(clash))
+            if k:
+                doc.update(part)
+                con.execute("UPDATE object SET raw = ? WHERE id = ?", (zlib.compress(json.dumps(doc, ensure_ascii=False).encode()), oid))
+                n += 1
+        if n:
+            counts["archive raw"] = n
+    con.execute("CREATE TABLE IF NOT EXISTS name_migration (step TEXT NOT NULL, class TEXT NOT NULL, n INTEGER NOT NULL, ts TEXT NOT NULL, "
+                "backup TEXT, PRIMARY KEY (step, class))")
+    for cls, n in counts.items():
+        con.execute("INSERT OR REPLACE INTO name_migration (step, class, n, ts, backup) VALUES (?, ?, ?, ?, ?)", (ID_STEP, cls, n, ts, backup))
+    log(f"migration {ID_STEP} ({label}): " + ", ".join(f"{n} {cls}" for cls, n in counts.items()))
     return counts

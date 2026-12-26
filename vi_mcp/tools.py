@@ -1284,6 +1284,24 @@ def _archive_superseded(new: "g.MemoryObject", ids: list[str], instance: str) ->
     return done
 
 
+#: 0.87.0 (part C): the arguments that carry object ids — an old id (erkenntnis:…, frage:…, skill:loesung-…) is made English here, once,
+#: so every tool finds the renamed object (vi_object, vi_questions(id=…), vi_answer(id=…), vi_feedback with old ids, …)
+_ID_ARGS = ("id", "ids", "used", "wrong", "helped", "supersedes", "missing")
+
+
+def _canonical_ids(args: dict) -> dict:
+    out = dict(args)
+    for k in _ID_ARGS:
+        v = out.get(k)
+        if isinstance(v, str):
+            out[k] = g.canonical_id(v)
+        elif isinstance(v, list):
+            out[k] = [g.canonical_id(x) if isinstance(x, str) else x for x in v]
+    if isinstance(out.get("grades"), dict):
+        out["grades"] = {g.canonical_id(k): v for k, v in out["grades"].items()}
+    return out
+
+
 def _compat(result: dict) -> dict:
     """0.87.0: the German result keys next to the English ones for a client that parsed them before (names.LEGACY_RESULT_CLIENTS
     announcing version 1) — so an older hook on another machine keeps its hints. Gone in names.LEGACY_RESULT_UNTIL."""
@@ -1296,7 +1314,7 @@ def call_tool(name: str, args: dict, instance: str, reflex_permission: bool, rel
     """Run a tool. Returns text; a domain refusal as Rejected(reason).
     Name and arguments may be English (public since 0.22.0) or German (alias) — translated to the internal form here."""
     name = api_en.canonical_name(name)
-    args = api_en.canonical_args(args or {})
+    args = _canonical_ids(api_en.canonical_args(args or {}))
     if instance == config.OPEN and name not in OPEN_ALLOWED:
         raise Rejected(f"{name} needs an own instance with a token. Without a token you may read, report actions and propose knowledge with vi_learn.")
     if name.startswith("vi_reflex_") and name not in _NAMES:

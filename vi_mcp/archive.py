@@ -76,6 +76,8 @@ def db():
             CREATE TABLE IF NOT EXISTS conversation_raw (serial TEXT PRIMARY KEY, archived TEXT NOT NULL, raw BLOB NOT NULL, length INTEGER NOT NULL);
         """)
         _con.commit()
+        names.migrate_ids(_con, g.archive_path, "archive")  # 0.87.0 (part C): its ids and the data inside raw become English too
+        _con.commit()
     return _con
 
 

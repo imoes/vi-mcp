@@ -248,6 +248,11 @@ def open_db(fpath: Path | str) -> None:
     except sqlite3.OperationalError as exc:
         fts = False
         log(f"FTS5 not available ({exc}) — full text via LIKE")
+    # 0.87.0 (part C): ids with a German prefix become English — after every table exists, before the full-text map is checked
+    names.migrate_ids(con, target, "memory")
+    con.commit()
+    global _alias_rev
+    _alias_rev = None
     if fts:  # outside the try above (84, 07.12.2026): an error here must not switch the full text off — it only costs the fast delete
         _fts_map_open(con)
     con.commit()
@@ -562,7 +567,36 @@ def _object_from_row(row) -> MemoryObject:
 def load(oid: str) -> MemoryObject | None:
     with lock:
         row = db().execute(f"SELECT {', '.join(COLUMNS)} FROM object WHERE id = ?", (oid,)).fetchone()
+        if row is None and names.is_german_id(oid):  # 0.87.0: an old id (erkenntnis:…, frage:…) is still found — under its English form
+            row = db().execute(f"SELECT {', '.join(COLUMNS)} FROM object WHERE id = ?", (names.english_id(oid),)).fetchone()
         return _object_from_row(row) if row else None
+
+
+def canonical_id(oid):
+    """0.87.0: the id a client means: an old German id is read as its English form — unless an object still holds the German id itself
+    (a clash the migration kept, names.id_clash), which is then meant as it is."""
+    if not names.is_german_id(oid):
+        return oid
+    with lock:
+        if db().execute("SELECT 1 FROM object WHERE id = ?", (oid,)).fetchone():
+            return oid
+    return names.english_id(oid)
+
+
+_alias_rev: dict | None = None
+
+
+def wire_id(oid: str) -> str:
+    """0.87.0: the id the networks know an object by — its old German id if part C renamed it (table id_alias), else the id itself.
+    p2p derives an object's network id and deletion token from it, so they stay the same across the migration."""
+    global _alias_rev
+    with lock:
+        if _alias_rev is None:
+            try:
+                _alias_rev = {new: old for old, new in db().execute("SELECT old, new FROM id_alias")}
+            except Exception:  # noqa: BLE001 — no table: nothing was renamed here
+                _alias_rev = {}
+        return _alias_rev.get(oid, oid)
 
 
 def _longest_list(d: dict) -> tuple[list | None, str]:

@@ -157,8 +157,11 @@ access goes through one process, a later switch is a change in `memory.py`, not 
 > system values of hashtags (`ok:yes`, `state:open`, …) and the JSON keys in the data of the domain objects (`source`, `content`,
 > `before.shown`, `useful.yes`, …; `names.DATA_KEYS`; `memory.save` and `update_data` write them English, renaming in place). Still
 > German until 0.68: the data of the report objects `sleep`, `model` and `self` (`names.REPORT_KINDS`), which their modules read both
-> freshly built and stored. Object ids: an existing id keeps its German prefix (`erkenntnis:…`), a new object gets the English
-> one (`insight:…`); every lookup accepts both (`names.ids`, `id_has_kind`, `memory.load_keyed`/`keyed_id`).
+> freshly built and stored. Object ids are English. Since the user's decision of 26.12.2026 an existing id with a German prefix
+> (`erkenntnis:…`, `gespraech:…`, `skill:loesung-…`) is renamed in place at the first start (`names.migrate_ids`, table `id_alias`
+> old → new; structural references rewritten, records of what was said kept). An old id stays resolvable for ever (`memory.load`,
+> `memory.canonical_id`, `names.ids`, `memory.load_keyed`); the network keeps knowing a renamed object by its old id
+> (`memory.wire_id`, so its netz_id and deletion token do not change).
 > The P2P wire format (signed logbook entries, content hashes) stays German for good: every signature and hash of the network depends
 > on it, so it is translated at the network boundary. The configuration files are English since 0.51.0 (keys and network kinds `free`/`open`/`company`); the
 > German keys of older files are still read (`config.normalize`, `net_service.english_file`) and rewritten in English at package install. The MCP interface (tool names, parameters, enum values) is English since
