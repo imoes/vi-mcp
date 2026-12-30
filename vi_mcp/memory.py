@@ -1052,9 +1052,23 @@ def link_similar(o: MemoryObject, at_least: int = 2, limit: int = 5) -> None:
 
 
 
+# Uppercase only. Natural-language questions such as "why is it not running" stay intact.
+_NOT = re.compile(r"(?<!\S)NOT\s+(?P<term>\([^()]+\)|[^()\s]+)")
+
+
+def normalize_not(text: str) -> str:
+    """Turn a unary NOT into the existing exclusion syntax before extracting index tokens."""
+    def exclude(m):
+        term = m["term"]
+        if term.startswith("("):
+            return " ".join("!" + t for t in term[1:-1].split() if t != "OR")
+        return "!" + term
+    return _NOT.sub(exclude, text or "")
+
+
 def parse_filter(filter_text: str, kinds=None):
     """The filter language (clingo_object.filters), with the hashtags of clients of 0.66 or older read in their English form (0.67.0)."""
-    return _parse_filter(names.canonical_filter(filter_text), kinds)
+    return _parse_filter(names.canonical_filter(normalize_not(filter_text)), kinds)
 
 
 def known_kinds() -> frozenset[str]:
@@ -1100,6 +1114,7 @@ INDEX_TOKEN = re.compile(r"(?<!\S)index:([a-z0-9][a-z0-9._-]{0,47})(?!\S)")
 
 def split_index(filter_text: str) -> tuple[str, list[str]]:
     """(the filter without its index:… conditions, the indexes named). Several are ANDed — two different ones find nothing."""
+    filter_text = normalize_not(filter_text)
     names_ = INDEX_TOKEN.findall(filter_text or "")
     return INDEX_TOKEN.sub(" ", filter_text or "").strip(), list(dict.fromkeys(names_))
 
@@ -1219,6 +1234,23 @@ def _filter_sql(groups: list, remove: list, viewer: str | None, indexes_: list[s
         for _, p in parts:
             par += list(p)
     for t in remove:
+        if INDEX_TOKEN.fullmatch(t):
+            sql += " AND idx <> ?"
+            par.append(t[6:])
+            continue
+        if not TAG.fullmatch(t):
+            if not any(c.isalnum() for c in t):
+                continue
+            if not fts:
+                sql += " AND lower(text) NOT LIKE ? ESCAPE '#'"
+                par.append("%" + t.lower().replace("#", "##").replace("%", "#%").replace("_", "#_") + "%")
+            elif backend() == "postgres":
+                sql += " AND id NOT IN (SELECT id FROM object_fts WHERE tsv @@ phraseto_tsquery('simple', ?))"
+                par.append(t)
+            else:
+                sql += " AND id NOT IN (SELECT id FROM object_fts WHERE object_fts MATCH ?)"
+                par.append('"' + t.replace('"', '""') + '"')
+            continue
         b, p = _tag_condition(t)
         sql += (f" AND NOT EXISTS (SELECT 1 FROM tag WHERE tag.object_id = object.id AND {b})" if per_id
                 else f" AND id NOT IN (SELECT object_id FROM tag WHERE {b})")

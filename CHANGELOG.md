@@ -3,6 +3,11 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
+## Unreleased
+
+- Search accepts uppercase `NOT` for words, tags, OR groups and indexes, including semantic results.
+  See tests/test_index_and_filter.py.
+
 ## 0.88.0 — 2026-12-26 — English object ids
 
 ### What has changed

@@ -467,7 +467,7 @@ TOOLS = [
      "inputSchema": _schema({"days": {"type": "number"}})},
     {"name": "vi_recall",
      "description": "VI: search memory. When: before starting any task, before changing actions on systems, on errors, for questions "
-                    "about internal systems (rules 1–4). Syntax: kind:value, !kind:value, (a OR b), prefix kind:value*, free text (full "
+                    "about internal systems (rules 1–4). Syntax: kind:value, !kind:value, NOT word, NOT kind:value, NOT index:name, (a OR b), prefix kind:value*, free text (full "
                     "text). Or a VIL question: ask.how|why|what|who|where|rule words — @host, #thema, since:30d (vi_vocabulary shows the words). "
                     "Ranked by relevance, recency and importance; every hit is reinforced. semantic=true searches hybrid: meaning "
                     "(embedding — takes a few seconds, is reported) plus full text, merged by rank fusion. reinforce=false for measurements "
@@ -1065,7 +1065,7 @@ def search(args: dict, only: str | None, first: str | None) -> tuple[list, str, 
         f += "".join(f" · {n}" for n in u.notes)
     if entities:  # named, never reordered (vil.ORDER): every reordering measured so far lowered MRR
         f += " · entities: " + ", ".join(e["tag"] for e in entities[:6]) + (f" (+{len(entities) - 6})" if len(entities) > 6 else "")
-    code_asked = "knowledge_kind:code" in f or "file:" in f
+    code_asked = any(t == "knowledge_kind:code" or t.startswith("file:") for gr in groups for t in gr)
     if not only and not code_asked:  # 0.61.0: imported code of other indexes would swamp a general search — hidden, counted
         foreign_code = [h for h in hits if "knowledge_kind:code" in h[1].hashtags and h[1].idx != first]
         if foreign_code:
@@ -1137,7 +1137,11 @@ def _recall_answer(args: dict, instance: str, only: str | None, first: str | Non
         return f"{len(hits)} objects for “{f}” (VIL: tell.<memory> <id> \"text\" ev:<evidence> w:<weight>/<ratings> src:<source>):\n" + \
             "\n".join(vil.tell_line(o) for _, o, _gw in hits)
     collected = ""
-    if args.get("collect") is not False:  # 0.67.0: questions about everything of one entity get its chunks under a token budget
+    # Collection expands entities beyond the ranked set and cannot honour exclusions.
+    exclusions = g.parse_filter(rest, g.known_kinds())[1]
+    if exclusions and args.get("collect") is not False:
+        f += " · no entity expansion with exclusions"
+    if not exclusions and args.get("collect") is not False:  # 0.67.0: questions about everything of one entity get its chunks under a token budget
         from . import collect
         # 0.70.1: the filter without index:<name> (live on 0.70.0: "index:ansible docker" made "index" an entity host:index.html), and
         # the entity's objects only from that index (they came from every index — the AND leaked into the collected chunks)

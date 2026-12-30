@@ -28,6 +28,14 @@ GPU-Rechner. vi-mcp trainiert nie von selbst.
 und 9 teilweise, das Grundmodell 0 und 5 (blind, Vorzeichentest p = 0,008; 15.11.2026). Die Suche im Gedächtnis findet bekanntes
 Wissen mit MRR 0,735 über Bedeutung plus Volltext, gegen 0,364 nur mit Volltext (Produktion, 12.11.2026).
 
+## Suche mit Ausschlüssen
+
+Mit `vi_recall(filter="timeout NOT nginx NOT topic:test* NOT index:archiv")` schließt du ein Wort,
+Tags und einen Index aus. `NOT (topic:a OR topic:b)` schließt beide Tags aus. Verwende großes
+`NOT` vor einem einzelnen Begriff oder einer OR-Gruppe. Kleines `not` bleibt normale Sprache.
+Die Negation prüft den indexierten Text auch bei semantischen Treffern. Bei Ausschlüssen
+entfällt die automatische Erweiterung um weitere Dokumente derselben Entität.
+
 ## Schnellstart
 
 ```bash
