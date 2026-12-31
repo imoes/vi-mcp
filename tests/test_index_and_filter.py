@@ -67,3 +67,35 @@ def test_an_empty_answer_with_an_index_names_the_real_reason(gd):
     assert "the words occur in memory, but not in index alpha" in outside and "none of the words" not in outside
     nowhere = tools.call_tool("vi_recall", {"filter": "index:alpha zebrafish", "semantic": False}, "x", False)
     assert "none of the words occurs in memory" in nowhere  # truly unknown words keep the old answer
+
+
+def test_not_excludes_terms_tags_groups_and_indexes(gd):
+    a, b, c = _two_projects()
+    def ids(q):
+        return {o.id for _, o, _ in g.recall(q, or_fallback=True)}
+    assert ids("backup absentword NOT night") == {c.id}
+    assert ids("NOT index:alpha topic:backup NOT relay") == {c.id}
+    assert ids("backup NOT host:build*") == ids("backup !host:build*") == {b.id, c.id}
+    assert ids("NOT (index:alpha OR index:beta) backup") == {c.id}
+    assert ids("topic:backup NOT backup") == set()
+    assert g.parse_filter("why not running")[2] == ["why", "not", "running"]
+    assert g.admitted([a.id, b.id, c.id], "NOT night") == {c.id}
+    assert set(g.ids_for_filter("NOT index:alpha NOT policy")) == {b.id}
+
+
+def test_not_hybrid_and_collection(gd, monkeypatch):
+    from vi_mcp import vector, collect
+    import numpy as np
+    a, b, c = _two_projects()
+    def nearest(query, admit, **kw):
+        assert query == "backup"
+        assert admit([a.id, b.id, c.id]) == {c.id}
+        return [(c.id, 0.9)], 3
+    monkeypatch.setattr(vector, "available", lambda: True)
+    monkeypatch.setattr(vector, "nearest", nearest)
+    monkeypatch.setattr(vector, "matrix", lambda: ([], {}, np.zeros((0, 3))))
+    monkeypatch.setattr(vector, "rerank_available", lambda: False)
+    monkeypatch.setattr(collect, "detect", lambda *_: pytest.fail("unfiltered entity expansion"))
+    out = tools.call_tool("vi_recall", {"filter": "backup NOT index:alpha NOT relay", "semantic": True,
+                                       "reinforce": False}, "x", False)
+    assert _ids(out) == {c.id}

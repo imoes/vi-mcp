@@ -598,6 +598,21 @@ and columns, stored values, hashtags, the data keys of 46,175 objects and every 
 value, hashtag or domain data key left; the second start found nothing to do (0.41 s). The reports of sleep, model and self objects
 keep German keys until 0.68. Delete the copy once the server has run well with the new names.
 
+### Migration of object ids (0.88.0)
+
+The first start of 0.88.0 renames every object id with a German prefix in place (`erkenntnis:` → `insight:`, `gespraech:` →
+`conversation:`, `skill:loesung-` → `skill:solution-` …; `names.migrate_ids`, step `0.87.0-ids`), in the memory and in its long-term
+archive. It rewrites the structural references and keeps the records of what was said; the full split is in the CHANGELOG entry of
+0.88.0. Every old id stays resolvable (table `id_alias`). The networks see no change: a renamed object keeps its network id.
+
+Before it changes anything it makes a copy, once per database: `<file>.pre-0.87.0-ids.db` next to the file (0600), or the schema
+`<schema>_pre_0_87_0_ids` on PostgreSQL. The disk must hold one more copy; otherwise the server refuses to start with the reason and
+changes nothing. Later starts skip the step at once (a row of step `0.87.0-ids` in `name_migration`).
+
+Measured on a copy of the production database (26.12.2026, SQLite, 544,909 objects, 6.2 GB): 74.3 s for the memory (with nice 10,
+without the copy) and 3.3 s for its archive (121 MB). Plan for that plus the time of a 6 GB copy at the first start, and for 6 GB of
+free disk next to the database. A stopped memory file can be migrated by hand: `vi-mcp db migrate-ids FILE [--backup PATH | --no-backup]`.
+
 ## Uninstalling
 
 ```bash

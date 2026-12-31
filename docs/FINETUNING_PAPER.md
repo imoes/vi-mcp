@@ -72,6 +72,10 @@ evaluation sets, mostly with one training seed and bundled changes, so these num
   read at 92.8 %, sentences written with one fact at 99.7 %.
   **The same split harms the 4B (pre-registered, §5.51):** on the same 240 worlds, Qwen3-4B reads 226 items exactly with one call per
   sentence and 214 with the split (discordant 20 against 8). So the reader chain's version 1.0 stays one sentence per call.
+  **Trained as a one-sentence reader, Qwen3-0.6B beats the untrained 1.7B; whether it reaches the bar could not be decided
+  (pre-registered, §5.49):** on the 10 of 240 fresh worlds that share no sentence with a training kit, every one of the eight trained
+  runs reads 8–10 worlds exactly against the 1.7B's 0 (exact McNemar, Holm p 0.016–0.023). The frozen leak rule excluded the other 230
+  worlds, because the test writer repeats its own sentences, so the decisive question cannot be answered on this draw.
 
 **The contribution is bounded policy approximation and a set of tests that locate its failures.** It is not a semantic reading of
 English, nor a demonstration of learned training-data selection, which remains the project's goal. §1b lists each finding with its
@@ -164,7 +168,8 @@ format, last row) already had. Kit 40's finding is now F11; the development find
 | F22 | The larger reader also reads fresh text by another model family, up to about 40 facts per item | qread3 stage 2: Qwen4-35B-A3B exact on 159 of 159 items written by OpenAI's gpt-6.1-sol (Codex CLI) on 8–22 facts (bar 136); at 36–44 facts (mean 39) 78/80, Claude's 76/80, code-rendered 79/80 (bar 68); untrained Qwen3-4B 144/160 on code-rendered and 133/159 on OpenAI-written text at 8–22 facts, 32/80 at 36–44; Qwen3-1.7B 109/160, 0/80 at 36–44 (§5.46) | confirmatory (PREREG_qread3_stage2): "reads text of another family", "length not shown to hurt"; writer effect undetermined (6 discordant pairs); small readers' length collapse exploratory | numbered sentences and verbatim names only; one writer per family, one prompt, one reader run; the audit is Claude's; the Qwen4 GGUF is not pinned by sha256; says nothing about what a 0.6B could learn |
 | F23 | Read one sentence per call, an untrained 4B reaches every bar; a 1.7B does not on the other family's text | qread3 stage 3: Qwen3-4B one call per sentence 468 of 478 items exact against 341 for the whole text; at 36–44 facts 80/80 code-rendered and 71/79 OpenAI-written (bars 68); 1.7B 318 against 150, but on OpenAI-written text 76/159 and 2/79; two-fact sentences 84–93 %, three-fact 57–65 %; votes over example orders or windows at temperature 0 add nothing, and the window vote is harmful in both readers (§5.47) | confirmatory (PREREG_qread3_stage3): E1 "helps" for S, V and C in both readers; E2 4B "reads" with S and C, 1.7B "does not read"; the 1.7B sentence breakdown is descriptive | numbered sentences, no splitter; one run per reader, Q8_0, temperature 0; one writer per family; Claude's audit; one server log lost before inspection (named deviation); says nothing about what a 0.6B could learn |
 | F24 | A mechanical clause split helps the 1.7B reader on the other family's text, but not to the bar; the facts per call are only part of the cause | qread3 stage 4: on 240 fresh worlds written by gpt-6.1-sol, untrained Qwen3-1.7B one call per piece (P) 109 of 240 items exact against 71 one call per sentence (S), discordant 48 vs 10, p 4.5e-7; P 97/160 (bar 136) and 12/80 (bar 68), S 70/160 and 1/80, so stage 3's gap reproduced; per sentence P 0.943 / 0.904 against needs ≈ 0.981 / 0.992; fully split two-fact sentences P 92.8 %, S 83.5 %, one-fact sentences 99.7 %; facts left out 221 against 515 (§5.48) | confirmatory (PREREG_qread3_stage4): E1 "helps", E2 "does not read" for P and S; falsifier 2 not falsified (1,652 vs 1,444 on 1,815 fully split sentences); falsifier 3 "points to wording" is reported and decides nothing; the per-rule rows and the wording hypothesis are descriptive | numbered sentences, closed format the guards use; rules developed and tested on one writer; one run, Q8_0, temperature 0; Claude's audit passed all 240; one splitter defect on new data (s4:L40:75); says nothing about what a 0.6B could learn |
-| F25 | The same clause split harms the 4B reader; one sentence per call stays the chain | reader chain G1: on stage 4's 240 worlds, untrained Qwen3-4B one call per sentence (S) 226 of 240 items exact, one call per piece (P) 214 (lenient) and 202 (strict); discordant 20 vs 8 and 31 vs 7; sentences right→wrong 24 and 38 against wrong→right 9; S reads both W cells on the fresh draw (155/160, 71/80), P misses L40 (66/80); P adds facts (30 against 12) and leaves out as many (15 and 15); right verdicts S 236, P 229 (§5.51) | confirmatory (PREREG_reader_chain_G1): the split enters version 1.0 only if one-sided better, not harmful, under both readings; it is neither, so it stays out; R3 40/40 byte-identical to stage 3 as the gate; why the 4B is harmed is a hypothesis | the same writer, splitter and closed format as F24; one run, Q8_0, temperature 0; the audit is Claude's; says nothing about a splitter written for the 4B or about a trained reader |
+| F25 | Trained as a one-sentence reader, Qwen3-0.6B reads the other family's fresh text better than the untrained 1.7B; whether it reaches the bar is not decided | qread3 stage 5, W5: on the 10 leak-free worlds (142 sentences) every trained run, Tq and Tw, reads 8–10 worlds exactly against B1's 0, exact McNemar, Holm over eight runs p 0.016–0.023; Tq and Tw do not differ (paired p ≥ 0.5); the leak rule excludes 230 of 240 worlds, so every E2 cell is "not measurable", decision-table row 9 (§5.49; RESULTS_qread3_stage5_W5, vi-mcp-sr e265782d) | confirmatory (PREREG_qread3_stage5 with Amendment 8, vi-mcp-sr 6559a003): E1 "every run better" for Tq and Tw; E2 cannot be decided; the falsifier does not hold; the shared-against-other sentence rates are descriptive | n is 10 worlds; one test writer; Q8_0, temperature 0, one pinned llama.cpp build; the training texts were Claude-audited, not code-only; the next step (new draw or stop) is the user's |
+| F26 | The same clause split harms the 4B reader; one sentence per call stays the chain | reader chain G1: on stage 4's 240 worlds, untrained Qwen3-4B one call per sentence (S) 226 of 240 items exact, one call per piece (P) 214 (lenient) and 202 (strict); discordant 20 vs 8 and 31 vs 7; sentences right→wrong 24 and 38 against wrong→right 9; S reads both W cells on the fresh draw (155/160, 71/80), P misses L40 (66/80); P adds facts (30 against 12) and leaves out as many (15 and 15); right verdicts S 236, P 229 (§5.51) | confirmatory (PREREG_reader_chain_G1): the split enters version 1.0 only if one-sided better, not harmful, under both readings; it is neither, so it stays out; R3 40/40 byte-identical to stage 3 as the gate; why the 4B is harmed is a hypothesis | the same writer, splitter and closed format as F24; one run, Q8_0, temperature 0; the audit is Claude's; says nothing about a splitter written for the 4B or about a trained reader |
 
 ## 2 Setup
 
@@ -315,7 +320,7 @@ verdicts on V and T are right. With the 0.6B readers s44–s46 it is 129, 129 an
 it is 315 of 320 with Qwen4 and 2–20 with the six 0.6B readers. On fresh text by OpenAI's model (F22, §5.46) it is 238 of 239 over 8–44 facts per item, and Qwen4 misses no length bar at about 40 facts. An untrained Qwen3-4B that reads one sentence per call
 also passes every reading bar there (F23, §5.47): with the solver, 476 of 478 verdicts are right (reported, not a decision of that stage).
 For Qwen3-1.7B on the other family's text, neither one call per sentence nor a mechanical clause split reaches the reading bar (F24, §5.48).
-In front of the 4B the same split costs items (226 against 214 of 240, F25, §5.51). The reader chain's version 1.0 is therefore the 4B reading one
+In front of the 4B the same split costs items (226 against 214 of 240, F26, §5.51). The reader chain's version 1.0 is therefore the 4B reading one
 sentence per call, with clingo deriving the verdict (236 of 240 verdicts right there, reported).
 
 ### R5 Does it transfer to real provenance? (F7)
@@ -585,13 +590,27 @@ from the 3060 channel (vi-ft-kits 2830bd7, 2235fde, 689e433).
 
 **Change of 26.12.2026.**
 - **Added:** reader chain gate G1, stage 4's clause split in front of the 4B reader:
-  - §5.51 and F25;
+  - §5.51 and F25 (renumbered F26 when merged with main's §5.49 F25 on 31.12.2026);
   - two sentences in the abstract's qread2 bullet;
   - two sentences in R4 and a clause in open point 1;
   - reference 151.
   - Source: RESULTS_reader_chain_G1 (this branch). The prereg PREREG_reader_chain_G1 was frozen at f6ea8c65 and approved before any
     answer. Score G1.json d8153097…; the coordinator's rerun is byte-identical, and it recounted independently.
 - **Unchanged:** every frozen decision; the abstract's other bullets.
+**Change of 31.12.2026.**
+- **Added:** §5.49 continued 26.12.2026, the W5 test texts and the leak finding (Amendment 8, vi-mcp-sr 6559a003; DIARY_Z4 5d6b252d),
+  then the W5 reading and its score (RESULTS_qread3_stage5_W5, vi-mcp-sr e265782d, sha256 0ba1f10d…). E2 cannot be decided (row 9);
+  E1 holds, every trained run better than B1 on the 10 leak-free worlds. With it: F25 in §1b, a sentence in the abstract, and the
+  research note of DIARY_Z4 (vi-mcp-sr 03bdbb49) under "Next".
+  - The coordinator recounted the leak counts, E1, the arms and row 9 on 26.12.2026. The Tn and F lines are marked as not recounted.
+- **Corrected:** the heading of §5.49 said the stage was halted on 13.12.2026. That held for step (a) only; the old heading is quoted
+  under the new one.
+- **Corrected:** this list did not name several additions:
+  - with f230bd32 (26.12.2026): §5.49 continued 23.12. (training under way, the smoke dev check), 24.12. (all eleven runs trained) and
+    26.12. (dev reading and epoch choice); §5.50 follow-ups Z18 B, Z18V, Z18FB, Z18COT and Z18FT;
+  - with 51e93be8 (15.12.2026): §5.50 itself (Z18, scored 14.12.2026) and its follow-ups Z18b, Z18c, Z18 C-b and Z18 A.
+  - Each carries its sources in place. They are named here so that the list is complete; their text is unchanged.
+- **Unchanged:** every frozen decision; F1–F24; §5.50 (Z18 and its follow-ups, verdicts as recounted there); open points.
 
 
 ## 3 The runs
@@ -2618,7 +2637,11 @@ was removed: 0 error lines.
 - The per-rule rows overlap. What makes a piece hard is not measured.
 - It does not show what a 0.6B reader could learn.
 
-### 5.49 qread3 stage 5 (a) — the training texts for a 0.6B reader could not be written to the frozen mix (pre-registered; halted 13.12.2026)
+### 5.49 qread3 stage 5 — a 0.6B one-sentence reader: halted at (a) 13.12.2026, resumed, trained, and scored on W5 26.12.2026 (pre-registered)
+
+*Heading corrected 31.12.2026. Until then it read "(a) — the training texts for a 0.6B reader could not be written to the frozen mix
+(pre-registered; halted 13.12.2026)". That was true of step (a) alone. Option A (16.12.2026, below) reached both share floors, and the
+stage went on to training and to the W5 reading at the end of this section.*
 
 **Design** (PREREG_qread3_stage5, frozen in vi-mcp-sr 813e12e5; amendment 1, 61e42c87, capped the rungs and fixed the probes; amendment 2,
 023c6e06, the stop).
@@ -3012,8 +3035,84 @@ In total there are 5,180 answer rows (35 × 148). `SHA256SUMS` f179ae6b… check
 **The recount of the choice.** The coordinator rebuilt the manifest from its own archive of the readings and ran the same frozen call
 on the same six inputs. Its `CHOICE.json` was byte-identical to the author's (d8aa0b37…), and its own check confirmed every number above.
 
-**Next.** The W5 reading gets its own TASK: the eleven chosen adapters plus B0 and B1. The runner refuses W blocks unless `CHOICE.json`
-names an adapter for all eleven runs.
+**Continued 26.12.2026: the W5 test texts, written and audited before any reading, and the leak finding.** Sources: DIARY_Z4
+(vi-mcp-sr 5d6b252d) for the writing and the audit; Amendment 8 § 1 (frozen in vi-mcp-sr 6559a003; `leakcount_s5.py` f2328c1e…, output
+`leak_full.json` 4b0006bf…; `leakprobe_s5.py`, `leakfeas_s5.py`) for the leak counts.
+- **Writing.** The frozen writer wrote all 240 W5 worlds. 238 worlds took one attempt and 2 took two. A first launch failed on every
+  call, because its paths ran through a symbolic link. No world was decided in it, and the coordinator booked it as attempt 1 of 3.
+- **Audit.** The blind audit passed all 240.
+  - All four auditors quoted W5 text in their reports, so 7 worlds reached the working session.
+  - The coordinator's ruling: the primary analysis drops those 7 (233 worlds), and the secondary keeps all 240.
+  - The 7 count in the budget of 16 excluded worlds per rung.
+- **The leak finding, a deviation from the prereg's "Expected: 0".**
+  - The frozen leak rule excludes a world if one of its sentences, with white space collapsed, equals a training sentence of any of the
+    three kits. It excludes **230 of 240 worlds** (L10 80, L20 77, L40 73) and 833 of 2,626 sentences. Against each kit alone the
+    leaked sentences are Tw 825, Tq 136 and Tn 180.
+  - The counts point to the writer, which repeats its own phrasing across stages. Stage 4's sentences repeat stage 2–3 sentences for
+    223 of 348 one-fact sentences, 551 of 1,842 two-fact and 50 of 532 three-fact.
+  - Every rung therefore exceeds the bound of 16 excluded worlds. Both cells of every run are "not measurable", so **E2 of record cannot
+    be decided**.
+  - The coordinator recounted these numbers with its own code.
+- **Amendment 8** chooses option (i). W5 is read as preregistered, and a descriptive layer compares leaked with non-leaked sentences per
+  reader, beside B1. That layer decides nothing.
+  - The rejected alternatives, by count (`leakfeas_s5.py`):
+    - writer-side rejection on a new draw W6 would write only 24.6 / 9.1 / 7.5 % of worlds within five attempts (a *Schätzung* under an
+      independence model), against the 80 % needed;
+    - narrower leak rules all exceed the budget on at least two rungs. The narrowest, "three-fact sentences only", leaks 2 / 21 / 31
+      worlds, within the budget on L10 only. Any change of the unit of exclusion after the count would also be a post-hoc rule.
+  - The decontamination literature supports reporting a clean subset beside the full one: GPT-3 App. C, PaLM § 8 and Llama 2 App. A.6.
+    For Amendment 8 their sections were read through a summarising fetch, not verbatim.
+
+**Continued 26.12.2026: the W5 reading and its score.** Source: `RESULTS_qread3_stage5_W5.md` (vi-mcp-sr e265782d, file sha256
+0ba1f10d…; output hashes in `RESULTS_qread3_stage5_W5.data.sha256`, 12 entries). Scores of record: `score_primary.json` a797a9b8…,
+`score_full.json` d597dfbc…; descriptive layer `leakdesc.json` 4bf89254….
+- **Reading.** 14 readers read 2,626 calls each, 36,764 in total, on the RTX 3060 with the pinned llama.cpp build b12973-59b716523 and
+  4 slots. The readers were the eleven epoch-3 adapters (Tq44–48, Tw44–46, Tn44–46), F (Tq44's adapter without the grammar), B0
+  (Qwen3-0.6B, no adapter) and B1 (Qwen3-1.7B, no adapter). Every reader ended with exit 0, read attempt 1 only and had 0 void attempts.
+  The 13 W readers have identical item sets.
+  - The GPU guard stopped the first session before B0, because another GPU program had started on the host.
+  - B0 and B1 read in a later session, with the same pins and every check repeated (a named TASK deviation). An intermediate session
+    aborted on a driver bug before any reader ran.
+- **E2 of record cannot be decided.** Every cell is "not measurable", in the primary set (233 worlds) and the secondary set (240); their
+  decisions of record are identical. The decision-table row is 9 for both arms: "training beats 1.7B; whether it reaches the bar cannot
+  be decided on this draw".
+- **E1 holds.** The test is exact McNemar against B1 on the 10 leak-free worlds (142 sentences), two-sided, with Holm over the eight runs.
+  - Every trained run is "better": 8–10 exact worlds against B1's 0, p_holm 0.0156–0.0234. The strict reading reverses nothing.
+  - Tq and Tw do not differ (paired by seed, p 1.0, 1.0 and 0.5).
+  - The falsifier does not hold: two-fact sentences are 69/69 and one-fact 5/5 in every Tq run.
+  - The coordinator recounted these numbers from the score files.
+- **Reported beside the record, not recounted by the coordinator.** The control Tn, scored like the runs: Tn45 better (8/0, p_holm
+  0.0234), Tn44 and Tn46 not (6/0 and 5/0, p_holm 0.0625). F reads 140 of the 142 sentences exactly, the same as with the grammar.
+- **Descriptive layer (decides nothing).** Exact-sentence rate on the 833 sentences shared with a training kit, against the 1,793 others
+  (full set, lenient; the strict reading differs by at most one sentence per reader):
+
+  | Reader | shared | others |
+  |---|---|---|
+  | trained readers (Tq, Tw, Tn, F) | 0.999–1.000 | 0.966–1.000 |
+  | B1 | 0.832 | 0.807 |
+  | B0 | 0.588 | 0.485 |
+
+  Shared strings are easier even for an untrained reader (gap 0.025 for B1, 0.104 for B0). For a trained reader the gap is 0.000–0.034,
+  so having seen a string adds at most a few points beyond that. It does not explain the trained readers' near-ceiling rate on the 1,793
+  sentences no kit contains. The comparison is observational: which sentences are shared was not randomised.
+- **Deviations, named.**
+  - Two sessions with readers, plus one aborted session.
+  - Before scoring, the coordinator saw 18 answer strings that were not linked to any item. This was recorded; nothing was excluded.
+  - The frozen descriptive script documents 12 arguments but requires 13. It was run unchanged with an inert placeholder.
+- **Prediction.** "Tq every run better than B1: 70 %" came true. The E2 predictions cannot be scored.
+
+**Next.** Open: the user decides between a new draw, with its own prereg first, and stopping (prereg row 9). No decision is recorded as of
+31.12.2026.
+- **A research note after the result** (DIARY_Z4, vi-mcp-sr 03bdbb49). A subagent read five primary sources word for word from the arXiv
+  PDFs; the note's author did not re-read them. Magar & Schwartz 2022 (https://arxiv.org/abs/2203.08242) measure what seeing a test item
+  does by random assignment to "seen" and "unseen". Jiang et al. 2024 (https://arxiv.org/abs/2401.06059, § 4.5) show that subsets which
+  do not differ are weak evidence of no harm. GPT-3 App. C names false positives of any-n-gram overlap for examples under 8 words, which is
+  the kind of rule W5 used.
+- **A lesson for the design** (a proposal for the next study, not decided): plan the overlap handling in the prereg before the draw.
+  - Write the test draw before training and filter the training kits against it, so the world-level leak rule expects 0 by construction.
+  - Or randomise the exposure of part of the shared strings, to measure what seeing a string does.
+  - A sentence-only, any-match rule mostly catches the writer's own stock phrasing; here it excluded 230 of 240 worlds. A rule on the pair
+    (sentence, gold facts), or a share threshold per world, would separate "the reader saw this answer" from "the reader saw this wording".
 
 ### 5.50 Z18 — a ≤ 1.7B reader that writes logic sentence by sentence, with clingo deciding, against a fine-tuned 4B translator (pre-registered; scored 14.12.2026)
 
@@ -3041,7 +3140,7 @@ enough for the solver to do the rest.
 204 ended normally, 3 ran to the length limit, 1 ran out of memory again. The coordinator counted every output first and rescored
 both variants byte-identically.
 
-**Result** (RESULT_Z18, vi-mcp-z18; scorer sha256 9854825c…). **FALSIFIED**: R1.7 beats neither bar. Primary and secondary
+**Result** (RESULT_Z18, vi-mcp-z18 13e896b8, verdict first committed in 47caad6a; scorer sha256 9854825c…). **FALSIFIED**: R1.7 beats neither bar. Primary and secondary
 scoring give the same decision and the same median-seed numbers.
 
 | benchmark | bar [122] | needed | R1.7 median seed | E1.7 median seed | clingo not shown |
@@ -3648,7 +3747,7 @@ coordinator recounted independently). **The split harms the 4B, so it stays out 
 - **Cost:** a split reader needs 1.86 times the calls.
 
 **What it changes.**
-- **The clause split depends on the reader** (F25). The same frozen splitter on the same 240 worlds:
+- **The clause split depends on the reader** (F26). The same frozen splitter on the same 240 worlds:
   - helps the 1.7B: 109 against 71, discordant 48 against 10 (§5.48);
   - harms the 4B: 214 against 226, discordant 8 against 20.
 - **Hypothesis, not tested:**

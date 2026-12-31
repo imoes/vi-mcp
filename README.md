@@ -25,6 +25,13 @@ training-ready from the start (grounded question-answer pairs and an untrained p
 questions about them, the base model 0 and 5 (blind, sign test p = 0.008; 15.11.2026). Search over the memory finds known knowledge
 with MRR 0.735 using meaning plus full text, against 0.364 with full text only (production, 12.11.2026).
 
+## Search exclusions
+
+Use `vi_recall(filter="timeout NOT nginx NOT topic:test* NOT index:archive")` to exclude a word,
+tag prefix and index. `NOT (topic:a OR topic:b)` excludes both tags. Use uppercase `NOT` before
+a single term or OR group. Lowercase `not` stays natural language. Text exclusions check indexed
+text even for semantic hits. Exclusions disable automatic expansion to related entity documents.
+
 ## Quick start
 
 ```bash

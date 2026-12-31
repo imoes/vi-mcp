@@ -467,7 +467,7 @@ TOOLS = [
      "inputSchema": _schema({"days": {"type": "number"}})},
     {"name": "vi_recall",
      "description": "VI: search memory. When: before starting any task, before changing actions on systems, on errors, for questions "
-                    "about internal systems (rules 1–4). Syntax: kind:value, !kind:value, (a OR b), prefix kind:value*, free text (full "
+                    "about internal systems (rules 1–4). Syntax: kind:value, !kind:value, NOT word, NOT kind:value, NOT index:name, (a OR b), prefix kind:value*, free text (full "
                     "text). Or a VIL question: ask.how|why|what|who|where|rule words — @host, #thema, since:30d (vi_vocabulary shows the words). "
                     "Ranked by relevance, recency and importance; every hit is reinforced. semantic=true searches hybrid: meaning "
                     "(embedding — takes a few seconds, is reported) plus full text, merged by rank fusion. reinforce=false for measurements "
@@ -1065,7 +1065,7 @@ def search(args: dict, only: str | None, first: str | None) -> tuple[list, str, 
         f += "".join(f" · {n}" for n in u.notes)
     if entities:  # named, never reordered (vil.ORDER): every reordering measured so far lowered MRR
         f += " · entities: " + ", ".join(e["tag"] for e in entities[:6]) + (f" (+{len(entities) - 6})" if len(entities) > 6 else "")
-    code_asked = "knowledge_kind:code" in f or "file:" in f
+    code_asked = any(t == "knowledge_kind:code" or t.startswith("file:") for gr in groups for t in gr)
     if not only and not code_asked:  # 0.61.0: imported code of other indexes would swamp a general search — hidden, counted
         foreign_code = [h for h in hits if "knowledge_kind:code" in h[1].hashtags and h[1].idx != first]
         if foreign_code:
@@ -1137,7 +1137,11 @@ def _recall_answer(args: dict, instance: str, only: str | None, first: str | Non
         return f"{len(hits)} objects for “{f}” (VIL: tell.<memory> <id> \"text\" ev:<evidence> w:<weight>/<ratings> src:<source>):\n" + \
             "\n".join(vil.tell_line(o) for _, o, _gw in hits)
     collected = ""
-    if args.get("collect") is not False:  # 0.67.0: questions about everything of one entity get its chunks under a token budget
+    # Collection expands entities beyond the ranked set and cannot honour exclusions.
+    exclusions = g.parse_filter(rest, g.known_kinds())[1]
+    if exclusions and args.get("collect") is not False:
+        f += " · no entity expansion with exclusions"
+    if not exclusions and args.get("collect") is not False:  # 0.67.0: questions about everything of one entity get its chunks under a token budget
         from . import collect
         # 0.70.1: the filter without index:<name> (live on 0.70.0: "index:ansible docker" made "index" an entity host:index.html), and
         # the entity's objects only from that index (they came from every index — the AND leaked into the collected chunks)
@@ -1284,6 +1288,24 @@ def _archive_superseded(new: "g.MemoryObject", ids: list[str], instance: str) ->
     return done
 
 
+#: 0.87.0 (part C): the arguments that carry object ids — an old id (erkenntnis:…, frage:…, skill:loesung-…) is made English here, once,
+#: so every tool finds the renamed object (vi_object, vi_questions(id=…), vi_answer(id=…), vi_feedback with old ids, …)
+_ID_ARGS = ("id", "ids", "used", "wrong", "helped", "supersedes", "missing")
+
+
+def _canonical_ids(args: dict) -> dict:
+    out = dict(args)
+    for k in _ID_ARGS:
+        v = out.get(k)
+        if isinstance(v, str):
+            out[k] = g.canonical_id(v)
+        elif isinstance(v, list):
+            out[k] = [g.canonical_id(x) if isinstance(x, str) else x for x in v]
+    if isinstance(out.get("grades"), dict):
+        out["grades"] = {g.canonical_id(k): v for k, v in out["grades"].items()}
+    return out
+
+
 def _compat(result: dict) -> dict:
     """0.87.0: the German result keys next to the English ones for a client that parsed them before (names.LEGACY_RESULT_CLIENTS
     announcing version 1) — so an older hook on another machine keeps its hints. Gone in names.LEGACY_RESULT_UNTIL."""
@@ -1296,7 +1318,7 @@ def call_tool(name: str, args: dict, instance: str, reflex_permission: bool, rel
     """Run a tool. Returns text; a domain refusal as Rejected(reason).
     Name and arguments may be English (public since 0.22.0) or German (alias) — translated to the internal form here."""
     name = api_en.canonical_name(name)
-    args = api_en.canonical_args(args or {})
+    args = _canonical_ids(api_en.canonical_args(args or {}))
     if instance == config.OPEN and name not in OPEN_ALLOWED:
         raise Rejected(f"{name} needs an own instance with a token. Without a token you may read, report actions and propose knowledge with vi_learn.")
     if name.startswith("vi_reflex_") and name not in _NAMES:

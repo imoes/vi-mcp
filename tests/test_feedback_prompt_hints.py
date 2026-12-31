@@ -19,7 +19,7 @@ def test_feedback_on_a_prompt_hint_is_booked_on_the_latest_action(gd, monkeypatc
         v = intuition.before("Bash", {"command": "ping -c1 web1.example"}, "a", False)
         intuition.after("Bash", {"command": "ping -c1 web1.example"}, True, 5, None, None, v["before_id"], "a", False)
     out = tools.call_tool("vi_feedback", {"helped": [k.id], "wrong": ["erkenntnis:nie-gezeigt"]}, "a", False)
-    assert "feedback recorded for 1 hint(s)" in out and "erkenntnis:nie-gezeigt" in out
+    assert "feedback recorded for 1 hint(s)" in out and "insight:nie-gezeigt" in out  # 0.87.0: an old id is named in its English form
     e = [o for _s, o, _g in g.recall("kind:experience", viewer=None)][0]
     assert e.data["feedback"] == {k.id: 1} and e.data["prompt_shown"] == [k.id]
     obs = list(bandit._observations())

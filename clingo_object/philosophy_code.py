@@ -163,6 +163,7 @@ PROFILE_VI_MCP = """\
 guarded("object")
 alias_of("vi_mcp.api_en.TOOL_ALIASES", "vi_mcp.tools.TOOLS")
 exempt(locked_writes, "vi_mcp.memory._migrate", "runs on the new connection inside open_db before the connection is shared")
+exempt(locked_writes, "vi_mcp.names.migrate_ids", "0.87.0: runs on the new connection inside open_db (memory) and archive.db (archive) before the connection is shared")
 exempt(locked_writes, "vi_mcp.names._self_areas", "the migration of 0.67.0: runs on the new connection inside open_db before the connection is shared")
 exempt(locked_writes, "vi_mcp.names.migrate_tags", "the migration of 0.67.0: runs on the new connection inside open_db before the connection is shared")
 exempt(locked_writes, "vi_mcp.names.migrate_data", "the migration of 0.67.0: runs on the new connection inside open_db before the connection is shared")

@@ -164,6 +164,7 @@ def _tables() -> None:
 def _object_token(token: str, oid: str, net: str = STANDARD) -> tuple[str, str]:
     """(netz_id, object_token). Neither can be derived from the other, nor the instance token from either.
     0.39.0: per network a different pair — the same object in two networks cannot be linked by its netz_id."""
+    oid = g.wire_id(oid)  # 0.87.0: the id the network knows (the old German one of a renamed object) — netz_id and token stay the same
     scope = b"" if net == STANDARD else net.encode() + b"|"
     return (hmac.new(token.encode(), b"id|" + scope + oid.encode(), hashlib.sha256).hexdigest()[:32],
             hmac.new(token.encode(), b"vergessen|" + scope + oid.encode(), hashlib.sha256).hexdigest())
@@ -315,7 +316,7 @@ def internal_form(o: g.MemoryObject, ids: dict) -> tuple[dict | None, str | None
 def _collect(instance: str | None = None, net: str = STANDARD) -> tuple[list[tuple[g.MemoryObject, dict]], dict[str, int]]:
     _tables()
     with g.lock:
-        withdrawn = {r[0] for r in g.db().execute("SELECT oid FROM net_revocation")}
+        withdrawn = {names.english_id(r[0]) for r in g.db().execute("SELECT oid FROM net_revocation")}  # 0.87.0: wire id → local id
         tokens = dict(g.db().execute("SELECT instance, token FROM net_token").fetchall())
     known_set = _known()
     outputs, reason = [], Counter()
@@ -371,7 +372,7 @@ def net_forget(instance: str, token: str | None, ids: list[str] | None, reason: 
         for i in ids:
             if i in mem_objects:
                 net_id, t = _object_token(real, i)
-                n += g.db().execute("INSERT OR IGNORE INTO net_revocation (oid, instance, net_id, token, ts, reason) VALUES (?,?,?,?,?,?)", (i, instance, net_id, t, g.now(), reason[:300])).rowcount
+                n += g.db().execute("INSERT OR IGNORE INTO net_revocation (oid, instance, net_id, token, ts, reason) VALUES (?,?,?,?,?,?)", (g.wire_id(i), instance, net_id, t, g.now(), reason[:300])).rowcount
         g.db().commit()
     return {"zurueckgerufen": n, "unbekannt": unknown}
 
@@ -406,7 +407,7 @@ def answer_search(net: str, query: str, n: int = LIVE_MAX) -> list[dict]:
     if not words or not is_on(net):
         return []
     with g.lock:
-        withdrawn = {r[0] for r in g.db().execute("SELECT oid FROM net_revocation")}
+        withdrawn = {names.english_id(r[0]) for r in g.db().execute("SELECT oid FROM net_revocation")}  # 0.87.0: wire id → local id
         tokens = dict(g.db().execute("SELECT instance, token FROM net_token").fetchall())
     known = _known()
     visibilities = ("shared", "internal") if is_company(net) else ("shared",)
