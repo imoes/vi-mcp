@@ -2556,6 +2556,10 @@ What follows for the work ahead. These are proposals, each needing its own decis
 
 Two other blocks are reported in companion papers and are not repeated here. Z2 (W2N-hard, with memory and time limits) is in
 `DIVISION_OF_LABOUR_PAPER.md` §2.16. The qread3 stage-5 dev reading and its choice are in `FINETUNING_PAPER.md`.
+*Added 31.12.2026:* Z2's old goal is not met: on its stage-2 blind set the pruned learner beats gp2 on 21 of 40 tasks, against 35.
+The user then changed the goal to coverage, at least 35 of 40 fresh blind tasks solved; Z2 is open, at 31 of 40 on a spent set (`DIVISION_OF_LABOUR_PAPER.md` §2.16; Z2_CLOSING, branch sr-z2-w2n-hard, 60dde9f7).
+qread3 stage 5 was read and scored on W5: the decisive question cannot be decided on that draw, and every trained 0.6B run beats the
+untrained 1.7B on the 10 leak-free worlds (`FINETUNING_PAPER.md` §5.49, F25; RESULTS_qread3_stage5_W5, vi-mcp-sr e265782d).
 
 ## 8 Limitations and open problems
 

@@ -245,7 +245,7 @@ These use a large model as a teacher in other ways. None is evidence for §1.
 | experiment | what the teacher gives | state |
 |---|---|---|
 | Reading with an 8B teacher (goal Z1) | a better reader, used directly at answer time | **failed:** 290 of 400 questions, 72.5 %, 80 % required; route closed on 2026-12-08 |
-| Rule search with a teacher (goal Z2) | sample programs before the search | **failed:** 26 and 27 of 40 tasks, 35 required; goal stopped on 2026-12-08 |
+| Rule search with a teacher (goal Z2) | sample programs before the search | **failed:** 26 and 27 of 40 tasks, 35 required; goal stopped on 2026-12-08. *Corrected 31.12.2026:* the user reopened Z2 on 2026-12-10; on 2026-12-31 its old goal was not met and the user changed the goal to coverage, so it is open; it was pursued by another route, sound prunes without a teacher (DIVISION_OF_LABOUR_PAPER §2.16) |
 | Solver-checked wordings (goal Z12) | many wordings of the training problems, kept only if the solver confirms them | **met its criterion:** 598, 589 and 582 of 600 deep problems in three seeds, against 358, 354 and 318 with few wordings. On 80 newly written wordings it falls to 71–77 %. More text plus checking, not probabilities |
 | Feedback to the memory's hint router | grades of how useful each shown hint was; the router learns them by KL | registered twice. The offline test proved unusable before any data (its estimator covered 167 of 200, 180 required); the online test is registered, not started |
 
@@ -282,6 +282,8 @@ Branch night-distill; "store" is the local data store, files named by sha256.
 
 ## 9 Changes
 
+- **2026-12-31:** §6, the Z2 row: "goal stopped on 2026-12-08" was no longer the whole state. The user reopened Z2 on 2026-12-10; on
+  2026-12-31 its old goal was not met and the user changed the goal to coverage, so it is open (DIVISION_OF_LABOUR_PAPER §2.16; Z2_CLOSING, branch sr-z2-w2n-hard, 60dde9f7). The teacher result is unchanged.
 - **2026-12-08, version 4:** §3.7 recounted; what it refutes and what it does not. The limit of the Z12 result added (§6).
 - **2026-12-08, version 3:** §3.7, the check that ends the plan as designed. §3.6 recounted and corrected (35 differing positions, not 33).
 - **2026-12-08, version 2:** the counts of §3.2 are recounted. New: only 135,000 of 245,000 records are distinct (a mistake of ours); §3.6; the risk for

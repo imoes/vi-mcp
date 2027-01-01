@@ -247,7 +247,7 @@ Mehr Fakten passen kaum ins kleine Modell (LoRA 42 von 297). Der Engpass liegt w
 |---|---|---|
 | `vi_logic`: clingo über Objekte, Hashtags und Kanten; das Server-LLM schreibt das Programm; vierwertige Antworten | **in Produktion** | Produktionskopie 13.11.2026: 15 von 16 Beziehungsfragen exakt, mit Suche allein 2 von 16 (vi-mcp README, „Logic over the memory“; PAPER.md §5.6) |
 | `clingo-object` (Python-Paket), Philosophie-Pakete, `vi_machine` | in Produktion | vi-mcp README |
-| **Reader:** Seiten-*Inhalt* → clingo-Fakten mit Quelle | **nur Forschung** | Z1 (83,75 % mit Ersatzleser, 11.12.; vorher 75,5 %), Z8 RAG-1c |
+| **Reader:** Seiten-*Inhalt* → clingo-Fakten mit Quelle | **nur Forschung** | Z1 (83,75 % mit Ersatzleser, 11.12.; vorher 75,5 %), Z8 RAG-1c, Z8-F (Ziel erreicht 31.12.2026) |
 | Symbolischer Antwortweg mit Herkunftsnachweis | **nur Forschung** | I1 (97,2 %), I2 |
 | Faktenblock vor der AIKB-Antwort (Z5) | **verworfen** am 24.11.2026 | SUMMARY_Z5; kein inhaltlicher Gewinn |
 
