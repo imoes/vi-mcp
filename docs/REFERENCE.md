@@ -1,6 +1,6 @@
 # vi-mcp reference
 
-Generated from the code of vi-mcp 0.88.0 by `scripts/gen_reference.py` — do not edit by hand; a test fails when it is out of date. Explanations: [README](../README.md) · design: [ARCHITECTURE](ARCHITECTURE.md) · operations: [OPERATIONS](OPERATIONS.md) · all documents: [docs/README](README.md).
+Generated from the code of vi-mcp 0.88.1 by `scripts/gen_reference.py` — do not edit by hand; a test fails when it is out of date. Explanations: [README](../README.md) · design: [ARCHITECTURE](ARCHITECTURE.md) · operations: [OPERATIONS](OPERATIONS.md) · all documents: [docs/README](README.md).
 
 Contents: [MCP tools](#mcp-tools) · [Command line](#command-line) · [Server configuration](#server-configuration-configjson) · [Network service configuration](#network-service-configuration-etcvi-p2pnetworkjson) · [Configuration catalogue](#configuration-catalogue-debconf-vi-mcp-configure-vi_mcp_key) · [Environment variables](#environment-variables) · [HTTP endpoints](#http-endpoints) · [Modules](#modules-vi_mcp)
 
@@ -541,7 +541,7 @@ VI: usage statistics — is the VI used and does it work as intended? Calls per 
 
 ### `vi_recall`
 
-VI: search memory. When: before starting any task, before changing actions on systems, on errors, for questions about internal systems (rules 1–4). Syntax: kind:value, !kind:value, (a OR b), prefix kind:value*, free text (full text). Or a VIL question: ask.how\|why\|what\|who\|where\|rule words — @host, #thema, since:30d (vi_vocabulary shows the words). Ranked by relevance, recency and importance; every hit is reinforced. semantic=true searches hybrid: meaning (embedding — takes a few seconds, is reported) plus full text, merged by rank fusion. reinforce=false for measurements and probes (benchmarks, evaluations): read only, the hits are not reinforced. A question about everything of one entity ("hardware of host X", "which roles run on Y") switches to the collect mode by itself: the relevant chunks of every object about it under a token budget, page parts in order, with what was left out — not only ranked hits. **OPEN** · German alias `vi_erinnere`
+VI: search memory. When: before starting any task, before changing actions on systems, on errors, for questions about internal systems (rules 1–4). Syntax: kind:value, !kind:value, NOT word, NOT kind:value, NOT index:name, (a OR b), prefix kind:value*, free text (full text). Or a VIL question: ask.how\|why\|what\|who\|where\|rule words — @host, #thema, since:30d (vi_vocabulary shows the words). Ranked by relevance, recency and importance; every hit is reinforced. semantic=true searches hybrid: meaning (embedding — takes a few seconds, is reported) plus full text, merged by rank fusion. reinforce=false for measurements and probes (benchmarks, evaluations): read only, the hits are not reinforced. A question about everything of one entity ("hardware of host X", "which roles run on Y") switches to the collect mode by itself: the relevant chunks of every object about it under a token budget, page parts in order, with what was left out — not only ranked hits. **OPEN** · German alias `vi_erinnere`
 
 | Parameter | Type | Required | Meaning |
 |---|---|---|---|
