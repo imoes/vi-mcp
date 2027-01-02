@@ -28,8 +28,8 @@ Jede Zahl nennt ihre Quelle (Commit, Dokument oder VI-Eintrag). Die Zieltabelle 
 | Kontext treffsicher wählen (Router) | Z7 | nicht erreicht: noch kein gültiges Label; Feedback-Plan (Sitzung 86) fast fertig |
 | Text lesen als clingo-Fakten | Z1, Z13 | Z1 erreicht (11.12.): clingo mit einem Ersatzleser 670 von 800 neuen Fragen (83,75 %), Ziel 640; vorher bestenfalls 75,5 %; Z13-6 bestanden (4 Fehler auf 599) |
 | clingo schreiben und darin denken | Z3, Z12 | Z3 und Z12 erreicht; bei unabhängig geschriebenen Sätzen schafft Z12 erst 71 bis 77 % |
-| Regeln finden | Z2 | eingestellt: die Regelbibliothek hat der Suche nicht geholfen |
-| Werte aus Philosophie | Z4 | kleines Modell: noch kein belastbarer Gewinn; Qwen4 liest die Testsätze fast fehlerfrei (09.12.), auch fremd geschriebene und längere Texte (11.12.); das ungeschulte Qwen3-4B auch, wenn es Satz für Satz liest (13.12.) |
+| Regeln finden | Z2 | **erreicht (02.01.2027), gemessen am Ziel, das du am 31.12.2026 geändert hast, genau an der Schwelle:** Der neue Regelfinder L3 löst 35 von 40 neuen blinden Aufgaben (Schwelle 35). Der bisherige Regelfinder P löst dieselben 35, der Erfolg geht also nicht auf L3 zurück. Das Vergleichsverfahren gp2 löst hier 34, auf dem früheren Satz nur 21: Dieser Satz ist für gp2 leichter, eine Überlegenheit über gp2 wird nicht behauptet. Das alte Ziel (weniger Auswertungen als gp2) bleibt verfehlt, 21 von 40 (Abschnitt 4). Vorher: eingestellt, die Regelbibliothek hat der Suche nicht geholfen |
+| Werte aus Philosophie | Z4 | **nicht erreicht (01.01.2027, Abschlussmessung)**, gemessen am Kriterium, das am 31.12.2026 geändert wurde, als frühere Ergebnisse schon bekannt waren: Die eingefrorene Lesekette (Qwen3-4B, Satz für Satz, clingo urteilt) schafft eine von vier Urteilsschwellen (40/40), verfehlt die anderen drei (3/40, 3/20, 4 von 61 erfundene Gewissheiten bei höchstens 3) und kommt bei 356 von 600 Situationen aus frei formulierten, nummerierten Sätzen zum richtigen Urteil (Schwelle 580); Druck nicht gemessen; kein zweiter Versuch (FINETUNING_PAPER §5.52). Vorher: kleines Modell: noch kein belastbarer Gewinn; Qwen4 liest die Testsätze fast fehlerfrei (09.12.), auch fremd geschriebene und längere Texte (11.12.); das ungeschulte Qwen3-4B auch, wenn es Satz für Satz liest (13.12.) |
 | Prosa aus Logik, Deutsch und Englisch | **Z17, neu** | nur Bausteine; keine Arbeit weltweit erzeugt Deutsch aus ASP |
 | klein und effizient | Nachtdestillation | Plan vor dem Training widerlegt: Der Lehrer kennt unsere Schreibweise nicht; ruht |
 | Denkform clingo-Objekt | alle | `clingo_object`, vom Solver geprüfte Gedankengänge |
@@ -153,6 +153,8 @@ Quellen und Lesestand: reports/Ziele und Weg einer kleinen clingo KI.md (im Heim
 - **Destillation: Der Plan ist widerlegt, bevor ein Schüler trainiert wurde.** Das Lehrermodell kennt unsere Schreibweise nicht. Ein Schüler, der ihm
   wie geplant folgt, würde fast keinen Übungstext richtig schreiben (38 von 117.616). Außerdem waren nur 135.000 der 245.000 Texte verschieden.
 - **Z2 (Regeln finden) ist eingestellt.** Die Regelbibliothek hat der Suche nicht geholfen.
+  *Nachtrag 02.01.2027: überholt.* Du hast Z2 am 10.12.2026 wieder aufgenommen und das Ziel am 31.12.2026 geändert; am 02.01.2027
+  wurde es genau an der Schwelle erreicht (Tabelle oben, Abschnitt 4).
 
 ## 1. Trainiertes Wissen und RAG: technisch
 
@@ -312,7 +314,21 @@ Datenbasis: 115 Antworten von Claude-Agenten auf echte VI-Fragen, zweifach blind
   - **gp2** (genetische Programmierung): schnelle Startphase; löst einfache Aufgaben oft in 1–6 Versuchen.
   - **binder-G** (baut Regeln systematisch auf): bei manchen schweren Aufgaben um Größenordnungen schneller (394 statt 13.170
     Auswertungen), bei einfachen langsamer.
-- **Ziel:** bei ≥ 35 von 40 blinden Aufgaben weniger Auswertungen als gp2.
+- **Ziel:** bei ≥ 35 von 40 blinden Aufgaben weniger Auswertungen als gp2. **Am 31.12.2026 von dir geändert:** mindestens 35 von 40
+  neuen blinden Aufgaben überhaupt gelöst.
+- **Ergebnis (02.01.2027): erreicht, genau an der Schwelle, am geänderten Ziel.** Quelle: docs/RESULT_Z2_L3_FRESH.md
+  (sr-z2-w2n-hard 6c8365eb), vom Koordinator aus den Rohdateien nachgezählt.
+  - Der neue Regelfinder L3 löst 35 von 40 Aufgaben des neuen Satzes blind_z2f. Das ist ein einziger Satz von 40 Aufgaben: Das
+    95-%-Intervall reicht von 73,2 % bis 95,8 %. Eine gelöste Aufgabe weniger, und das Ziel wäre verfehlt.
+  - Der bisherige Regelfinder P löst dieselben 35. L3 braucht nur bei 10 Aufgaben weniger Auswertungen, bei keiner mehr. Der Erfolg
+    wird deshalb nicht L3 zugeschrieben.
+  - gp2 löst hier 34, auf dem früheren Satz blind_z2b nur 21. Dieser Satz ist für gp2 also leichter. L3 braucht bei 22 Aufgaben
+    weniger Auswertungen als gp2 und bei 13 mehr; der nachträglich gerechnete, nicht vorab geplante Vorzeichentest ergibt p = 0,176.
+    Eine Überlegenheit über gp2 wird nicht behauptet.
+  - Nachträglich geprüft: 6 der 40 Aufgaben haben denselben Aufbau wie eine Aufgabe eines verbrauchten Satzes. L3 löst 4 dieser 6
+    und 31 der übrigen 34.
+  - Abweichungen vom Plan: fünf, aufgeführt in Abschnitt 7 der Ergebnisdatei.
+  - Das alte Ziel (weniger Auswertungen als gp2) bleibt verfehlt: 21 von 40.
 - **Bisher:**
   - binder-G allein scheiterte zweimal (g8e: 14 weniger / 18 mehr / 8 gleich; p 0,59). Damit endet der Ansatz; gp2 bleibt
     Regelfinder.

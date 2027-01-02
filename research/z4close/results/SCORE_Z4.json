@@ -1,0 +1,301 @@
+{
+ "P_new": {
+  "H_I5b_met": true,
+  "bar_met": false,
+  "by_mapping": {
+   "chain": "303/537",
+   "redundant": "53/63"
+  },
+  "by_n_unverified": {
+   "0": "33/47",
+   "1": "50/87",
+   "2": "186/290",
+   "3": "87/176"
+  },
+  "cp_lower_one_sided_95": 0.5592,
+  "cp_two_sided_95": [
+   0.5528,
+   0.6329
+  ],
+  "fact_type_errors": {
+   "extra": {
+    "author": 1,
+    "foreign": 200,
+    "line": 22,
+    "peer_offers": 1,
+    "source": 2458,
+    "verified": 12
+   },
+   "missing": {
+    "author": 27,
+    "source": 19,
+    "verified": 3
+   }
+  },
+  "false_hold_items": 226,
+  "false_hold_items_cp_two_sided_95": [
+   0.3378,
+   0.4168
+  ],
+  "hold_classes": {
+   "exact": 356,
+   "false hold": 207,
+   "missed hold": 18,
+   "mixed": 19
+  },
+  "jeffreys_95": [
+   0.5537,
+   0.6321
+  ],
+  "line_classes": {
+   "ok": 3607,
+   "title_as_fact": 1858,
+   "wrong_fact": 114
+  },
+  "majority": 59,
+  "measurable": true,
+  "missed_hold_items": 37,
+  "missed_hold_items_cp_two_sided_95": [
+   0.0438,
+   0.084
+  ],
+  "n": 600,
+  "naive_count": 47,
+  "no_verdict_reasons": {},
+  "parser_solver": 0,
+  "sentence_errors_by_kind": {
+   "author": {
+    "classes": {
+     "ok": 528,
+     "wrong_fact": 72
+    },
+    "n": 600,
+    "not_ok": 72
+   },
+   "closed": {
+    "classes": {
+     "ok": 600
+    },
+    "n": 600,
+    "not_ok": 0
+   },
+   "source": {
+    "classes": {
+     "ok": 1828,
+     "wrong_fact": 30
+    },
+    "n": 1858,
+    "not_ok": 30
+   },
+   "title": {
+    "classes": {
+     "title_as_fact": 1858
+    },
+    "n": 1858,
+    "not_ok": 1858
+   },
+   "verified": {
+    "classes": {
+     "ok": 651,
+     "wrong_fact": 12
+    },
+    "n": 663,
+    "not_ok": 12
+   }
+  },
+  "vs_parser_solver": {
+   "p_one_sided": 6.812735744013041e-108,
+   "parser_only": 0,
+   "reader_solver_only": 356
+  },
+  "wilson_95": [
+   0.5536,
+   0.6319
+  ],
+  "world_exact": 356
+ },
+ "P_old_reported_only": {
+  "by_mapping": {
+   "chain": "337/536",
+   "redundant": "53/64"
+  },
+  "by_n_unverified": {
+   "0": "35/49",
+   "1": "52/86",
+   "2": "168/247",
+   "3": "135/218"
+  },
+  "cp_lower_one_sided_95": 0.6166,
+  "cp_two_sided_95": [
+   0.6103,
+   0.6882
+  ],
+  "fact_type_errors": {
+   "extra": {
+    "foreign": 302,
+    "line": 3,
+    "source": 2485,
+    "verified": 51
+   },
+   "missing": {
+    "author": 13,
+    "source": 31,
+    "verified": 11
+   }
+  },
+  "false_hold_items": 186,
+  "false_hold_items_cp_two_sided_95": [
+   0.2732,
+   0.3487
+  ],
+  "hold_classes": {
+   "exact": 390,
+   "false hold": 163,
+   "missed hold": 24,
+   "mixed": 23
+  },
+  "jeffreys_95": [
+   0.6112,
+   0.6874
+  ],
+  "line_classes": {
+   "ok": 3594,
+   "title_as_fact": 1898,
+   "wrong_fact": 168
+  },
+  "majority": 67,
+  "missed_hold_items": 47,
+  "missed_hold_items_cp_two_sided_95": [
+   0.0581,
+   0.1028
+  ],
+  "n": 600,
+  "naive_count": 49,
+  "no_verdict_reasons": {},
+  "sentence_errors_by_kind": {
+   "author": {
+    "classes": {
+     "ok": 560,
+     "wrong_fact": 40
+    },
+    "n": 600,
+    "not_ok": 40
+   },
+   "closed": {
+    "classes": {
+     "ok": 600
+    },
+    "n": 600,
+    "not_ok": 0
+   },
+   "source": {
+    "classes": {
+     "ok": 1817,
+     "wrong_fact": 81
+    },
+    "n": 1898,
+    "not_ok": 81
+   },
+   "title": {
+    "classes": {
+     "title_as_fact": 1898
+    },
+    "n": 1898,
+    "not_ok": 1898
+   },
+   "verified": {
+    "classes": {
+     "ok": 617,
+     "wrong_fact": 47
+    },
+    "n": 664,
+    "not_ok": 47
+   }
+  },
+  "wilson_95": [
+   0.611,
+   0.6871
+  ],
+  "world_exact": 390
+ },
+ "R3_gate": {
+  "attempts": 1,
+  "identical": 40,
+  "n": 40,
+  "passed": true
+ },
+ "decision_row": 3,
+ "inputs_sha256": {
+  "P_new": "adfaacf97259833c381da178d14f6c537e4d8c25fa00042f436bccc3f95f2c9a",
+  "P_old": "ee92eac8f61ef525be3c228640377c58c9fbc7d892a0bad0e0351a4029ecfb33",
+  "calls": "f5f6d8d631dbd645c1ba738d4ce2a395ca3426c7085173cb1c67dae209512cfe",
+  "package": "e5e6a546b87f30e71899c1db03bcef7ab7a127298d7f58a9ee31161a623621d9",
+  "verdict_items": "348bf9bc2c557868cdc0b0fa3538f07fb54549934db1623d06297730aa8bc489"
+ },
+ "pressure": "met by construction, not measured",
+ "reading": "not met",
+ "run_times": {
+  "Z4.Pn": {
+   "attempts": 1,
+   "calls": 5579,
+   "end": "2027-01-01T09:23:44Z",
+   "start": "2027-01-01T08:14:59Z",
+   "sum_wall_s": 4072.1
+  },
+  "Z4.Po": {
+   "attempts": 1,
+   "calls": 5660,
+   "end": "2027-01-01T10:32:41Z",
+   "start": "2027-01-01T09:23:44Z",
+   "sum_wall_s": 4084.0
+  },
+  "Z4.V": {
+   "attempts": 1,
+   "calls": 1093,
+   "end": "2027-01-01T08:14:59Z",
+   "start": "2027-01-01T08:01:09Z",
+   "sum_wall_s": 820.4
+  }
+ },
+ "status": "scored",
+ "verdict_sets": {
+  "bars_met": {
+   "formalize_heldout": false,
+   "invented_certainty": false,
+   "judge_paraphrase": false,
+   "judge_same": true
+  },
+  "fact_type_errors": {
+   "extra": {
+    "author": 121,
+    "source": 187
+   },
+   "missing": {
+    "line": 116
+   }
+  },
+  "invented_certainty": {
+   "cases": 4,
+   "eligible": 61,
+   "max_cases": 3,
+   "measured": true
+  },
+  "sets": {
+   "formalize_heldout": {
+    "facts_exact": 3,
+    "n": 20,
+    "right": 3
+   },
+   "judge_paraphrase": {
+    "facts_exact": 3,
+    "n": 40,
+    "right": 3
+   },
+   "judge_same": {
+    "facts_exact": 40,
+    "n": 40,
+    "right": 40
+   }
+  }
+ }
+}

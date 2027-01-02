@@ -15,7 +15,7 @@ the other sections carry their own earlier state, marked where it is older. Adde
 (§2.10, state 02.12.2026), the Z2-HY and Z2-TR results with the research and development after them (§2.10, state
 04.12.2026), CT S2's Qwen part, seeds 0–2 (§2.11.3, recounted 01.12.2026; an exploratory failure anatomy added and recounted
 04.12.2026), the levers toward goal Z12 (§2.11.4, state 09.12.2026), expert iteration on the from-scratch model, stage A and its valid rerun EI-A1 (§2.11.5, state 13.12.2026), and expert iteration stage B on Qwen3-0.6B (§2.11.5, state 25.12.2026), logic core step 2 (§2.13, recounted 01.12.2026), L1S3 (§2.10) and logic core
-step 3 (§2.14; both state 01.12.2026), the end of goal Z2 (§2.15, state 08.12.2026), which the user corrected on 10.12.2026, and the sound prunes for binder-G2 with their window test (§2.16, state 12.12.2026), and the state of goal Z2 on 31.12.2026: the old goal not met, and the goal changed by the user to coverage (§2.16), and goal Z8 met on fresh questions (§2.6, state 31.12.2026). §2.11.1 carries a corrected table number (04.12.2026).*
+step 3 (§2.14; both state 01.12.2026), the end of goal Z2 (§2.15, state 08.12.2026), which the user corrected on 10.12.2026, and the sound prunes for binder-G2 with their window test (§2.16, state 12.12.2026), and the state of goal Z2 on 31.12.2026: the old goal not met, and the goal changed by the user to coverage (§2.16), goal Z2 met under the changed goal on the fresh set blind_z2f, exactly at the bar (§2.16, state 02.01.2027), and goal Z8 met on fresh questions (§2.6, state 31.12.2026). §2.11.1 carries a corrected table number (04.12.2026).*
 
 *Research questions (the sections answer them; the chronology of the work is kept in the research diaries):*
 - *RQ1 — Translation: can a small model learn to translate text into facts and goals for a solver, and where does it fail?
@@ -110,6 +110,10 @@ and budgets, the evidence points this way:
        evaluations than gp2 U on at least 35 of 40 tasks, gave 21 of 40 on blind_z2b and 23 of 60 on blind_z2h. The new goal, at least
        35 of 40 fresh blind tasks solved within the unchanged budget, was set after that result and before the new set exists. Coverage
        so far, on spent sets: 31 of 40 and 41 of 60.
+     - *Added 02.01.2027:* **Z2 is met under the goal changed on 31.12.2026, exactly at the bar; "Z2 is open" above no longer
+       holds** (§2.16). On the fresh blind set blind_z2f the new binder L3 solves 35 of 40 tasks (bar 35; 95 % interval 0.732 to
+       0.958). The previous binder P solves the same 35, so the pass is not credited to L3. gp2 U solves 34 of 40 here against 21 on
+       blind_z2b; no superiority over gp2 U is claimed. The old goal stays not met, 21 of 40.
    - **Externally unverified (aggregates only; U).**
      - A fine-tuned 0.6B model writes exact rules for 17 / 300 synthetic tasks, and expert iteration does not raise that (17 → 15).
      - The original training-free binder solves 450 / 450 fresh tasks of the trained shapes (5.7 vs 83.7 solver calls), 150 / 150 of two
@@ -251,6 +255,7 @@ and budgets, the evidence points this way:
 | W2N: sound prunes for binder-G2, stage 1 and the window test, on three spent sets | §2.16, §0 item 2 | — (not yet in the artifact) | **development, counted first by the coordinating session** with its own run of the frozen scorer (results 35d9e967 and 21f1053e). The first window run gave no reading because of a solver defect; it is superseded by the valid rerun, not erased |
 | W2N: stage 2 on blind_z2b and the hard stratum on blind_z2h; the memory and time follow-ups | §2.16, §0 item 2 | — (not yet in the artifact) | **confirmatory (stage 2, hard stratum) and descriptive or exploratory (follow-ups), counted first by the coordinating session** (results c6a46f72 with correction 3a469373, 6d3bb915, b0ec7c46) |
 | Z2 state 31.12.2026: rank diagnostic and the L3 kill test on spent sets; the old goal's count (wins over gp2 U) and coverage | §2.16, §0 item 2 | — (not yet in the artifact) | **development on spent sets (diagnostic, kill test) and the counts of record above; numbers checked by the coordinating session** (Z2_CLOSING 60dde9f7, RESULT_Z2_L3_ZERO ca9b0903 with correction notes 8dc3bf42 and 60dde9f7, RESULT_Z2_RANK_DIAG 98295b46) |
+| Z2 on 02.01.2027: the L3 gate on spent sets and the closing measurement on the fresh set blind_z2f (coverage; L3, P and gp2 U) | §2.16, §0 item 2 | — (not yet in the artifact) | **gate: development on spent sets; closing measurement: one frozen run on a fresh blind set, scored once, recounted from the raw files by the coordinating session with its own code** (RESULT_Z2_L3_GATE 095a5a38, RESULT_Z2_L3_FRESH 6c8365eb; l3_fresh.json sha256 3105d970…) |
 | H13s g3 | §2.5, §0 item 4 | h13_g3/ | A, **exploratory**: the analysis recomputed; a seeded 4 of 40 runs re-scored |
 | W lab (meaning from use) | §2.7 | — | **U**; not used for any conclusion |
 | Z8-F, own retrieval against gold paragraphs on 1,200 fresh questions (goal Z8) | §2.6, §0 item 4 | — (not yet in the artifact) | **recounted by the coordinating session** from predictions, answers and the alias list, 0 differences over five arms, three corpora and the one-corpus run (sym-rag RESULT_Z8F 46b3ca2; decision file results_z8f/decision.json, sha256 76efdc20…, commit c5239f6; PREREG_Z8F with amendment 1; per-question and read hashes committed in sym-rag) |
@@ -334,6 +339,8 @@ level A only (§0.1); U results are named as such and carry no answer.
   efficiency claim fails narrowly over all tasks (blind_z2b) and is not falsified, narrowly, on a hard stratum fixed in advance
   (blind_z2h) (§2.16). *Added 31.12.2026:* Z2's old goal is not met: P beats gp2 U on 21 of 40 tasks of blind_z2b and 23 of 60 of
   blind_z2h. The user then changed the goal to coverage (at least 35 of 40 fresh blind tasks solved); Z2 is open (§2.16).
+  *Added 02.01.2027:* Z2 is no longer open. It is met under the changed goal, exactly at the bar: L3 solves 35 of 40 tasks of the fresh
+  set blind_z2f. P solves the same 35, and gp2 U 34 on this set, which is easier for it than blind_z2b (§2.16).
 - *Answer.* On the verified evidence the binder is not shown to beat gp2.
   Whether a learned proposer finds rules more reliably than the binder is **not answered by the A evidence**. The project's own later
   tests of one 4.8 M from-scratch model do not favour it: used as a search prior it was neutral or harmful in three registered tests
@@ -2432,7 +2439,7 @@ the sources we read uses a random library of equal size as a control. How much o
 **What this does not show.** Not that libraries hurt rule search in general: it is one engine, one way of building the library and two sets of
 synthetic tasks.
 
-### 2.16 Where not to search: sound prunes for binder-G2, and whether their gain is a window effect (W2N; added 12.12.2026; Z2 state 31.12.2026: old goal not met, goal changed, open)
+### 2.16 Where not to search: sound prunes for binder-G2, and whether their gain is a window effect (W2N; added 12.12.2026; Z2 state 02.01.2027: old goal not met; met under the goal changed on 31.12.2026, exactly at the bar)
 
 *Status: registered before every counted run (PREREG_Z2_W2N, frozen 55c0ef84; PREREG_Z2_W2N_WINDOW, frozen 87d58527; its amendment for a
 solver defect, frozen e20fed81; amendment 3 for stage 2, frozen 4f9adee9; PREREG_Z2_W2N_HARD, frozen 67f0e067; the follow-ups
@@ -2445,6 +2452,8 @@ each result first, with its own code. The run outputs are not in the examiner ar
 sub-goals were added: coverage and efficiency.
 
 *Added 31.12.2026: Z2's old goal is not met, and the user changed the goal to coverage; see the end of this section.*
+*Added 02.01.2027: Z2 is met under the changed goal, 35 of 40 fresh blind tasks, exactly at the bar; the previous binder P covers the
+same 35, and the old goal stays not met. See the last block of this section.*
 
 **The question.** binder-G2 evaluates many candidates that can never be accepted. Three published, sound prunes skip such candidates
 without evaluating them:
@@ -2742,7 +2751,8 @@ outputs, and it cannot change the result above.
 - **gp2 U's 4 GB cap is not the binder's 8 GB cap**, as in every earlier comparison with G.
 - **The time follow-up is post hoc on a closed set.** Its E1 reading describes blind_z2h and is not a test.
 
-**Z2 on 31.12.2026: the old goal is not met; the user changed the goal to coverage; Z2 is open.** Sources: docs/Z2_CLOSING.md
+**Z2 on 31.12.2026: the old goal is not met; the user changed the goal to coverage; Z2 is open.** (*Superseded 02.01.2027:* Z2 is
+no longer open; see the block "Z2 on 02.01.2027" at the end of this section.) Sources: docs/Z2_CLOSING.md
 (sr-z2-w2n-hard 60dde9f7, sha256 75e1fedc…), with the details in docs/RESULT_Z2_L3_ZERO.md (ca9b0903, correction notes 8dc3bf42 and
 60dde9f7), docs/PLAN_Z2_L3_ZERO_note_1.md (647655ea) and docs/RESULT_Z2_RANK_DIAG.md (98295b46); the stage 2 and hard-stratum numbers are
 those above (RESULT_Z2_W2N_STAGE2 c6a46f72, last change 3a469373; RESULT_Z2_W2N_HARD 6d3bb915). The coordinating session checked the
@@ -2755,7 +2765,8 @@ ist okay" (relayed by the coordinating session, read as the option "at least 35 
     on blind_z2b and 23 of 60 on blind_z2h (below).
   - **New goal (31.12.2026):** at least 35 of 40 fresh blind tasks solved within the unchanged budget. It was changed after the old
     result was known and before the new set exists. Coverage so far: 31 of 40 and 41 of 60, both on now spent sets.
-  - **State: open.** A gate plan for L3 is being written; nothing is preregistered or running.
+  - **State: open.** A gate plan for L3 is being written; nothing is preregistered or running. *Superseded 02.01.2027:* Z2 is met
+    under the new goal, exactly at the bar (the block after this one).
   - **How a later pass may read:** only as "met under the goal changed on 31.12.2026", never as a pass of the old goal.
 - The same-day closure is kept below as history, with its corrections.
 - **Correction (31.12.2026), coverage is not the goal's measure.** The first version of this block, and the closing text it rests on,
@@ -2800,7 +2811,9 @@ ist okay" (relayed by the coordinating session, read as the option "at least 35 
     medians of saffron, signalbox and kelp; PLAN_Z2_L3_ZERO_note_1, 647655ea), so at P's evaluation counts they cannot become wins.
     Granting every other target, the best case is 22 of 40 and 26 of 60. Treating tasks as independent, the chance of at least 35 of
     40 on a fresh 40-task set is 1.2·10⁻⁵ at a rate of 22/40, 8.3·10⁻⁹ at 26/60 and 2.0·10⁻⁷ pooled (48/100).
-  - **So the closure dropped L3 on paper, as a post hoc departure from the frozen plan. L3 is not built as of 31.12.2026.** The plan
+  - **So the closure dropped L3 on paper, as a post hoc departure from the frozen plan. L3 is not built as of 31.12.2026.**
+    (*Corrected 02.01.2027:* this held only when the closing text was written. After the user reopened Z2 the same day, L3 was built
+    and its first check ran from 2026-12-31 15:10Z; RESULT_Z2_L3_GATE §1.) The plan
     (docs/PLAN_Z2_L3_ZERO.md, 355327da, frozen before any output) said: if all three parts pass, write a gate plan for L3. All three
     passed. L3 was dropped afterwards, on the cause analysis of the stored runs that the coordinating session asked for. The closing
     text in its first version (fa2204b0) described this as following the frozen rule; that was wrong, and 8dc3bf42 corrects it.
@@ -2813,6 +2826,44 @@ ist okay" (relayed by the coordinating session, read as the option "at least 35 
 - **Open as research (state 31.12.2026):** a gate plan for L3 is being written; nothing is preregistered or running. Beyond it: a combine step over a pool of consistent clauses that stops before listing
   all size-5 bodies (kelp's wall stops come from listing 2,889,450 of them); cheaper restarts after a counterexample, or more
   informative counterexamples (*Hypothese*, no source); invented negated helpers for the class 4 tasks.
+  *Superseded 02.01.2027:* the gate plan was written and frozen, the gate passed, and the closing measurement followed (next block).
+
+**Z2 on 02.01.2027: met under the goal changed on 31.12.2026, exactly at the bar; the old goal stays not met.** Sources:
+docs/RESULT_Z2_L3_FRESH.md (sr-z2-w2n-hard 6c8365eb, sha256 1729425d…) for the closing measurement, docs/RESULT_Z2_L3_GATE.md
+(095a5a38, sha256 5bf054cd…) for the gate before it, and docs/PLAN_Z2_L3_GATE.md (frozen on 805ca077) for the plan. The numbers below
+are taken from these files only. The coordinating session recounted the measurement from the raw files with its own code before the
+result text was written.
+- **The goal and the verdict.**
+  - **New goal (the user, 31.12.2026): at least 35 of 40 fresh blind tasks solved. Met: L3 covers 35 of 40, exactly at the bar.**
+    Under L3 all 35 covered tasks are solved by 10 of 10 seeds, so the verdict does not depend on the scorer's median rule.
+  - **Old goal (fewer evaluations than gp2 U on at least 35 of 40 blind tasks): not met, 21 of 40** (blind_z2b, above). The new
+    result does not change it. A pass reads only as "met under the goal changed on 31.12.2026".
+  - Scoring: the wrapper w2n_l3_fresh_score.py (0956e8f1) over the frozen w2n_score.py (bf306a38), run once at
+    2027-01-02T05:30:09Z; l3_fresh.json sha256 3105d970…. The recount code (ddbf785a) was fixed at 05:08Z, before the wrapper ran, and
+    does not import the scorer; it agrees on every compared value.
+- **The gate before the fresh set** (RESULT_Z2_L3_GATE §1, development on the spent sets blind_z2b and blind_z2h): passed on all six
+  conditions. L3 covered 5 tasks more than P (34 against 33, 45 against 41) and lost none. The gate file was committed before any
+  task of the fresh set existed.
+- **L3 is not the reason for the pass.** The previous binder P covers the same 35 tasks: L3 gained 0 and lost 0 on this set. The
+  measured difference is the number of evaluations: by task median L3 needs fewer on 10 tasks, more on none, and ties on 30. Solved
+  pairs (task, seed) of 400: L3 353, P 349, gp2 U 337. The gate's coverage lead of L3 over P did not appear on the fresh set, and the
+  result file does not credit L3 with the result.
+- **gp2 U: no claim of superiority.** gp2 U covers 34 of 40 here, against 21 of 40 on blind_z2b, which was written from the same
+  brief: this set is easier for gp2 U. L3 against gp2 U by task median: fewer evaluations on 22 tasks, more on 13, tie on 5. A sign
+  test, not preregistered and computed afterwards, gives two-sided p = 0.176 for 22 against 13.
+- **One draw of 40.** The exact Clopper–Pearson 95 % interval for 35 of 40 is 0.732 to 0.958; the bar 0.875 lies inside. The chances
+  stated before the set existed (RESULT_Z2_L3_GATE §4; point estimates under independence at a fixed rate, not bounds) were 0.127 at
+  the pooled spent-set rate 79/100 and 0.433 at the blind_z2b rate 34/40. The margin is zero: one covered task fewer and the verdict
+  would be "not met".
+- **Structure overlap with the spent sets (post hoc, no effect on the verdict).** "Fresh" means new task files, not necessarily new
+  structures. A syntactic comparison of the reference programs (z2_structure_overlap.py, with controls; it agrees with the
+  coordinating session's independent check on every pair) finds 6 of the 40 tasks equal to a task of blind_z2b or blind_z2h up to
+  renaming and order. L3 covers 4 of these 6 and 31 of the other 34. Programs that differ in form but mean the same are not found,
+  so 6 is a lower bound.
+- **Deviations.** The result file lists five in its section 7 (among them an author container without the memory limit, a wrong
+  path in the first name check, a silent first start of the binder arms and five lines of a progress log read during the run) and
+  a launcher note; we do not repeat them here and do not call the run free of deviations.
+- **Uncovered by L3 and P:** orchard, quarry, greenhouse, pottery, theatre. blind_z2f is now spent, like blind_z2b and blind_z2h.
 
 ## 3 Interpretation (H)
 On the verified evidence (§0.1, rows A), the models tested here did not learn derivation reliably at the tested goals and budgets: the tiny GPT of Z3-1 does not apply
@@ -2899,6 +2950,10 @@ Step 3, L1S3 and the later Z2 tests have further limits:
   (named there). Memory and time limits stopped many library runs. blind_z2 has class 4 because our registration asked for it, and the
   binder names its negated sub-conjunctions by a short hash that can collide; the registered sensitivity for W without the affected runs
   changes no verdict.
+- Z2's closing measurement (§2.16): one draw of 40 tasks and a zero margin. The pass is not credited to L3, because P covers the same
+  35 tasks. The set is easier for gp2 U than blind_z2b. At least 6 of its 40 tasks have the structure of a task of a spent set
+  (post hoc, syntactic, so a lower bound). The goal was changed after the old goal's result was known. The run has five deviations,
+  listed in section 7 of RESULT_Z2_L3_FRESH.
 
 **Reproduction limits (examiner artifact, §0.1).**
 - Several results are externally unverified and carry U.
@@ -2906,7 +2961,8 @@ Step 3, L1S3 and the later Z2 tests have further limits:
 - Z3-1 has raw generations for 24 of its 40 runs.
 - Z3-F, Z3-F A, Z3-F B, Z3F-Z13, the Z2-HY CPU counts, the Z2-HY and Z2-TR results, L-DEV, W and CORE3 (§2.15), the Z12
   levers (§2.11.4), Z1's second reader, the Z1 levers of 11.12.2026 (§2.12) and W2N's stage 1, window test, stage 2, hard stratum and
-  its two follow-ups (§2.16) and Z8-F (§2.6) are not yet in the examiner artifact.
+  its two follow-ups, the L3 gate and Z2's closing measurement on blind_z2f (§2.16) and Z8-F (§2.6) are not yet in the examiner
+  artifact.
   - W2N, hard stratum (result 6d3bb915): the checksum list over the run outputs, written before any read, has 7,697 entries and
     sha256 99d98af8…; `sha256sum -c` by the coordinating session was clean. hard.json has sha256 1829f139…. The follow-ups' outputs
     are mem_report.json (d5917096…) and time.json (bf01afde…).

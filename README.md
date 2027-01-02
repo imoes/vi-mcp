@@ -296,7 +296,8 @@ Three philosophies are built in:
 - The binding verdict always comes from `evaluate`, never from the prose. The AI translates a claim into the philosophy's facts,
   evaluates it, acts by the verdict and names it as the philosophy's.
 - *Planned, not released:* `evaluate` accepting a situation in prose — a small reader model extracts the facts and the solver
-  decides, tightening only. It comes with goal Z4 once its preregistered test I5 passes.
+  decides, tightening only. It was to come with goal Z4; Z4 was closed as not met on 01.01.2027
+  ([FINETUNING_PAPER §5.52](docs/FINETUNING_PAPER.md)), so it stays unreleased.
 
 How to work with packages:
 

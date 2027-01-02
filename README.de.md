@@ -320,7 +320,8 @@ gebunden. Ab dann gilt:
 - Das verbindliche Urteil kommt immer von `evaluate`, nie aus der Prosa. Die KI übersetzt eine Behauptung in die Fakten der
   Philosophie, wertet sie aus, handelt nach dem Urteil und nennt es als das der Philosophie.
 - *Geplant, nicht veröffentlicht:* `evaluate` nimmt eine Lage als Prosa an — ein kleines Lesemodell zieht die Fakten heraus, der
-  Solver entscheidet, nur verschärfend. Das kommt mit Ziel Z4, sobald dessen vorregistrierter Test I5 bestanden ist.
+  Solver entscheidet, nur verschärfend. Es sollte mit Ziel Z4 kommen; Z4 wurde am 01.01.2027 als nicht erreicht abgeschlossen
+  ([FINETUNING_PAPER §5.52](docs/FINETUNING_PAPER.md)), deshalb bleibt es unveröffentlicht.
 
 So wird mit Paketen gearbeitet:
 

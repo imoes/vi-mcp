@@ -3,6 +3,20 @@
 What a user of vi-mcp notices — grouped by effect, every entry with evidence. Entries before 0.22.0 are in German.
 Linked from [README.md](README.md).
 
+## Unreleased
+
+### What is missing
+
+- **`evaluate` still does not take a situation in prose, and goal Z4 no longer brings it.** Z4 was closed as not met on 01.01.2027
+  (decision row 3), against a criterion the user had changed on 31.12.2026 after earlier results were known. The frozen reader
+  chain (an untrained Qwen3-4B reading one numbered sentence per call, clingo deciding) met one of four verdict bars (40/40) and
+  missed three (3/40, 3/20, invented certainty 4 of 61 against at most 3). Its verdict was exact in 356 of 600 situations written as
+  freely worded numbered sentences (bar 580), against 0 for a string parser. Pressure was not measured, and running text without sentence numbers was not
+  tested. README and README.de no longer say the prose path comes with Z4.
+  - Evidence: one frozen run, recounted independently by the coordinating session; docs/FINETUNING_PAPER.md §5.52 and docs/GOALS.md
+    row Z4; the result document, the preregistration with its two amendments and the score file are in the repository
+    (docs/RESULTS_Z4_CLOSE.md, docs/PREREG_Z4_CLOSE*.md, research/z4close/results/SCORE_Z4.json and RUN_Z4.json).
+
 ## 0.88.1 — 2026-12-30 — NOT in search filters
 
 - Search accepts uppercase `NOT` for words, tags, OR groups and indexes, including semantic results.

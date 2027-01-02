@@ -2558,6 +2558,10 @@ Two other blocks are reported in companion papers and are not repeated here. Z2 
 `DIVISION_OF_LABOUR_PAPER.md` §2.16. The qread3 stage-5 dev reading and its choice are in `FINETUNING_PAPER.md`.
 *Added 31.12.2026:* Z2's old goal is not met: on its stage-2 blind set the pruned learner beats gp2 on 21 of 40 tasks, against 35.
 The user then changed the goal to coverage, at least 35 of 40 fresh blind tasks solved; Z2 is open, at 31 of 40 on a spent set (`DIVISION_OF_LABOUR_PAPER.md` §2.16; Z2_CLOSING, branch sr-z2-w2n-hard, 60dde9f7).
+*Added 02.01.2027:* Z2 is no longer open. Under the changed goal it is met, exactly at the bar: the new learner L3 solves 35 of 40
+tasks of a fresh blind set (95 % interval 0.732 to 0.958). The previous learner solves the same 35, so the pass is not credited to
+L3, and gp2 solves 34 of this easier set, so no superiority over gp2 is claimed. The old goal stays not met, 21 of 40
+(`DIVISION_OF_LABOUR_PAPER.md` §2.16; docs/RESULT_Z2_L3_FRESH.md, branch sr-z2-w2n-hard, 6c8365eb).
 qread3 stage 5 was read and scored on W5: the decisive question cannot be decided on that draw, and every trained 0.6B run beats the
 untrained 1.7B on the 10 leak-free worlds (`FINETUNING_PAPER.md` §5.49, F25; RESULTS_qread3_stage5_W5, vi-mcp-sr e265782d).
 

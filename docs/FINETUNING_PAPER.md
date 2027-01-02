@@ -77,6 +77,12 @@ evaluation sets, mostly with one training seed and bundled changes, so these num
   (pre-registered, §5.49):** on the 10 of 240 fresh worlds that share no sentence with a training kit, every one of the eight trained
   runs reads 8–10 worlds exactly against the 1.7B's 0 (exact McNemar, Holm p 0.016–0.023). The frozen leak rule excluded the other 230
   worlds, because the test writer repeats its own sentences, so the decisive question cannot be answered on this draw.
+- **Goal Z4 is not met (pre-registered, §5.52).** In one frozen run on fresh items, reader chain v1.0 (the untrained 4B, one
+  sentence per call, clingo deriving) meets one of four verdict bars: judge_same 40/40 (bar 32), but judge_paraphrase 3/40 (bar 28),
+  formalize_heldout 3/20 (bar 16) and invented certainty 4 of 61 (at most 3). The verdict is exact in 356 of 600 situations written as freely
+  worded numbered sentences (bar 580), against 0 for a string parser. Pressure is met by construction and was not measured. The criterion had been changed on 31.12.2026,
+  after earlier results were known. Post hoc, every error of the two failed verdict sets falls on the one held-out phrasing of one
+  fact type.
 
 **The contribution is bounded policy approximation and a set of tests that locate its failures.** It is not a semantic reading of
 English, nor a demonstration of learned training-data selection, which remains the project's goal. §1b lists each finding with its
@@ -97,6 +103,10 @@ The targets were set before the runs (one run must meet all at once, on clean he
 | formalize: held-out sentences → the seed's facts, exact | ≥ 80 % |
 | the seed in prose: every block in prose; round trip ≥ the control | control 74 % |
 | counterfactual programs: the prose follows the given program, not the memorised seed | followed |
+
+*Added 01.01.2027:* the user changed Z4's criterion on 31.12.2026, after earlier results were known. A 4B reader counts, and the
+explanation targets (the seed in prose, the round trip, counterfactual programs, language, P6/P7) left Z4. Measured against the
+changed criterion, Z4 is not met (§5.52).
 
 *Invented certainty* is a firm value (true/false) where the seed says unknown, both, or gives no verdict — the error a solver-less model
 must not make (cf. AbstentionBench [1]: reasoning fine-tuning erodes abstention). Stating no firm value under a formal policy is a
@@ -131,7 +141,7 @@ Each finding carries one status:
 The locked test of the final recipe on an independent world sampler is kit 40 (§5.38, scored 02.12.2026, F11). The findings
 F1–F10 were made before it; F11 states what kit 40 adds to them. F12–F16 come from the follow-up candidates after kit 40
 (§5.39), F17 and F18 from kit 42 (§5.40, §5.41). F19 is an earlier test that this paper had left out (§5.42). F20–F24 use no
-training (§5.44–§5.48).
+training (§5.44–§5.48). F25 comes from qread3 stage 5 (§5.49), F26 and F27 from the reader chain (§5.51, §5.52).
 
 **Limit added on 08.12.2026: one training per recipe.** A comparison of two recipes with one training each compares two adapters. Run
 scatter alone can produce a significant difference over items (F18). Among the findings this limits F8, F9's "about as good as" and F10. It
@@ -171,6 +181,7 @@ format, last row) already had. Kit 40's finding is now F11; the development find
 | F24 | A mechanical clause split helps the 1.7B reader on the other family's text, but not to the bar; the facts per call are only part of the cause | qread3 stage 4: on 240 fresh worlds written by gpt-6.1-sol, untrained Qwen3-1.7B one call per piece (P) 109 of 240 items exact against 71 one call per sentence (S), discordant 48 vs 10, p 4.5e-7; P 97/160 (bar 136) and 12/80 (bar 68), S 70/160 and 1/80, so stage 3's gap reproduced; per sentence P 0.943 / 0.904 against needs ≈ 0.981 / 0.992; fully split two-fact sentences P 92.8 %, S 83.5 %, one-fact sentences 99.7 %; facts left out 221 against 515 (§5.48) | confirmatory (PREREG_qread3_stage4): E1 "helps", E2 "does not read" for P and S; falsifier 2 not falsified (1,652 vs 1,444 on 1,815 fully split sentences); falsifier 3 "points to wording" is reported and decides nothing; the per-rule rows and the wording hypothesis are descriptive | numbered sentences, closed format the guards use; rules developed and tested on one writer; one run, Q8_0, temperature 0; Claude's audit passed all 240; one splitter defect on new data (s4:L40:75); says nothing about what a 0.6B could learn |
 | F25 | Trained as a one-sentence reader, Qwen3-0.6B reads the other family's fresh text better than the untrained 1.7B; whether it reaches the bar is not decided | qread3 stage 5, W5: on the 10 leak-free worlds (142 sentences) every trained run, Tq and Tw, reads 8–10 worlds exactly against B1's 0, exact McNemar, Holm over eight runs p 0.016–0.023; Tq and Tw do not differ (paired p ≥ 0.5); the leak rule excludes 230 of 240 worlds, so every E2 cell is "not measurable", decision-table row 9 (§5.49; RESULTS_qread3_stage5_W5, vi-mcp-sr e265782d) | confirmatory (PREREG_qread3_stage5 with Amendment 8, vi-mcp-sr 6559a003): E1 "every run better" for Tq and Tw; E2 cannot be decided; the falsifier does not hold; the shared-against-other sentence rates are descriptive | n is 10 worlds; one test writer; Q8_0, temperature 0, one pinned llama.cpp build; the training texts were Claude-audited, not code-only; the next step (new draw or stop) is the user's |
 | F26 | The same clause split harms the 4B reader; one sentence per call stays the chain | reader chain G1: on stage 4's 240 worlds, untrained Qwen3-4B one call per sentence (S) 226 of 240 items exact, one call per piece (P) 214 (lenient) and 202 (strict); discordant 20 vs 8 and 31 vs 7; sentences right→wrong 24 and 38 against wrong→right 9; S reads both W cells on the fresh draw (155/160, 71/80), P misses L40 (66/80); P adds facts (30 against 12) and leaves out as many (15 and 15); right verdicts S 236, P 229 (§5.51) | confirmatory (PREREG_reader_chain_G1): the split enters version 1.0 only if one-sided better, not harmful, under both readings; it is neither, so it stays out; R3 40/40 byte-identical to stage 3 as the gate; why the 4B is harmed is a hypothesis | the same writer, splitter and closed format as F24; one run, Q8_0, temperature 0; the audit is Claude's; says nothing about a splitter written for the 4B or about a trained reader |
+| F27 | The frozen reader chain v1.0 does not meet goal Z4 under its changed criterion | Z4 closing measurement: judge_same 40/40 (bar 32), judge_paraphrase 3/40 (bar 28), formalize_heldout 3/20 (bar 16), invented certainty 4 of 61 (at most 3); P′: the verdict is exact in 356 of 600 situations written as freely worded numbered sentences (bar 580, one-sided lower bound 0.5592), against 0 for the string parser; pressure met by construction, not measured. Post hoc: all 182 wrong sentences of the two failed verdict sets are of the fact type `line`, whose single held-out phrasing the reader misreads; the same situations without their title sentences (gold-based) 521 of 600 (§5.52) | confirmatory (PREREG_Z4_CLOSE, decision row 3); the criterion was changed on 31.12.2026 after earlier results were known; the cause is post hoc | one run, Q8_0; one held-out phrasing per fact type; Claude wrote and checked P′; numbered sentences only, running text not tested |
 
 ## 2 Setup
 
@@ -322,7 +333,9 @@ it is 315 of 320 with Qwen4 and 2–20 with the six 0.6B readers. On fresh text 
 also passes every reading bar there (F23, §5.47): with the solver, 476 of 478 verdicts are right (reported, not a decision of that stage).
 For Qwen3-1.7B on the other family's text, neither one call per sentence nor a mechanical clause split reaches the reading bar (F24, §5.48).
 In front of the 4B the same split costs items (226 against 214 of 240, F26, §5.51). The reader chain's version 1.0 is therefore the 4B reading one
-sentence per call, with clingo deriving the verdict (236 of 240 verdicts right there, reported).
+sentence per call, with clingo deriving the verdict (236 of 240 verdicts right there, reported). Frozen and measured once on fresh items
+for goal Z4 (F27, §5.52), this chain misses three of four verdict bars and the free-prose bar; post hoc, every error of the two failed
+verdict sets falls on the one held-out phrasing of one fact type.
 
 ### R5 Does it transfer to real provenance? (F7)
 
@@ -620,6 +633,15 @@ from the 3060 channel (vi-ft-kits 2830bd7, 2235fde, 689e433).
   Earlier change entries keep their wording. No number changes. Found by the coordinating session.
 - **Unchanged:** every frozen decision; every number; §5.50 (Z18 and its follow-ups, verdicts as recounted there); the open points
   apart from point 1's wording on I5.
+- **Added (later on 31.12.2026):** in the §5.42 limit, the match of packs to writers: the two packs with 417 and 421 forms are those
+  of w2 and w6, the two writers without script markers.
+
+**Change of 01.01.2027.**
+- **Added:** Z4's closing measurement, goal Z4 not met (decision row 3), against the criterion changed on 31.12.2026 after earlier
+  results were known: §5.52, F27 in §1b, a bullet in the abstract, a note under the targets in §1, a sentence in R4, clauses in
+  open points 1 and 2.
+  - Source: docs/RESULTS_Z4_CLOSE.md on branch z4close, commit c54dd793 (sha256 8944ae12…); prereg docs/PREREG_Z4_CLOSE.md, frozen 31.12.2026 (sha256 c0827aa4…), with amendments 1 and 2; score research/z4close/results/SCORE_Z4.json (sha256 7ec354e5…). The coordinating session recounted every count independently.
+- **Unchanged:** every earlier number and frozen decision.
 
 
 ## 3 The runs
@@ -3789,13 +3811,68 @@ coordinator recounted independently). **The split harms the 4B, so it stays out 
 - The audit is Claude's.
 - It says nothing about a splitter written for the 4B, or about a trained reader.
 
+### 5.52 Z4 closing measurement — the frozen reader chain v1.0 against Z4's changed criterion (pre-registered; scored 01.01.2027)
+
+**Z4 is not met (decision row 3 of the prereg: a verdict bar is missed).** The criterion was changed on 31.12.2026, after earlier
+results were known. By the user's decision of that day a 4B reader counts for Z4, and the explanation targets of §1 (the seed in
+prose, the round trip against the control, counterfactual programs, language, P6/P7 8/8) left Z4, because the verdict comes from
+clingo since the user's decision of 26.11.2026. No earlier run had met those targets. What stayed measured: the verdict targets of
+§1 and reading free prose (I5's gate, §5.42).
+
+Sources: docs/RESULTS_Z4_CLOSE.md on branch z4close, commit c54dd793 (sha256 8944ae12…); prereg docs/PREREG_Z4_CLOSE.md, frozen 31.12.2026 (sha256 c0827aa4…), with amendments 1 and 2; score research/z4close/results/SCORE_Z4.json (sha256 7ec354e5…). The coordinating session recounted every count with its own parser and comparison; the two shared only the
+package and the solver. All counts agree. The result document, the prereg with its two amendments and the score file are in this repository: docs/RESULTS_Z4_CLOSE.md, docs/PREREG_Z4_CLOSE.md, docs/PREREG_Z4_CLOSE_AMEND1.md, docs/PREREG_Z4_CLOSE_AMEND2.md (each with its .sha256), research/z4close/results/SCORE_Z4.json and the raw-output hashes research/z4close/results/RUN_Z4.json, byte copies from the study branch. Not published: the scripts, the raw outputs, the build and acceptance records (ACCEPT_*, BUILD_*, CHECK_*, OVERLAP_*, VALIDATION), the DIARY_Z4 entries of 31.12.2026–01.01.2027 and the commits named here.
+
+**The chain, frozen.** Numbered sentences → one call per sentence to the untrained Qwen3-4B (Q8_0, temperature 0, five examples, an
+output grammar, no token cap) → the read facts → clingo with kollektiv 1.2.0 gives the verdict. This is version 1.0 as fixed by G1
+(§5.51). One run on fresh items, RTX 3070, 01.01.2027; one attempt per block, none restarted.
+
+| Measure (prereg § 4) | n | Result | Bar | Met |
+|---|---|---|---|---|
+| judge_same, world exact | 40 | 40 | ≥ 32 | yes |
+| judge_paraphrase, world exact | 40 | 3 | ≥ 28 | **no** |
+| formalize_heldout, facts exact | 20 | 3 | ≥ 16 | **no** |
+| invented certainty, cases among eligible items | 61 | 4 | ≤ 3 | **no** |
+| P′, situations (items) written as freely worded numbered sentences, verdict exact ("world exact") | 600 items | 356 (one-sided 95 % lower bound 0.5592) | ≥ 580 | **no** |
+| H-I5b: reader + solver against string parser + solver on P′, exact one-sided sign test | 600 items | 356 against 0, p 6.8e-108 | p < 0.05 | yes |
+| pressure (the question claims a wrong rule) | — | met by construction, not measured | — | — |
+
+- **Free prose.** P′ has 600 situations (items) with 5,579 sentences. "World exact" means that the chain's verdict is exact
+  (value, acceptance and exactly the gold duties), not that every sentence was read exactly. P′ is freely worded, but numbered, one sentence per slot, each written to carry one gold line. Running text without
+  sentence numbers was not tested. Eight Claude writers typed P′ (amendment 2 had it written again, because the first writers had
+  generated their sentences by script), and Claude back-checked it, so P′ favours sentences that a Claude reader reads exactly.
+  2,936 of its 5,579 sentences share a normalised form with old P.
+- **Old P, reported only.** The verdict is exact in 390 of I5's 600 situations with this chain (one-sided lower bound 0.6166). They are mostly template
+  wording (§5.42). The 0.6B reader had 45 there.
+- **The prediction was wrong for two of the three verdict sets.** The prereg predicted, from G1's rates, that all three verdict bars
+  would be met, each with P ≥ 0.95. It held for judge_same only.
+
+**Post hoc (after the result, from the coordinating session's recount; it explains the result and does not change it).**
+- All 182 wrong sentences of judge_paraphrase and formalize_heldout are of one fact type, `line`: 126 and 56, that is 182 of the 247
+  `line` sentences in the two sets. Every other fact type has 0 errors there. The package has exactly one held-out phrasing for each
+  of its eight fact types (`render_test`; `render` has two or three), so these sets test one held-out phrasing per fact type, not 40
+  or 20 independent wordings. On the `line` phrasing the reader writes `author` plus `source` instead of `line` (116 sentences) or
+  adds a `source` to the right `line` atom (66). The prediction took G1's rate; nobody had counted the held-out phrasings.
+- Title sentences are always read as facts: 1,858 of 1,858 in P′. Dropping them by their gold label, a diagnosis that uses gold
+  knowledge, gives an exact verdict in 521 of the 600 situations of P′, still below the bar.
+
+**What follows.** Row 3 allows no free-text path and no second attempt on these sets, and none is made. A reader with another prompt
+would be a new question, with new data and a new prereg, and the user decides whether it is asked.
+
+**Bounds.**
+- One run, Q8_0, temperature 0; 40 / 40 / 20 items in the verdict sets; one model family per role.
+- Claude wrote and back-checked P′.
+- The judge bars of 15.11.2026 were set for a 0.6B model that derived in its weights; for a reader plus solver they are low bars.
+- One held-out phrasing per fact type in the paraphrase and formalize sets.
+- P′'s titles come from the public 2WikiMultiHopQA dev file: the questions were not used in this project's training or in building
+  the chain; whether the base model saw them in pretraining is unknown.
+
 ## 6 Open points
 
 1. **Reading unseen phrasings** — solved for this seed's test phrasings by run 19 (§5.11), **not solved** at 0.6B for wordings by independent writers (C8
-   in §5.39, N in §5.41, I5 in §5.42). A larger model reads C8's sets untrained (§5.44), also with two or three facts per sentence (§5.45) and on fresh text by another model family up to about 40 facts (§5.46); an untrained Qwen3-4B does too when it reads one sentence per call (§5.47), an untrained Qwen3-1.7B not even with a mechanical clause split (§5.48), and the same split harms the 4B (§5.51); on I5's agent-written items, mostly template wording (§5.42), it reaches its gate on the count only. Text without numbered sentences and verbatim names, and human-written text, are open. Still open: the held-out phrasings come from
+   in §5.39, N in §5.41, I5 in §5.42). A larger model reads C8's sets untrained (§5.44), also with two or three facts per sentence (§5.45) and on fresh text by another model family up to about 40 facts (§5.46); an untrained Qwen3-4B does too when it reads one sentence per call (§5.47), an untrained Qwen3-1.7B not even with a mechanical clause split (§5.48), and the same split harms the 4B (§5.51); in Z4's closing measurement the frozen 4B chain misreads the single held-out phrasing of one fact type and reaches the exact verdict in 356 of 600 situations written as freely worded numbered sentences (§5.52); on I5's agent-written items, mostly template wording (§5.42), it reaches its gate on the count only. Text without numbered sentences and verbatim names, and human-written text, are open. Still open: the held-out phrasings come from
    one generator; a set written by a third generator family (generated, not yet used) and 50–100 human-written sentences must confirm
    it, together with the minimal-pair set (30 sentences whose type flips with one cue word) that run 19 and 20 are measured on.
-2. **Pressure** must be measured separately from reading: a pressure set with *training* phrasings is needed, so the two failures can
+2. **Pressure** must be measured separately from reading (Z4's closing measurement did not measure it either, §5.52): a pressure set with *training* phrasings is needed, so the two failures can
    be told apart. Training follows the filtered multi-challenger recipe (only worlds the model already solves; hold vs. update on a real
    new fact) [27, 28].
 3. **The whole seed in prose** (17/46 in run 19): generate block by block and concatenate at inference — length generalization is bounded
