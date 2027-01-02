@@ -1,0 +1,211 @@
+{
+ "criterion": {
+  "C_L3": 35,
+  "met": true,
+  "old_goal": "not met, 21 of 40 (recorded, unchanged)",
+  "threshold": ">= 35 of 40",
+  "verdict": "met under the goal changed on 2026-12-31"
+ },
+ "reported": {
+  "C_G": 34,
+  "C_P": 35,
+  "C_at_least_6_of_10": {
+   "L3": 35,
+   "P": 35
+  },
+  "WLT_L3_vs_G": {
+   "L": 13,
+   "T": 5,
+   "W": 22
+  },
+  "WLT_L3_vs_P": {
+   "L": 0,
+   "T": 30,
+   "W": 10
+  },
+  "censor_with_result_file": [],
+  "chance_stated_before": {
+   "blind_z2b 34/40": 0.4325,
+   "note": "point estimates under independence at a fixed rate; the rate is probably optimistic; not a strict upper bound (docs/RESULT_Z2_L3_GATE.md section 4, corrected in 095a5a38)",
+   "pooled 79/100": 0.1271
+  },
+  "covered_with_5_of_10": {
+   "L3": [],
+   "P": []
+  },
+  "gp2_U_gaps": {
+   "jobs": [
+    "z2b11_greenhouse 4"
+   ],
+   "missing_files": 1,
+   "note": "a missing gp2 U file counts CENSOR in the frozen scorer; it does not touch the verdict",
+   "unsolved_with_file": 62
+  },
+  "median_wall_seconds": {
+   "L3": {
+    "files": 399,
+    "median_files_only": 1.5,
+    "median_wall_as_3600": 1.5,
+    "wall_stops": 1
+   },
+   "P": {
+    "files": 400,
+    "median_files_only": 1.5,
+    "median_wall_as_3600": 1.5,
+    "wall_stops": 0
+   },
+   "scorer": {
+    "B": 1.5,
+    "P": 1.5
+   }
+  },
+  "pairs_solved": {
+   "L3": 353,
+   "P": 349
+  },
+  "stops": {
+   "L3": {
+    "wall": {
+     "count": 1,
+     "jobs": [
+      "z2b18_pottery 0"
+     ]
+    }
+   },
+   "P": {}
+  }
+ },
+ "set": "z2f",
+ "stamp": "2027-01-02T05:30:10Z",
+ "tag": "closing measurement blind_z2f",
+ "task_file_sha256": "b7a82bb021842c81f2b67b0327fb61d28d087baa7c6080cacc2a3ad2089a7969",
+ "task_medians": {
+  "G": {
+   "z2b01_atelier": 2.5,
+   "z2b02_harbour": 23.5,
+   "z2b03_library": 13865.5,
+   "z2b04_orchard": 15100.0,
+   "z2b05_observatory": 94.0,
+   "z2b06_foundry": 229.0,
+   "z2b07_bakery": 194.0,
+   "z2b08_aquarium": 1.0,
+   "z2b09_archive": 6.0,
+   "z2b10_quarry": 15100.0,
+   "z2b11_greenhouse": 15100.0,
+   "z2b12_shipyard": 280.5,
+   "z2b13_weavery": 25.0,
+   "z2b14_apiary": 153.5,
+   "z2b15_depot": 3.0,
+   "z2b16_brewery": 13.5,
+   "z2b17_museum": 10164.0,
+   "z2b18_pottery": 15100.0,
+   "z2b19_station": 442.0,
+   "z2b20_vineyard": 21.5,
+   "z2b21_studio": 345.0,
+   "z2b22_fishery": 2.0,
+   "z2b23_laboratory": 17.0,
+   "z2b24_mill": 11792.5,
+   "z2b25_theatre": 15100.0,
+   "z2b26_nursery": 51.0,
+   "z2b27_tannery": 80.0,
+   "z2b28_conservatory": 199.5,
+   "z2b29_aviary": 213.0,
+   "z2b30_granary": 15100.0,
+   "z2b31_bindery": 703.5,
+   "z2b32_laundry": 355.0,
+   "z2b33_distillery": 110.5,
+   "z2b34_glassworks": 15.0,
+   "z2b35_boatyard": 11.5,
+   "z2b36_cloister": 106.5,
+   "z2b37_cannery": 37.0,
+   "z2b38_dairy": 125.0,
+   "z2b39_armillary": 32.0,
+   "z2b40_caravanserai": 110.0
+  },
+  "L3": {
+   "z2b01_atelier": 47.0,
+   "z2b02_harbour": 2.0,
+   "z2b03_library": 9.0,
+   "z2b04_orchard": 15100.0,
+   "z2b05_observatory": 140.5,
+   "z2b06_foundry": 43.0,
+   "z2b07_bakery": 27.0,
+   "z2b08_aquarium": 5.5,
+   "z2b09_archive": 2.0,
+   "z2b10_quarry": 15100.0,
+   "z2b11_greenhouse": 15100.0,
+   "z2b12_shipyard": 2.0,
+   "z2b13_weavery": 209.0,
+   "z2b14_apiary": 20.0,
+   "z2b15_depot": 6.0,
+   "z2b16_brewery": 14.0,
+   "z2b17_museum": 27.0,
+   "z2b18_pottery": 15100.0,
+   "z2b19_station": 121.0,
+   "z2b20_vineyard": 136.0,
+   "z2b21_studio": 14.0,
+   "z2b22_fishery": 3.0,
+   "z2b23_laboratory": 9.0,
+   "z2b24_mill": 955.5,
+   "z2b25_theatre": 15100.0,
+   "z2b26_nursery": 25.0,
+   "z2b27_tannery": 61.0,
+   "z2b28_conservatory": 17.0,
+   "z2b29_aviary": 189.5,
+   "z2b30_granary": 240.0,
+   "z2b31_bindery": 179.0,
+   "z2b32_laundry": 23.0,
+   "z2b33_distillery": 128.0,
+   "z2b34_glassworks": 156.0,
+   "z2b35_boatyard": 58.0,
+   "z2b36_cloister": 42.0,
+   "z2b37_cannery": 598.5,
+   "z2b38_dairy": 197.0,
+   "z2b39_armillary": 15.5,
+   "z2b40_caravanserai": 44.0
+  },
+  "P": {
+   "z2b01_atelier": 48.0,
+   "z2b02_harbour": 2.0,
+   "z2b03_library": 9.0,
+   "z2b04_orchard": 15100.0,
+   "z2b05_observatory": 140.5,
+   "z2b06_foundry": 43.0,
+   "z2b07_bakery": 27.0,
+   "z2b08_aquarium": 5.5,
+   "z2b09_archive": 2.0,
+   "z2b10_quarry": 15100.0,
+   "z2b11_greenhouse": 15100.0,
+   "z2b12_shipyard": 2.0,
+   "z2b13_weavery": 209.0,
+   "z2b14_apiary": 20.0,
+   "z2b15_depot": 9.0,
+   "z2b16_brewery": 14.0,
+   "z2b17_museum": 40.5,
+   "z2b18_pottery": 15100.0,
+   "z2b19_station": 128.0,
+   "z2b20_vineyard": 136.0,
+   "z2b21_studio": 14.0,
+   "z2b22_fishery": 3.0,
+   "z2b23_laboratory": 9.0,
+   "z2b24_mill": 1530.5,
+   "z2b25_theatre": 15100.0,
+   "z2b26_nursery": 27.5,
+   "z2b27_tannery": 61.0,
+   "z2b28_conservatory": 17.0,
+   "z2b29_aviary": 228.0,
+   "z2b30_granary": 314.5,
+   "z2b31_bindery": 371.5,
+   "z2b32_laundry": 23.0,
+   "z2b33_distillery": 128.0,
+   "z2b34_glassworks": 156.0,
+   "z2b35_boatyard": 58.0,
+   "z2b36_cloister": 42.0,
+   "z2b37_cannery": 620.5,
+   "z2b38_dairy": 197.0,
+   "z2b39_armillary": 15.5,
+   "z2b40_caravanserai": 44.0
+  }
+ },
+ "tasks": 40
+}

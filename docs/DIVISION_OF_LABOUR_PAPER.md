@@ -2864,6 +2864,10 @@ result text was written.
   path in the first name check, a silent first start of the binder arms and five lines of a progress log read during the run) and
   a launcher note; we do not repeat them here and do not call the run free of deviations.
 - **Uncovered by L3 and P:** orchard, quarry, greenhouse, pottery, theatre. blind_z2f is now spent, like blind_z2b and blind_z2h.
+- **What is public.** The Z2 documents and scripts named here are byte copies from 6c8365eb; the three spent task sets, the score
+  file l3_fresh.json and the coordinating session's recount code are in research/symbolic_regression/z2_close/. Its README names what
+  is not published (the raw run directories) and that the public gp2_arms_d1.py is the path-free copy (sha256 a4124576…) of the
+  executed file (76ac5a72…), differing only in one local path.
 
 ## 3 Interpretation (H)
 On the verified evidence (§0.1, rows A), the models tested here did not learn derivation reliably at the tested goals and budgets: the tiny GPT of Z3-1 does not apply
